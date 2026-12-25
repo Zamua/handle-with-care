@@ -1,0 +1,4 @@
+#!/bin/sh
+# sh pack.sh [all]: dist/ -> xfer/build as text parts, only what the last release (xfer/live_sums.txt) lacks. After a release: cp xfer/site.txt xfer/live_sums.txt
+set -e; X=/mnt/project-files/handle-with-care/xfer; mkdir -p $X/build; rm -f $X/build/part_*.txt; [ "$1" = all ] && L=/dev/null || L=$X/live_sums.txt
+(cd dist && find . -type f | sort | xargs sha256sum) > $X/sums.txt; cp $X/sums.txt $X/build/sums.txt; (grep ' \./a/' $L || true; cat $X/sums.txt) | sort -u > $X/site.txt; cp $X/site.txt $X/build/site.txt; grep -vxFf $L $X/sums.txt | sed 's/^[0-9a-f]*  //' > /tmp/new.txt || true; tar czf /tmp/site.tgz -C dist -T /tmp/new.txt; base64 -w0 /tmp/site.tgz | split -b 9000000 -d --additional-suffix=.txt - $X/build/part_; echo "$(wc -l < /tmp/new.txt) new files of $(wc -l < $X/sums.txt)"; sha256sum /tmp/site.tgz; ls -la $X/build
