@@ -40,8 +40,8 @@ Washers (currency), solder (weapon upgrades), soup (health), Lost Property (12 p
 
 ## Place 1: Pell Quay, on Low Tilly (late morning, sea, ringed planet, Stowe's ship over everything)
 Storyboard:
-1. Night before: Dennis falls through Hob's roof. Counts down. Does not go off. "...Sorry."
-2. Morning. Stowe's voice over the loudspeakers. A house goes up past the window, in cling film. Hob picks up the crank.
+1. Evening at Hob's counter: Mrs Oakley borrows the ladder, and shows the bill everybody got from Stowe Self Storage. On the ship, Stowe and the Foreman plan the morning: pack the street, then the bomb. The bomb is Dennis, a day early: a mover knocks him over the side. He comes through the roof into Hob's living room (behind the shop, `home()` in `bake/harbor.py`, only seen in scenes), counts down, sticks at seven, says who sent him. "Well, have a seat."
+2. Morning. Stowe's voice over the loudspeakers. Mrs Oakley's house goes up with the ladder in it. Dennis knows about the Foreman's list at the lighthouse. Hob picks up the crank.
 3. Repair yard: crates, jumping, the crank, first Packers.
 4. The lane: up over the roofs; first Movers; the Tacker.
 5. Market square: fight. Nan's machine. Emulsion for sale.
