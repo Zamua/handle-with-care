@@ -24,7 +24,7 @@ def metal(c, col='#a7abb0', rough=.32, dirt='#2b2622', seed=0.):
 def leather(c, col='#70452a', edge='#b98350', seed=0.):
     a = rgb(col) * (1 + .13 * fbm(c.p, .02, 4, seed))[:, None]; e = smooth(70, 220, c.cv + 40 * fbm(c.p, .012, 3, seed + 1)); a = a * (1 - .7 * e[:, None]) + rgb(edge) * .7 * e[:, None]; a, d = grime(c, a, '#1c120a'); return dict(alb=a, rough=np.clip(.52 + .10 * fbm(c.p, .02, 3, seed + 3) - .1 * e + .2 * d, .3, .95), metal=0.)
 def grain(p, s=.0042, h=.0003, seed=0): a, b, _ = cells(p, s, seed); return h * smooth(.0, .30, b - a) + h * .6 * fbm(p, .010, 3)
-SKIN, SKIN2, BELLY, SPOT, GILL, TIP = '#3a9a80', '#1f706a', '#eccb93', '#123f45', '#e2452f', '#ff9474'
+SKIN, SKIN2, BELLY, SPOT, GILL, TIP = '#49aa8b', '#2b8379', '#eccb93', '#1c5357', '#e2452f', '#ff9474'
 MUST, MUSTD, NAVY, CREAM, RED = '#d1932f', '#8a530c', '#24355a', '#e4d8bd', '#b3261a'
 
 def hob():
@@ -71,7 +71,7 @@ def hob():
     def skinC(c, belly, back, blush=None):
         """newt: deep green over teal, dark blots with a pale rim, a warm belly, redder where it is thin"""
         p = c.p; n1, n2 = fbm(p, .09, 4, 1.), fbm(p, .022, 4, 2.); a = mixc(SKIN, SKIN2, np.clip(.45 + .28 * n1 + .16 * n2 + .25 * smooth(-.3, .9, c.n[:, 1]) * back, 0, 1)); a = a * (1 + .07 * fbm(p, .005, 2, 4.))[:, None]
-        q = p + .010 * np.stack([noise(p, .03, k) for k in (5., 6., 7.)], -1); s, _, r = cells(q, .062, 5); s = s + .10 * noise(p, .009, 9.); R = .20 + .28 * r; on = smooth(R + .03, R - .05, s) * back * smooth(.12, .3, r); ring = bell(s - R - .05, .05) * back * smooth(.12, .3, r)
+        q = p + .010 * np.stack([noise(p, .03, k) for k in (5., 6., 7.)], -1); s, _, r = cells(q, .062, 5); s = s + .10 * noise(p, .009, 9.); R = .20 + .28 * r; sf = .035 + .075 * smooth(.10, -.04, p[:, 2]); on = smooth(R + sf * 1.5, R - sf * 1.5 - .02, s) * back * smooth(.12, .3, r); ring = bell(s - R - .05, .05) * back * smooth(.12, .3, r)
         a = a * (1 - .30 * ring[:, None]) + rgb('#8fd08c') * .30 * ring[:, None]; a = a * (1 - .82 * on[:, None]) + rgb(SPOT) * .82 * on[:, None]
         be = np.clip(belly + .10 * n2 * (belly > .01) * (belly < .99), 0, 1); bc = mixc(BELLY, '#d98d54', np.clip(.35 + .35 * n1 + .1 * n2, 0, 1)); a = a * (1 - be[:, None]) + bc * be[:, None]; s2, _, r2 = cells(q + .3, .030, 8); f = smooth(.23, .15, s2 + .06 * n2) * smooth(.55, .8, r2) * be * .65; a = a * (1 - f[:, None]) + rgb('#5c4a2c') * f[:, None]
         w, _ = warts(p); a = a * (1 + .20 * (w * back)[:, None]); 
@@ -146,9 +146,9 @@ def clothes(C, A, B, H, d):
         s1 = np.abs(p[:, 0]); bk = smooth(.0, -.05, p[:, 2]); o = o - .0016 * bell(s1, .0016) * bk + bk * (stitches(np.abs(s1 - .0050), y) ); yk = np.abs(y - .792 - .10 * x); o = o - .0014 * bell(yk, .0016) * bk + bk * stitches(np.abs(yk - .0055), p[:, 0]); ss = np.abs(p[:, 2] + .012); sd = smooth(.10, .13, x); o = o + sd * (stitches(np.abs(ss - .005), y) - .0014 * bell(ss, .0015)); return o * out
     def canvas(c, seed=0., lo=.52):
         p = c.p; a = mixc(MUST, '#ad6a17', np.clip(.42 + .30 * fbm(p, .08, 4, seed) + .13 * fbm(p, .012, 3, seed + 1), 0, 1)); w = smooth(55, 150, c.cv + 30 * fbm(p, .010, 3, 2.)) * .5 + .40 * smooth(.0005, .0010, c.h); w = np.clip(w, 0, .75); a = a * (1 - w[:, None]) + rgb('#f3d48c') * w[:, None]
-        oil = smooth(1.25, 1.8, fbm(p, .045, 4, seed + 8.)) * .5; a = a * (1 - oil[:, None]) + rgb('#4a2f12') * oil[:, None]; a, g = grime(c, a, '#7a4a1c', .5); low = smooth(lo + .07, lo, p[:, 1] + .012 * fbm(p, .03, 3, 4.)) * .28; a = a * (1 - low[:, None]) + rgb('#7a5a2c') * low[:, None]; return a, np.clip(.74 + .08 * fbm(p, .02, 3, 3.) - .20 * oil + .10 * w, .42, .95)
+        oil = smooth(1.25, 1.9, fbm(p, .045, 4, seed + 8.)) * .30; a = a * (1 - oil[:, None]) + rgb('#4a2f12') * oil[:, None]; a, g = grime(c, a, '#8a5a24', .36); low = smooth(lo + .07, lo, p[:, 1] + .012 * fbm(p, .03, 3, 4.)) * .28; a = a * (1 - low[:, None]) + rgb('#7a5a2c') * low[:, None]; return a, np.clip(.74 + .08 * fbm(p, .02, 3, 3.) - .20 * oil + .10 * w, .42, .95)
     def coatM(c):
-        a, r = canvas(c); p = c.p; r2 = np.hypot(p[:, 0], p[:, 2]); inn = smooth(.0, -.3, (c.n * np.c_[p[:, 0], 0 * r2, p[:, 2]]).sum(1) / r2) * smooth(.88, .84, p[:, 1]); chk = .5 + .25 * (np.sin(p[:, 1] * 420) > 0) + .25 * (np.sin(W1(p) * 60) > 0); lin = mixc('#5a2020', '#8f3a2c', chk); a = a * (1 - inn[:, None]) + lin * inn[:, None]; return dict(alb=a, rough=r + .1 * inn)
+        a, r = canvas(c); p = c.p; r2 = np.hypot(p[:, 0], p[:, 2]); inn = smooth(.0, -.3, (c.n * np.c_[p[:, 0], 0 * r2, p[:, 2]]).sum(1) / r2) * smooth(.88, .84, p[:, 1]); chk = .5 + .25 * (np.sin(p[:, 1] * 420) > 0) + .25 * (np.sin(W1(p) * 60) > 0); lin = mixc('#5a2020', '#8f3a2c', chk); a = a * (1 - inn[:, None]) + lin * inn[:, None]; st = smooth(.0125, .0112, np.minimum(np.abs(p[:, 1] - .583), np.abs(p[:, 1] - .812))) * smooth(.020, .010, p[:, 2]) * (1 - inn); ce = cells(p, .0052, 2)[0]; a = a * (1 - st[:, None]) + rgb('#dfe3d8') * (.78 + .3 * smooth(.6, .1, ce) - .10 * np.clip(fbm(p, .02, 3), 0, 2))[:, None] * st[:, None]; return dict(alb=a, rough=(r + .1 * inn) * (1 - st) + .30 * st, metal=.25 * st)      # a reflecting strip round the back, so that he shows from behind
     C.part('coat', coat, .0050, 4200, .04, fold, coatM, coatH, sheen=.45, soft=.045, uv=1.1)
     # collar, turned down
     colF = lambda P: np.maximum(np.maximum(np.abs(np.hypot(P[..., 0], (P[..., 2] + .008) * 1.02) - (.083 + .030 * smooth(.915, .845, P[..., 1]))) - .0055, np.abs(P[..., 1] - .882 + .045 * np.clip(P[..., 2], -.05, .2)) - .036 - .022 * smooth(.02, .09, P[..., 2])), P[..., 2] - .055)
@@ -166,7 +166,9 @@ def clothes(C, A, B, H, d):
     L = np.linalg.norm(B - A); u = (B - A) / L
     def slv(P): t = (P - A) @ u / L; g = smooth(.25, .85, t); return .0070 * folds(P, [.05, .05, .05], 2.) + g * .0060 * np.sin(t * 22 + 1.6 * noise(P, .05, 3.)) 
     def slvH(p, n): t, l = seg(p, A, B); k = (p - A) @ u; e = np.abs(k - .026 - .15 * (p[:, 1] - A[1])); return weave(p, n, .0040, .00042) + stitches(np.abs(e - .004), W1(p - A) * .06) - .0015 * bell(e, .0016)
-    C.part('sleeve', [S(ell(A + V(-.010, .0, 0), (.064, .062, .066)), None, 'armL'), S(cap(A, B, .056, .052), None, 'armL', .03), S(cap(B, B + d * .034, .054, .055), None, 'foreL', .02), S(torus(B + d * .036, d, .047, .0125, 1.35), None, 'foreL', .004), S(torus(B + d * .018, d, .0480, .0125, 1.2), None, 'foreL', .004), S(cyl(B + d * .040, B + d * .09, .042, .042, .004), None, None, .004, '-')], .0044, 1700, .02, slv, lambda c: (lambda a: dict(alb=a[0], rough=a[1]))(canvas(c, 7., .60)), slvH, both=True, sheen=.45, soft=.030, uv=1.05)
+    def slvM(c):
+        a, r = canvas(c, 7., .60); p = c.p; u = (p - A) @ ((B - A) / np.linalg.norm(B - A)); st = smooth(.0125, .0112, np.abs(u - .098)); ce = cells(p, .0052, 2)[0]; return dict(alb=a * (1 - st[:, None]) + rgb('#dfe3d8') * (.78 + .3 * smooth(.6, .1, ce))[:, None] * st[:, None], rough=r * (1 - st) + .30 * st, metal=.25 * st)
+    C.part('sleeve', [S(ell(A + V(-.010, .0, 0), (.064, .062, .066)), None, 'armL'), S(cap(A, B, .056, .052), None, 'armL', .03), S(cap(B, B + d * .034, .054, .055), None, 'foreL', .02), S(torus(B + d * .036, d, .047, .0125, 1.35), None, 'foreL', .004), S(torus(B + d * .018, d, .0480, .0125, 1.2), None, 'foreL', .004), S(cyl(B + d * .040, B + d * .09, .042, .042, .004), None, None, .004, '-')], .0044, 1700, .02, slv, slvM, slvH, both=True, sheen=.45, soft=.030, uv=1.05)
     # ---- neckerchief with a knot
     sc = lambda P: .0050 * np.sin(np.arctan2(P[..., 0], P[..., 2]) * 3 + P[..., 1] * 260 + 1.5 * noise(P, .04)) * smooth(.95, .90, P[..., 1]) * smooth(.862, .880, P[..., 1])
     def dots(c): t = W1(c.p) * .09; a = np.hypot((t / .022 + .5 * (np.floor(c.p[:, 1] / .018) % 2)) % 1 - .5, c.p[:, 1] / .018 % 1 - .5); return dict(alb=grime(c, mixc('#b52a38', '#f0e6cc', smooth(.22, .16, a)) * (1 + .06 * fbm(c.p, .01, 3))[:, None], '#2a0c0c', .6)[0], rough=.82)
