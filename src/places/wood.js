@@ -8,7 +8,7 @@ for (const [id, ...p] of [['spoon', -4, 3.85, 14], ['ladder', 39, 18.15, -10], [
 const post = (x, y, z, a) => ({ k: 'foe', zone: 'camp', wave: 1, t: 'mover', p: [x, y, z], a, post: 1 });
 more.push({ k: 'box', zone: 'deck', wave: 2, p: [27, 17.5, -20], a: 55, foes: ['packer', 'packer', 'packer'] }, post(183.7, 7.45, -8, -90), post(183.8, 9.95, -3.5, -90), post(161, 7.45, 8, 130), post(160.2, 7.45, -14.5, 60));
 // bolts for his wrench: two lifts he winds up himself, standing on them, and the gate of the post line
-more.push({ k: 'valve', id: 'u1', lift: 'u1', turns: 3, p: [-2.688, 10.5, 1.726], a: 18 }, { k: 'valve', id: 'shutter', opens: 'shutter', after: 'deck', p: [48.6, 17.52, -26], a: 90, to: [54.8, -26] }, { k: 'valve', id: 'u3', lift: 'u3', turns: 4, p: [150.038, 27.8, -120.011], a: 11 });
+more.push({ k: 'valve', id: 'u1', lift: 'u1', turns: 3, p: [-2.688, 10.5, 1.726], a: 60 }, { k: 'valve', id: 'shutter', opens: 'shutter', after: 'deck', p: [48.6, 17.52, -26], a: 90, to: [54.8, -26] }, { k: 'valve', id: 'u3', lift: 'u3', turns: 4, p: [150.038, 27.8, -120.011], a: 11 });
 const less = e => e.zone === 'deck' && e.wave === 2 && e.t === 'packer' && e.p[0] < 43 || e.zone === 'camp' && e.wave === 1 && e.t === 'mover' && !e.post;
 const { sin, cos, min, max, abs, PI, random, hypot, atan2, exp } = Math, TREE = [154, -100], TOP = 38, HALL = [60, 142.25, -22.4];
 const evening = { az: 247, el: 27, sun: [1, .68, .36], sunI: 8.0, zen: [.10, .26, .42], hor: [.62, .74, .62], haze: [.36, .52, .47], hazeSun: [1.5, .86, .34], gi: [2.9, 3.5, 4.0], gnd: [.16, .17, .13], fog: [.0036, .085, 0, .0013], air: 1.1, cloud: .34, stars: 0, exposure: .92, sat: 1.18, bloom: 1.3, rays: .34 };

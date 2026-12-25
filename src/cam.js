@@ -15,7 +15,8 @@ export class Cam {
     // height: jumps do not shake it, ground does lead it
     const gy = h.pos.y; const lag = h.st === 'ground' || h.cling ? 11 : gy < this.y ? 9 : gy > this.y + 1.4 ? 8 : 1.6; this.y = damp(this.y, gy, lag, dt); if (gy > this.y + 2.0) this.y = gy - 2.0; if (gy < this.y - 1.2) this.y = gy + 1.2;
     // at the bolt it stands still and shows him, the bolt and what it moves
-    const tn = h.turn, tk = this.tk = damp(this.tk || 0, tn ? 1 : 0, 5, dt); if (tn && this.free > .6) { this.yaw += wrap(tn.o.view + .42 - this.yaw) * min(1, dt * 2.6); this.pitch = damp(this.pitch, .30, 2.6, dt); }
+    // (it looks up after a ring that is on its way to the crane)
+    const tn = h.turn, tk = this.tk = damp(this.tk || 0, tn ? 1 : 0, 5, dt); if (tn && this.free > .6) { this.yaw += wrap(tn.o.view + .42 - this.yaw) * min(1, dt * 2.6); this.pitch = damp(this.pitch, tn.o.h ? .30 - .46 * tn.o.k : .30, 2.6, dt); }
     const tx = tn ? tn.o.p.x : h.pos.x, tz = tn ? tn.o.p.z : h.pos.z, tl = tn || tk > .02 ? 7 : 26; this.at.x = damp(this.at.x, tx, tl, dt); this.at.z = damp(this.at.z, tz, tl, dt); const near = min(1, this.cur / 3);
     const sy = sin(this.yaw), cy = cos(this.yaw), w0 = this.war || 0, pt = clamp(this.pitch + (this.bump || 0) + w0 * .19 * (1 - max(0, this.pitch)), -.95, 1.3), cp = cos(pt), D = (this.dist - aim * 1.9 + (h.rail || h.hook ? 1.5 : 0) + (this.tk || 0) * 1.0 + max(0, this.pitch) * .8 + (this.big = damp(this.big || 0, this.boss ? 1 : 0, 1.5, dt)) * 2.2 + (this.war = damp(this.war || 0, this.fight && !h.rail ? 1 - aim * .6 : 0, this.fight ? 1.6 : .8, dt)) * 1.8) * this.far, up = 1.32 + aim * .10 + max(0, -this.pitch) * .15, side = aim * .62 * near; f.set(sy * cp, -sin(pt), cy * cp); a.set(this.at.x - cy * side, this.y + up, this.at.z + sy * side);
     // walls: at once inwards, slowly out again. Feelers beside it notice corners early
