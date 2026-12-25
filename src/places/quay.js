@@ -3,8 +3,12 @@
 const HEAPS = [[-101, 17.48, -37, 'wmw'], [-96, 17.48, -43, 'wws'], [-93, 8, 30, 'wwa'], [-93, 11, -53, 'wwb'], [-93, 8, 50, 'wm'], [-90, 11, -36, 'www'], [-87, 11, -58, 'wsw'], [-86, 8, 28, 'ww'], [-81, 10.2, -14, 'wwa'], [-81, 11, -71, 'wwm'], [-78, 11, -57, 'aw'], [-75, 10.2, -21, 'wws'], [-75, 8, 50, 'www'], [-72, 17.88, -9, 'mwm'], [-70, 11, -57, 'sa'], [-68, 8, 49, 'wwm'], [-68, 8, 28, 'wbw'], [-62, 11, -71, 'wwa'], [-60, 11, -36, 'www'], [53, 3, -11, 'wwm'], [53, 3, -1, 'wwa'], [55, 3, -40, 'wws'], [58, 3, -6, 'ww'], [63, 6.2, 62, 'aww'], [66, 3, -70, 'awa'], [68, 6.2, 67, 'ws'], [74, 3, -39, 'wmw'], [75, 6.2, 68, 'wwm'], [76, 3, -75, 'wwb'], [80, 3, -11, 'asw'], [81, 3, -18, 'wwm'], [83, 6.2, 67, 'aws'], [84, 3, -75, 'mw'], [91, 6.2, 39, 'aws'], [96, 6.2, 49, 'wwm']];
 const more = HEAPS.flatMap(([x, y, z, t], i) => { const a = i * 1.3, c = Math.cos(a) * .47, d = Math.sin(a) * .47; return [...t].map((t, j) => ({ k: 'crate', t, a: -a * 57.3 + j * 5, p: j === 2 ? [x, y + .92, z] : [x + (j ? c : -c), y, z + (j ? d : -d)] })); });
 more.push({ k: 'pickup', what: 'horn', p: [-66.3, 17.88, -1.4] });
+// what a wave brings besides what is baked in: men on top of the containers, and containers let down full of them
+const post = (wave, x, y, z, a) => ({ k: 'foe', zone: 'pier1', wave, t: 'mover', p: [x, y, z], a, post: 1 });
+more.push({ k: 'box', zone: 'market', wave: 1, p: [-65, 11, -58], a: -75, foes: ['packer', 'packer', 'packer', 'mover', 'packer'] }, post(2, 77, 5.4, -58, -90), post(2, 77, 7.9, -63, -90), post(2, 57, 5.45, -44, 90), { k: 'box', zone: 'pier2', wave: 2, p: [62, 3, -3], a: 100, foes: ['lifter', 'packer', 'packer'] }, { k: 'box', zone: 'pier2', wave: 2, wait: 7, p: [77, 3, -7], a: -90, foes: ['lifter', 'packer', 'packer'] });
+const less = e => e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
 export default {
-  more,
+  more, less,
   id: 'quay', name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5,
   env: { az: 300, el: 42, sun: [1, .90, .74], sunI: 3.6, zen: [.10, .30, .66], hor: [.42, .66, .82], haze: [.60, .72, .78], hazeSun: [1., .78, .48], gnd: [.26, .23, .18], fog: [.0011, .05, 0, .0007], cloud: .42, exposure: .92, sat: 1.08, bloom: 1, rays: .16 },
   night: { az: 40, el: 48, sun: [.52, .68, 1], sunI: 1.0, zen: [.008, .020, .060], hor: [.030, .062, .115], haze: [.030, .058, .10], hazeSun: [.05, .08, .14], gnd: [.012, .016, .026], gi: [.20, .27, .42], fog: [.0022, .05, 0, .0012], cloud: .30, stars: 1, exposure: 1.7, sat: 1.0, bloom: 1.5, rays: .05 },
