@@ -50,7 +50,7 @@ uniform sampler2DArray uTexA,uTexB;in vec3 vP;in vec3 vN;in vec2 vUv;flat in flo
 void main(){
  vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;
 #ifdef FADE
- {vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
+ {vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<9.&&vN.y<.75)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
  vec4 A,B;vec3 N;vec4 nz=texture(uNoise,vP.xz*.021+vP.y*.013);vec3 tint=vT.rgb*vT.rgb;
  if(vL==8.||vL==7.){vec3 w=pow(abs(Ng),vec3(6.));w/=w.x+w.y+w.z;vec3 q=vP/6.5;vec4 ax=texture(uTexA,vec3(q.zy,8.)),ay=texture(uTexA,vec3(q.xz,8.)),az=texture(uTexA,vec3(q.xy,8.)),bx=texture(uTexB,vec3(q.zy,8.)),by=texture(uTexB,vec3(q.xz,8.)),bz=texture(uTexB,vec3(q.xy,8.));A=ax*w.x+ay*w.y+az*w.z;B=bx*w.x+by*w.y+bz*w.z;
