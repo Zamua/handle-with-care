@@ -102,8 +102,9 @@ def net(x, y, z, w, h):
     W.pipe([f(u, 0) for u in np.linspace(0, 1, 9)], .02, m, 5); [W.lathe(f(u, 0), [(0, -.05), (.05, -.03), (.05, .03), (0, .05)], M('plain', '#c98a3a', 1), 8) for u in np.linspace(.05, .95, 9)]
 def garden_wall(x0, z0, x1, z1, h=2.6, gate=False, seed=0):
     """between two houses: old wall, coping, leaves hanging over it"""
-    L = math.hypot(x1 - x0, z1 - z0); a = math.degrees(math.atan2(-(z1 - z0), x1 - x0))
+    L = math.hypot(x1 - x0, z1 - z0); a = math.degrees(math.atan2(-(z1 - z0), x1 - x0)); a += 180 if math.sin(math.radians(a)) * (FX - (x0 + x1) / 2) + math.cos(math.radians(a)) * (FZ - (z0 + z1) / 2) < 0 else 0      # its face to the square
     with W.at((x0 + x1) / 2, Y, (z0 + z1) / 2, a):
+        with W.at(0, 0, 0, 180): wall(L, h, [], ASH.but(scale=1.8, dirt=.25), .2, .2, y0=-3)
         holes = [(-.7, .7, 0, 2.15, 1)] if gate and L > 2.2 else []; wall(L, h, holes, ASH.but(scale=1.8, dirt=.25), .2, .4, y0=-3); W.box((0, h, 0), (L, .14, .62), STONE.but(dirt=.25), bevel=.03)
         if holes: door2(0, 0, .2, 0, M('planks', '#2f5f5c', 1), 1.4, 1.45, cut=True, deep=.2)
         with W.at(0, 0, .2): vine(-L * .1, h * .25, h + .25, L * .55, ['ivy', 'bougain'][seed % 2], seed, 1.3)

@@ -4,7 +4,7 @@ import { mat } from './render.js'; import { worldF } from './shaders.js'; import
 const KEYS = ['iA', 'iB', 'iC', 'iT', 'iG'], fr = new THREE.Frustum(), M = new THREE.Matrix4(), box = new THREE.Sphere();
 export class Scatter {
   constructor(R, W, world) {
-    this.R = R; const F = worldF(SURFACE), two = { side: THREE.DoubleSide }, I = { INST: 1 }; this.mats = [mat(WORLD_V, F, { defines: { ...I } }), mat(WORLD_V, F, { ...two, defines: { ...I } })]; this.deep = [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: I }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: I })]; this.sets = []; this.at = new THREE.Vector3(1e9, 0, 0); this.dir = new THREE.Vector3();
+    this.R = R; const F = worldF(SURFACE), two = { side: THREE.DoubleSide }, I = { INST: 1 }; this.mats = [mat(WORLD_V, F, { defines: { ...I } }), mat(WORLD_V, F, { ...two, defines: { ...I, CUT: 1 } })]; this.deep = [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: I }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: I })]; this.sets = []; this.at = new THREE.Vector3(1e9, 0, 0); this.dir = new THREE.Vector3();
     for (const k of W.J.kinds) {
       const src = { m: W.arr(Float32Array, k.m), t: W.arr(Uint8Array, k.t), g: W.arr(Uint8Array, k.g) }, L = k.lods.map(c => this.make(c, k, W)); this.sets.push({ k, L, src, cells: k.cells.map(c => ({ from: c[0], n: c[1], s: new THREE.Sphere(new THREE.Vector3(c[2], c[3], c[4]), c[5]) })) });
     }

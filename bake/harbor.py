@@ -83,6 +83,26 @@ def yard():
     lamps = [(-94.4, 11.6, 30), (-88.4, 13.4, 41.2), (-82.4, 11.9, 27.0), (-73.6, 11.9, 27.0), (-66.4, 11.4, 41)]
     for a, b, s in ((1, 2, 1.1), (1, 0, .8), (2, 3, .5), (3, 4, 1.0)): span(lamps[a], lamps[b], s, 'bulb', int(np.linalg.norm(V(*lamps[a]) - V(*lamps[b])) / 1.1))
     for i in (0, 4): x, h, z = lamps[i]; W.lathe((x, y, z), [(.10, 0), (.07, .3), (.05, h - y), (0, h - y + .05)], OAKD, 8)
+def hall():
+    """behind the door of the shop: the leaf is a model of its own (shopdoor in gear.py), so what is behind it is really there"""
+    x0, x1, z0, z1, h = .15, 2.65, 1.2, 3.76, 2.75; w = M('plaster', '#d9b98a', 2.2, wear=.3, dirt=.25); q = np.random.RandomState(5)
+    W.quad((x0, 0, z1), (x0, 0, z0), (x0, h, z0), (x0, h, z1), w); W.quad((x1, 0, z0), (x1, 0, z1), (x1, h, z1), (x1, h, z0), w); W.quad((x0, h, z0), (x1, h, z0), (x1, h, z1), (x0, h, z1), OAKD)
+    with W.at((x0 + x1) / 2, 0, z0): wall(x1 - x0, h, [(-.55, .55, 0, 2.15, 0)], w, 0, .1)
+    with W.at((x0 + x1) / 2, 0, z1, 180): wall(x1 - x0, h, [(-.40 - .2, .80 - .2, 0, 2.2, 1)], w, 0, .02)
+    [board(((x0 + x1) / 2, -.02, z0 + .11 + i * .215), (x1 - x0, .035, .205), M('planks', '#8f6a48', 1.6, wear=.3), i) for i in range(12)]; board((1.2, -.02, z1 + .12), (1.2, .035, .24), M('planks', '#8f6a48', 1.6), 2); [W.box((x0 + .02 + s * (x1 - x0 - .04), 0, (z0 + z1) / 2), (.05, .92, z1 - z0), M('paintwood', '#3a7a72', 1.4, wear=.5), bevel=.01) for s in (0, 1)]
+    # the end stays dark: a curtain half drawn over nothing
+    c = M('canvas', '#7a2f2a', 1.2, dirt=.2); X = np.linspace(-.6, .22, 22); P = [(1.4 + a, y, z0 - .06 + .05 * math.sin(a * 34)) for y in (.03, 2.12) for a in X]; k = len(X); W.mesh(P, [t for i in range(k - 1) for t in ([i, i + 1, k + i + 1], [i, k + i + 1, k + i])], [(a * 1.4, y) for y in (0, 2.1) for a in X], c, n=[V(-.5 * math.cos(a * 34), 0, .85) for y in (0, 1) for a in X]); W.pipe([(.78, 2.16, z0 + .02), (2.02, 2.16, z0 + .02)], .02, BRZ, 7); W.box((1.4, 0, z0 - .75), (1.5, 2.4, .05), M('plain', '#0c0a09', 2, 0.), bevel=0)
+    # a shelf with the kettle and the cups, coats on their hooks, boots under them
+    board((x1 - .17, 1.42, 2.5), (.30, .04, 1.5), OAK, 1); [W.box((x1 - .12, 1.26, z), (.2, .16, .03), IRN, bevel=.005) for z in (1.95, 3.05)]
+    with W.at(x1 - .19, 1.46, 2.3): W.lathe((0, 0, 0), [(.10, 0), (.125, .02), (.13, .08), (.11, .16), (.06, .19), (.06, .20), (.02, .215), (.022, .235), (0, .245)], M('panel', '#c8402c', 1., wear=.5), 18); W.pipe([(0, .06, .11), (0, .12, .19), (0, .17, .22)], [.028, .02, .014], M('panel', '#c8402c', 1., wear=.5), 8); W.pipe([(0, .15, -.11), (0, .28, -.08), (0, .32, 0), (0, .28, .08), (0, .15, .11)], .010, IRN, 6)
+    [W.lathe((x1 - .17 + q.uniform(-.04, .04), 1.46, 2.62 + i * .15), [(0, .005), (.03, 0), (.042, .03), (.044, .09), (.038, .09), (.036, .02)], M('plain', c_, .6), 12) for i, c_ in enumerate(('#e8dcc0', '#3f8f94', '#e2a33a', '#e8dcc0'))]; W.put('jar', x1 - .15, 1.46, 1.95, 20, 1.2, '#d8a066')
+    board((x0 + .03, 1.62, 2.45), (.03, .11, 1.5), OAK, 3, R=None); [W.pipe([(x0 + .05, 1.68, z), (x0 + .13, 1.66, z), (x0 + .15, 1.71, z)], .010, BRZ, 6) for z in np.linspace(1.9, 3.0, 5)]
+    for z, c_, l in ((1.9, '#d9a02c', .95), (2.45, '#4a5f86', .80), (3.0, '#8a5a3a', .6)): W.lathe((x0 + .13, 1.68 - l, z), [(.15, 0), (.155, .02), (.12, l * .5), (.13, l * .78), (.07, l * .95), (.02, l)], M('canvas', c_, 1., dirt=.2), 14, R=np.diag([.62, 1., 1.15]))
+    [W.box((x0 + .16, 0, z), (.26, .07, .10), M('plain', '#3b2a20', .6), bevel=.02) or W.cyl((x0 + .10, .05, z), .05, .22, M('plain', '#3b2a20', .6), 10) for z in (2.0, 2.14, 2.62, 2.76)]; W.box((1.4, .016, 2.9), (1.1, .012, .62), M('wicker', '#b89a68', .7, dirt=.3), bevel=.004)
+    W.put('bulb', 1.4, 2.62, 2.5, 0, 1.5); W.light(1.4, 2.25, 2.6, '#ffc27a', 2.6)
+def strip_at(c_, prof):
+    with W.at(0, 0, 0, c_[3]):
+        with W.at(c_[0], 0, c_[2]): strip(c_[1], prof, ASH)
 def shop():
     m, dk = stucco('#efdcb2', .12), M('panel', '#2f7f78', 1.8, wear=.6, dirt=.2); q = np.random.RandomState(8); X0, H, D = 7.5, 4.6, 4.
     with W.at(-81, 8., 45.6, 180):
@@ -92,7 +112,7 @@ def shop():
             with W.at(0, 0, 0, a): wall(2 * w, H, [] if a == 180 else [(-.7, .7, 1.2, 2.6, 0)], m, D if a == 180 else X0, .2, y0=-.5); (window2(0, 1.2, X0, 0, 1.4, 1.4, True, False, None) if a != 180 else None); [stain(q.choice(['drip1', 'drip2']), X, H - .95, 1.5, 1.6, (D if a == 180 else X0), q.rand() < .5) for X in np.arange(-w + 1.2, w - .6, 2.1)]
         for sx in (-1, 1):
             for sz in (-1, 1): [W.box((sx * (X0 - .14 + (.02 if i % 2 else 0)), -.1 + i * .47, sz * (D - .14 + (0 if i % 2 else .02))), (.62 if i % 2 else .42, .455, .42 if i % 2 else .62), ASH, bevel=.03) for i in range(10)]
-        band(2 * X0, 2 * D, [(.0, 0), (.09, 0), (.09, .42), (.05, .47), (0, .47)], ASH, 0); band(2 * X0, 2 * D, [(0, 0), (.08, .04), (.10, .14), (.22, .22), (.30, .34), (.30, .46), (0, .46)], STONE, H - .35)
+        foot_ = [(.09, 0), (.09, .42), (.05, .47), (0, .47)]; [(lambda c_: strip_at(c_, foot_))(c_) for c_ in ((0, 2 * D, X0, 90), (0, 2 * D, X0, -90), (0, 2 * X0, D, 180), (-3.56 - .02, 7.96, D, 0), (4.72, 5.56, D, 0))]; band(2 * X0, 2 * D, [(0, 0), (.08, .04), (.10, .14), (.22, .22), (.30, .34), (.30, .46), (0, .46)], STONE, H - .35)
         for X, Z, sx, sz in ((0, D + .02, 2 * X0 + .5, .36), (0, -D - .02, 2 * X0 + .5, .36), (X0 + .06, 0, .36, 2 * D), (-X0 - .06, 0, .36, 2 * D)): W.box((X, H + .1, Z), (sx, .52, sz), m, bevel=.02); W.box((X, H + .62, Z), (sx + .12, .10, sz + .12), STONE, bevel=.03)
         W.box((0, H, 0), (2 * X0, .22, 2 * D), M('concrete', '#b3a692', 3., dirt=.45), bevel=0)
         # inside, behind the half open gate
@@ -105,7 +125,7 @@ def shop():
             for i in range(n):
                 y0 = 2.32 + i * .11; W.lathe((-2.40, y0 + .055, .12), [(.062, 0), (.062, 4.8)], dk, 8, a0=-10, a1=190, R=rot(0, 0, -90) if False else np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1.]]).T @ np.diag([1., 1, 1])) if False else W.box((0, y0, .10), (4.8, .10, .07), dk, bevel=.03)
             W.box((0, 2.20, .10), (4.8, .12, .12), IRN, bevel=.02); [pic('hazard', -1.8 + i * 1.2, 2.26, 1.2, .09, z=.165) for i in range(4)]
-        door2(1.2, 0, D, 0, M('planks', '#c95a40', 1.4), 1.2, 1.6, cut=True, deep=.2) ; window2(4.4, 1., D, 0, 2.2, 1.5, True, True, None); awning2(4.4, 3.35, D + .02, 0, 3.4, 1.5, '#e2a33a'); W.put('lantern', 2.35, 2.35, D + .02, 0, 1.); W.light(2.4, 2.4, D + .5, '#ffc27a', .6)
+        door2(1.2, 0, D, 0, M('planks', '#c95a40', 1.4), 1.2, 1.6, cut=True, deep=.2, leaf=False); hall(); window2(4.4, 1., D, 0, 2.2, 1.5, True, True, None); awning2(4.4, 3.35, D + .02, 0, 3.4, 1.5, '#e2a33a'); W.put('lantern', 2.35, 2.35, D + .02, 0, 1.); W.light(2.4, 2.4, D + .5, '#ffc27a', .6)
         # the sign on its frame, bulbs round it
         W.box((-.4, H + .75, D - .10), (6.5, 1.62, .10), M('paintwood', '#24364f', 1.2), bevel=.03)
         with W.at(-.4, H + 1.56, D - .03): pic('fixes', 0, 0, 6.2, 1.55)

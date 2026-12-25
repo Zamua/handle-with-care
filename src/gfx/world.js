@@ -33,20 +33,28 @@ export function shape(arr, c) {
   G.setAttribute('uv', new THREE.BufferAttribute(arr(Int16Array, c.uv), 2, true)); G.setAttribute('tint', new THREE.BufferAttribute(arr(Uint8Array, c.c), 4, true)); G.setAttribute('gi', new THREE.BufferAttribute(arr(Uint8Array, c.g), 4, true)); G.setIndex(new THREE.BufferAttribute(arr(c.big ? Uint32Array : Uint16Array, c.i), 1));
   const h = [0, 1, 2].map(k => (c.hi[k] - c.lo[k]) / c.e / 2); G.boundingSphere = new THREE.Sphere(new THREE.Vector3(...h), Math.hypot(...h)); return G;
 }
+// triangles of the same kind of surface side by side, so that each kind can have its own small shader: 0 plain, 1 hills, 2 glass
+function sortKinds(G) {
+  const I = G.index.array, P = G.attributes.position.data.array, n = I.length, kind = i => { const l = P[I[i] * 4 + 3] & 63; return l === 7 || l === 8 || l === 21 ? 1 : l === 40 || l === 41 ? 2 : 0; }, N = [0, 0, 0]; for (let i = 0; i < n; i += 3) N[kind(i)] += 3;
+  const used = [0, 1, 2].filter(k => N[k]), at = [0, N[0], N[0] + N[1]]; used.forEach((k, j) => G.addGroup(at[k], N[k], j)); if (used.length > 1) { const S = I.slice(); for (let i = 0; i < n; i += 3) { const l = P[S[i] * 4 + 3] & 63, k = l === 7 || l === 8 || l === 21 ? 1 : l === 40 || l === 41 ? 2 : 0; I[at[k]++] = S[i]; I[at[k]++] = S[i + 1]; I[at[k]++] = S[i + 2]; } }
+  return used;
+}
 export class WorldGfx {
   constructor(R, W) {
     this.R = R; const { J, arr } = W, F = worldF(SURFACE), two = { side: THREE.DoubleSide }, D = [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, two), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, two)]; this.chunks = []; this.small = [];
     // stains lie on what is there: drawn after it, blended into it, and still part of the solid picture
-    const stain = mat(WORLD_V, F, { defines: { STAIN: 1 }, depthWrite: false, extra: { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 } });
-    this.mats = [mat(WORLD_V, F, { defines: { FADE: 1 } }), mat(WORLD_V, F, { ...two, defines: { FADE: 1 } }), stain, ...D]; this.made = [];
+    const stain = mat(WORLD_V, F, { defines: { STAIN: 1, CUT: 1 }, depthWrite: false, extra: { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 } });
+    this.mats = [mat(WORLD_V, F, {}), mat(WORLD_V, F, { ...two, defines: { FADE: 1, CUT: 1 } }), stain, ...D];
+    // plain, hills, glass; and the same three for what is close to the camera, where points drop out that hide him
+    const K = [{}, { ROCK: 1 }, { GLASS: 1 }], by = [this.mats[0], ...K.slice(1).map(d => mat(WORLD_V, F, { defines: d }))], fade = K.map(d => mat(WORLD_V, F, { defines: { ...d, FADE: 1 } })); this.mats.push(...by.slice(1), ...fade); this.by = by; this.fade = fade;
     for (const c of J.chunks) {
-      const G = shape(arr, c), m = new THREE.Mesh(G, this.mats[c.leaf]); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); m.userData.mid = new THREE.Vector3(...c.lo).add(new THREE.Vector3(...c.hi)).multiplyScalar(.5); m.userData.tower = c.tower; m.userData.still = true; this.chunks.push(m);
+      const G = shape(arr, c), kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]); m.userData.kinds = kinds; m.userData.box = new THREE.Box3(new THREE.Vector3(...c.lo), new THREE.Vector3(...c.hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); m.userData.mid = new THREE.Vector3(...c.lo).add(new THREE.Vector3(...c.hi)).multiplyScalar(.5); m.userData.tower = c.tower; m.userData.still = true; this.chunks.push(m);
     }
     this.scatter = J.kinds ? new Scatter(R, W, this) : null;
     const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = t; U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
   }
   // once a picture, before it is drawn
-  step(focus) { U.uFine.value = this.R.qn === 'high' || this.R.qn === 'mid' ? 1 : 0; const p = this.R.cam.position, far = { high: 62, mid: 50, low: 34, least: 26 }[this.R.qn] || 50; for (const m of this.small) m.visible = m.userData.mid.distanceTo(p) < far; this.scatter?.step(this.R.cam, focus); }
+  step(focus) { { const p = this.R.cam.position; for (const m of this.chunks) { const u = m.userData, k = u.kinds; if (!k) continue; const n = u.box.distanceToPoint(p) < 9; if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); } } } U.uFine.value = this.R.qn === 'high' || this.R.qn === 'mid' ? 1 : 0; const p = this.R.cam.position, far = { high: 62, mid: 50, low: 34, least: 26 }[this.R.qn] || 50; for (const m of this.small) m.visible = m.userData.mid.distanceTo(p) < far; this.scatter?.step(this.R.cam, focus); }
   dispose() { for (const m of this.chunks) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); } this.scatter?.dispose(); this.mats.forEach(m => m.dispose()); this.probe.dispose(); }
 }
 // the sea: small waves, sky in it, foam where it is shallow

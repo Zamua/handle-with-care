@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mat } from './render.js'; import { worldF } from './shaders.js'; import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F } from './surface.js'; import { shape, readWorld } from './world.js';
 const KEYS = ['iA', 'iB', 'iC', 'iT'], D = { INST: 1, AIR: 1 }, two = { side: THREE.DoubleSide }; let W = null, M4 = null;
 export const readGear = buf => { W = readWorld(buf); }, gearLayers = () => W.J.layers;
-const mats = () => M4 ??= [mat(WORLD_V, worldF(SURFACE), { defines: { ...D } }), mat(WORLD_V, worldF(SURFACE), { ...two, defines: { ...D } }), mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: D }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: D })];
+const mats = () => M4 ??= [mat(WORLD_V, worldF(SURFACE), { defines: { ...D } }), mat(WORLD_V, worldF(SURFACE), { ...two, defines: { ...D, CUT: 1 } }), mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: D }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: D })];
 // the same handling as Many in model.js: begin, add(matrix, r, g, b), end
 export class Gear {
   constructor(R, name, max) {

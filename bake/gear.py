@@ -135,4 +135,16 @@ def shutter(w, town=True):
             pic('dance', 3.85, 1.62, .72, .96, out=.104); pic('lost', -3.80, 1.45, .60, .80, out=.104); pic('nopark', -2.25, 1.42, .60, .80, out=.104)
 W.kind('shutter_', shutter, near=26); W.kind('shutter2_', lambda w: shutter(w, False), near=26); GEAR = {'shutter': W.kinds['shutter_'], 'shutter2': W.kinds['shutter2_']}
 for n_, f_ in (('crate_w', crate_w), ('crate_m', crate_m), ('crate_b', crate_b), ('crate_a', crate_a), ('crate_s', crate_s)): W.kind(n_, f_, near=11); GEAR[n_] = W.kinds[n_]
+def shopdoor(w):
+    """the leaf of Hob's front door: hinge at 0 on the floor, 1.18 wide towards +x, front to +z, finished on both sides"""
+    L, h, n, D = 1.18, 1.6, 6, M('paintwood', '#c95a40', 1.4, wear=.5); R = L / 2; q = np.random.RandomState(4)
+    for i in range(n):
+        u = (i + .5) * L / n; top = h + math.sqrt(max(0, R * R - (abs(u - R) + L / n * .35) ** 2)); W.box((u, .015, 0), (L / n - .010, top - .02, .055), D.but(tint=np.clip(D.tint * q.uniform(.88, 1.06), 0, 1)), bevel=.012)
+    for s in (-1, 1):
+        W.box((R, .10, s * .040), (L - .06, .16, .026), D, bevel=.01); W.box((R, .86, s * .040), (L - .06, .14, .026), D, bevel=.01)
+        for y in (.38, 1.52): W.box((L * .40, y, s * .042), (L * .74, .065, .016), IRN, bevel=.006); W.lathe((L * .79, y + .033, s * .036), [(.05, 0), (.045, .012), (0, .016)], IRN, 10, R=rot(90 * s)); [W.dome((x, y + .033, s * .050), .015, .010, IRN, 6, 3) for x in (.08, .30, .55)] if s > 0 else None
+        W.lathe((L * .87, 1.02, s * .028), [(.055, 0), (.05, .014), (.02, .024), (.018, .05), (.045, .062), (.05, .085), (.035, .105), (0, .11)], BRZ, 14, R=rot(90 * s)); W.box((L * .87, .88, s * .030), (.055, .09, .012), BRZ, bevel=.004)
+    [W.cyl((0, y - .05, 0), .030, .17, IRN, 10) for y in (.36, 1.50)]
+    W.box((.50, 1.16, -.040), (.20, .15, .012), BRZ, bevel=.004) if False else W.box((R, 1.12, .050), (.34, .045, .018), BRZ, bevel=.005)
+W.kind('shopdoor', shopdoor, near=20); GEAR['shopdoor'] = W.kinds['shopdoor']
 things(GEAR, 'public/gear.bin')

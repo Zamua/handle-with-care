@@ -129,6 +129,8 @@ def bloom(x, y, z, s=1., seed=0):
     q = np.random.RandomState(seed); m = M('plain', ['#ff8f6a', '#ffd35a', '#f6e8ff', '#c98aff'][seed % 4])
     with W.set(solid=False, flex=.2):
         for i in range(6): X, Z, h = q.normal(0, .3 * s), q.normal(0, .3 * s), q.uniform(.3, .75) * s; W.beam((x + X, y - .05, z + Z), (x + X * 1.2, y + h, z + Z * 1.2), .025, .025, LEAF, bevel=0); W.dome((x + X * 1.2, y + h - .02, z + Z * 1.2), .10 * s, .07 * s, m, 7, 2)
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wood_look.py')).read(), 'wood_look.py', 'exec'))        # the same things again, as they are seen from near
+
 # ================================================================ the ground: a few islands, the rest is water
 ISLES = [(0, 67, 13.5, 11, 2.6), (3, 32, 10., 9, 3.), (0, 10, 8.6, 8.6, 3.2), (*CP, 25.5, 22.5, YC - .06), (152, -78, 8, 4, .6), (131, -114, 9, 9, .4)]
 def ground(x, z):
@@ -354,6 +356,16 @@ def near(c):
     d = np.full(len(c), 1e9)
     for a, b in zip(ROUTE, ROUTE[1:]): e = b - a; t = np.clip(((c[:, 0] - a[0]) * e[0] + (c[:, 2] - a[1]) * e[1]) / (e @ e), 0, 1); d = np.minimum(d, np.hypot(c[:, 0] - a[0] - e[0] * t, c[:, 2] - a[1] - e[1] * t))
     d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - MK[0], c[:, 2] - MK[1]) - 19)); d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - GT[0], c[:, 2] - GT[1]) - 18)); hi = np.where(np.hypot(c[:, 0] - GT[0], c[:, 2] - GT[1]) < 26, 42, 25); return np.where(c[:, 1] > 100, np.where(c[:, 2] < SZ + 4, 8, 22), np.maximum(d - 7, 0) + np.maximum(0, c[:, 1] - hi) * .8 + np.maximum(0, -c[:, 1]) * 6)
+def scatter():
+    """what grows on the islands, thick at the edges and round the trunks, thin where one walks"""
+    q = np.random.RandomState(77); cnt = 0
+    for k in range(5200):
+        i = q.randint(0, 5); a, b, rx_, rz_, y = ISLES[i]; t, f = q.uniform(0, 6.28), q.uniform(0, 1.25) ** .6; x, z = a + cos(t) * rx_ * f, b + sin(t) * rz_ * f; y = float(ground(np.array([x]), np.array([z]))[0])
+        if y < .15 or (i == 3 and abs(z - CP[1]) < 13.6 and -21.5 < x - CP[0] < 14.5) or (i == 3 and abs(x - CP[0]) < 4.5 and z < CP[1]) or math.hypot(x - T1[0], z - T1[1]) < 6: continue
+        way = any(math.hypot(x - u, z - v) < w for u, v, w in WAY); u = q.rand(); cnt += 1
+        if way and u > .5: continue
+        W.put('grassA' if u < .42 else 'weed' if u < .62 else 'grassB' if u < .78 else 'fern' if u < .92 else 'toad' if u < .96 else 'daisy_', x, y - .03, z, q.uniform(0, 360), q.uniform(.7, 1.5) * (.8 if way else 1.))
+with W.set(solid=False): scatter()
 if __name__ == '__main__':
     quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=247, el=27, sun=[1., .72, .42], sunI=4.2, sky=[1.05, 1.12, 1.2])
     from PIL import Image
