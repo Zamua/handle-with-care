@@ -89,6 +89,8 @@ void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normaliz
   }
   // the last picture, kept at half size, for something to be shown in front of it
   keep() { const w = Math.max(2, this.W >> 1), h = Math.max(2, this.H >> 1); this.kept = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false }); this.all.push(this.kept); this.copy ??= new THREE.ShaderMaterial({ glslVersion: G3, uniforms: { t: { value: null } }, vertexShader: 'out vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float; in vec2 v; out vec4 o; uniform sampler2D t; void main(){o=vec4(min(texture(t,v).rgb,vec3(20.)),1.);}', depthTest: false, depthWrite: false }); this.copy.uniforms.t.value = this.mid.texture; this.pass(this.copy, this.kept); }
+  // makes the programs of everything in the place, also of what is hidden or behind him
+  ready() { this.r.setRenderTarget(this.rt); this.r.compile(this.scene, this.cam); this.r.setRenderTarget(null); }
   drop() { if (this.kept) { this.all.splice(this.all.indexOf(this.kept), 1); this.kept.dispose(); this.kept = null; } }
   // a small scene of its own with its own light over a backdrop. The world is not drawn: this is cheaper than a frame of play
   still(scene, cam, back, light, things) {
