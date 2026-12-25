@@ -220,4 +220,4 @@ def drone():
 if __name__ == '__main__':
     a = sys.argv[1:]; q = 'quick' in a; f = [x for x in a if x in globals()]
     for n in f: C = globals()[n](); build(C, 'out', C.size // 2 if q else C.size)
-    import glob; write(['hob'] + [n for n in ('packer', 'mover', 'drone', 'lifter', 'keeper', 'baker', 'fisher', 'elder', 'local', 'child', 'broom', 'box_carried') if os.path.exists(f'out/{n}.npz')], 'out', 'public/people.bin', thin=dict.fromkeys(('keeper', 'baker', 'fisher', 'elder', 'local', 'child'), .55))
+    import glob; write(['hob'] + [n for n in ('packer', 'mover', 'drone', 'lifter', 'keeper', 'baker', 'fisher', 'elder', 'local', 'child', 'broom', 'box_carried', 'nan', 'stowe') if os.path.exists(f'out/{n}.npz')], 'out', 'public/people.bin', thin=dict.fromkeys(('keeper', 'baker', 'fisher', 'elder', 'local', 'child'), .55))
