@@ -1,0 +1,4 @@
+yard(); { const G = game.G; G.quiet = true; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; for (const c of G.crates) c.m && (c.m.on = false); G.crates.length = 0; for (const [f, g] of [...game.foes]) { g.dispose?.(); game.foes.delete(f); } }
+put(-62,11.05,-46,-Math.PI*.62);step(.3);const h=game.hob();let fr=true;Object.defineProperty(h,'free',{get:()=>fr,set(){},configurable:true});const U=()=>{h.talk=game.ui.talk(1/60)&&game.ui.who==='hob';h.line(game.ui.who,game.ui.sp)};
+game.ui.line('hob',"No. I'm not going up there for one parcel.");for(let i=0;i<150;i++){step(1/60);U()}const len=h.leg;game.ui.hush();fr=false;console.log('leg',len,'words',!!h.words);step(1);console.log('face at rest',JSON.stringify(h.cueF));
+return{t:2,keys:()=>({y:-1}),cam:(t,H)=>{const s=Math.sin(H.yaw),c=Math.cos(H.yaw),q=([a,b,d])=>[H.pos.x+a*c+d*s,H.pos.y+b,H.pos.z-a*s+d*c];return[q([2.8,.9,.3]),q([0,.6,0]),42]}};
