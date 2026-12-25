@@ -212,7 +212,7 @@ def write(names, src, path, q8=(80, 80, 74), thin={}, own={}):
     def order(i, n): o = np.zeros_like(i); mo.optimize_vertex_cache(o, i, vertex_count=n); return o
     def pic(b, x):
         """small for the way over the net. Shade, roughness and metal at half size"""
-        a = Image.open(io.BytesIO(b.tobytes())).convert('RGB'); a = a.resize((a.width // 2, a.height // 2), Image.BOX) if x == 'm' else a; o = io.BytesIO(); a.save(o, 'WEBP', quality=own.get(k, q8)['cnm'.index(x)], method=6); return np.frombuffer(o.getvalue(), np.uint8)
+        a = Image.open(io.BytesIO(b.tobytes())).convert('RGB'); a = a.resize((a.width // 2, a.height // 2), Image.BOX) if x == 'm' else a; o = io.BytesIO(); a.save(o, 'WEBP', quality=own.get(k, q8)['cnm'.index(x)], method=6, **(dict(use_sharp_yuv=True) if x == 'c' else {})); return np.frombuffer(o.getvalue(), np.uint8)
     for k in names:
         z = dict(np.load(f'{src}/{k}.npz')); n = len(z['v']); th = thin.get(k, 1); I = [order(q, n) for q in (fewer(z, th) if th < 1 else z['t'].astype(np.uint32).ravel(), fewer(z, .42 * th ** .7), fewer(z, .15), fewer(z, .06, .12))]; mp_ = np.zeros(n, np.uint32); mo.optimize_vertex_fetch_remap(mp_, I[0], vertex_count=n); u = mp_ < n; u[np.concatenate(I)] = True; k0 = int((mp_ < n).sum()); mp_[(mp_ >= n) & u] = np.arange(k0, int(u.sum())); mp_[~u] = np.arange(int(u.sum()), n); inv = np.argsort(mp_)[:int(u.sum())]; n = len(inv); I = [mp_[q].astype(np.uint32) for q in I]      # corners nobody uses stay behind
         for q in ('v', 'N', 'uv', 'm', 'ix', 'w'): z[q] = z[q][inv]
