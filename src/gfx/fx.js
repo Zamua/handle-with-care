@@ -1,5 +1,5 @@
 // Sparks, smoke, paint, light. One heap of sprites, one of marks on the ground, one of ribbons.
-import * as THREE from 'three'; import { mat, ADD, MIX, PRE } from './render.js'; import { COMMON, SHADOW, U, LAMPS } from './shaders.js'; import { Many, models } from './model.js'; import { Clouds } from './fxbook.js';
+import * as THREE from 'three'; import { mat, ADD, MIX, PRE } from './render.js'; import { COMMON, SHADOW, LIGHT, U, LAMPS } from './shaders.js'; import { Many, models } from './model.js'; import { Clouds } from './fxbook.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, PI, random, hypot } = Math, rnd = (a, b) => a + random() * (b - a), v = new V3(), w = new V3(), UP = new V3(0, 1, 0);
 export const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }; const memo = {}; export const rgb = h => typeof h === 'string' ? memo[h] ??= lin(h) : h;
 const SPR_V = COMMON + `in vec4 iP; in vec4 iC; in vec4 iS; in vec3 iV; out vec2 u; out vec4 c; flat out vec2 k; out vec3 vW; void main(){u=position.xy;c=iC;k=iS.xw;vec3 p=iP.xyz;vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),q=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
@@ -15,7 +15,7 @@ class Heap {
 }
 const MARK_V = COMMON + `in vec4 iP; in vec4 iN; in vec4 iC; in vec4 iS; out vec2 u; out vec4 c; flat out vec4 k; out vec3 vW; void main(){u=position.xy;c=iC;k=iS;vec3 n=normalize(iN.xyz),t=normalize(abs(n.y)>.9?cross(n,vec3(0.,0.,1.)):cross(vec3(0.,1.,0.),n)),b=cross(n,t);float cs=cos(iN.w),sn=sin(iN.w);vec2 q=vec2(u.x*cs-u.y*sn,u.x*sn+u.y*cs)*iP.w;vec3 p=iP.xyz+t*q.x+b*q.y+n*.02;vW=p;vec4 g=projectionMatrix*viewMatrix*vec4(p,1.);g.z-=.0009*g.w;gl_Position=g;}`;
 // kinds: 0 paint, 1 soot with embers that go out (k.y: how old), 2 warning circle (k.y: how far it has got), 3 wave, 4 a hole a shot left
-const MARK_F = COMMON + SHADOW + `in vec2 u; in vec4 c; flat in vec4 k; in vec3 vW; out vec4 o; void main(){float d=length(u);if(d>1.)discard;int t=int(k.x+.5);float a=0.;vec3 q=c.rgb;float sh=shadowAt(vW,vec3(0.,1.,0.),1.);vec3 l=uSunCol*sh*.24+mix(uHor,uZen,.4)*.7;
+const MARK_F = COMMON + SHADOW + LIGHT + `in vec2 u; in vec4 c; flat in vec4 k; in vec3 vW; out vec4 o; void main(){float d=length(u);if(d>1.)discard;int t=int(k.x+.5);float a=0.;vec3 q=c.rgb;float sh=shadowAt(vW,vec3(0.,1.,0.),1.);vec3 l=uSunCol*sh*.24+mix(uHor,uZen,.4)*.7;
  // paint: a thick wet puddle, swollen at the rim, that mirrors the place
  if(t==0){float an=atan(u.y,u.x);float n=texture(uNoise,vec2(an*.32+k.z,k.z*.7)).r*.55+texture(uNoise,u*.35+k.z).g*.65;float e=d+n*.75-.40;a=smoothstep(.50,.47,e);float h=1.-smoothstep(.26,.50,e);
   vec3 px=dFdx(vW),py=dFdy(vW),G=normalize(cross(px,py)),V=normalize(uCam-vW);if(dot(G,V)<0.)G=-G;vec3 r1=cross(py,G),r2=cross(G,px);float D=dot(px,r1);vec3 g=(r1*dFdx(h)+r2*dFdy(h))/(abs(D)<1e-8?1e-8:D);vec2 w=texture(uNoise,vW.xz*.35+k.z).rg-.5;
