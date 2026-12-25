@@ -1,7 +1,7 @@
 // Gordon Stowe, wherever he turns up: body from his Voice, face from his Face, and feelers, claws and legs that never quite stand still.
 import { Body } from './model.js'; import { Voice } from './voice.js'; import { Face } from './face.js'; import { eu, damp, Spring } from './pose.js'; const { sin, abs, max } = Math;
 export class Stowe {
-  constructor(R) { this.B = new Body(R, 'stowe'); this.V = new Voice('stowe'); this.F = new Face(this.B.b, { k: 2.1, s: 2.1, wide: .62 }); this.T = 0; this.claw = 0; this.feel = new Spring(60, 5); }
+  constructor(R) { this.B = new Body(R, 'stowe'); this.V = new Voice('stowe'); this.F = new Face(this.B.b, { k: 2.1, s: 2.1, wide: .62, brow: .8, sit: -.004 }); this.T = 0; this.claw = 0; this.feel = new Spring(60, 5); }
   // up: he hangs in the beam. tape: he measures. mood: his face while nobody speaks, see face.js. look: turn of the head on top
   step(dt, ui, { up = 0, tape, mood, look = 0 } = {}) {
     const T = this.T += dt, j = this.B.b, V = this.V, E = (n, x, y = 0, z = 0) => j[n] && eu(j[n].q, x, y, z); V.step(dt, ui); this.F.rest = up ? 'wide' : mood; this.F.step(dt, ui, 'stowe', V); const bt = V.beat.x; this.feel.step(bt * .5 - V.up * .8, dt); this.look = damp(this.look || 0, look, 5, dt);
