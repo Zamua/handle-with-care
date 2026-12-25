@@ -44,7 +44,7 @@ export class Foe {
   }
   // ---- keeps his distance, steps aside, lifts the gun, fires three
   mover(dt, d, to, H) {
-    const G = this.G; this.yaw = turn(this.yaw, to, dt * (this.st === 'shoot' ? 2.2 : 7)); const see = () => (this.seeT = (this.seeT || 0) - dt) > 0 ? this.sees : (this.seeT = .3, this.sees = G.ph.clear(a.set(this.pos.x, this.pos.y + 1.2, this.pos.z), b.set(H.pos.x, H.pos.y + .8, H.pos.z)));
+    const G = this.G; this.yaw = turn(this.yaw, to, dt * (this.st === 'shoot' ? 2.2 : 7)); const see = () => (this.seeT = (this.seeT || 0) - dt) > 0 ? this.sees : (this.seeT = .3, this.sees = G.ph.clear(a.set(this.pos.x, this.pos.y + 1.2, this.pos.z), b.set(H.pos.x, H.pos.y + .8, H.pos.z), 2));
     if (this.st === 'wind') { if (this.shove) { if (this.s > .38) { G.emit('swipe', { f: this }); if (d < 2.3 && abs(H.pos.y - this.pos.y) < 1.4) G.hurt(8, this.pos, 1.7); this.to('move'); this.wait = 1.1; this.shove = 0; } return [0, 0]; } if (this.s > .62) { this.to('shoot'); this.n = 0; } return [0, 0]; }
     if (this.st === 'shoot') { if (this.s > this.n * .24) { this.n++; G.fire(this, a.set(-.62, .78, .55), 15 + G.hard * 2, this.k.dmg, this.n > 1 ? .25 : .55); } if (this.n >= 3) { this.to('move'); this.wait = rnd(1.0, 2.0) - G.hard * .2; } return [0, 0]; }
     if (d < 2.0 && this.s > .5 && abs(H.pos.y - this.pos.y) < 1.4) { this.shove = 1; this.to('wind'); G.emit('wind', { f: this }); return [0, 0]; }

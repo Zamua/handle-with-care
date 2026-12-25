@@ -4,7 +4,9 @@ const V3 = THREE.Vector3, ray = new THREE.Ray(), t1 = new V3(), t2 = new V3(), b
 class Solid { constructor(pos, tags) { const g = new THREE.BufferGeometry(), n = pos.length / 3, ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); this.bvh = new MeshBVH(g, { maxLeafSize: 6 }); this.tags = tags; } }
 // a box that may move: lifts, doors, crates that stand in the way. pos is the middle of its top
 export class Mover {
-  constructor(id, sx, h, sz, tag = 0) { const g = new THREE.BoxGeometry(sx, h, sz).translate(0, -h / 2, 0).toNonIndexed(); this.b = new Solid(new Float32Array(g.attributes.position.array), null); this.id = id; this.tag = tag; this.pos = new V3(); this.vel = new V3(); this.on = true; this.yaw = 0; this.r = Math.hypot(sx, h, sz); }
+  constructor(id, sx, h, sz, tag = 0) { const g = new THREE.BoxGeometry(sx, h, sz).translate(0, -h / 2, 0).toNonIndexed(); this.b = new Solid(new Float32Array(g.attributes.position.array), null); this.id = id; this.tag = tag; this.pos = new V3(); this.vel = new V3(); this.on = true; this.yaw = 0; this.r = Math.hypot(sx, h, sz); this.size = [sx / 2, h, sz / 2]; }
+  // is this point inside, or nearer than r
+  has(p, r = 0) { const x = p.x - this.pos.x, z = p.z - this.pos.z, y = this.pos.y - p.y, c = Math.cos(this.yaw), s = Math.sin(this.yaw), [w, h, l] = this.size; return this.on && y > -r && y < h + r && Math.abs(x * c - z * s) < w + r && Math.abs(x * s + z * c) < l + r; }
 }
 export class Phys {
   constructor(W) { this.st = new Solid(W.arr(Float32Array, W.J.col.p).slice(), W.arr(Uint8Array, W.J.col.l)); this.movers = []; }
