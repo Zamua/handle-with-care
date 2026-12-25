@@ -97,7 +97,7 @@ def hob():
     cz = np.linspace(-.200, .135, 7); 
     def crestF(P):
         z = P[..., 2]; y = P[..., 1]; a = np.arctan2(y - 1.115, z - .010); r = np.hypot((y - 1.115) / .160, (z - .010) / .180); top = np.interp(a, [.35, .75, 1.2, 1.7, 2.3, 2.9, 3.3], [.0, .10, .28, .40, .36, .20, .0]) * (1 + .13 * np.sin(a * 34) + .06 * np.sin(a * 77)); wob = .0045 * np.sin(a * 17 + 1) * np.clip(r - 1, 0, 1) * 3
-        return np.maximum(np.abs(P[..., 0] - wob) - np.interp(r, [.9, 1.05, 1.4], [.016, .0065, .0030]), (r - 1 - top) * .15) 
+        return np.maximum(np.maximum(np.abs(P[..., 0] - wob) - np.interp(r, [.9, 1.05, 1.4], [.016, .0065, .0030]), (r - 1 - top) * .15), (.86 - r) * .15)       # hollow inside the head, or it shows in his mouth 
     mem = lambda p, rays: dict(alb=mixc(mixc(GILL, '#8e1f2a', np.clip(.35 + .4 * fbm(p, .02, 3), 0, 1)), TIP, rays), rough=.42)
     C.part('crest', [S((crestF, V(-.03, 1.02, -.26), V(.03, 1.38, .17)), None, 'head'), S(ell((0, 1.115, .008), (.198, .148, .170)), None, None, .006, '-')], .0032, 1500, .006, None, lambda c: mem(c.p, .75 * smooth(1.12, 1.42, np.hypot((c.p[:, 1] - 1.115) / .16, (c.p[:, 2] - .01) / .18) + .06 * noise(c.p, .02))), lambda p, n: .0011 * np.abs(np.sin(np.arctan2(p[:, 1] - 1.115, p[:, 2] - .010) * 34)) ** .6 - .0006 * crease(p, .014, 3., 3, 4), sss=1., coat=.4, soft=.05, solid=False)
     # ---- eyes: an amber dish behind a clear, wet front
@@ -164,7 +164,7 @@ def clothes(C, A, B, H, d):
     C.part('tag', [S(box(tc, (.032, .0155, .004), .003, tr), None, 'chest')], .0028, 120, .002, None, tagM, lambda p, n: .0005 * text('HOB', p, tc, TR @ V(1, 0, 0), TR @ V(0, 1, 0), .0235) + weave(p, n, .0018, .0002), sheen=.4, uv=1.6, solid=False)
     # ---- sleeves pushed up into folds, bare forearm
     L = np.linalg.norm(B - A); u = (B - A) / L
-    def slv(P): t = (P - A) @ u / L; g = smooth(.25, .85, t); return .0070 * folds(P, [.05, .05, .05], 2.) + g * .0060 * np.sin(t * 22 + 1.6 * noise(P, .05, 3.)) 
+    def slv(P): t = (P - A) @ u / L; g = smooth(.25, .85, t); return .0110 * folds(P, [.05, .030, .05], 2.) + .0060 * bell(t - .04, .10) * np.sin(t * 60 + 2 * noise(P, .05, 5.)) + g * .0085 * np.sin(t * 22 + 1.6 * noise(P, .05, 3.)) 
     def slvH(p, n): t, l = seg(p, A, B); k = (p - A) @ u; e = np.abs(k - .026 - .15 * (p[:, 1] - A[1])); return weave(p, n, .0040, .00042) + stitches(np.abs(e - .004), W1(p - A) * .06) - .0015 * bell(e, .0016)
     def slvM(c):
         a, r = canvas(c, 7., .60); p = c.p; u = (p - A) @ ((B - A) / np.linalg.norm(B - A)); st = smooth(.0125, .0112, np.abs(u - .098)); ce = cells(p, .0052, 2)[0]; return dict(alb=a * (1 - st[:, None]) + rgb('#dfe3d8') * (.78 + .3 * smooth(.6, .1, ce))[:, None] * st[:, None], rough=r * (1 - st) + .30 * st, metal=.25 * st)

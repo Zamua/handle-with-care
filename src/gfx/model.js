@@ -1,15 +1,15 @@
 // Sculpted models (bake/modelkit.py) and their bones.
 import * as THREE from 'three';
 import { U, DEPTH_SKIN_V, DEPTH_F } from './shaders.js'; import { SKIN_V, SKIN_F } from './charshade.js';
-import { mat } from './render.js';
+import { mat } from './render.js'; import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
-export const models = {};
+export const models = {}, unpack = MeshoptDecoder.ready;      // wait for unpack before readModels: the bodies in people.bin are packed
 // ---- pictures. A model may carry uv and tex: { C, N, M } (webp inside the same file) or the name of a model whose pictures it shares. Phones take them at half size
 const PIX = {}, one1 = (...c) => { const t = new THREE.DataTexture(new Uint8Array(c), 1, 1); t.needsUpdate = true; return t; }; let grey;
 function pix(R, name) {
   const M = models[name]; if (typeof M.tex === 'string') return pix(R, M.tex); if (PIX[name]?.from === M) return PIX[name]; grey ??= [one1(128, 128, 128, 255), one1(128, 128, 150, 255), one1(0, 255, 0, 255), one1(255, 150, 0, 255)];
   const old = PIX[name], P = PIX[name] = { from: M, uC: { value: grey[0] }, uN: { value: grey[1] }, uM: { value: grey[M.rest ? 3 : 2] } }; if (old) for (const k of ['uC', 'uN', 'uM']) if (!grey.includes(old[k].value)) old[k].value.dispose(); const half = R.qn === 'low' || R.qn === 'least';
-  P.ready = Promise.all(['C', 'N', 'M'].map(async k => { const o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let im = await createImageBitmap(M.pics[k], o); if (half && im.width > 256) { const s = await createImageBitmap(im, { ...o, resizeWidth: im.width >> 1, resizeHeight: im.height >> 1, resizeQuality: 'medium' }); im.close(); im = s; }
+  P.ready = Promise.all(['C', 'N', 'M'].map(async k => { const o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let im = await createImageBitmap(M.pics[k], o); if (half && im.width > (k === 'M' ? 512 : 256)) { const s = await createImageBitmap(im, { ...o, resizeWidth: im.width >> 1, resizeHeight: im.height >> 1, resizeQuality: 'medium' }); im.close(); im = s; }
     const t = new THREE.Texture(im); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = R.q.aniso; t.wrapS = t.wrapT = M.rest ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; if (k === 'C') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; R.r.initTexture(t); im.close?.(); P['u' + k].value = t; })); return P;
 }
 // waits until the pictures of these models (all of them without names) are on the card
@@ -18,7 +18,7 @@ const look = (R, M, u) => { if (!M.tex) return { uniforms: u }; const { uC, uN, 
 export function readModels(buf) {
   const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n;
   for (const [k, m] of Object.entries(J)) {
-    const a = (T, [at, len]) => new T(buf, o + at, len), G = new THREE.BufferGeometry(), P = a(Uint16Array, m.p), p = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++) for (let c = 0; c < 3; c++) p[i * 3 + c] = m.lo[c] + P[i * 4 + c] / 65535 * m.e;
+    const a = (T, [at, len, bytes, st]) => { if (!bytes) return new T(buf, o + at, len); const r = new T(len); MeshoptDecoder[T === Uint16Array && st === 2 ? 'decodeIndexBuffer' : 'decodeVertexBuffer'](new Uint8Array(r.buffer), r.byteLength / st, st, new Uint8Array(buf, o + at, bytes)); return r; }, G = new THREE.BufferGeometry(), P = a(Uint16Array, m.p), p = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++) for (let c = 0; c < 3; c++) p[i * 3 + c] = m.lo[c] + P[i * 4 + c] / 65535 * m.e;
     G.setAttribute('position', new THREE.BufferAttribute(p, 3)); G.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a(Int8Array, m.nn), 4), 3, 0, true));
     if (m.c) G.setAttribute('col', new THREE.BufferAttribute(a(Uint8Array, m.c), 4, true)); G.setAttribute('mr', new THREE.BufferAttribute(m.m ? a(Uint8Array, m.m) : new Uint8Array(m.n * 4).map((_, i) => i % 4 === 2 ? 255 : 0), 4, true)); if (m.bi) { G.setAttribute('bi', new THREE.BufferAttribute(a(Uint8Array, m.bi), 4, false)); G.setAttribute('bw', new THREE.BufferAttribute(a(Uint8Array, m.bw), 4, true)); }
     if (m.uv) G.setAttribute('uv', new THREE.BufferAttribute(a(Uint16Array, m.uv), 2, true)); if (m.rest) G.setAttribute('side', new THREE.InterleavedBufferAttribute(G.attributes.normal.data, 1, 3, true)); if (m.tex && typeof m.tex !== 'string') m.pics = Object.fromEntries(Object.entries(m.tex).map(([k, [at, len]]) => [k, new Blob([new Uint8Array(buf, o + at, len)])])); G.setIndex(new THREE.BufferAttribute(a(Uint16Array, m.i), 1)); const L = [G]; for (const q of m.lod || []) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(new THREE.BufferAttribute(a(Uint16Array, q), 1)); L.push(g); }

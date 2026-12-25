@@ -285,6 +285,24 @@ def pylon(x, z, h):
     W.box((x, h, z), (2.6, .4, 1.4), YEL)
 WHITEP = M('panel', '#f4efe4', 2.4)
 pylon(-7.5, -48.5, 14.6); pylon(26, -31.2, 7.4)
+# what he slides along: a worn steel tube, a thinner one below it, ties between, held up by the pylons
+def through(pts, k=12):
+    """the same curve as the game's rails: centripetal Catmull-Rom"""
+    p = [np.array(q, float) for q in pts]; p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]; o = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        t0 = 0.; t1 = t0 + np.linalg.norm(b - a) ** .5; t2 = t1 + np.linalg.norm(c - b) ** .5; t3 = t2 + np.linalg.norm(d - c) ** .5
+        for t in np.linspace(t1, t2, k, endpoint=False): A1 = (t1 - t) / (t1 - t0) * a + (t - t0) / (t1 - t0) * b; A2 = (t2 - t) / (t2 - t1) * b + (t - t1) / (t2 - t1) * c; A3 = (t3 - t) / (t3 - t2) * c + (t - t2) / (t3 - t2) * d; B1 = (t2 - t) / (t2 - t0) * A1 + (t - t0) / (t2 - t0) * A2; B2 = (t3 - t) / (t3 - t1) * A2 + (t - t1) / (t3 - t1) * A3; o.append((t2 - t) / (t2 - t1) * B1 + (t - t1) / (t2 - t1) * B2)
+    return np.array(o + [p[-2]])
+RAILM = M('steel', '#f4b23c', 1.)
+def track(pts, posts, r=.13):
+    c = through(pts); W.pipe(c - np.array([0, r, 0]), r, RAILM, 10, solid=False); W.pipe(c - np.array([0, .78, 0]), .07, REDP, 8, solid=False)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+    for i, t in enumerate(np.arange(.6, s[-1] - .3, 1.3)):
+        a, b = [np.array([np.interp(t + e, s, c[:, k]) for k in range(3)]) for e in (0, 1.3)]; W.beam(tuple(a - [0, .22, 0]), tuple(a - [0, .8, 0]), .09, .09, REDP, solid=False)
+        if t + 1.3 < s[-1]: W.beam(tuple(a - [0, .76, 0]), tuple(b - [0, .24, 0]), .05, .05, REDP, solid=False)
+        if i % 4 == 0: W.cyl(tuple(a - [0, .30, 0]), .19, .16, IRON, 10, solid=False)
+    for (x, y, z) in posts: p = c[np.argmin(np.linalg.norm(c[:, [0, 2]] - [x, z], axis=1))]; W.beam((x, y, z), (p[0], p[1] - .74, p[2]), .3, .3, YEL, solid=False)
+track(RAIL, [(-36.6, 15, -60), (-7.9, 14.9, -48.3), (26, 7.7, -31.9), (53.6, 3, -56)]); track(RAIL2, [(-7.1, 14.9, -48.3), (26, 7.7, -31.0)], .11)
 
 # ================================================================ D the harbour
 Y = 3.
