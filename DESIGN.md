@@ -1,0 +1,69 @@
+# HOB & DENNIS: HANDLE WITH CARE (contains every spoiler)
+
+Third-person shooter / platformer / light RPG in the browser, modelled on how Ratchet & Clank plays. Own world, people, names, art, music.
+
+## What we take from the real games (feel, not content)
+- You are never still: fire while running, jumping, gliding. Aim is generous (soft lock on what is near the middle of the screen), so the skill is which weapon, and where you stand.
+- Hold aim: camera locks, you strafe, jump becomes a side flip.
+- Double jump, held jump glides, crouch + jump is a high jump, running crouch + jump is a long jump. Melee: three-hit combo, jump slam, throw that comes back.
+- Every weapon must be funny, tactical and a spectacle, or it is cut. It levels V1 to V5 by being used; V5 changes its name and what it does.
+- A second currency buys small permanent weapon upgrades at the vendor.
+- Crates everywhere, stacks with rules: a stack stands beside the path, never on it; one exploding crate per stack at most, on the side you come from; ammo and soup before and after fights, never in the middle of one; a few crates only a jump or a thrown crank reaches.
+- Currency pours out, hangs a moment, then flies to you with a rising tick.
+- Enemies come in mixed groups: many small ones that run at you, a few that shoot slow bright shots you can dodge, one big one that changes where you stand. They wind up visibly before every attack.
+- Health in numbers, few, that grows as you level. Checkpoints are close together.
+- Huge things in the sky. You can see the end of the level from its start.
+- Comedy from people with jobs.
+
+## People
+- **Hob**: newt, 1.4 m, runs the repair counter at Pell Quay. Practical, a bit short with people, worries about rent. Gills on his head show his mood. Fights with the crank handle of a dead delivery van.
+- **Dennis**: a demolition bomb who did not go off. Lives on Hob's back. Rocket motor (double jump, glide, high jump), fins, a clock for a face, stuck at 0:07. Polite, literal, reads his own manual.
+- **Nan**: runs Nan's, the shop in a vending machine, on a screen. Everybody's gran. Sells weapons. Checks whether you have eaten. Health is soup.
+- **Gordon Stowe**: a hermit crab in a very good suit. Stowe Self Storage. Sends worlds into storage for unpaid fees nobody has heard of.
+- **The Movers**: robots in blue overalls. Not evil. On the clock.
+- **Twist (never tell):** Stowe has outgrown every shell he ever had. He is not after the fees. He is trying worlds on for size.
+
+## Money and things
+Washers (currency), solder (weapon upgrades), soup (health), Lost Property (12 per place: something somebody misses).
+
+## Arsenal
+| | V1 | V5 | does |
+|-|-|-|-|
+|1|Tacker|Brass Section|fast tacks; V5 three at a time, bounce once|
+|2|Emulsion|Full Redecoration|thrown paint tin, bursts, paints everything; V5 the lid throws four small tins|
+|3|Good Morning|Very Good Morning|air horn, close cone, throws them off their feet; V5 a second blast|
+|4|Toast Rack|Full Breakfast|toaster on legs that shoots toast; V5 also throws frying eggs that burn|
+|5|Please Hold|Please Hold Forever|a phone that plays hold music. They wait. Double damage while waiting; V5 the line goes dead, with a bang|
+|6|Jumper Cables|The Mains|lightning that jumps on; V5 more jumps, stuns|
+|7|Flatpacker|Some Assembly|folds an enemy into a small box; smash it for double washers; V5 the box fights for you|
+|8|The Upright|Concert Grand|drops a piano. V5 a grand|
+
+## Place 1: Pell Quay, on Low Tilly (late morning, sea, ringed planet, Stowe's ship over everything)
+Storyboard:
+1. Night before: Dennis falls through Hob's roof. Counts down. Does not go off. "...Sorry."
+2. Morning. Stowe's voice over the loudspeakers. A house goes up past the window, in cling film. Hob picks up the crank.
+3. Repair yard: crates, jumping, the crank, first Packers.
+4. The lane: up over the roofs; first Movers; the Tacker.
+5. Market square: fight. Nan's machine. Emulsion for sale.
+6. Tram cable: a rail over the bay, dodging parcels.
+7. Harbour: containers on cranes, swinging on the hook, Lifters, Tape Drones.
+8. The lighthouse: arena, then the Foreman (a dock crane that walks).
+9. The van flies. The lighthouse goes up after all. They follow it.
+
+## Dialogue rules
+Read each line aloud. If nobody at a counter would say it, it goes.
+Never:
+- "not X, but Y" / "it's not just X, it's Y" in any form, including split over two lines.
+- three things in a row for rhythm. A closing line that sums up the scene. A saying nobody has ever said.
+- a line that names the feeling ("I'm scared", "that means a lot"). Say something about the kettle.
+- quips after danger: "Well, that happened", "So... that's a thing", "Did you just", "I hate it here", "Noted.", "Fair enough." as a punchline, "Right. Right."
+- "Look,", "Listen,", "Here's the thing", "Honestly?", "You know what?", "Let's do this", "we've got company", "on it", "trust me".
+- one-word echo jokes ("A bomb." "A bomb." "...A bomb.").
+- questions answered by the next line that fits it perfectly. People mishear, answer something else, go on with what they were doing.
+- hedged villains explaining the plan. Dashes. Ellipses more than once per scene. Exclamation marks from Hob.
+- whisper, hum, shimmer, echo, dance, tapestry, testament, ghost of a smile.
+Do:
+- everybody wants something small and concrete right now (a signature, a biscuit, the van to start).
+- Hob: short, leaves off the start of sentences. Dennis: whole sentences, too much information, apologises. Nan: runs three subjects together. Stowe: talks to staff while talking to you.
+- cut the first and the last line of every scene, then see whether anyone misses them.
+- at most six lines in a row while you stand still; most talk happens while you run.
