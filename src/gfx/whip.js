@@ -1,14 +1,15 @@
 // The beam out of the wrench: it shoots to a swing point, takes hold, stays tight while he swings and snaps back when he lets go.
 import * as THREE from 'three'; import { models } from './model.js';
-const V3 = THREE.Vector3, { sin, cos, min, max, PI, random, exp } = Math, rnd = (a, b) => a + random() * (b - a), sat = x => min(1, max(0, x)), UP = new V3(0, 1, 0), N = 26, CAST = .11, BACK = .20, DEEP = [.02, .30, 1], MID = [.09, .66, 1], WHITE = [.80, .97, 1];
+const V3 = THREE.Vector3, { sin, cos, min, max, PI, random, exp } = Math, rnd = (a, b) => a + random() * (b - a), sat = x => min(1, max(0, x)), UP = new V3(0, 1, 0), N = 26, THROW = .08, CAST = .09, BACK = .20, DEEP = [.02, .30, 1], MID = [.09, .66, 1], WHITE = [.80, .97, 1];
 export class Whip {
   constructor(fx, R) { this.fx = fx; this.R = R; this.st = null; this.t = 0; this.p = Array.from({ length: N }, () => new V3()); this.q = [0, 1].map(() => Array.from({ length: N * 2 }, () => new V3())); this.a = new V3(); this.to = new V3(); this.tip = new V3(); this.d = new V3(); this.u = new V3(); this.w = new V3(); this.heat = 0; this.due = 0; }
   // the place in the wrench it comes from
   from(hob, out) { const c = hob.crank, m = models.crank.muzzle || [0, .55, .1]; if (c.on || !hob.b) return out.set(...m).multiplyScalar(c.mesh.scale.x).applyQuaternion(c.mesh.quaternion).add(c.mesh.position); return out.setFromMatrixPosition(hob.b.handR.w); }
   step(dt, H, hob, say) {
     const f = this.fx, k = H.hook && H.hook.h, cam = this.R.cam.position; this.heat += ((k ? 1 : this.st ? .6 : 0) - this.heat) * (1 - exp(-dt * (k ? 30 : 5))); const g = .30 + this.heat * 1.5 + (k ? sin(this.T * 31) * .12 : 0); this.T = (this.T || 0) + dt; hob.crank.u.uGlowCol.value.set(.42 * g, .92 * g, 1.15 * g);
-    if (k && this.on !== k) { this.on = k; this.st = 'cast'; this.t = 0; this.to.copy(k.p); this.from(hob, this.a); say('cast', this.a); f.p({ x: this.a.x, y: this.a.y, z: this.a.z, life: .10, s0: .5, s1: .9, c: MID, k: 5, kind: 10, pow: .5 }); }
+    if (k && this.on !== k) { this.on = k; this.st = 'cast'; this.t = -THROW; this.to.copy(k.p); }
     if (!k && this.on) { this.on = null; if (this.st) { this.st = 'back'; this.t = 0; say('back', this.a); this.pop(this.to, 10); } } if (!this.st) return; this.t += dt; const A = this.from(hob, this.a), t = this.t; let reach = 1, loose = 0;
+    if (t < 0) { this.sent = false; f.p({ x: A.x, y: A.y, z: A.z, now: 1, life: 1, s0: .2 + .5 * (1 + t / THROW), s1: .5, c: MID, k: 1.6, kind: 9, pow: .01 }); return; } if (!this.sent) { this.sent = true; say('cast', A); f.p({ x: A.x, y: A.y, z: A.z, life: .10, s0: .5, s1: .9, c: MID, k: 5, kind: 10, pow: .5 }); }
     if (this.st === 'cast') { reach = sat(t / CAST); loose = .75 * (1 - reach * .5); if (reach >= 1) { this.st = 'hold'; this.t = 0; say('latch', this.to); this.pop(this.to, 22); f.p({ x: this.to.x, y: this.to.y, z: this.to.z, life: .28, s0: .3, s1: 1.7, c: MID, k: 3.5, kind: 4, ease: 1 }); f.lamp(this.to, '#5fd8ff', 8, 2.2, .3); } }
     else if (this.st === 'hold') loose = .34 * exp(-t * 9) * cos(t * 46); else { const e = sat(t / BACK); reach = 1 - e * e; loose = .55 * sin(e * PI); if (e >= 1) { this.st = null; f.p({ x: A.x, y: A.y, z: A.z, life: .12, s0: .4, s1: .1, c: MID, k: 4, kind: 0 }); return; } }
     // the line itself, and two threads that wind round it

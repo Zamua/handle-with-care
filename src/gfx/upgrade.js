@@ -34,10 +34,11 @@ void main(){vec2 p=(v*2.-1.)*vec2(asp,1.),q=p-mid;float d=length(q),n=cloud(p),n
  vec3 c=mix(tone*.05,tone*.62,lit)*f*(.35+1.1*exp(-d*1.1));c+=mix(tone,vec3(1.,.72,.34),.55)*core*(.55+1.0*lit);c+=vec3(1.,.86,.60)*exp(-d*d/(R*R)*9.)*(.55+.5*lit);c+=mix(tone,vec3(1.,.8,.5),.4)*ray*exp(-d*1.25)*1.25*open*smoothstep(.05,.5,d);
  vec2 g=p*24.+age*vec2(.10,.22),id=floor(g);float s=hash(id);vec2 at=g-id-.5-(vec2(hash(id+7.),hash(id+13.))-.5)*.7;c+=mix(tone,vec3(1.),.6)*smoothstep(.10,.0,length(at))*step(.93,s)*(.5+.5*sin(uTime*3.+s*90.))*open*2.2;
  float a=sat1(f*1.05+core)*sat1(open*3.);c=mix(w,w*.35+c,a);c+=vec3(1.,.93,.80)*hot*(3.2*exp(-d*d*1.1)+.22);o=vec4(c*(1.-.35*dot(v-.5,v-.5)*dark),1.);}`.replace('void main(){', 'float sat1(float x){return clamp(x,0.,1.);} void main(){');
-const LEN = 4, ONE = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+// how far up a weapon the gold has come
+export const gilt = l => max(0, l - 1) * .17;
 export class Upgrade {
   constructor(R) {
-    this.R = R; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(30, 1, .5, 40); this.cam.position.set(0, 0, 8); this.on = false; ONE.needsUpdate = true;
+    this.R = R; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(30, 1, .5, 40); this.cam.position.set(0, 0, 8); this.on = false;
     this.back = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...U, kept: { value: null }, tone: { value: new V3() }, mid: { value: new THREE.Vector2() }, open: { value: 0 }, asp: { value: 1 }, hot: { value: 0 }, age: { value: 0 }, dark: { value: 0 } }, vertexShader: 'out vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: BACK, depthTest: false, depthWrite: false });
     this.bits = new Heap({ scene: this.scene }, 700, true); const t = new THREE.Data3DTexture(new Uint8Array([120, 120, 120, 215]), 1, 1, 1); t.format = THREE.RGBAFormat; t.needsUpdate = true;
     // its own light: a lamp from over the shoulder, two behind
@@ -53,7 +54,7 @@ export class Upgrade {
     const e = this.e = this.list[this.i]; this.clear(); this.t = 0; this.first = this.i === 0; this.last = this.i === this.list.length - 1; this.W = [new Whole(this.R, this.scene, e.model)]; if (e.top && e.lvl > 4) this.W.push(new Whole(this.R, this.scene, e.top));
     const b = new THREE.Box3(); for (const w of this.W) b.union(w.M.G.boundingBox); this.c = b.getCenter(new V3()); this.r = b.getSize(new V3()).length() / 2; this.size = 1.42 / this.r; const c = rgb(e.col); this.tone ??= new V3(...c); this.to = new V3(...c); this.lo = b.min.z; this.hi = b.max.z;
     // when each part goes out and when it comes home: the biggest first, small ones after, what is new last
-    const t0 = this.first ? .42 : .24, home = t0 + .62; let last = 0; for (const [k, w] of this.W.entries()) { const n = w.P.length; w.P.forEach((p, i) => { p.d.copy(p.c).sub(this.c); p.d.x += rnd(-.3, .3) * this.r; p.d.normalize(); const far = k ? 3.4 : rnd(.75, 1.45); p.d.multiplyScalar(this.r * far); p.t0 = k ? -9 : t0; p.in = k ? home + .74 + i / n * .5 : home + (i / n) ** .8 * .72; p.hit = false; last = max(last, p.in); }); w.u.uGilt.value = max(0, e.lvl - 2) / 3; w.u.uMelt.value = this.first ? 0 : 1; }
+    const t0 = this.first ? .42 : .24, home = t0 + .62; let last = 0; for (const [k, w] of this.W.entries()) { const n = w.P.length; w.P.forEach((p, i) => { p.d.copy(p.c).sub(this.c); p.d.x += rnd(-.3, .3) * this.r; p.d.normalize(); const far = k ? 3.4 : rnd(.75, 1.45); p.d.multiplyScalar(this.r * far); p.t0 = k ? -9 : t0; p.in = k ? home + .74 + i / n * .5 : home + (i / n) ** .8 * .72; p.hit = false; last = max(last, p.in); }); w.u.uGilt.value = gilt(e.lvl - 1); w.u.uMelt.value = this.first ? 0 : 1; }
     this.tF = last + .17; this.tO = this.tF + (this.last ? 2.05 : 1.35); this.done = false; this.shown = false; this.say('rise', e);
   }
   // a press: once the new weapon is there it may go
@@ -70,7 +71,7 @@ export class Upgrade {
     const tw = min(t, this.tF), yaw = -PI / 2 + .52 - (1 - out3(tw / this.tF)) * 4.2 + max(0, t - this.tF) * .30 + back * 1.2, m = this.m ??= new M4(), q = this.q ??= new Q4(), eu = this.eu ??= new THREE.Euler(); eu.set(.20 + sin(this.T * .9) * .04, yaw, 0, 'XYZ'); q.setFromEuler(eu); const s = new V3(S, S, S), pos = new V3(x, y, back * 0), off = this.c.clone().multiplyScalar(-S).applyQuaternion(q).add(pos); m.compose(off, q, s);
     const melt = this.done ? 1 - sm((t - this.tF - .55) / .3) : this.first ? sm((t - .05) / .3) : 1, line = this.done ? this.lo - .08 + (this.hi - this.lo + .16) * sat((t - this.tF) / .55) : -9; this.x = x; this.y = y;
     for (const w of this.W) {
-      w.mesh.matrix.copy(m); const u = w.u; u.uMelt.value = melt; u.uLine.value = line; u.uLen.value = this.hi - this.lo; if (this.done) u.uGilt.value = max(0, e.lvl - 1) / 3;
+      w.mesh.matrix.copy(m); const u = w.u; u.uMelt.value = melt; u.uLine.value = line; u.uLen.value = this.hi - this.lo; if (this.done) u.uGilt.value = gilt(e.lvl);
       w.P.forEach((p, i) => { const o = max(0, t - p.t0), a = (t - (p.in - .20)) / .20, f = p.t0 < 0 ? 1 : out3(o / .34), r = a >= 1 ? 0 : a > 0 ? 1 - a * a * a : 1, d = f * r, w2 = p.w * (p.t0 < 0 ? t : o * .9 + f * .5) * r; if (a >= 1 && !p.hit) { p.hit = true; this.knock(p, m, w); } const Q = p.q.setFromAxisAngle(p.ax, w2 * d); u.uPq.value[i].set(Q.x, Q.y, Q.z, Q.w); const kick = p.hit ? exp(-(t - p.in) * 22) * -.02 : 0; u.uPo.value[i].set(p.d.x * (d + kick), p.d.y * (d + kick) + sin(t * 3 + i) * .012 * d, p.d.z * (d + kick), 0); });
       w.mesh.visible = !(w.P[0].t0 < 0 && t < w.P[0].in - .9);
     }
