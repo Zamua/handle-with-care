@@ -161,7 +161,7 @@ def foe(t, x, y, z, a=0, zone=None, wave=0, **k): E_('foe', x, y, z, a, t=t, zon
 
 # ================================================================ the ground
 LAND = np.array([(-210, 130), (-60, 92), (-58, 55), (-60, 24), (-52, -8), (-40, -34), (-24, -48), (8, -72), (44, -74), (110, -70), (118, -120), (60, -160), (-60, -175), (-210, -140)], float)
-PADS = [(-80, 38.5, 17, 14, 7.6), (-78, 19, 14, 7, 7.6), (-78, 6, 14, 6.5, 8.8), (-78, -11.5, 14, 11.5, 9.8), (-74, -52, 22.5, 21.5, 10.6), (-42, -58.5, 9, 11, 14.6)]
+PADS = [(-80, 38.5, 17, 14, 7.6), (-78, 19, 14, 7, 7.6), (-78, 6, 14, 6.5, 8.8), (-78, -11.5, 14, 11.5, 9.8), (-74, -52, 22.5, 21.5, 10.6), (-40, -58.5, 6.2, 11, 14.6), (-50, -58, 3.2, 5.6, 9.6)]
 def inside(x, z, poly):
     s = np.zeros(x.shape, bool); d = np.full(x.shape, 1e9)
     for i in range(len(poly)):
@@ -209,7 +209,7 @@ for z, y0, y1 in ((13.2, 8., 9.2), (1.2, 9.2, 10.2), (-21.8, 10.2, 11.)): steps(
 for x in (-82.4, -73.6): [W.box((x, y - .3, (z0 + z1) / 2), (1.1, .46, abs(z0 - z1)), CONC, bevel=.06) for z0, z1, y in ((26, 13.4, 8.), (11, 1.4, 9.2), (-1, -21.8, 10.2), (-23.8, -34, 11.))]
 house(-87, 8., 19.4, 90, 10, 8, 5.6, BUTTER, 'hip', TILE, 'shop', 1); house(-68.6, 8., 20.4, -90, 9.6, 8, 6.2, SKYB, 'dome', TILET, 'door', 2); house(-68.4, 9.2, 8.8, -90, 9.4, 8, 5., ROSE, 'barrel', TILEN, 'shop', 3)
 # the house to climb: cart, awning, balcony, roof
-house(-87.4, 9.2, 5.8, 90, 11, 8.2, 5.2, CORAL, 'flat', None, 'shop', 4)
+house(-87.4, 9.2, 5.8, 90, 11, 8.2, 5.2, CORAL, 'flat', None, 'door', 4)
 W.box((-81.2, 9.2, 8.6), (1.6, 1.15, 2.4), WOODT, bevel=.06); [W.lathe((-81.2 + q * .86, 9.2 + .5, 8.6), [(0, -.06), (.48, -.06), (.52, 0), (.48, .06), (0, .06)], WOODD, 16, R=rot(0, 0, 90)) for q in (-1, 1)]
 W.box((-82.4, 11.9, 3.4), (2.2, .22, 5.2), CONC, bevel=.05); [W.beam((-83.2, 11.0, z), (-81.8, 11.9, z), .16, .16, NAVY) for z in (1.4, 5.4)]; crates(-82.4, 12.12, 1.9, 0, (1,), 's')
 house(-87.2, 10.2, -7.4, 90, 9.4, 8, 5.4, CREAM, 'flat', None, 'door', 5); house(-87.4, 10.2, -20.6, 90, 9.6, 8.4, 6.2, SKYB, 'flat', None, 'shop', 6)
@@ -253,7 +253,7 @@ palm(-82, Y, -44.5, 6.4, .1, 2); palm(-66, Y, -62.5, 7., .12, 3); palm(-64.4, Y,
 [W.box((x, Y - .05, z), (2., .35, 2.), CONC) for x, z in ((-82, -44.5), (-66, -62.5), (-64.4, -44.2))]
 W.box((-70, Y, -40.2), (2.4, .5, .8), WOOD); W.box((-79.6, Y, -61.6), (2.4, .5, .8), WOOD, a=30); container(-86.5, Y, -51.8, 78, '#3b6fd6', 6, 2.5, True) if False else None
 E_('vendor', -57.2, Y, -43, -60, id='market'); E_('check', -62, Y, -46, 180, id='market', r=7); E_('zone', -74, Y, -52, id='market', size=[19, 8, 18], door='shutter', music='fight')
-for w_, L in enumerate(([('packer', -80, -60), ('packer', -76, -62), ('packer', -72, -62), ('packer', -68, -60), ('mover', -74, -66)], [('mover', -86, -64), ('mover', -62, -66), ('mover', -88, -48), ('packer', -60, -58), ('packer', -60, -54), ('packer', -88, -54)], [('lifter', -74, -67), ('packer', -64, -52), ('packer', -84, -52), ('packer', -66, -48)])): [foe(t, x, Y, z, 0, 'market', w_) for t, x, z in L]
+for w_, L in enumerate(([('packer', -80, -60), ('packer', -76, -62), ('packer', -72, -62), ('packer', -68, -60), ('mover', -74, -66)], [('mover', -86, -64), ('mover', -62, -66), ('mover', -88, -48), ('packer', -60, -58), ('packer', -60, -54), ('packer', -88, -54)], [('lifter', -74, -67), ('packer', -64, -52), ('packer', -84, -52), ('packer', -66, -48), ('drone', -70, -60), ('drone', -80, -58)])): [foe(t, x, Y, z, 0, 'market', w_) for t, x, z in L]
 crates(-91.4, Y, -43, 90, (3, 2, 1), 'wwbwww'); crates(-68.6, Y, -70.4, 0, (4, 3, 1), 'wmwwwasw'); crates(-56, Y, -52.4, 90, (2, 1), 'sas'); crates(-90, Y, -66, 60, (3, 1), 'wwaw'); crates(-78, Y, -35.6, 0, (3,), 'wsw')
 E_('say', -77, Y, -36.5, id='market', r=6); E_('lost', -74, Y + 4.05, -51.6, id='trumpet')
 # the way up to the cable car, behind a shutter
@@ -287,7 +287,7 @@ pier(50, 80, -76, -36); pier(52, 86, -23, 5)
 W.slab([(44, -70), (120, -70), (120, -104), (44, -104)], -2, Y, CONCQ, CONCD)
 # pier one
 E_('check', 55.5, Y, -56, 90, id='pier1', r=5); E_('zone', 66, Y, -56, id='pier1', size=[13, 9, 19], music='fight'); E_('say', 57, Y, -56, id='pier1', r=5)
-for t, x, z, w_ in (('mover', 70, -64, 0), ('mover', 73, -50, 0), ('packer', 66, -60, 0), ('packer', 67, -52, 0), ('packer', 70, -56, 0), ('drone', 68, -56, 1), ('drone', 72, -62, 1), ('drone', 72, -48, 1), ('lifter', 75, -57, 1)): foe(t, x, Y, z, -90, 'pier1', w_)
+for t, x, z, w_ in (('mover', 70, -64, 0), ('mover', 73, -50, 0), ('packer', 66, -60, 0), ('packer', 67, -52, 0), ('packer', 70, -56, 0), ('drone', 68, -56, 1), ('drone', 72, -62, 1), ('drone', 72, -48, 1), ('lifter', 75, -57, 1), ('mover', 74, -62, 2), ('mover', 74, -50, 2), ('mover', 76, -56, 2), ('packer', 68, -64, 2), ('packer', 70, -48, 2), ('packer', 66, -56, 2), ('packer', 71, -58, 2), ('packer', 71, -53, 2)): foe(t, x, Y, z, -90, 'pier1', w_)
 container(61, Y, -72.6, 0, '#3b6fd6', 6, 2.5, True); container(61.6, Y + 2.5, -72.6, 3, '#f2b233'); container(68, Y, -72.4, 0, '#d94a35'); container(77.4, Y, -66, 90, '#4f9f94'); container(77.4, Y, -59.6, 90, '#3b6fd6', logo=True); container(77.4, Y + 2.5, -62.8, 90, '#ef8a3a'); container(56, Y, -44, 90, '#4f9f94'); container(53, Y, -41.6, 90, '#d94a35')
 for x, z in ((51.2, -64), (51.2, -50), (62, -37), (78.6, -44), (52.6, -37)): bollard(x, Y, z)
 crates(64.6, Y, -46.6, 40, (3, 2, 1), 'wwbwaw'); crates(57.4, Y, -69.4, 0, (2, 2), 'wmsa'); crates(72.6, Y, -70, 90, (3,), 'waw'); crates(66.4, Y + 5.02 - 2.5, -72.2, 0, (1,), 'w') if False else None; E_('lost', 63.2, Y + 5.02, -72.6, id='globe')
@@ -304,7 +304,7 @@ E_('say', 63, Y, -38.4, id='gap', r=4)
 E_('check', 63, Y, -20.5, 0, id='pier2', r=5); E_('vendor', 55, Y, -18.6, 60, id='pier')
 for x, z, a, c, y, l in ((70, -19, 0, '#4f9f94', 0, 0), (76.6, -19, 0, '#3b6fd6', 0, 1), (83, -16, 90, '#d94a35', 0, 0), (76.6, -19, 2, '#ef8a3a', 2.5, 0), (83, -9.6, 90, '#3b6fd6', 0, 1), (83, -13, 90, '#4f9f94', 2.5, 0), (55, -9, 90, '#d94a35', 0, 0), (55, -2.4, 90, '#3b6fd6', 0, 1), (55, -5.6, 88, '#f2b233', 2.5, 0)): container(x, Y + y, z, a, c, logo=bool(l))
 E_('zone', 68, Y, -7, id='pier2', size=[14, 9, 13], door='bar2', music='fight')
-for t, x, z, w_ in (('mover', 72, -4, 0), ('mover', 64, 0, 0), ('drone', 70, -8, 0), ('drone', 62, -6, 0), ('packer', 68, -2, 0), ('packer', 70, 0, 0), ('packer', 66, 0, 0), ('lifter', 72, -2, 1), ('mover', 78, -4, 1), ('mover', 60, -2, 1), ('drone', 68, 0, 1), ('packer', 64, -12, 1), ('packer', 74, -10, 1)): foe(t, x, Y, z, 180, 'pier2', w_)
+for t, x, z, w_ in (('mover', 72, -4, 0), ('mover', 64, 0, 0), ('drone', 70, -8, 0), ('drone', 62, -6, 0), ('packer', 68, -2, 0), ('packer', 70, 0, 0), ('packer', 66, 0, 0), ('lifter', 72, -2, 1), ('mover', 78, -4, 1), ('mover', 60, -2, 1), ('drone', 68, 0, 1), ('packer', 64, -12, 1), ('packer', 74, -10, 1), ('lifter', 76, 0, 2), ('lifter', 62, 0, 2), ('drone', 66, -4, 2), ('drone', 72, -4, 2), ('drone', 69, -10, 2)): foe(t, x, Y, z, 180, 'pier2', w_)
 crates(60, Y, 2.6, 0, (3, 1), 'wbww'); crates(80, Y, 2.2, 0, (3, 2, 1), 'wwwasw'); crates(66, Y, -15.4, 30, (2,), 'sa'); crates(79.6, Y + 2.52, -8, 90, (2,), 'ww') if False else None; E_('lost', 76.6, Y + 5.02, -19, id='tuba')
 gantry(78, -30.5, 0, 16., 15.); lamp(85, Y, 0, -90, 4.6); lamp(53, Y, -14, 90, 4.6); [bollard(x, Y, 3.4) for x in (56, 64, 84)]
 E_('door', 74, Y, 4.6, 0, id='bar2', w=8, h=3.2)
