@@ -9,7 +9,7 @@ export const U = {
   // what the renderer knows of the picture so far: shade from the depth, the surroundings as a mirror, the depth of the solid things
   uScreen: { value: null }, uScreenOn: { value: 0 }, uRes: { value: new THREE.Vector4(1, 1, 1, 1) }, uEnv: { value: null }, uEnvOn: { value: 0 }, uDepth: { value: null }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
-  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGi: v3(1, 1, 1),
+  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
 };
 export const SOFT = /* glsl */`
 #ifndef VERT
@@ -18,7 +18,7 @@ float softZ(float fade){float w=1./gl_FragCoord.w,z=texture(uDepth,gl_FragCoord.
 `;
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;
-uniform float uTime, uCloud, uStars; uniform vec3 uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero; uniform sampler2D uNoise;
+uniform float uTime, uCloud, uStars; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero; uniform sampler2D uNoise;
 #define LAMPS ${LAMPS}
 uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS]; uniform int uLampN; uniform vec4 uRes; uniform vec2 uNearFar; uniform sampler2D uDepth;
 // for see-through things: 0 behind what is solid, 1 when it is fade metres in front
@@ -28,7 +28,7 @@ float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return 
 #define dither() fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))
 vec3 hazeCol(vec3 d){float s=max(dot(d,uSun),0.);return uHaze+uHazeSun*(pow(s,5.)*.35+pow(s,28.)*.5);}
 vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);vec3 c=mix(uHor,uZen,1.-exp(-y*3.2));c=mix(c,hazeCol(d),exp(-y*11.));return c+uHazeSun*(pow(s,8.)*.18+pow(s,60.)*.45)*(1.-.6*exp(-y*5.));}
-vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*d+low)));}
+vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*max(d-12.,0.)*1.25+low*smoothstep(4.,45.,d))));}
 `;
 export const SHADOW = /* glsl */`
 uniform sampler2DShadow uShadow,uShadow2; uniform mat4 uShadowM,uShadowM2; uniform vec4 uShadowP,uShadowP2;
@@ -42,10 +42,10 @@ uniform sampler2D uScreen; uniform float uScreenOn,uEnvOn; uniform samplerCube u
 // x: shade in corners, y: small shadows where things touch
 vec2 screenShade(){if(uScreenOn<.5)return vec2(1.);float z=1./gl_FragCoord.w;vec2 s=vec2(textureSize(uScreen,0)),q=gl_FragCoord.xy*uRes.zw*s-.5,f=fract(q);ivec2 i=ivec2(floor(q)),m=ivec2(s)-1;vec2 a=vec2(0.);float w=1e-5;
  for(int k=0;k<4;k++){ivec2 o=ivec2(k&1,k>>1);vec3 t=texelFetch(uScreen,clamp(i+o,ivec2(0),m),0).rgb;float g=(o.x==1?f.x:1.-f.x)*(o.y==1?f.y:1.-f.y)+.02;g*=exp(-abs(t.b-z)/(.012*z+.01));a+=t.rg*g;w+=g;}return (a+vec2(1e-5))/w;}
-vec3 ambient(vec3 n){float t=n.y*.5+.5;float s=dot(n,normalize(vec3(uSun.x,.25,uSun.z)))*.5+.5;return mix(uGnd,mix(uHor,uZen,.62)*1.0+uHaze*.12,t)+uHazeSun*.10*s*s;}
+vec3 ambient(vec3 n){float t=n.y*.5+.5;float s=dot(n,normalize(vec3(uSun.x,.25,uSun.z)))*.5+.5;return mix(uGnd,mix(uHor,uZen,.62)*1.0+uHaze*.12,t)*uAmb+uHazeSun*.10*s*s;}
 vec3 mirror(vec3 r,float rough){vec3 s=mix(skyBase(normalize(vec3(r.x,abs(r.y)*.9+.05,r.z))),ambient(r),rough)*mix(uGnd*1.3,vec3(1.),smoothstep(-.35,.15,r.y));return uEnvOn>.5?mix(textureLod(uEnv,r,sqrt(rough)*6.).rgb,ambient(r),rough*rough*.6):s;}
 // a bright edge for people and things that move, so that they stand out: warm towards the sun, sky on the other side
-vec3 edge(vec3 alb,vec3 n,vec3 v,float sh,float ao){float f=pow(1.-max(dot(n,v),0.),3.);float s=smoothstep(-.35,.6,dot(n,uSun));float up=n.y*.35+.65;return (alb*.75+.10)*f*(uSunCol*(.25+.75*sh)*.50*s+ambient(n)*1.3*up*(1.-s*.5))*ao;}
+vec3 edge(vec3 alb,vec3 n,vec3 v,float sh,float ao){float w=smoothstep(3.,16.,1./gl_FragCoord.w),f=pow(1.-max(dot(n,v),0.),mix(3.2,1.9,w));float s=smoothstep(-.45,.45,dot(n,uSun));float up=n.y*.35+.65;return (alb*.8+.14)*f*(uSunCol*vec3(1.05,.9,.8)*(.35+.65*sh)*mix(.50,.62,w)*s+ambient(n)*mix(1.5,1.9,w)*up*(1.-s*.6))*mix(ao,1.,.4);}
 // sky: how much of the sky gets here, bounce: light that came off other things
 vec3 lit(vec3 alb,vec3 n,vec3 p,vec3 v,float rough,float metal,float sh,float sky,vec3 bounce,float ao){
  vec2 sc=screenShade();sh*=sc.y;ao*=sc.x;vec3 dn=dFdx(n),dm=dFdy(n);float vr=min((dot(dn,dn)+dot(dm,dm))*.35,.16);
@@ -83,6 +83,7 @@ void main(){
  N=normalize(T*im*nm.x+Bt*im*nm.y+Ng*sqrt(max(.05,1.-dot(nm,nm))));}
  vec3 alb=pow(A.rgb,vec3(2.2))*tint*1.25;float rough=B.z,tao=B.w,metal=0.;
  if(vL==11.){metal=.9;}
+ if(vL==3.)alb*=.70;
  if(vL==0.||vL==2.||vL==13.){float wall=1.-abs(Ng.y);vec4 n2=texture(uNoise,vec2(dot(vP.xz,vec2(.7,.7)),vP.y*.12)*.13);alb*=1.-.22*smoothstep(.5,.8,n2.r)*wall;}
  alb*=.86+.30*nz.r;
  if(vL==1.||vL==6.){rough=mix(rough,.75,smoothstep(.45,.8,nz.g));}

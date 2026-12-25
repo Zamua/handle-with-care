@@ -18,8 +18,8 @@ void main(){vec3 P=at(v);float z=-P.z;if(z>140.){o=vec4(1.,1.,z,1.);return;}
   // sunlight on the haze between here and what is seen
   haze: M(/* glsl */`uniform sampler2D d; uniform mat4 iVP; uniform int N; uniform float thick;
 void main(){float z=texture(d,v).r;vec4 q=iVP*vec4(v*2.-1.,z*2.-1.,1.);vec3 w=q.xyz/q.w-uCam;float L=length(w);vec3 r=w/L;L=min(L,70.);float g=dither(),s=max(dot(r,uSun),0.);float ph=.07+.30*pow(s,3.)+.55*pow(s,16.);float a=0.,T=1.,pr=0.;
- for(int i=0;i<N;i++){float k=(float(i)+g)/float(N);float x=L*k*k,ds=x-pr;pr=x;vec3 p=uCam+r*x;float den=thick*(.35+.65*exp(-max(p.y-uFog.z,0.)*.045))*(.55+.9*texture(uNoise,p.xz*.017+vec2(p.y*.05+uTime*.004,uTime*.003)).r);T*=exp(-den*ds);a+=shadowAt(p,vec3(0.),1.)*den*ds*T;}
- o=vec4(uSunCol*mix(vec3(1.),uZen/max(luma(uZen),.01),.16)*a*ph,1.);}`, { d: t(), iVP: m4(), N: n(14), thick: n(.012) }, COMMON + SHADOW),
+ for(int i=0;i<N;i++){float k=(float(i)+g)/float(N);float x=L*k*k,ds=x-pr;pr=x;vec3 p=uCam+r*x;float den=thick*smoothstep(3.,26.,x)*1.7*(.35+.65*exp(-max(p.y-uFog.z,0.)*.045))*(.55+.9*texture(uNoise,p.xz*.017+vec2(p.y*.05+uTime*.004,uTime*.003)).r);T*=exp(-den*ds);a+=shadowAt(p,vec3(0.),1.)*den*ds*T;}
+ o=vec4(uSunCol*mix(uZen/max(luma(uZen),.01)*.55,vec3(1.05,.92,.72),smoothstep(-.1,.75,dot(r,uSun)))*a*ph,1.);}`, { d: t(), iVP: m4(), N: n(14), thick: n(.012) }, COMMON + SHADOW),
   hazeSoft: M(`uniform sampler2D t; uniform vec2 px; void main(){vec3 a=texture(t,v).rgb*.2;for(int i=1;i<=3;i++){vec2 k=px*float(i);a+=(texture(t,v+k).rgb+texture(t,v-k).rgb)*(i==1?.17:i==2?.13:.10);}o=vec4(a,1.);}`, { t: t(), px: v2() }),
   // hot air bends what lies behind it; see-through things over it all
   join: M(/* glsl */`uniform sampler2D c,f,h; uniform mat4 iVP; uniform vec3 cam; uniform vec4 hot[4]; uniform float hk[4],time; uniform sampler2D noise;
