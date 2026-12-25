@@ -1,8 +1,8 @@
 // Stowe's staff. Every attack is announced: they wind up first, and what they throw is slow enough to walk out of.
 import * as THREE from 'three'; import { wrap, turn } from './hero.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), b = new V3(), rnd = (x, y) => x + random() * (y - x);
 export const KIND = {
-  packer: { hp: 20, r: .36, h: .72, mid: .40, speed: 6.6, wash: 9, xp: 8, dmg: 5 }, mover: { hp: 78, r: .46, h: 1.85, mid: 1.05, speed: 4.4, wash: 24, xp: 22, dmg: 6 },
-  drone: { hp: 40, r: .48, h: .6, mid: 0, speed: 5.4, wash: 18, xp: 16, dmg: 5, fly: 1 }, lifter: { hp: 330, r: 1.05, h: 2.5, mid: 1.2, speed: 3.1, wash: 110, xp: 110, dmg: 14, heavy: 1, solder: 1 },
+  packer: { hp: 20, r: .36, h: .72, mid: .40, speed: 6.6, wash: 20, xp: 8, dmg: 5 }, mover: { hp: 78, r: .46, h: 1.85, mid: 1.05, speed: 4.4, wash: 55, xp: 22, dmg: 6 },
+  drone: { hp: 40, r: .48, h: .6, mid: 0, speed: 5.4, wash: 41, xp: 16, dmg: 5, fly: 1 }, lifter: { hp: 330, r: 1.05, h: 2.5, mid: 1.2, speed: 3.1, wash: 252, xp: 110, dmg: 14, heavy: 1, solder: 1 },
   foreman: { hp: 5200, r: 1.9, h: 7, mid: 4.4, speed: 2.2, wash: 700, xp: 700, dmg: 13, heavy: 2, solder: 3, boss: 1 },
 };
 export class Foe {

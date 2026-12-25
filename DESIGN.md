@@ -17,11 +17,11 @@ Third-person shooter / platformer / light RPG in the browser, modelled on how Ra
 
 ## People
 - **Hob**: newt, 1.4 m, runs the repair counter at Pell Quay. Practical, a bit short with people, worries about rent. Gills on his head show his mood. Fights with the crank handle of a dead delivery van.
-- **Dennis**: a demolition bomb who did not go off. Lives on Hob's back. Rocket motor (double jump, glide, high jump), fins, a clock for a face, stuck at 0:07. Polite, literal, reads his own manual.
+- **Dennis**: a demolition bomb who did not go off. Red with a cream nose. Hangs slantwise on Hob's back from one strap, like a mail bag, and swings upright only when his motor is wanted. Rocket motor (double jump, glide, high jump), fins, a clock for a face, stuck at 0:07. Polite, literal, reads his own manual.
 - **Nan**: runs Nan's, the shop in a vending machine, on a screen. Everybody's gran. Sells weapons. Checks whether you have eaten. Health is soup.
 - **Gordon Stowe**: a hermit crab in a very good suit. Stowe Self Storage. Sends worlds into storage for unpaid fees nobody has heard of.
 - **The Movers**: robots in blue overalls. Not evil. On the clock.
-- **Twist (never tell):** Stowe has outgrown every shell he ever had. He is not after the fees. He is trying worlds on for size.
+- **Twist (never tell):** Stowe has outgrown every shell he ever had and none of them felt right. He is not after fees, land or a new world. He is looking for his first one: a small teapot he lost when he was little. He can't remember where, so he takes everywhere he has ever been and means to go through it later. The teapot without a lid that Hob finds on his own roof in the first five minutes is it. (Changed after the review: nobody may take planets because he needs a new home, that is another game's villain.)
 
 ## Money and things
 Washers (currency), solder (weapon upgrades), soup (health), Lost Property (12 per place: something somebody misses).
@@ -60,6 +60,7 @@ Never:
 - "Look,", "Listen,", "Here's the thing", "Honestly?", "You know what?", "Let's do this", "we've got company", "on it", "trust me".
 - one-word echo jokes ("A bomb." "A bomb." "...A bomb.").
 - questions answered by the next line that fits it perfectly. People mishear, answer something else, go on with what they were doing.
+- the dry, exact, literal little answer that closes an exchange (one per place at most), and exact numbers, days and paperwork as the joke. End on somebody doing something.
 - hedged villains explaining the plan. Dashes. Ellipses more than once per scene. Exclamation marks from Hob.
 - whisper, hum, shimmer, echo, dance, tapestry, testament, ghost of a smile.
 Do:

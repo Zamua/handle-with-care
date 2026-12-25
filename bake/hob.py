@@ -1,7 +1,7 @@
 """Hob, the newt, and Dennis, the bomb on his back."""
 from modelkit import *
 SKIN, BELLY, SPOT, GILL, TIP = '#3fae8c', '#f3deb0', '#1f7a6d', '#f2573f', '#ff9a86'
-COAT, COATD, SHIRT, TROUS, BOOT, SOLE, GLOVE, STRAP = '#f0a01c', '#b96c0e', '#f4ead6', '#2f3f63', '#7a4426', '#e8dcc2', '#5a3524', '#4a3022'
+COAT, COATD, SHIRT, TROUS, BOOT, SOLE, GLOVE, STRAP = '#f0a01c', '#b96c0e', '#f4ead6', '#2f3f63', '#66802f', '#efe6c8', '#49b896', '#4a3022'
 CREAM, RED, DARK, STEEL = '#efe6d2', '#d8351f', '#15161b', '#9aa3ad'
 
 def hob():
@@ -63,14 +63,14 @@ def hob():
     m.shell([S(ell(A + V(-.008, .0, 0), (.066, .064, .068)), COAT, 'armL'), S(cap(A, B, .058, .052), COAT, 'armL', .03), S(cap(B, B + d * .045, .053, .054), COAT, 'foreL', .02), S(torus(B + d * .052, d, .045, .013), COATD, 'foreL', .006)], .0085, 760, .02, .72, soft=.028, both=True)
     m.shell([S(cap(B + d * .02, H, .036, .031), SKIN, 'foreL')], .009, 180, .01, .4, both=True, soft=.04)
     o = lambda x, y, z: H + np.array([[d[2], 0, d[0]], [0, 1, 0], [-d[0], 0, d[2]]]) @ V(0, 0, 0) + d * y + V(d[1], -d[0], 0) * -x + V(0, 0, 1) * z      # x: back of the hand outwards, y: along the arm, z: towards the thumb
-    q = [S(cap(H - d * .048, H - d * .008, .048, .044), GLOVE, 'handL'), S(torus(H - d * .050, d, .040, .013), '#7a4b30', 'handL', .006), S(ell(o(.004, .042, .0), (.050, .054, .052)), GLOVE, 'handL', .02)]
+    q = [S(cap(H - d * .048, H - d * .008, .048, .044), GLOVE, 'handL'), S(ell(o(.004, .042, .0), (.050, .054, .052)), GLOVE, 'handL', .02)]
     for z in (-.036, .0, .036): q += [S(cap(o(.012, .070, z), o(.002, .108, z * 1.05), .0215, .021), GLOVE, 'handL', .008), S(cap(o(.002, .108, z * 1.05), o(-.034, .112, z), .021, .019), GLOVE, 'handL', .006), S(cap(o(-.034, .112, z), o(-.050, .084, z), .019, .017), GLOVE, 'handL', .006)]
     q += [S(cap(o(-.012, .035, .046), o(-.040, .066, .060), .022, .020), GLOVE, 'handL', .012), S(cap(o(-.040, .066, .060), o(-.058, .090, .036), .020, .017), GLOVE, 'handL', .006)]
     m.shell(q, .0062, 1350, .012, .66, both=True, soft=.02)
     # ---- trousers, boots
     m.shell([S(ell((0, .515, -.003), (.138, .085, .118)), TROUS, 'hips'), *[x for y in (S(cap((.078, .49, .0), (.098, .315, .015), .085, .067), TROUS, 'thighL', .03), S(cap((.098, .315, .015), (.103, .20, .0), .066, .068), TROUS, 'shinL', .015)) for x in (y, y.flip())], S(torus((0, .553, -.002), (0, 1, 0), .128, .013, 1.5), STRAP, 'hips', .004)], .0095, 1150, .03, .85, soft=.035)
     m.shell([S(box((0, .553, .130), (.024, .019, .010), .005), '#e8c25a', 'hips')], .005, 90, .003, .3, .9)
-    boot = [S(cap((.103, .235, .002), (.105, .115, -.010), .080, .070), BOOT, 'shinL'), S(torus((.103, .240, .002), (0, 1, 0), .068, .020), '#94582f', 'shinL', .006), S(cap((.105, .10, -.022), (.112, .066, .055), .070, .064), BOOT, 'footL', .03), S(ell((.118, .066, .118), (.080, .064, .088)), BOOT, 'toeL', .035), S(box((.1, -.10, .05), (.3, .125, .4), .004), SOLE, None, .008, '-')]
+    boot = [S(cap((.103, .235, .002), (.105, .115, -.010), .080, .070), BOOT, 'shinL'), S(torus((.103, .240, .002), (0, 1, 0), .068, .020), '#8fae45', 'shinL', .006), S(cap((.105, .10, -.022), (.112, .066, .055), .070, .064), BOOT, 'footL', .03), S(ell((.118, .066, .118), (.080, .064, .088)), BOOT, 'toeL', .035), S(box((.1, -.10, .05), (.3, .125, .4), .004), SOLE, None, .008, '-')]
     m.shell(boot, .0085, 1150, .02, .5, both=True, soft=.022, paint=lambda v, N, C: C * (1 - .35 * np.exp(-((v[:, 1] - .070 - .02 * smooth(.02, .15, v[:, 2])) / .005) ** 2) * smooth(.0, .06, v[:, 2]))[:, None])
     m.shell([S(ell((.108, .022, -.022), (.078, .030, .080)), SOLE, 'footL'), S(ell((.119, .022, .122), (.089, .030, .094)), SOLE, 'toeL', .04), S(box((.1, -.06, .05), (.3, .062, .4), .002), SOLE, None, .003, '-'), *[S(box((.11, .0, z), (.2, .009, .009), .003), SOLE, None, .003, '-') for z in (-.07, -.03, .01, .05, .09, .13, .17)]], .0075, 700, .02, .8, both=True, soft=.022)
     # ---- tail
@@ -84,16 +84,17 @@ def hob():
     q[-1].bone = None; m.shell(q, .0085, 1300, .02, .38, paint=tail, soft=.03)
     # ---- Dennis. His nose is up, his motor is down, and his face looks back at you
     c = V(0, .78, -.292); prof = [(0, .235), (.040, .230), (.078, .208), (.108, .168), (.126, .110), (.130, .04), (.128, -.03), (.115, -.10), (.086, -.155), (.070, -.175), (0, -.175)]
-    m.shell([S(turned(c, prof), CREAM, 'dennis'), S(half(c + V(0, .126, 0), (0, 1, 0)), CREAM, None, .002, '-'), S(half(c + V(0, -.104, 0), (0, -1, 0)), CREAM, None, .002, '-')], .0075, 700, .002, .30, soft=.05)
-    m.shell([S(turned(c, prof), RED, 'dennis'), S(half(c + V(0, .131, 0), (0, -1, 0)), RED, None, .002, '-')], .0075, 420, .002, .26, soft=.05)
+    m.shell([S(turned(c, prof), RED, 'dennis'), S(half(c + V(0, .126, 0), (0, 1, 0)), RED, None, .002, '-'), S(half(c + V(0, -.104, 0), (0, -1, 0)), RED, None, .002, '-')], .0075, 700, .002, .30, soft=.05)
+    m.shell([S(turned(c, prof), CREAM, 'dennis'), S(half(c + V(0, .131, 0), (0, -1, 0)), CREAM, None, .002, '-')], .0075, 420, .002, .26, soft=.05)
     m.shell([S(turned(c, [(x * .985, y) for x, y in prof]), '#2a2522', 'dennis'), S(half(c + V(0, -.02, 0), (0, 1, 0)), '#2a2522', None, .002, '-')], .0075, 320, .002, .4, soft=.05)
     for i in range(6): a = 60 * i; m.shell([S(turned(c, [(x * 1.0, y) for x, y in prof]), '#f2b41c', 'dennis'), S(box(c + euler(0, a, 0) @ V(0, -.130, .11), (.030, .05, .05), .001, (0, a, 32)), None, None, .002, '&')], .005, 90, .002, .35, soft=.05, ao=0)
     m.shell([S(box(c + V(0, .035, -.118), (.088, .062, .030), .026), DARK, 'dennis'), S(box(c + V(0, .035, -.152), (.078, .052, .012), .018), '#050506', 'dennis', .004, '-')], .0065, 620, .006, .35, .3, soft=.05)
     m.shell([S(turned(c + V(0, -.205, 0), [(.038, .04), (.052, .04), (.060, -.01), (.074, -.035), (.066, -.035), (.050, -.008), (.038, .03)]), STEEL, 'dennis'), S(torus(c + V(0, -.178, 0), (0, 1, 0), .064, .011), '#5d6670', 'dennis', .004)], .006, 620, .004, .35, .9, soft=.05)
     m.shell([S(ell(c + V(0, .240, 0), (.020, .014, .020)), STEEL, 'dennis'), S(cyl(c + V(0, .235, 0), c + V(0, .222, 0), .034, .036, .004), STEEL, 'dennis', .003)], .0055, 160, .003, .3, .9, soft=.05)
     for i in range(4):
-        a = 45 + 90 * i; m.shell([S(plate(c + euler(0, a, 0) @ V(.0, -.115, 0), [(.095, .095), (.128, .075), (.185, -.035), (.185, -.105), (.150, -.105), (.090, -.045)], .0085, .006, (0, a, 0)), RED, f'fin{i}')], .0065, 260, .004, .35, soft=.05)
+        a = 45 + 90 * i; m.shell([S(plate(c + euler(0, a, 0) @ V(.0, -.115, 0), [(.095, .095), (.128, .075), (.185, -.035), (.185, -.105), (.150, -.105), (.090, -.045)], .0085, .006, (0, a, 0)), CREAM, f'fin{i}')], .0065, 260, .004, .35, soft=.05)
     m.extra['face'] = [0, round(.78 + .035, 4), round(-.292 - .1405, 4), .076, .050]; m.extra['jet'] = [0, .78 - .245, -.292]
-    for sg in (1, -1): m.tube([(sg * .075, .90, .045), (sg * .088, .915, -.02), (sg * .088, .90, -.09), (sg * .080, .87, -.150)], .013, STRAP, 'chest', 6); m.tube([(sg * .098, .87, .088), (sg * .122, .76, .118), (sg * .135, .66, .105), (sg * .150, .62, .02), (sg * .12, .64, -.12), (sg * .09, .67, -.19)], .012, STRAP, ['chest', 'chest', 'spine', 'spine', 'spine', 'chest'], 6)
+    # one strap across, like a mail bag
+    m.tube([(.085, .90, -.150), (.092, .925, -.06), (.080, .905, .050), (.030, .83, .118), (-.050, .73, .138), (-.120, .655, .100), (-.152, .62, .0), (-.115, .63, -.13), (-.06, .66, -.20)], .016, STRAP, ['chest', 'chest', 'chest', 'chest', 'chest', 'spine', 'spine', 'spine', 'chest'], 6)
     return m.bake(floor=None)
 if __name__ == '__main__': write([hob()], '/tmp/hob.bin')

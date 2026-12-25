@@ -106,7 +106,11 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 N=normalize(vN);
 #ifdef INST
  fade*=vX.a;
 #endif
- fade*=smoothstep(.35,.9,dist);if(fade<.99&&fade<.01+.98*dither())discard;
+ fade*=smoothstep(.35,.9,dist);
+#ifdef INST
+ {vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L;if(t<L-.6&&L<12.)fade*=mix(.25,1.,smoothstep(.45,.95,length(q-b*(t/L))));fade*=smoothstep(.5,1.5,dist);}
+#endif
+ if(fade<.99&&fade<.01+.98*dither())discard;
  vec3 alb=vC.rgb*vC.rgb;float rough=vC.a,metal=vM.x,ao=vM.z;
 #ifdef INST
  alb*=vX.rgb*vX.rgb;
