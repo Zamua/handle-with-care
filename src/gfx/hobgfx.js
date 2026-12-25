@@ -67,7 +67,7 @@ export class HobGfx {
   }
   // h: the hero (or something that looks like one). aimP: where the camera looks up or down
   step(dt, h, aimP = 0, gunUp = false) {
-    const b = this.b, A = this.A, t = this.t += dt, S = this.S, onG = h.st === 'ground' && !h.cling, vx = h.vel.x, vz = h.vel.z, vy = h.vel.y, sp = hypot(vx, vz), cy = cos(h.yaw), sy = sin(h.yaw), lf = vx * sy + vz * cy, ll = vx * cy - vz * sy, m = h.m, D = h.dodge, idt = 1 / max(dt, .004); this.clock.step(dt, t); if (this.sw > 0) this.sw -= dt; this.shotT -= dt;
+    const b = this.b, A = this.A, t = this.t += dt, S = this.S, onG = (h.st === 'ground' || h.lock && !h.rail && !h.hook) && !h.cling, vx = h.vel.x, vz = h.vel.z, vy = h.vel.y, sp = hypot(vx, vz), cy = cos(h.yaw), sy = sin(h.yaw), lf = vx * sy + vz * cy, ll = vx * cy - vz * sy, m = h.m, D = h.dodge, idt = 1 / max(dt, .004); this.clock.step(dt, t); if (this.sw > 0) this.sw -= dt; this.shotT -= dt;
     // ---- what has changed since the last picture
     const st = h.dead ? 'dead' : h.cling ? 'cling' : D ? 'roll' : h.rail ? 'rail' : h.hook ? 'hook' : onG ? 'ground' : h.gliding ? 'glide' : 'air:' + (h.kind === 'glide' ? 'fall' : h.kind === 'fall' ? 'jump' : h.kind), was = this.st;
     if (st !== was) {
