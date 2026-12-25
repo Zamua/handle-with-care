@@ -374,4 +374,4 @@ if __name__ == '__main__':
     gx, gz = np.meshgrid(np.linspace(-210, 130, 512), np.linspace(-175, 130, 512)); h = ground(gx, gz)
     for x0, x1, z0, z1 in ((50, 80, -76, -36), (52, 86, -23, 5), (70, 78, 5, 12), (44, 120, -104, -70)): pass
     Image.fromarray(np.clip((h + 7) / 8 * 255, 0, 255).astype(np.uint8)).save('public/quay_sea.png')
-    W.finish('quay', fine=1.5 if quick else .85, coarse=6 if quick else 3.2, near=near, rays=24 if quick else 128, light=LIGHT, probe=((-106, -1, -82), (104, 35, 76), 3. if quick else 2.))
+    W.finish('quay', fine=1.5 if quick else 1.15, coarse=6 if quick else 5., near=near, rays=24 if quick else 128, light=LIGHT, probe=((-106, -1, -82), (104, 35, 76), 3. if quick else 2.4))
