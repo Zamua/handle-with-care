@@ -26,7 +26,7 @@ export class Cam {
     const X = this.jx.step(0, dt), Y = this.jy.step(0, dt), Z = this.jz.step(0, dt), dp = this.dip.step(0, dt), kk = this.kick.step(0, dt), fast = h.rail || h.dodge || h.kind === 'long' && !on ? 1 : 0; this.rush = max(damp(this.rush, 0, 5, dt), 0);
     const w1 = noise(t * 11), w2 = noise(t * 12.3 + 40), w3 = noise(t * 9.1 + 90), room = min(1, this.cur / 2); d.set(cy, 0, -sy); c.position.addScaledVector(d, (X * .16 + w1 * k * .20) * room); c.position.y += (Y * .16 + w2 * k * .20 + dp * .16 + step) * room; c.position.addScaledVector(f, clamp(Z * .16, -.3, .3) * room); c.rotateZ(this.roll + w3 * k * .07 - X * .035); c.rotateX(kk * .012 + Y * .035 + dp * .022 + w2 * k * .035); c.rotateY(-X * .03 + w1 * k * .035);
     this.blur = damp(this.blur, h.rail ? .6 : h.dodge ? .32 : h.hook ? .4 : fast ? .35 : 0, 7, dt); this.smear = min(1, this.blur + this.rush * .5);
-    const wide = c.aspect < 1 ? 14 : c.aspect < 1.35 ? 5 : 0; this.fov = damp(this.fov, 60 + wide - aim * 9 + min(1, max(0, sp - 7) / 8) * 9 + (h.dodge ? 5 : 0) + this.rush * 3, h.dodge ? 11 : 6, dt); if (abs(c.fov - this.fov) > .02) { c.fov = this.fov; c.updateProjectionMatrix(); }
+    const wide = c.aspect < 1 ? 14 : c.aspect < 1.35 ? 5 : 0; this.fov = damp(this.fov, 60 + wide - aim * 9 + min(1, max(0, sp - 7) / 8) * 9 + (h.dodge ? 5 : 0) + this.rush * 3, h.dodge ? 11 : 6, dt); if (abs(c.fov - this.fov) > .0005) { c.fov = this.fov; c.updateProjectionMatrix(); }
   }
 }
 // smooth, never the same twice, between -1 and 1

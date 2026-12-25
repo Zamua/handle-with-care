@@ -176,8 +176,28 @@ class World:
         c8 = C8; J['col'] = dict(p=add(col.reshape(-1).astype(np.float32)), l=add(cl))
         if probe is not None:
             lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); pr = bake_probes(g, light); J['probe'] = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=add(c8(pr)))
-        h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(f'public/{name}.bin', 'wb').write(struct.pack('<I', len(h)) + h + bytes(B)); print(f'{name}.bin', round((len(B) + len(h)) / 1e6, 2), 'MB', len(J['chunks']), 'chunks,', len(col), 'solid triangles', flush=True)
+        write(f'public/{name}.bin', J, B); print(len(J['chunks']), 'chunks,', len(col), 'solid triangles', flush=True)
 
+# ---- small enough to send: a corner is told as the step from the one before it, high and low bytes apart (undone in readWorld, src/gfx/world.js)
+def thin(a, s):
+    w = a.dtype.itemsize; u = {1: np.uint8, 2: np.uint16, 4: np.uint32}[w]; x = np.frombuffer(a.tobytes(), u).reshape(-1, s); d = np.diff(x, axis=0, prepend=np.zeros((1, s), u)); d = (d << np.array(1, u)) ^ (np.zeros_like(d) - (d >> np.array(8 * w - 1, u))); return d.astype(u).T.copy().reshape(-1).view(np.uint8).reshape(-1, w).T.tobytes()
+def write(path, J, B):
+    """J names arrays in B as [from, how many]; those of the shapes become [from, how many, numbers a corner]"""
+    O = bytearray(); size = dict(p=2, nn=1, uv=2, c=1, g=1); cols = dict(p=4, nn=4, uv=2, c=4, g=4); get = lambda r, t: np.frombuffer(bytes(B[r[0]:r[0] + r[1] * np.dtype(t).itemsize]), t)
+    def put(b):
+        while len(O) % 4: O.append(0)
+        o = len(O); O.extend(b); return o
+    def shape(c):
+        I = get(c['i'], np.uint32 if c['big'] else np.uint16); u, f = np.unique(I, return_index=True); o = u[np.argsort(f)]; inv = np.zeros(c['n'], I.dtype); inv[o] = np.arange(len(o), dtype=I.dtype)       # corners in the order they are used
+        for k in cols: a = get(c[k], {2: np.uint16, 1: np.uint8}[size[k]]).reshape(-1, cols[k])[o]; c[k] = [put(thin(a, cols[k])), int(a.size), cols[k]]
+        c['n'] = len(o); c['i'] = [put(thin(inv[I], 1)), int(I.size), 1]
+    raw = lambda r, t: [put(bytes(B[r[0]:r[0] + r[1] * np.dtype(t).itemsize])), r[1]]
+    for c in J.get('chunks', []): shape(c)
+    for k in J.get('kinds', []): [shape(c) for c in k['lods']]; k['m'] = raw(k['m'], np.float32); k['t'] = raw(k['t'], np.uint8); k['g'] = raw(k['g'], np.uint8)
+    for k in J.get('things', {}).values(): [shape(c) for c in k['lods']]
+    if 'col' in J: J['col'] = dict(p=raw(J['col']['p'], np.float32), l=raw(J['col']['l'], np.uint8))
+    if 'probe' in J: d = J['probe']['d']; J['probe']['d'] = [put(thin(get(d, np.uint8), 4)), d[1], 4]
+    h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<I', len(h)) + h + bytes(O)); print(path, round((len(O) + len(h)) / 1e6, 2), 'MB', flush=True)
 # ---- one thing by itself
 def join(P):
     """pieces as one list of corners, each corner once"""
@@ -201,7 +221,7 @@ def things(kinds, path):
         lods, leaf = [], 0
         for P in q['L']: d, l, e_, t = join(P); r = float(np.linalg.norm(d[:, :3], axis=1).max()); leaf |= int(np.isin(l, CUT).any()); lods.append(pack(add, d, l, e_, t, np.ones(len(d)), np.c_[np.zeros((len(d), 3)), self_shade(d, t, l, r)]))
         J['things'][k] = dict(near=q['near'], leaf=leaf, lods=lods); print(k, [len(p) for p in [sum((x['t'].tolist() for x in P), []) for P in q['L']]], flush=True)
-    J['layers'] = sorted({LAYERS[p['layer']] for q in kinds.values() for P in q['L'] for p in P}); h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<I', len(h)) + h + bytes(B)); print(path, round((len(B) + len(h)) / 1e6, 2), 'MB')
+    J['layers'] = sorted({LAYERS[p['layer']] for q in kinds.values() for P in q['L'] for p in P}); write(path, J, B)
 def lamplight(D, gi, lights, reach=9.):
     """adds the light of single lamps to what the sky gives"""
     if not lights: return gi

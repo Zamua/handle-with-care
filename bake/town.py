@@ -13,17 +13,24 @@ def redo(old, new):
 def ghost(): return W.set(show=False)
 def air(): return W.set(solid=False)
 mix3 = lambda a, b, t: np.asarray(a) * (1 - t) + np.asarray(b) * t
-SETT, SLAB, FLAG, ASH, STONE, DARKS = M('setts', '#e6dac6', 1.9), M('slabs', '#c4b498', 3.0), M('paving', '#d0c1a8', 3.4), M('ashlar', '#e6d5b8', 2.6, dirt=.12), M('slabs', '#dccfb5', 2.2, wear=.5, dirt=.10), M('slabs', '#9c907e', 2.2, wear=.4, dirt=.15)
+SETT, SLAB, FLAG, ASH, STONE, DARKS = M('setts', '#e6dac6', 1.9), M('slabs', '#c4b498', 3.0), M('ashlar', '#d3c4a6', 2.8, dirt=.15), M('ashlar', '#e6d5b8', 2.6, dirt=.12), M('slabs', '#dccfb5', 2.2, wear=.5, dirt=.10), M('slabs', '#9c907e', 2.2, wear=.4, dirt=.15)
 PAINT = lambda c, wear=.35: M('paintwood', c, 1.1, wear=wear)
 OAK, OAKD, BRZ, VERD, IRN = M('planks', '#b98a5c', 1.1, wear=.5), M('planks', '#7d5638', 1.1, wear=.4), M('steel', '#c98f45', .9, wear=.3), M('steel', '#7fb39d', .9, dirt=.3), M('panel', '#2f3338', 2.2, wear=.5)
 stucco = lambda c, dirt=.0: M('plaster', c, 3.0, wear=.30, dirt=dirt)
 # ---------------------------------------------------------------- pieces
+def board(c, size, m, k=0, R=None):
+    """one plank, standing on c: its grain runs along its longest side, and only one of the drawn boards lies on it"""
+    sx, h, sz = size; hx, hz = sx / 2, sz / 2; ax = int(np.argmax(size)); S = m.scale; k = k % 6; v0 = k * .37
+    with W.at(*c, R=R):
+        for a, b, e, g in (((-hx, 0, hz), (hx, 0, hz), (hx, h, hz), (-hx, h, hz)), ((hx, 0, -hz), (-hx, 0, -hz), (-hx, h, -hz), (hx, h, -hz)), ((hx, 0, hz), (hx, 0, -hz), (hx, h, -hz), (hx, h, hz)), ((-hx, 0, -hz), (-hx, 0, hz), (-hx, h, hz), (-hx, h, -hz)), ((-hx, h, hz), (hx, h, hz), (hx, h, -hz), (-hx, h, -hz)), ((-hx, 0, -hz), (hx, 0, -hz), (hx, 0, hz), (-hx, 0, hz))):
+            P = np.array((a, b, e, g)); d = P.max(0) - P.min(0); o = [i for i in range(3) if i != ax and d[i] > 1e-9]; o = o[0] if o else ax; lo = P.min(0); u = (k + .10 + .80 * (P[:, o] - lo[o]) / max(d[o], 1e-9)) / 6 * S; v = P[:, ax] + v0 if d[ax] > 1e-9 else P[:, [i for i in range(3) if i not in (ax, o)][0]] * .5 + v0; W.quad(a, b, e, g, m, uv=[[u[i], v[i]] for i in range(4)])
 def pic(k, x, y, w, h, m=None, out=.0, z=0., flip=False, tint='#ffffff', glow=0., **q):
     """a picture out of an atlas, middle at x, y in the plane z, looking at +z"""
     l, u, v, a, b = {**ATLAS, **_S, **GOODS}[k]; m = M(LAYERS[l], tint, 1., glow or (.40 if l == 30 else 0.)); e = .002; uv = [[u + e, v + e], [u + a - e, v + e], [u + a - e, v + b - e], [u + e, v + b - e]]; uv = [uv[1], uv[0], uv[3], uv[2]] if flip else uv; W.mesh([(x - w / 2, y - h / 2, z + out), (x + w / 2, y - h / 2, z + out), (x + w / 2, y + h / 2, z + out), (x - w / 2, y + h / 2, z + out)], [[0, 1, 2], [0, 2, 3]], uv, m, n=np.tile(V(0, 0, 1), (4, 1)), solid=False, **q)
 def stain(k, x, y, w, h, z=0., flip=False, tint='#ffffff'): pic(k, x, y, w, h, out=.012, z=z, flip=flip, tint=tint)
 def flat(k, x, y, z, w, h, a=0, tint='#ffffff'):
     """a picture lying on the ground"""
+    if k == 'moss' and tint == '#ffffff': tint = '#a9a27c'
     with W.at(x, y + .012, z, R=yaw(a) @ rot(-90)): pic(k, 0, 0, w, h, tint=tint)
 def card(k, c, up, side, h, w, n, flex=.2, tint=(1, 1, 1), dark=.72, bend=.18):
     """leaves on a bent card: c its foot, up and side directions, n where its light comes from. The foot moves little in the wind"""
@@ -179,7 +186,7 @@ def _palmhead(w):   # the crown of a palm, on top of a trunk that is built where
 W.kind('palmhead', _palmhead, 260, 30, big=True)
 # ---------------------------------------------------------------- the same things as in quay.py, seen from near
 def lamp2(x, y, z, a=0, h=3.6):
-    G_ = M('panel', '#26463f', 1.6, wear=.55, dirt=.15)
+    G_ = M('corrugated', '#2c5148', 2.6, wear=.35, dirt=.15)
     with W.at(x, y, z, a):
         W.lathe((0, 0, 0), [(.24, 0), (.24, .10), (.20, .13), (.17, .30), (.12, .40), (.14, .46), (.10, .52), (.075, .62), (.065, h * .55), (.085, h * .56), (.085, h * .59), (.058, h * .60), (.05, h - .1), (.08, h - .06), (.05, h)], G_, 8 if W.low else 14); W.pipe([(0, h - .05, 0), (0, h + .22, .04), (0, h + .36, .22), (0, h + .30, .44), (0, h + .10, .50)], .030, G_, 7)
         if not W.low: W.pipe([(0, h - .45, .02), (0, h - .30, .20), (0, h - .02, .26), (0, h + .16, .16), (0, h + .12, .06)], .014, G_, 5); W.pipe([(0, h * .57, .07), (0, h * .57, .42)], .012, G_, 5)
@@ -347,6 +354,12 @@ def house2(x, y, z, a, w, d, h, c=CREAM, roof='dome', tile=None, front='door', s
                 for _ in range(2 if side else 1):
                     X = q.uniform(-L * .4, L * .4); Y = q.uniform(1.3, h - .8)
                     if not any(q_[0] - .8 < X < q_[1] + .8 and q_[2] - .7 < Y < q_[3] + .7 for q_ in holes): stain('bricks', X, Y, 1.5, 1.35, Z, q.rand() < .5)
+                if side:            # the blank sides: an old advert painted on the wall, a climber, a pipe
+                    free = lambda X, Y, w_, h_: not any(q_[0] - .35 - w_ / 2 < X < q_[1] + .35 + w_ / 2 and q_[2] - .3 - h_ / 2 < Y < q_[3] + .3 + h_ / 2 for q_ in holes); g_ = np.random.RandomState(seed * 7 + side); k_ = SHOPS[(seed + side) % 6]; as_ = _S[k_][3] / _S[k_][4]
+                    for t in range(40):
+                        w_ = (4.4 - t * .05) if L > 5 else 2.4; h_ = w_ / as_; X = g_.uniform(-1, 1) * max(0, L / 2 - w_ / 2 - .3); Y = g_.uniform(2.6, max(2.7, h - 1.5))
+                        if L > 3.4 and h > 5 and free(X, Y, w_, h_): pic(k_, X, Y, w_, h_, out=.008, z=Z, tint=(.86, .80, .70)); [stain('bricks', X + g_.uniform(-.4, .4) * w_, Y + g_.uniform(-.4, .4) * h_, 1.1, 1.0, Z + .004, g_.rand() < .5) for _ in range(2)]; break
+                    with W.at(0, 0, Z): W.pipe([(L / 2 - .42, h - .3, .10), (L / 2 - .42, .1, .10)], .055, M('corrugated', '#7d8a86', 2.), 8) if g_.rand() < .7 else None; vine(g_.uniform(-.3, .3) * L, .1, min(h - .6, g_.uniform(3., 6.5)), g_.uniform(1.2, 2.4), 'ivy' if g_.rand() < .7 else 'bougain', seed + side, 1.) if g_.rand() < .75 else None
                 for X in np.arange(-L / 2 + .6, L / 2, 1.5): stain(['drip1', 'drip2'][q.randint(2)], X + q.uniform(-.2, .2), h - .62, 1.4, q.uniform(.9, 1.6), Z, q.rand() < .5)
                 for X in np.arange(-L / 2 + .3, L / 2, .8):
                     if q.rand() < .5 and not any(q_[0] - .3 < X < q_[1] + .3 and q_[2] < .2 for q_ in holes): W.put('weed' if q.rand() < .7 else 'grassA', X, 0, Z + .10, q.uniform(0, 360), q.uniform(.5, 1.))
@@ -395,7 +408,7 @@ def house2(x, y, z, a, w, d, h, c=CREAM, roof='dome', tile=None, front='door', s
                 for s in (1,): W.pipe([(-w / 2 - .5, h - .02, d / 2 + .54), (w / 2 + .5, h - .02, d / 2 + .54)], .07, BRZ, 8)
             chimney2(w * .28, h + H * .2, -d * .12, H * .8 + .6)
         else:
-            W.quad((-w / 2 + .1, h, d / 2 - .1), (w / 2 - .1, h, d / 2 - .1), (w / 2 - .1, h, -d / 2 + .1), (-w / 2 + .1, h, -d / 2 + .1), FLAG.but(wet=.35, dirt=.2))
+            W.quad((-w / 2 + .1, h, d / 2 - .1), (w / 2 - .1, h, d / 2 - .1), (w / 2 - .1, h, -d / 2 + .1), (-w / 2 + .1, h, -d / 2 + .1), M('slabs', ['#c98f6c', '#b98a70', '#bfa58a'][seed % 3], 1.25, wet=.25, dirt=.3)); [flat('moss' if i % 2 else 'oil', q.uniform(-w * .4, w * .4), h + .004 + i * .001, q.uniform(-d * .4, d * .4), 1.8, 1.4, q.uniform(0, 360), tint=(.7, .66, .5)) for i in range(4)] if not LO else None
             for X, Z, sx, sz in ((0, d / 2 - .13, w, .26), (0, -d / 2 + .13, w, .26), (w / 2 - .13, 0, .26, d - .5), (-w / 2 + .13, 0, .26, d - .5)): W.box((X, h - .02, Z), (sx, .30, sz), wallm, bevel=.03); W.box((X, h + .28, Z), (sx + .08, .12, sz + .08), STONE, bevel=.03)
             if not LO: W.put('dish', w * .32, h + .0, -d * .3, 40 + seed * 30, 1.4); [W.put(q.choice(['shrubA', 'shrubC', 'agave', 'shrubB']), q.uniform(-w * .4, w * .4), h, -d * .38, 0, q.uniform(.9, 1.3)) for _ in range(3)]
         if LO: return

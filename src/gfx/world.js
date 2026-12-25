@@ -21,7 +21,12 @@ export async function loadSurfaces(R, buf, noise, used = NAMES.slice(0, 16), swa
   }
   [tA, tB].forEach((t, k) => { gl.bindTexture(gl.TEXTURE_2D_ARRAY, ids[k]); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); const p = R.r.properties.get(t); p.__webglTexture = ids[k]; p.__webglInit = true; p.__version = t.version; t.addEventListener('dispose', () => gl.deleteTexture(ids[k])); }); R.r.resetState(); U.uTexA.value = tA; U.uTexB.value = tB; U.uLay.value = lay;
 }
-export function readWorld(buf) { const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n; return { J, arr: (T, [at, len]) => new T(buf, o + at, len) }; }
+export function readWorld(buf) { const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n; return { J, arr: (T, [at, len, s]) => s ? thick(T, buf, o + at, len, s) : new T(buf, o + at, len) }; }
+// a corner is told as the step from the one before it, high and low bytes apart (thin in bake/worldkit.py)
+function thick(T, buf, at, len, s) {
+  const a = new T(len), w = a.BYTES_PER_ELEMENT, x = new { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array }[w](a.buffer), b = new Uint8Array(buf, at, len * w), n = len / s; let q = 0;
+  for (let c = 0; c < s; c++) for (let i = 0, v = 0, k = c; i < n; i++, q++, k += s) { let d = b[q]; for (let j = 1; j < w; j++) d |= b[q + j * len] << 8 * j; v = v + ((d >>> 1) ^ -(d & 1)) | 0; x[k] = v; } return a;
+}
 // the numbers of a chunk or of a scattered thing as a geometry
 export function shape(arr, c) {
   const G = new THREE.BufferGeometry(), P = new THREE.InterleavedBuffer(arr(Uint16Array, c.p), 4), N = new THREE.InterleavedBuffer(arr(Int8Array, c.nn), 4); G.setAttribute('position', new THREE.InterleavedBufferAttribute(P, 3, 0, true)); G.setAttribute('layer', new THREE.InterleavedBufferAttribute(P, 1, 3, false)); G.setAttribute('normal', new THREE.InterleavedBufferAttribute(N, 3, 0, true)); G.setAttribute('glow', new THREE.InterleavedBufferAttribute(N, 1, 3, true));

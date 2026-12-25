@@ -30,7 +30,7 @@ def bole(x, z, r, h, y0=-5., seed=0, flare=.55, m=None, seg=40, taper=.12, n=Non
     return rad
 def limb(p, r0, r1, m=None, seg=10, **k):
     p = np.array(p, float); t = np.linspace(0, 1, len(p)); f = np.linspace(0, 1, (len(p) - 1) * 3 + 1); from scipy.interpolate import CubicSpline; W.pipe(CubicSpline(t, p)(f), r0 + (r1 - r0) * f, m or BARK, max(6, seg // 2) if W.low else seg, **k)
-def crown(x, y, z, R, seed=0, n=9, m=None, h=.55):
+def canopy(x, y, z, R, seed=0, n=9, m=None, h=.55):
     q = np.random.RandomState(seed)
     with W.set(solid=False, flex=.35):
         for i in range(n): a = i * 2.4 + q.uniform(-.4, .4); d = R * math.sqrt((i + .3) / n); s = R * q.uniform(.34, .52); W.blob((x + cos(a) * d, y + (1 - d / R) * R * h + q.uniform(-.1, .1) * R, z + sin(a) * d), (s, s * .62, s), m or q.choice([LEAF, LEAFD, LEAFY]), seed * 3 + i, .38, 2.1, 10 if W.low else 17)
@@ -111,7 +111,7 @@ def frond(T, f, L, wd, up, m, fall=1.15, k=5):
 def fern(x, y, z, s=1., seed=0, n=9):
     q = np.random.RandomState(seed); m = [LEAF, LEAFY, LEAFD][seed % 3]
     with W.set(solid=False, flex=.25): [frond(V(x, y - .05, z), i / n * 6.283 + q.uniform(-.2, .2), s * q.uniform(.8, 1.15), .15 * s, q.uniform(1.1, 1.5) if i % 3 else 2.1, m, 1.25, 4) for i in range(n)]
-def vine(x, y, z, L, seed=0):
+def liana(x, y, z, L, seed=0):
     """leaves on a string, hanging"""
     q = np.random.RandomState(seed); n = max(3, int(L / .5)); m = LEAF if seed % 2 else LEAFY
     with W.set(solid=False, flex=.3):
@@ -142,7 +142,7 @@ W.grid(-22, 26, -2, 86, 1.1, ground, GRASS, MOSS, hole=lambda x, z, y: y < -4.5)
 # ================================================================ A the landing
 Y = 2.6
 E_('van', 6.8, Y - .1, 75.5, 215); E_('start', 0, Y + .1, 69, 180); E_('check', 0, Y, 69, 180, id='land', r=4); E_('npc', -5.2, Y, 60.2, 60, id='a0')
-bole(-15, 80, 4.6, 58, seed=1); crown(-15, 54, 80, 17, 1); [root(-15, 80, t, 5, 9, i) for i, t in enumerate((-20, 40, -75, 150))]; bole(17, 84, 3.4, 54, seed=2); crown(17, 50, 84, 14, 2); [root(17, 84, t, 3.6, 7, i + 5, 1.2, .8) for i, t in enumerate((200, 250, 120))]
+bole(-15, 80, 4.6, 58, seed=1); canopy(-15, 54, 80, 17, 1); [root(-15, 80, t, 5, 9, i) for i, t in enumerate((-20, 40, -75, 150))]; bole(17, 84, 3.4, 54, seed=2); canopy(17, 50, 84, 14, 2); [root(17, 84, t, 3.6, 7, i + 5, 1.2, .8) for i, t in enumerate((200, 250, 120))]
 for k, (x, z, s) in enumerate(((10.5, 80.5, 1.7), (13.6, 72, 1.1), (-11, 73.5, 1.3), (-12.8, 63, .9), (11.5, 60, 1.2), (-8, 80, 1.)) ): W.blob((x, Y - .1, z), (s, s * .8, s * 1.1), M('rock', '#c8bfa4', 5.), k, .3, 1.3, 14)
 # broken branches where the van came through
 for a, b in (((9.8, Y, 79), (5, 5.4, 82)), ((2.6, Y, 79.6), (7, 4, 81.4))): limb([a, tuple((V(*a) + V(*b)) / 2 + V(0, .5, 0)), b], .24, .10, BARK, 8, solid=False)
@@ -164,7 +164,7 @@ for t, x, z in (('packer', 1, 33), ('packer', 5, 31), ('packer', -2, 30), ('pack
 container(9.6, Y, 27.8, 70, '#3b6fd6', 6, 2.5, True); filmlog(-5.4, Y, 33.6, 74, .8, 6.4); crates(6.6, Y, 38.4, -40, (2, 1), 'aww'); crates(-7, Y, 28, 60, (3, 2), 'wbwww'); lpost(-1.8, Y, 39.4, 20); E_('say', 2, Y, 39, id='w_isle', r=5); [glims(x, Y, z, a, 6, i + 9, 1.5) for i, (x, z, a) in enumerate(((10.4, 35, 250), (-6.6, 37, 120), (-5, 24.6, 20)))]
 
 # ================================================================ B up the first tree
-bole(*T1, 5.9, 62, seed=11, seg=64, flare=.42, foot=3.6); [root(*T1, t, 6.4, 9, i + 20) for i, t in enumerate((12, 150, 200, 262, 318))]; crown(T1[0], 58, T1[1], 22, 11, 14)
+bole(*T1, 5.9, 62, seed=11, seg=64, flare=.42, foot=3.6); [root(*T1, t, 6.4, 9, i + 20) for i, t in enumerate((12, 150, 200, 262, 318))]; canopy(T1[0], 58, T1[1], 22, 11, 14)
 for i, (t, y) in enumerate(((98, 4.6), (124, 6.3), (150, 8.), (175, 9.6))): shelf(T1, t, 7.9, y, 2., i)
 for t, y, r_ in ((60, 7.2, 1.2), (74, 9.4, .9), (40, 13, 1.4), (110, 13.4, 1.), (20, 9, 1.1), (300, 6, 1.3), (330, 8.6, 1.), (200, 6.4, 1.)): shelf(T1, t, 6.4, y, r_)
 ring(T1, 5.4, 11.2, 194, 238, Y1); ropes(arc(T1, 11.0, 200, 238, Y1)); x, z = pol(T1, 216, 5.7); door(x, Y1, z, 90 - 216, M('planks', '#b8503a', 1.4)); x, z = pol(T1, 229, 10.4); lpost(x, Y1, z, 30 - 216)
@@ -184,7 +184,7 @@ for t, tt, R in (('packer', 385, 9), ('packer', 400, 8.4), ('packer', 372, 8), (
 tb = -45.; A = pol(T1, tb, 11.3); B = pol(MK, 180 + tb - 0, 18.7); bridge((A[0], YD, A[1]), (B[0], YD, B[1])); [ropes([(*pol(T1, tb + s * 7.2, 11.2)[:1], YD, pol(T1, tb + s * 7.2, 11.2)[1]), (*pol(T1, tb + s * 7.2, 11.25)[:1], YD, pol(T1, tb + s * 7.2, 11.25)[1])], wall=False) for s in (-1, 1)]
 mx, mz = (A[0] + B[0]) / 2, (A[1] + B[1]) / 2; foe('drone', mx - 3, YD - 2, mz - 4, 0, 'bridge'); foe('drone', mx + 4, YD - 2, mz + 4, 0, 'bridge'); E_('say', mx, YD - 1, mz, id='w_bridge', r=5)
 Y = YD; RM = 18.8
-bole(*MK, 4.1, 64, seed=12, seg=56, flare=.5); [root(*MK, t, 4.6, 8, i + 30, .8) for i, t in enumerate((20, 95, 170, 240, 300))]; crown(MK[0], 60, MK[1], 23, 12, 14); ring(MK, 3.6, RM, 0, 360, YD, step=5.); [W.beam((MK[0] + cos(t) * 3.6, 8.5, MK[1] + sin(t) * 3.6), (MK[0] + cos(t) * 14, YD - .5, MK[1] + sin(t) * 14), .5, .6, LOG) for t in np.linspace(0, 2 * pi, 13)[:-1]]
+bole(*MK, 4.1, 64, seed=12, seg=56, flare=.5); [root(*MK, t, 4.6, 8, i + 30, .8) for i, t in enumerate((20, 95, 170, 240, 300))]; canopy(MK[0], 60, MK[1], 23, 12, 14); ring(MK, 3.6, RM, 0, 360, YD, step=5.); [W.beam((MK[0] + cos(t) * 3.6, 8.5, MK[1] + sin(t) * 3.6), (MK[0] + cos(t) * 14, YD - .5, MK[1] + sin(t) * 14), .5, .6, LOG) for t in np.linspace(0, 2 * pi, 13)[:-1]]
 HUTS = [(38, 2.7, 'BREAD'), (72, 2.5, None), (104, 2.7, 'HATS'), (170, 2.5, None), (204, 2.8, 'KEYS'), (240, 2.6, None), (272, 2.9, 'TEA'), (304, 2.5, None), (334, 2.6, None)]
 for i, (t, r_, s) in enumerate(HUTS): x, z = pol(MK, t, 19.4); hut(x, YD, z, 270 - t, r_, 3.1 + .3 * (i % 3), None, None, 50 + i, s is not None, True, s)
 gaps = [-7.5] + sorted([(135 - 6.6), (135 + 6.6)] + [7.5]); edge = [h[0] for h in HUTS]; spans = [(7.5, 32), (44, 66), (78, 98), (110, 128.4), (141.6, 164), (176, 198), (210, 234), (246, 266), (278, 298), (310, 328), (340, 352.5)]
@@ -230,7 +230,7 @@ def through(pts, k=12):
 RUN = through(RAIL)
 for pts, r_ in ((RUN, .10), (through(R2), .085), (through(R3), .085)): W.pipe(pts - V(0, r_, 0), r_, M('steel', '#f0b04a', 1.), 8, solid=False); [W.cyl(tuple(pts[i] - V(0, .32, 0)), .16, .2, IRON, 8, solid=False) for i in range(4, len(pts), 9)]
 # trees the line goes round; their arms carry it
-for i, (x, z, r_) in enumerate(((112.5, -33, 4.4), (127, 0, 4.), (92, -30, 2.8), (103, -62, 3.6), (142, -38, 3.8), (98, 6, 3.4), (122, 30, 4.2))): bole(x, z, r_, 60, seed=40 + i, seg=32); [root(x, z, t, r_, 7, i * 5 + t, .8, .8) for t in (30, 150, 270)]; crown(x, 56, z, 17, 40 + i, 10); [glims(x + cos(a) * r_ * 1.02, 13 + a, z + sin(a) * r_ * 1.02, 90 - math.degrees(a), 5, i, 1.8) for a in (.8, 2.9, 5.)]; [shelf((x, z), t, r_ + .5, 6 + q * 3.7 + i, 1.1 + .3 * (q % 2)) for q, t in enumerate((20, 140, 250, 330))]
+for i, (x, z, r_) in enumerate(((112.5, -33, 4.4), (127, 0, 4.), (92, -30, 2.8), (103, -62, 3.6), (142, -38, 3.8), (98, 6, 3.4), (122, 30, 4.2))): bole(x, z, r_, 60, seed=40 + i, seg=32); [root(x, z, t, r_, 7, i * 5 + t, .8, .8) for t in (30, 150, 270)]; canopy(x, 56, z, 17, 40 + i, 10); [glims(x + cos(a) * r_ * 1.02, 13 + a, z + sin(a) * r_ * 1.02, 90 - math.degrees(a), 5, i, 1.8) for a in (.8, 2.9, 5.)]; [shelf((x, z), t, r_ + .5, 6 + q * 3.7 + i, 1.1 + .3 * (q % 2)) for q, t in enumerate((20, 140, 250, 330))]
 for s_, tx, tz, r_ in ((62, 112.5, -33, 4.), (84, 112.5, -33, 4.), (108, 112.5, -33, 4.), (136, 127, 0, 3.8), (158, 127, 0, 3.8), (20, 92, -30, 2.6)):
     p = RUN[np.argmin(np.linalg.norm(RUN - CS(s_), axis=1))]; d = V(p[0] - tx, 0, p[2] - tz); d /= np.linalg.norm(d); W.beam((tx + d[0] * r_, p[1] + 1.8, tz + d[2] * r_), (p[0], p[1] - .35, p[2]), .3, .36, LOG); W.beam((tx + d[0] * r_, p[1] - 2.6, tz + d[2] * r_), (p[0] - d[0] * 1.5, p[1] - .4, p[2] - d[2] * 1.5), .22, .26, LOG)
 
@@ -252,7 +252,7 @@ filmlog(cx - 1, Y + 8.2, cz + 9, 24, 1.05, 9)
 
 # ================================================================ E over the water on the hook
 Y = YC; bx = cx; z0 = cz - 22
-stump(bx, -4, z0 - 18.4, 3.7, Y + 4, 71); bole(bx - 15, z0 - 22, 4.2, 60, seed=72, seg=44); crown(bx - 15, 56, z0 - 22, 18, 72, 10); [root(bx - 15, z0 - 22, t, 4.4, 8, t) for t in (40, 200, 300)]; bole(bx + 16, z0 - 38, 4., 60, seed=73, seg=44); crown(bx + 16, 56, z0 - 38, 18, 73, 10); [root(bx + 16, z0 - 38, t, 4.4, 8, t) for t in (90, 200, 300)]
+stump(bx, -4, z0 - 18.4, 3.7, Y + 4, 71); bole(bx - 15, z0 - 22, 4.2, 60, seed=72, seg=44); canopy(bx - 15, 56, z0 - 22, 18, 72, 10); [root(bx - 15, z0 - 22, t, 4.4, 8, t) for t in (40, 200, 300)]; bole(bx + 16, z0 - 38, 4., 60, seed=73, seg=44); canopy(bx + 16, 56, z0 - 38, 18, 73, 10); [root(bx + 16, z0 - 38, t, 4.4, 8, t) for t in (90, 200, 300)]
 HK = [(bx, Y + 9.6, z0 - 8.6, 'h1'), (bx - .6, Y + 9.6, z0 - 30.6, 'h2'), (bx - 1.6, Y + 10., z0 - 43.6, 'h3')]
 limb([(bx - 13, 19, z0 - 21), (bx - 7, 20.4, z0 - 15), (HK[0][0] - 1, 18.2, HK[0][2]), (bx + 4, 17.8, HK[0][2] + 2.4)], 1.2, .3); limb([(bx + 14, 19, z0 - 37), (bx + 7, 20.2, z0 - 33), (HK[1][0], 18.2, HK[1][2]), (bx - 5, 17.4, HK[1][2] + 1)], 1.1, .3); limb([(bx + 14, 20, z0 - 38), (bx + 7, 20.4, z0 - 42), (HK[2][0], 18.5, HK[2][2]), (bx - 6, 18, HK[2][2] - 1)], 1.1, .3)
 for x, y, z, i in HK: E_('hook', x, y, z, id=i, len=6.2); W.pipe([(x, y + .3, z), (x, 18.2, z)], .05, ROPE, 6, solid=False)
@@ -305,7 +305,7 @@ W.low = True; n = 0
 for k in range(3000):
     x, z = q.uniform(-110, 290), q.uniform(-235, 190)
     if any(math.hypot(x - a, z - b) < c for a, b, c in keep) or n > 88: continue
-    d = min(math.hypot(x - a, z - b) for a, b, c in keep[:9]); r_ = q.uniform(2., 4.6) * (1 + .3 * (d > 70)); n += 1; W.group = 'far' if d > 58 else 'main'; keep.append((x, z, 13 + r_)); h_ = q.uniform(50, 72); bole(x, z, r_, h_, seed=200 + k, m=q.choice([BARK, BARKD])); crown(x, h_ - 6, z, q.uniform(13, 20), 200 + k, 6); [shelf((x, z), q.uniform(0, 360), r_ + .4, q.uniform(4, 26), q.uniform(.9, 2.)) for _ in range(3)]
+    d = min(math.hypot(x - a, z - b) for a, b, c in keep[:9]); r_ = q.uniform(2., 4.6) * (1 + .3 * (d > 70)); n += 1; W.group = 'far' if d > 58 else 'main'; keep.append((x, z, 13 + r_)); h_ = q.uniform(50, 72); bole(x, z, r_, h_, seed=200 + k, m=q.choice([BARK, BARKD])); canopy(x, h_ - 6, z, q.uniform(13, 20), 200 + k, 6); [shelf((x, z), q.uniform(0, 360), r_ + .4, q.uniform(4, 26), q.uniform(.9, 2.)) for _ in range(3)]
     if d < 60: [root(x, z, t + q.uniform(-30, 30), r_, 7, int(t) + k, .8, .8) for t in (0, 120, 240)]
 W.low = False; W.group = 'main'
 for k in range(120):      # lily pads
@@ -325,14 +325,14 @@ for k in range(260):
     if k % 4 == 3: bloom(x, y, z, q.uniform(.8, 1.4), k)
     elif k % 9 == 4: s = q.uniform(.3, .8); W.blob((x, y, z), (s, s * .7, s), M('rock', '#b9bf98', 5.), k, .3, 1.4, 10, solid=False)
     else: fern(x, y, z, q.uniform(.8, 1.9), k)
-for c, R, y, n_ in ((T1, 11.3, YD - .3, 26), (MK, RM, YD - .3, 34)): [(lambda p, L: vine(p[0], y, p[1], L, int(L * 90)))(pol(c, t + q.uniform(-4, 4), R), q.uniform(.8, 3.2)) for t in np.linspace(0, 360, n_)]
-for t in range(0, 360, 24): p = pol(GT, t, 18.3); vine(p[0], YT - 6 + q.uniform(-6, 5) if t not in (96, 120, 144, 264) else 33, p[1], q.uniform(3, 7), t)
+for c, R, y, n_ in ((T1, 11.3, YD - .3, 26), (MK, RM, YD - .3, 34)): [(lambda p, L: liana(p[0], y, p[1], L, int(L * 90)))(pol(c, t + q.uniform(-4, 4), R), q.uniform(.8, 3.2)) for t in np.linspace(0, 360, n_)]
+for t in range(0, 360, 24): p = pol(GT, t, 18.3); liana(p[0], YT - 6 + q.uniform(-6, 5) if t not in (96, 120, 144, 264) else 33, p[1], q.uniform(3, 7), t)
 for i, t in enumerate((20, 72, 135, 200, 256, 320)): p, o = pol(MK, t, 17.7), pol(MK, t + 50, 17.7); bunting((p[0], YD + 3.6, p[1]), (o[0], YD + 3.6, o[1]), .9, 22)
 bunting((-3.6, 5.9, 63), (-7.6, 6.4, 70), .5, 10); p, o = pol(T1, 330, 10.7), pol(T1, 380, 10.7); bunting((p[0], YD + 3, p[1]), (o[0], YD + 3, o[1]), .6, 12)
 # more of the town: decks and lit huts on other trees, with bridges nobody can reach
 for i, (x, z, y) in enumerate(((-34, -8, 20), (-30, 36, 14), (6, -58, 23), (64, -72, 18), (70, 22, 20), (38, 26, 13))):
     if any(math.hypot(x - a, z - b) < 7 for a, b, c in keep[20 + 24:]): pass
-    bole(x, z, 3.2, 60, seed=300 + i, seg=24); crown(x, 56, z, 17, 300 + i, 7); ring((x, z), 2.8, 7.2, 0, 360, y); ropes(arc((x, z), 7., 0, 360, y, 13), wall=False); t = math.degrees(math.atan2(0 - z + 0, 30 - x)); [(lambda p: hut(p[0], y, p[1], 90 - (t + d), 1.9, 2.8, None, None, 80 + i * 3 + j))(pol((x, z), t + d, 5.2)) for j, d in enumerate((30, 160, 260))]; [(lambda p: lantern(p[0], y + 2.6, p[1], .2, 1.2))(pol((x, z), t + d, 6.6)) for d in (-20, 80, 200)]
+    bole(x, z, 3.2, 60, seed=300 + i, seg=24); canopy(x, 56, z, 17, 300 + i, 7); ring((x, z), 2.8, 7.2, 0, 360, y); ropes(arc((x, z), 7., 0, 360, y, 13), wall=False); t = math.degrees(math.atan2(0 - z + 0, 30 - x)); [(lambda p: hut(p[0], y, p[1], 90 - (t + d), 1.9, 2.8, None, None, 80 + i * 3 + j))(pol((x, z), t + d, 5.2)) for j, d in enumerate((30, 160, 260))]; [(lambda p: lantern(p[0], y + 2.6, p[1], .2, 1.2))(pol((x, z), t + d, 6.6)) for d in (-20, 80, 200)]
 
 # ================================================================ I unit 4118: only the last scene goes there
 SY = 140.; SX, SZ = 60., -20.

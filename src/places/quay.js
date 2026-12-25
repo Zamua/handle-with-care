@@ -7,9 +7,16 @@ more.push({ k: 'pickup', what: 'horn', p: [-66.3, 17.88, -1.4] });
 const post = (wave, x, y, z, a) => ({ k: 'foe', zone: 'pier1', wave, t: 'mover', p: [x, y, z], a, post: 1 });
 more.push({ k: 'box', zone: 'market', wave: 1, p: [-65, 11, -58], a: -75, foes: ['packer', 'packer', 'packer', 'mover', 'packer'] }, post(2, 77, 5.4, -58, -90), post(2, 77, 7.9, -63, -90), post(2, 57, 5.45, -44, 90), { k: 'box', zone: 'pier2', wave: 2, p: [62, 3, -3], a: 100, foes: ['lifter', 'packer', 'packer'] }, { k: 'box', zone: 'pier2', wave: 2, wait: 7, p: [77, 3, -7], a: -90, foes: ['lifter', 'packer', 'packer'] });
 const less = e => e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
+// the people of the town (src/gfx/folk.js). Who has no model yet is left out
+const folk = (who, x, y, z, a, act, ...to) => more.push({ k: 'folk', who, p: [x, y, z], a, act, to: to.length ? to : undefined });
+folk('keeper', -90.0, 11.05, -46, 90, 'lean'); folk('baker', -89.8, 11.05, -58, 90, 'chat'); folk('fisher', -82.6, 11.05, -69.4, 0, 'lean'); folk('keeper', -60.5, 11.05, -37.3, 200, 'chat');
+folk('elder', -86.6, 11.05, -57.2, 250, 'chat'); folk('local', -86.4, 11.05, -45.4, 265, 'chat'); folk('child', -86.6, 11.05, -44.2, 250, 'chat');
+folk('local', -70.4, 11.05, -66.6, 210, 'chat'); folk('elder', -71.6, 11.05, -68.2, 40, 'chat'); folk('baker', -76.2, 11.05, -71.6, 0, 'sweep');
+folk('fisher', -57.6, 11.05, -44, 180, 'carry', [-57.6, 11.05, -52], [-64, 11.05, -44]); folk('local', -84, 11.05, -63, 90, 'stroll', [-68, 11.05, -64], [-60, 11.05, -56], [-62, 11.05, -44], [-84, 11.05, -41]); folk('child', -66, 11.05, -47.6, 0, 'stroll', [-74, 11.05, -44.4], [-83, 11.05, -52], [-74, 11.05, -61.6]);
+folk('fisher', -78, 11.05, -8, 180, 'lean'); folk('elder', -76.6, 8.05, 26, 200, 'sit');
 const { sin, cos } = Math;
 export default {
-  more, less,
+  more, less, doors: [[-94.6, 11.05, -50.6], [-77.6, 11.05, -72.8], [-94.2, 11.05, -61], [-68, 11.05, -72.6], [-54.6, 11.05, -47], [-66, 11.05, -34]],
   id: 'quay', name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5, arena: [78, 52, 17.9], gate: [[69.2, 34.75], [78.5, 33.3]],
   env: { az: 272, el: 30, amb: [1.42, 1.85, 2.6], sun: [1, .73, .43], sunI: 7.8, zen: [.055, .20, .60], hor: [.52, .74, 1.10], haze: [.52, .64, .86], hazeSun: [1.05, .56, .26], gi: [3.4, 3.2, 3.5], gnd: [.19, .18, .27], fog: [.0014, .05, 0, .0009], air: .36, cloud: .44, exposure: .74, sat: 1.18, bloom: 1.25, rays: .30 },
   night: { az: 40, el: 48, sun: [.52, .68, 1], sunI: 1.0, zen: [.008, .020, .060], hor: [.030, .062, .115], haze: [.030, .058, .10], hazeSun: [.05, .08, .14], gnd: [.012, .016, .026], gi: [.20, .27, .42], fog: [.0022, .05, 0, .0012], cloud: .30, stars: 1, exposure: 1.7, sat: 1.0, bloom: 1.5, rays: .05 },

@@ -181,10 +181,12 @@ W.grid(-206, 126, -172, 128, 2.6, ground, GRASS, gtint, hole=lambda x, z, y: y <
 
 # ================================================================ A the yard: Hob's repair counter
 Y = 8.
+W.show = False
 W.slab([(-95, 51), (-66, 51), (-66, 26), (-95, 26)], Y - 6, Y, CONC, M('rock', '#cdb9a2', 4.), group='main') if False else W.slab([(-95, 51), (-66, 51), (-66, 26), (-95, 26)], Y - 6, Y, CONC, M('rock', '#cdb9a2', 4.))
 for (x0, z0, x1, z1) in ((-95, 51, -95, 26), (-66, 51, -66, 40)): W.beam((x0, Y + .55, z0), (x1, Y + .55, z1), .5, 1.1, plaster(CREAM), bevel=.1); W.beam((x0, Y + 1.15, z0), (x1, Y + 1.15, z1), .7, .14, CONC)
 W.beam((-95, Y + .55, 26), (-82.6, Y + .55, 26), .5, 1.1, plaster(CREAM), bevel=.1); W.beam((-73.4, Y + .55, 26), (-66, Y + .55, 26), .5, 1.1, plaster(CREAM), bevel=.1)
-with W.at(-81, Y, 45.6, 180):      # the shop, front to the north
+W.show = True
+with W.set(show=False), W.at(-81, Y, 45.6, 180):      # the shop, front to the north
     W.box((0, -.5, 0), (15, 5.1, 8), plaster(CREAM), bevel=.2, top=PAVE); W.box((0, 4.5, 0), (15.5, .3, 8.5), plaster(WHITE), bevel=.08); [W.box((X, 4.8, Z), (sx, .4, sz), plaster(WHITE), bevel=.07) for X, Z, sx, sz in ((0, 4.05, 15.4, .3), (0, -4.05, 15.4, .3), (7.55, 0, .3, 7.8), (-7.55, 0, .3, 7.8))]
     W.box((-3.6, 0, 3.98), (4.8, 3.3, .12), M('corrugated', '#5ab0a8', 1.6), bevel=.02); [W.box((-3.6 + q * 2.6, 0, 4.05), (.35, 3.6, .3), YEL) for q in (-1, 1)]; W.box((-3.6, 3.4, 4.05), (5.6, .35, .34), YEL)
     door(1.2, 0, 4., 0, M('planks', '#c95a40', 1.4)); window(4.4, 1., 4., 0, 2.2, 1.5, True, True, None); awning(4.4, 3.2, 4., 0, 3.4, 1.5, '#e2a33a'); W.box((0, 5.2, 3.9), (8.6, 1.35, .22), NAVY, bevel=.05); text('HOB FIXES IT', (0, 5.88, 4.02), .72, M('plain', '#ffe6a8', 2, .55)); [W.beam((q, 4.8, 3.2), (q, 5.9, 3.8), .08, .08, IRON) for q in (-3.6, 3.6)]
@@ -197,8 +199,12 @@ with W.at(-81, Y, 45.6, 180):      # the shop, front to the north
 E_('van', -72.5, Y, 43.5, 200); E_('start', -81.5, Y, 38.5, 180); E_('check', -81.5, Y, 38.5, 180, id='yard', r=4)
 for x, z in ((-93, 49), (-93.6, 47.6), (-92, 49.6), (-67.5, 28)): barrel(x, Y, z, r.choice([WOOD, M('panel', '#4c8fb0', 2), M('panel', '#d94a35', 2)]))
 planter(-73.6, Y, 41.2 + 8.6); planter(-86.8, Y, 40.9, 1.1); planter(-69, Y, 49.6, 1.4, True); lamp(-83.2, Y, 27.2, 180); lamp(-72.8, Y, 27.2, 180); lamp(-94, Y, 38, 90)
+W.show = False
 W.box((-92.6, Y, 33.5), (2.6, .85, 5.2), WOODD, top=WOOD); W.box((-92.6, Y + .85, 32), (1.2, .5, .9), REDP); W.cyl((-92.8, Y + .85, 34.5), .35, .16, STEEL, 16); W.box((-88.4, Y, 29), (3.2, 1.3, 1.6), STOWE, bevel=.08); W.box((-86.0, Y, 29.3), (1.2, .7, 1.2), WOOD, bevel=.04)
+W.show = True
+W.show = False
 for i, (x, z, h) in enumerate(((-93.9, 29.4, 1.2), (-92.6, 28.2, .8), (-91.2, 27.6, .5))): W.lathe((x, Y, z), [(.55, 0), (.62, .1), (.62, h - .1), (.55, h), (.36, h), (.34, h - .1), (.34, 0)], M('plain', '#2c2c30'), 18)
+W.show = True
 crates(-88, Y, 35.8, 20, (3, 2, 1), 'wwwwww'); crates(-70.5, Y, 33.4, -30, (3, 1), 'wwww'); crates(-77.2, Y, 30.4, 5, (2, 1), 'wmw'); crates(-93, Y, 43.6, 90, (3, 2), 'wwsww')
 container(-78, Y, 24.4, 3, '#3b6fd6', 8.4, 2.6, True)       # stands in the gateway: the first thing to climb
 E_('lost', -84.3, Y + 5.3, 47.4, id='teapot'); E_('say', -78, Y, 27.5, id='gate', r=6)
@@ -268,13 +274,18 @@ for z in (-52.6, -63.4): W.box((-53.6, Y, z), (1.6, 5.4, 1.6), plaster(CREAM), b
 W.box((-53.6, Y + 4.5, -58), (1.1, 1.1, 9.4), plaster(CREAM), bevel=.1); W.box((-54.25, Y + 4.55, -58), (.14, .95, 6.4), NAVY); text('CABLE CAR', (-54.33, Y + 5.02, -58), .56, M('plain', '#ffe6a8', 2, .6), -90)
 E_('door', -53.6, Y, -58, 90, id='shutter', w=9.2, h=4.5); E_('valve', -56.2, Y, -65.6, 60, id='shutter', opens='shutter')
 W.show = True
-steps(-52.6, Y, -58, 90, 9, 4., 11, .46); W.slab([(-47.7, -49), (-35, -49), (-35, -68), (-47.7, -68)], 4, 15., PAVE, M('rock', '#cdb9a2', 4.)); 
+steps(-52.6, Y, -58, 90, 9, 4., 11, .46)
+W.show = False
+W.slab([(-47.7, -49), (-35, -49), (-35, -68), (-47.7, -68)], 4, 15., PAVE, M('rock', '#cdb9a2', 4.))
+W.show = True
 with W.set(show=False): W.box((-50.4, Y - 3, -52.9), (5.6, 5.4, 1.), plaster(CREAM), bevel=.1); W.box((-50.4, Y - 3, -63.1), (5.6, 5.4, 1.), plaster(CREAM), bevel=.1)
 with W.set(solid=False): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'market.py')).read(), 'market.py', 'exec'))
 # the station: a roof on four posts, the big wheel, the cable
+W.show = False
 for x, z in ((-45.6, -65), (-38.4, -65), (-45.6, -59.5), (-38.4, -59.5)): W.lathe((x, 15, z), [(.34, 0), (.34, .3), (.2, .5), (.18, 4.6), (.4, 5.)], NAVY, 14)
 with W.at(-42, 20, -62.2): R = 4.4; [W.dome((0, 0, 0), 4.9, 1.7, TILE, 32, 7, .25), W.lathe((0, 1.65, 0), [(.5, 0), (.5, .3), (.14, .5), (.07, 1.8), (.24, 1.95), (0, 2.3)], BRASS, 14), W.lathe((0, -.02, 0), [(0, 0), (5.1, 0)], WOOD, 32, smooth=False)]
 W.lathe((-42, 18.6, -62.2), [(0, -.1), (1.9, -.1), (2.1, 0), (1.9, .1), (0, .1)], YEL, 28); W.cyl((-42, 18.6, -62.2), .3, 1.5, IRON, 12)
+W.show = True
 E_('check', -43, 15, -56, 90, id='cable', r=5); crates(-46.4, 15, -51.4, 0, (2, 1), 'saa'); lamp(-36.4, 15, -50.4, -90); rail([(-47.4, -49.3), (-35.3, -49.3), (-35.3, -56.4)], 15.); rail([(-35.3, -63.6), (-35.3, -67.7), (-47.4, -67.7)], 15.); E_('say', -42, 15, -57, id='cable', r=5); planter(-46.6, 15, -66.6, 1.1)
 RAIL = [(-37, 16.1, -60), (-30, 16.6, -58), (-16, 17.8, -50), (2, 15.6, -40), (18, 12.4, -36), (34, 9.2, -40), (46, 6.4, -50), (54, 4.2, -56)]
 RAIL2 = [(-14, 19.6, -45), (0, 17.2, -35), (16, 14., -31), (30, 11.2, -34.5), (40, 9.2, -41)]
@@ -284,7 +295,9 @@ def pylon(x, z, h):
     for i in range(5): t0, t1 = i / 5, (i + 1) / 5; s0, s1 = 1.7 - 1.2 * t0, 1.7 - 1.2 * t1; y0, y1 = g + (h - g) * t0, g + (h - g) * t1; [W.beam((x - s0, y0, z + q * s0), (x + s1, y1, z + q * s1), .12, .12, WHITEP, solid=False) for q in (-1, 1)]; [W.beam((x + q * s0, y0, z - s0), (x + q * s1, y1, z + s1), .12, .12, WHITEP, solid=False) for q in (-1, 1)]
     W.box((x, h, z), (2.6, .4, 1.4), YEL)
 WHITEP = M('panel', '#f4efe4', 2.4)
+W.show = False
 pylon(-7.5, -48.5, 14.6); pylon(26, -31.2, 7.4)
+W.show = True
 # what he slides along: a worn steel tube, a thinner one below it, ties between, held up by the pylons
 def through(pts, k=12):
     """the same curve as the game's rails: centripetal Catmull-Rom"""
@@ -311,7 +324,9 @@ def pier(x0, x1, z0, z1, y=Y):
     W.slab([(x0, z1), (x1, z1), (x1, z0), (x0, z0)], y - 1.3, y, CONCQ, CONCD, bottom=True)
     for x in np.arange(x0 + 1.4, x1, 5): [W.cyl((x, -6, z), .55, y + 5, CONCD, 12, cap=False) for z in (z0 + 1.2, z1 - 1.2)]
     for x0_, z0_, x1_, z1_ in ((x0, z0, x1, z0), (x0, z1, x1, z1), (x0, z0, x0, z1), (x1, z0, x1, z1)): L = math.hypot(x1_ - x0_, z1_ - z0_); W.beam((x0_, y + .06, z0_), (x1_, y + .06, z1_), .42, .16, M('panel', '#f2b233', 1.4), bevel=.03)
+W.show = False
 pier(50, 80, -76, -36); pier(52, 86, -23, 5)
+W.show = True
 W.slab([(44, -70), (120, -70), (120, -104), (44, -104)], -2, Y, CONCQ, CONCD)
 # pier one
 E_('check', 55.5, Y, -56, 90, id='pier1', r=5); E_('zone', 66, Y, -56, id='pier1', size=[13, 9, 19], music='fight'); E_('say', 57, Y, -56, id='pier1', r=5)
@@ -319,14 +334,21 @@ for t, x, z, w_ in (('mover', 70, -64, 0), ('mover', 73, -50, 0), ('packer', 66,
 container(61, Y, -72.6, 0, '#3b6fd6', 6, 2.5, True); container(61.6, Y + 2.5, -72.6, 3, '#f2b233'); container(68, Y, -72.4, 0, '#d94a35'); container(77.4, Y, -66, 90, '#4f9f94'); container(77.4, Y, -59.6, 90, '#3b6fd6', logo=True); container(77.4, Y + 2.5, -62.8, 90, '#ef8a3a'); container(56, Y, -44, 90, '#4f9f94'); container(53, Y, -41.6, 90, '#d94a35')
 for x, z in ((51.2, -64), (51.2, -50), (62, -37), (78.6, -44), (52.6, -37)): bollard(x, Y, z)
 crates(64.6, Y, -46.6, 40, (3, 2, 1), 'wwbwaw'); crates(57.4, Y, -69.4, 0, (2, 2), 'wmsa'); crates(72.6, Y, -70, 90, (3,), 'waw'); crates(66.4, Y + 5.02 - 2.5, -72.2, 0, (1,), 'w') if False else None; E_('lost', 63.2, Y + 5.02, -72.6, id='globe')
-lamp(51, Y, -57, 90, 4.6); lamp(79, Y, -52, -90, 4.6); W.box((74, Y, -41.6), (3.4, 2.7, 2.6), plaster(WHITE), bevel=.1); W.box((74, Y + 2.7, -41.6), (4, .2, 3.2), REDP); window(74, Y + 1.1, -40.3, 0, 1.6, 1., True); window(72.3, Y + 1.1, -41.6, -90, 1.2, 1., True); barrel(71.6, Y, -39.4); barrel(70.8, Y, -39, M('panel', '#d94a35', 2))
+lamp(51, Y, -57, 90, 4.6); lamp(79, Y, -52, -90, 4.6)
+W.show = False
+W.box((74, Y, -41.6), (3.4, 2.7, 2.6), plaster(WHITE), bevel=.1); W.box((74, Y + 2.7, -41.6), (4, .2, 3.2), REDP); window(74, Y + 1.1, -40.3, 0, 1.6, 1., True); window(72.3, Y + 1.1, -41.6, -90, 1.2, 1., True)
+W.show = True
+barrel(71.6, Y, -39.4); barrel(70.8, Y, -39, M('panel', '#d94a35', 2))
 # the gap, with a hook over it
 def gantry(x, z, a, h=15., reach=17.):
     with W.at(x, Y, z, a):
         [W.beam((X, 0, Z), (X * .8, h, Z), .75, .75, ORG) for X in (-4.4, 4.4) for Z in (-3, 3)]; [W.box((X, 0, 0), (1.3, .9, 8.4), IRON, bevel=.1) for X in (-4.4, 4.4)]; [W.beam((-3.9, h * .55, Z), (3.9, h * .55, Z), .5, .5, ORG) for Z in (-3, 3)]; [W.beam((-4.2, h * .1, Z), (3.8, h * .55, Z), .2, .2, WHITEP, solid=False) for Z in (-3, 3)]
         for Z in (-3, 3): W.beam((-3.6, h, Z), (-3.6, h, Z + .01), .1, .1, ORG)
         W.box((0, h, 2), (2.6, 1.5, 2 * 9.), ORG, bevel=.08); W.box((0, h + .2, 9 + reach / 2), (2.2, 1.2, reach), YEL, bevel=.08); W.box((0, h + 1.5, -4), (3.6, 2.6, 4.4), NAVY, bevel=.15); W.box((-2.6, h - 2.4, 3.4), (1.9, 2.2, 2.2), WHITEP, bevel=.15); W.quad((-3.4, h - 1.8, 4.52), (-1.8, h - 1.8, 4.52), (-1.8, h - .5, 4.52), (-3.4, h - .5, 4.52), GLASS, solid=False); W.beam((0, h + 1.4, 0), (0, h + 6.4, 0), .5, .5, ORG); [W.pipe([(0, h + 6.2, 0), (0, h + 1.3, Z)], .06, IRON, 5, solid=False) for Z in (9 + reach * .85, -5)]; text('STOWE', (1.32, h + .75, 2), 1., M('plain', '#ffffff'), 90)
-gantry(63, -50.6 + 7.4, 0, 14., 14.); E_('hook', 63, 12.4, -29.6, id='gap', len=6.2)
+W.show = False
+gantry(63, -50.6 + 7.4, 0, 14., 14.)
+W.show = True
+E_('hook', 63, 12.4, -29.6, id='gap', len=6.2)
 E_('say', 63, Y, -38.4, id='gap', r=4)
 # pier two: containers to climb, loads that travel
 E_('check', 63, Y, -20.5, 0, id='pier2', r=5); E_('vendor', 55, Y, -18.6, 60, id='pier')
@@ -334,18 +356,26 @@ for x, z, a, c, y, l in ((70, -19, 0, '#4f9f94', 0, 0), (76.6, -19, 0, '#3b6fd6'
 E_('zone', 68, Y, -7, id='pier2', size=[14, 9, 13], door='bar2', music='fight')
 for t, x, z, w_ in (('mover', 72, -4, 0), ('mover', 64, 0, 0), ('drone', 70, -8, 0), ('drone', 62, -6, 0), ('packer', 68, -2, 0), ('packer', 70, 0, 0), ('packer', 66, 0, 0), ('lifter', 72, -2, 1), ('mover', 78, -4, 1), ('mover', 60, -2, 1), ('drone', 68, 0, 1), ('packer', 64, -12, 1), ('packer', 74, -10, 1), ('lifter', 76, 0, 2), ('lifter', 62, 0, 2), ('drone', 66, -4, 2), ('drone', 72, -4, 2), ('drone', 69, -10, 2)): foe(t, x, Y, z, 180, 'pier2', w_)
 crates(60, Y, 2.6, 0, (3, 1), 'wbww'); crates(80, Y, 2.2, 0, (3, 2, 1), 'wwwasw'); crates(66, Y, -15.4, 30, (2,), 'sa'); crates(79.6, Y + 2.52, -8, 90, (2,), 'ww') if False else None; E_('lost', 76.6, Y + 5.02, -19, id='tuba')
-gantry(78, -30.5, 0, 16., 15.); lamp(85, Y, 0, -90, 4.6); lamp(53, Y, -14, 90, 4.6); [bollard(x, Y, 3.4) for x in (56, 64, 84)]
+W.show = False
+gantry(78, -30.5, 0, 16., 15.)
+W.show = True
+lamp(85, Y, 0, -90, 4.6); lamp(53, Y, -14, 90, 4.6); [bollard(x, Y, 3.4) for x in (56, 64, 84)]
 E_('door', 74, Y, 4.6, 0, id='bar2', w=8, h=3.2)
 # the causeway: broken in two places, floats go up and down in the gaps
 Z = 5.
+W.show = False
 W.slab([(70, 12), (78, 12), (78, 5), (70, 5)], 1.6, Y, CONCQ, CONCD, bottom=True); [W.cyl((x, -6, 10), .6, 8, CONCD, 12, cap=False) for x in (71.4, 76.6)]
+W.show = True
+W.show = False
 W.slab([(71, 24.6), (77.4, 25.2), (77.6, 20.4), (70.6, 19.6)], 1.6, 3.6, CONCQ, CONCD, bottom=True); [W.cyl((x, -6, 22.4), .6, 8, CONCD, 12, cap=False) for x in (72.4, 76.)]
+W.show = True
 E_('lift', 74, 3., 15.8, id='f1', size=[3.4, .5, 2.6], to=[0, 0, 0], bob=.35, sway=[2.6, 0, 0], T=6.); E_('lift', 74, 3.4, 28.8, id='f2', size=[3.2, .5, 2.6], to=[0, 2.6, 0], bob=0, sway=[0, 0, 0], T=5.)
 foe('drone', 74, 3.5, 22, 180, 'cause'); foe('drone', 70, 3.5, 24, 180, 'cause'); crates(76.2, 3.6, 22.4, 0, (1,), 'a'); rail([(70.2, 5), (70.2, 11.8)], Y); rail([(77.8, 5), (77.8, 11.8)], Y); E_('say', 74, Y, 8, id='cause', r=4)
 
 # ================================================================ E the lighthouse
 Y = 6.2; cx, cz = 78, 52
 W.lathe((cx, 0, cz), [(19.6, 2.), (19.2, Y - .4), (19.2, Y), (0, Y)], PAVE, 48, smooth=False) if False else None
+W.show = False
 pts = [(cx + math.cos(t) * 19.2, cz + math.sin(t) * 19.2) for t in np.linspace(0, 2 * math.pi, 49)[:-1]]; W.slab(pts[::-1], 1., Y, PAVE, M('rock', '#cdb9a2', 4.))
 W.slab([(70.6, 36.6), (77.6, 36.6), (77.2, 31.4), (71, 31.4)], 2, Y, PAVE, M('rock', '#cdb9a2', 4.))
 for k in range(40):
@@ -361,8 +391,11 @@ for k in range(16): t = k / 16 * 6.283; W.cyl((LX + math.cos(t) * 3.4, T + 1, LZ
 W.pipe([(LX + math.cos(t) * 3.4, T + 1.9, LZ + math.sin(t) * 3.4) for t in np.linspace(0, 6.283, 33)], .05, BRASS, 6, solid=False); door(LX, Y + .9, LZ - 4.28, 180, M('planks', '#3f8f94', 1.4), 1.4, 2.4); steps(LX, Y, LZ - 6.4, 0, 3., .9, 4, .4); [port(LX + math.sin(a) * rad(h_) * 1.0, Y + h_, LZ + math.cos(a) * rad(h_) * 1.0, math.degrees(a), .42, True) for h_, a in ((8, 2.7), (12.6, 3.5), (17, 2.6), (21, 3.4))]
 W.group = 'near'
 with W.at(66.4, Y, 60.4, 128): W.box((0, -.5, 0), (7, 4, 5), plaster(WHITE), bevel=.2); W.box((0, 3.4, 0), (7.6, .25, 5.6), CONC); W.dome((0, 3.6, 0), 2.4, 1.6, TILE, 24, 7); door(1.4, 0, 2.5, 0); window(-1.4, 1., 2.5, 0, 1.3, 1.2, True, True)
+W.show = True
 E_('check', 74.4, Y, 34.4, 0, id='light', r=4); E_('say', 74.4, Y, 35, id='light', r=4); E_('zone', cx, Y, cz - 2, id='light', size=[17, 14, 16], round=1, boss='foreman', music='boss'); E_('boss', 78, Y, 52, 180, t='foreman')
 crates(64.4, Y, 47, 100, (2, 1), 'saa'); crates(91, Y, 45, -60, (2, 1), 'saa'); crates(90.6, Y, 58.6, -120, (3, 1), 'wwww'); E_('pad', 70, Y, 45, a=0, id='land'); lamp(63.6, Y, 53, 90, 4.4); lamp(92.2, Y, 52, -90, 4.4); palm(88.6, Y - .2, 62.6, 6.4, .14, 9); palm(62.8, Y - .2, 42.6, 5.6, .16, 12); E_('lost', 88, Y + .1, 65.2, id='glasses')
+
+with W.set(solid=False): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'harbor.py')).read(), 'harbor.py', 'exec'))
 
 # ================================================================ around it: the rest of the town, trees, boats, far islands
 q = np.random.RandomState(21); far = []
@@ -394,6 +427,8 @@ def near(c):
         if a[0] == -42: continue
         e = b - a; t = np.clip(((c[:, 0] - a[0]) * e[0] + (c[:, 2] - a[1]) * e[1]) / (e @ e), 0, 1); d = np.minimum(d, np.hypot(c[:, 0] - a[0] - e[0] * t, c[:, 2] - a[1] - e[1] * t))
     d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] + 74, c[:, 2] + 53) - 20)); return np.maximum(d - 8, 0) + np.maximum(0, c[:, 1] - 24) * .5
+import collections
+with W.set(solid=False): hills()
 if __name__ == '__main__':
     import collections
     quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=272, el=30, sun=[1., .73, .43], sunI=4.4, sky=[.20, .30, .50], glow=(26., 15., 6.))   # half of what the game has (gi 2 there), so that it fits into a byte

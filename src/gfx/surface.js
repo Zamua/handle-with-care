@@ -66,8 +66,8 @@ Surf surface(vec3 V,float dist,vec3 Ng){
   vec2 st=vec2(dot(-V,T),dot(-V,Bt))/det/max(dot(V,Ng),.16);float H=(L==16?.022:L==3?.020:L==5?.012:.012)*smoothstep(16.,9.,dist);int n=int(mix(14.,5.,dot(V,Ng)));float dz=1./float(n),z=0.,h=1.,ph=1.;vec2 du=st*H*dz;for(int i=0;i<n;i++){h=1.-textureGrad(uTexA,vec3(uv,uLay[L]),u1,u2).a;if(z>=h)break;ph=h-z;uv+=du;z+=dz;}float a=clamp((z-h)/max(z-h+ph,1e-4),0.,1.);uv-=du*a;}
  if(L==7||L==8||L==21){
   if(dist<90.){triplanar(21,vP/5.5,Ng,A,B,N);vec4 far=TA(vec2(vP.x+vP.z,vP.y)/19.,21);A.rgb*=.55+.8*far.rgb;}else{A=TA(vec2(vP.x+vP.z,vP.y)/16.,21);B=vec4(.5,.5,.86,.9);N=Ng;}
-  A.rgb*=vec3(.76,.70,.62)*(.80+.42*texture(uNoise,vP.xz*.013+vP.y*.05).g);tint=mix(tint,vec3(1.),.4);
-  if(L==7){vec4 gA=TA(vP.xz/2.6,7),gB=TB(vP.xz/2.6,7),fr=TA(vP.xz/11.,7);float g=smoothstep(.66,.78,Ng.y+(nz.r-.5)*.24+(A.a-.5)*-.16);float so=smoothstep(.50,.63,nz.b+(gA.a-.4)*.22);gA.rgb=mix(gA.rgb,fr.rgb,.45)*mix(vec3(1.25,1.06,.72),vec3(.82,1.,.86),smoothstep(.35,.65,nz.g));vec4 dA=TA(vP.xz/3.1,22),dB=TB(vP.xz/3.1,22);gA=mix(gA,dA,so*.85);gB=mix(gB,dB,so*.85);
+  {float sx=vP.x*.8-vP.z*.6;vec4 c1=texture(uNoise,vec2(sx*.041,vP.y*.010)),c2=texture(uNoise,vec2(sx*.13+7.,vP.y*.037));float cr=smoothstep(.045,.0,abs(c1.r-.5))*.75+smoothstep(.03,.0,abs(c2.g-.5))*.45;A.rgb*=mix(vec3(1.12,.98,.82),vec3(.90,.88,.84),smoothstep(.35,.65,c1.b))*(.80+.42*texture(uNoise,vP.xz*.013+vP.y*.05).g)*(1.-.62*cr*(1.-Ng.y*Ng.y));float mo=smoothstep(.52,.70,c2.r*.6+c1.g*.4+max(Ng.y,0.)*.22);A.rgb=mix(A.rgb,vec3(.33,.37,.17)*(.6+.9*A.a),mo*.6);}tint=mix(tint,vec3(1.),.4);
+  if(L==7){vec4 gA=TA(vP.xz/2.6,7),gB=TB(vP.xz/2.6,7),fr=TA(vP.xz/11.,7);float g=smoothstep(.66,.78,Ng.y+(nz.r-.5)*.24+(A.a-.5)*-.16);float so=smoothstep(.50,.63,nz.b+(gA.a-.4)*.22);gA.rgb=mix(gA.rgb,fr.rgb,.45)*mix(vec3(1.25,1.06,.72),vec3(.82,1.,.86),smoothstep(.35,.65,nz.g));{vec3 n2=texture(uNoise,vP.xz*.0105).rgb,n3=texture(uNoise,vP.xz*.047+.3).rgb;float dr=smoothstep(.40,.60,n2.r*.62+n3.g*.38);float l=dot(gA.rgb,vec3(.3,.6,.1));gA.rgb=mix(gA.rgb,vec3(1.75,1.28,.62)*l,dr*.78);gA.rgb*=1.-.34*smoothstep(.56,.66,n3.b*.6+n2.b*.4);}vec4 dA=TA(vP.xz/3.1,22),dB=TB(vP.xz/3.1,22);gA=mix(gA,dA,so*.85);gB=mix(gB,dB,so*.85);
    vec4 sA=TA(vP.xz/4.,9)*vec4(.86,.84,.80,1.),sB=TB(vP.xz/4.,9);float sd=smoothstep(2.1,1.5,vP.y+(nz.b-.5)*1.6)*smoothstep(.62,.72,Ng.y);vec3 gN=normalize(Ng+vec3(gB.x*2.-1.,0.,1.-gB.y*2.)*.9),sN=normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.));A=mix(mix(A,gA,g),sA,sd);B=mix(mix(B,gB,g),sB,sd);N=normalize(mix(mix(N,gN,g),sN,sd));s.thin=g*(1.-sd)*(1.-so)*.35;float wet=smoothstep(.75,.1,vP.y);A.rgb*=1.-.35*wet;B.z=mix(B.z,.30,wet);}
  }else{A=textureGrad(uTexA,vec3(uv,uLay[L]),u1,u2);B=textureGrad(uTexB,vec3(uv,uLay[L]),u1,u2);
   if(L>=27&&L<=29){float w=max(fwidth(A.a),1e-4);s.alpha=L==28?A.a:clamp((A.a-.5)/w+.5,0.,1.);
@@ -83,7 +83,7 @@ Surf surface(vec3 V,float dist,vec3 Ng){
  // paint keeps to the paint: rust, bare wood and brick are not tinted
  if(L==1||L==6||L==19||L==20)tint=mix(tint,vec3(.72),smoothstep(.10,.24,sat));
  // the ground stays quiet, so that what walks on it is seen
- if((L==3||L==16||L==17)&&Ng.y>.8)px=mix(px,textureLod(uTexA,vec3(uv,uLay[L]),7.).rgb,.42);
+ if((L==3||L==16||L==17)&&Ng.y>.8)px=mix(px,textureLod(uTexA,vec3(uv,uLay[L]),7.).rgb,L==16?.58:.42);
  vec3 alb=pow(px,vec3(2.2))*tint*(L==16?1.5:1.25);float rough=B.z,tao=B.w;
  if(L==11)s.metal=1.;if(L==1&&sat<.09&&mx<.64)s.metal=.8*smoothstep(.64,.56,mx);if(L==28&&vE>0.)s.metal=.0;
  float wall=1.-abs(Ng.y),gr=texture(uNoise,vP.xz*.17+vP.y*.23).g;
@@ -92,7 +92,7 @@ Surf surface(vec3 V,float dist,vec3 Ng){
  if(vW.x>.01){float k=smoothstep(.50,.62,vW.x*.75+(A.a-.5)*.35+(texture(uNoise,vP.xz*.61+vP.yx*.53).r-.5)*1.1);vec3 u=L==1||L==20||L==6?vec3(.24,.21,.18):L==19?vec3(.26,.16,.09):L==0?vec3(.46,.37,.27):alb*1.55+.015;alb=mix(alb,u,k*(L==0?.8:.65));rough=mix(rough,L==1?.45:.85,k*.6);if(L==1)s.metal=mix(s.metal,.8,k);}
  // dirt settles where the sky does not reach, and low on walls
  float nook=smoothstep(.62,.12,vG.a)*.55+vW.z;float di=smoothstep(.42,.95,nook*.95+(gr-.5)*1.1+(.5-A.a)*.30);if(L<27)alb=mix(alb,alb*vec3(.44,.40,.34)+vec3(.010,.008,.005),di*.75);rough=mix(rough,.92,di*.6*(1.-s.metal*.3));
- alb*=.84+.34*nz.r;
+ alb*=.84+.34*nz.r;if((L==16||L==17)&&Ng.y>.8)rough=max(rough,.74);
  // water stands in the low places
  if(vW.y>.01){float lv=vW.y*1.25-.12+(nz.b-.5)*.9+(texture(uNoise,vP.xz*.09).r-.5)*.5;float damp=smoothstep(-.10,.40,lv),pool=smoothstep(.0,.07,lv-.18-A.a*.55)*step(.8,Ng.y);alb*=mix(1.,.52,damp);rough=mix(rough,rough*.55,damp);vec2 rip=(texture(uNoise,vP.xz*.35+uTime*.012).rg-.5)*.05;N=normalize(mix(N,normalize(Ng+vec3(rip.x,0.,rip.y)),pool));rough=mix(rough,.035,pool);alb=mix(alb,alb*.55,pool);tao=mix(tao,1.,pool);}
  if(L==12||L==27)s.thin=1.;if(L==14||L==26)s.thin=.55;

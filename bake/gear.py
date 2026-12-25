@@ -28,21 +28,22 @@ def arrows(m, z, s=.11, y=H):
         q = lambda *p: [(x * .10 + a * s, y + b * s) for a, b in p]; plate(q((-.24, -1), (.24, -1), (.24, .1), (.62, .1), (0, 1), (-.62, .1), (-.24, .1)), z, 1, m, 9)
     plate([(-.17, y - s * 1.35), (.17, y - s * 1.35), (.17, y - s * 1.18), (-.17, y - s * 1.18)], z, 1, m, 9)
 def crate_w(w):
-    pal = ('#ffdca8', '#f2c288', '#ffe6bc', '#e8b478', '#fbd09a'); n = 5; g = 2 * H / n; q = np.random.RandomState(4)
-    W.box((0, .03, 0), (2 * H - .07, 2 * H - .06, 2 * H - .07), M('planks', '#3a2616', 1.1), bevel=0)
+    pal = ('#ffd9a0', '#f4c488', '#ffe6bc', '#eab878', '#fccf98'); n = 5; g = 2 * H / n; q = np.random.RandomState(4); P_ = lambda c: M('planks', c, 1.6, wear=.4)
+    W.box((0, .03, 0), (2 * H - .07, 2 * H - .06, 2 * H - .07), M('plain', '#2a1a0e', 1.1), bevel=0)
     def side(i):
-        for j in range(n): t = q.uniform(-.006, .006); W.box((q.uniform(-.004, .004), j * g + .006, H - .028 + t), (2 * H - .02, g - .013, .036), M('planks', pal[(i * 2 + j) % 5], 2.6, wear=.4), bevel=.008, uvo=(q.uniform(0, 1.2), q.uniform(0, 1.2)), R=rot(0, 0, q.uniform(-.5, .5)))
-        a = 45 if i % 2 else -45; W.box((0, H, H - .006), (1.13, .085, .026), M('planks', '#e2a868', 2.6, wear=.5), bevel=.006, R=rot(0, 0, a))
+        for j in range(n): t = q.uniform(-.006, .006); board((q.uniform(-.004, .004), j * g + .006, H - .028 + t), (2 * H - .02, g - .013, .036), P_(pal[(i * 2 + j) % 5]), i * 2 + j, rot(0, 0, q.uniform(-.5, .5)))
+        a = 45 if i % 2 else -45; board((-.0425 * (1 if a > 0 else -1) * -.7, H - .03, H - .006), (1.13, .085, .026), P_('#d9a468'), i, rot(0, 0, a))
+        for s in (-1, 1): board((s * (H - .018), 0, H + .004), (.082, 2 * H + .024, .030), P_('#e2ac6e'), i + 1 + s); board((0, H + s * (H - .032) - .035, H + .005), (2 * H - .11, .078, .028), P_('#e2ac6e'), i + 3 + s)
         if W.low: return
         for s in (-1, 1):
-            for j in range(n):
-                nail(s * (H - .055), j * g + g * .32, H + .024); nail(s * (H - .055), j * g + g * .70, H + .024)
+            for j in range(n): nail(s * (H - .034), j * g + g * .32, H + .019); nail(s * (H - .010), j * g + g * .70, H + .019)
             nail(s * .30, H + .045 + s * .30 * (1 if a > 0 else -1), H + .021)
     sides(side)
-    for j in range(n): W.box((0, 2 * H - .024, -H + g * (j + .5)), (2 * H - .02, .034, g - .013), M('planks', pal[(j * 2) % 5], 2.6, wear=.5), bevel=.008)
-    edges(M('planks', '#d89c5e', 2.6, wear=.55), .078, .024); corner(IRN)
+    for j in range(n): board((0, 2 * H - .024, -H + g * (j + .5)), (2 * H - .02, .034, g - .013), P_(pal[(j * 2) % 5]), j)
+    for s in (-1, 1): board((s * (H - .02), 2 * H - .002, 0), (.085, .026, 2 * H + .03), P_('#e2ac6e'), 2 + s)
+    corner(IRN)
     if not W.low:
-        with W.at(0, 0, 0, 0): pic('stowe', -.20, .62, .20, .27, out=H + .012)
+        pic('stowe', -.20, .62, .20, .27, out=H + .012)
         with W.at(0, 0, 0, 180): pic('nopark', .19, .60, .20, .27, out=H + .012)
         with W.at(0, 0, 0, 90):
             for x in (-.13, .13): W.pipe([(x, .60, H + .01), (x, .565, H + .05), (x * .6, .535, H + .062), (0, .528, H + .064)], .012, M('canvas', '#d9c08a', .4), 6)
