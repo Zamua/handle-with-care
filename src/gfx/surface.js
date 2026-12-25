@@ -17,7 +17,7 @@ void main(){float q=floor(layer+.5);vL=mod(q,64.);q=floor(q/64.);vW.x=mod(q,8.);
 #ifdef INST
  vec4 p=vec4(position,1.);vec4 w=vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);vN=normalize(vec3(dot(iA.xyz,normal),dot(iB.xyz,normal),dot(iC.xyz,normal)));vec3 o=vec3(iA.w,iB.w,iC.w);vT.rgb*=iT.rgb;
 #ifdef AIR
- vec4 air_=textureLod(uProbe,(w.xyz+vN*.6-uProbeLo)/uProbeSz,0.);vG=vec4(air_.rgb,air_.a*gi.a);vT.a=smoothstep(.25,.6,air_.a);
+ vec4 air_=textureLod(uProbe,(w.xyz+vN*.6-uProbeLo)/uProbeSz,0.);vG=vec4(min(air_.rgb*1.3,vec3(1.)),min(air_.a*1.2,1.)*gi.a);vT.a=smoothstep(.25,.6,air_.a);
 #else
  vG=vec4(iG.rgb,iG.a*gi.a);vT.a=iT.a;
 #endif
