@@ -70,14 +70,14 @@ class Cast:
     def bone(s, n, p, parent=None): s.at[n] = len(s.bones); s.bones.append((n, s.at[parent] if parent else -1, V(*p))); return s
     def pair(s, n, p, parent=None):
         for q, x in (('L', 1), ('R', -1)): s.bone(n + q, (p[0] * x, p[1], p[2]), parent + q if parent and parent + q in s.at else parent)
-    def part(s, name, parts, res=.004, tris=1200, k=.02, disp=None, mat=None, hgt=None, both=False, soft=.03, uv=1., sss=0., sheen=0., coat=0., glow=0., ao=1., weigh=None, solid=True, micro=.0011, agg=4, thick=None):
-        """disp: metres added to the sculpture itself, hgt: fine relief that only the light sees. sss: glows through, sheen: cloth, coat: wet or varnished. uv: more or fewer texels than its size asks for"""
-        s.parts.append(dict(name=name, parts=parts, res=res, tris=tris, k=k, disp=disp, mat=mat, hgt=hgt, both=both, soft=soft, uv=uv, sss=sss, sheen=sheen, coat=coat, glow=glow, ao=ao, weigh=weigh, solid=solid, micro=micro, agg=agg, thick=thick))
+    def part(s, name, parts, res=.004, tris=1200, k=.02, disp=None, mat=None, hgt=None, both=False, soft=.03, uv=1., sss=0., sheen=0., coat=0., glow=0., ao=1., weigh=None, solid=True, micro=.0011, agg=4, thick=None, warp=None):
+        """disp: metres added to the sculpture itself, hgt: fine relief that only the light sees. sss: glows through, sheen: cloth, coat: wet or varnished. uv: more or fewer texels than its size asks for. warp: a place in a pulled-open pose -> the place at rest; the mesh is cut in the open pose, so that lips that touch stay apart"""
+        s.parts.append(dict(name=name, parts=parts, res=res, tris=tris, k=k, disp=disp, mat=mat, hgt=hgt, both=both, soft=soft, uv=uv, sss=sss, sheen=sheen, coat=coat, glow=glow, ao=ao, weigh=weigh, solid=solid, micro=micro, agg=agg, thick=thick, warp=warp))
     def F(s, q):
         base = lambda P: field(q['parts'], q['k'], P); d = q['disp']; return (lambda P: base(P) - d(P)) if d else base
 
 def _mesh(a):
-    C, i, cut = a; q = C.parts[i]; F = C.F(q); r = q['res']; add = [p for p in q['parts'] if p.op == '+']; m = .014
+    C, i, cut = a; q = C.parts[i]; F0 = C.F(q); wp = q['warp']; F = (lambda P: F0(wp(P))) if wp else F0; r = q['res']; add = [p for p in q['parts'] if p.op == '+']; m = .014
     for _ in range(3):
         lo = np.min([p.lo for p in add], 0) - r * 3 - m; hi = np.max([p.hi for p in add], 0) + r * 3 + m; n = np.ceil((hi - lo) / r).astype(int) + 1; ax = [lo[j] + np.arange(n[j]) * r for j in range(3)]
         G = np.concatenate([F(np.stack(np.meshgrid(ax[0][o:o + 24], ax[1], ax[2], indexing='ij'), -1)).astype(np.float32) for o in range(0, n[0], 24)])
@@ -90,7 +90,8 @@ def _mesh(a):
     v = v.astype(float) + lo; e = r * .7
     for _ in range(3): c, g, _l = _grad(F, v, e); v -= np.clip(c / np.maximum((g * g).sum(1), .2), -r, r)[:, None] * g
     e1, e2 = v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]; ok = np.linalg.norm(np.cross(e1, e2), axis=1) > 1e-10; t = t[ok]; u, inv = np.unique(t, return_inverse=True); v = v[u]; t = inv.reshape(t.shape)
-    g = _grad(F, v, r * .8)[1]; N = g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
+    if wp: v = wp(v)
+    g = _grad(F0, v, r * (.3 if wp else .8))[1]; N = g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
     # which bones hold it: by distance, then smoothed along the surface
     W = np.zeros((len(v), len(C.bones)))
     if q['weigh']: W = q['weigh'](v, C.at, W)

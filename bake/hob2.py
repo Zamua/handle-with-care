@@ -62,7 +62,7 @@ def hob():
         o = o - .0035 * bell(np.linalg.norm(Q - V(.205, 1.103, .062), axis=-1), .017)                                                # dimple
         n = smooth(.985, .955, y); o = o + n * .0045 * np.sin(y * 330 + 1.6 * noise(P, [.09, .05, .09], 3.)) * smooth(.865, .90, y)          # folds of the neck
         o = o + .0075 * bell(e - .094, .012) * smooth(1.215, 1.27, y) * smooth(.06, .12, z); o = o - .003 * smooth(.030, .0, x) * bell(z - .19, .05) * smooth(1.12, 1.17, y)
-        return o + .0016 * fbm(P, .045, 2, 2.)
+        o = o + .0016 * fbm(P, .045, 2, 2.); return np.where(z > 0, np.minimum(o, .0004 + .35 * np.abs(m)), o)      # nothing may grow across the mouth
     def warts(P): a, _, r = cells(P, .021, 3, .8); return smooth(.36, .10, a) * smooth(.45, .75, r), smooth(.36, .30, a) * smooth(.24, .30, a) * smooth(.45, .75, r)
     def skinH(back):
         def h(p, n):
@@ -89,9 +89,10 @@ def hob():
             for sd, on in (('L', L), ('R', ~L)): W[:, at[k + sd]] = w * on
         tot = sum(f.values()) + 1e-9; W[:, at['lipU']] = lu * .9; W[:, at['lipD']] = ld * .9; rest = np.clip(1 - np.minimum(tot, 1) - lu * .9 - ld * .9, 0, 1); W[:, at['jaw']] = jaw * rest; W[:, at['head']] = (1 - jaw) * rest
         W *= (1 - ne)[:, None]; W[:, at['neck']] = ne * (1 - ch); W[:, at['chest']] = ne * ch; return W
-    C.part('head', skull, .0036, 7600, .05, headD, headM, skinH(hb), uv=1.45, sss=.75, coat=.42, weigh=headW, micro=.0009)
+    def closed(P): m = mouth(P); q = P.copy(); q[..., 1] -= np.sign(m) * np.minimum(np.abs(m), .0085 * smooth(.055, .010, np.abs(m)) * smooth(-.004, .030, P[..., 2])); return q      # he is cut with his lips a finger apart, then shut
+    C.part('head', skull, .0036, 7600, .05, headD, headM, skinH(hb), uv=1.45, sss=.75, coat=.42, weigh=headW, micro=.0009, warp=closed)
     # a tongue, and small teeth nobody ever sees properly
-    C.part('tongue', [S(ell((0, 1.027, .120), (.090, .013, .105)), None, 'tongue')], .006, 260, .02, lambda P: -.004 * bell(P[..., 0], .010), lambda c: dict(alb=mixc('#c8485a', '#a83248', np.clip(.5 + .4 * fbm(c.p, .01, 3), 0, 1)), rough=.35), lambda p, n: .0005 * smooth(.1, .4, cells(p, .003)[0]), uv=.6, sss=.6, coat=.5, solid=False)
+    C.part('tongue', [S(ell((0, 1.024, .120), (.090, .017, .112)), None, 'tongue')], .006, 260, .02, lambda P: -.0018 * bell(P[..., 0], .008), lambda c: dict(alb=mixc('#c8485a', '#a83248', np.clip(.5 + .4 * fbm(c.p, .01, 3), 0, 1)), rough=.35), lambda p, n: .0005 * smooth(.1, .4, cells(p, .003)[0]), uv=.6, sss=.6, coat=.5, solid=False)
     # ---- the crest: a frilled membrane with rays in it
     cz = np.linspace(-.200, .135, 7); 
     def crestF(P):
