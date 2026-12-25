@@ -7,11 +7,11 @@ export const U = {
   uFog: { value: new THREE.Vector4(.003, .05, 0, 1) }, uCloud: { value: .4 }, uStars: { value: 0 }, uNoise: { value: null }, uTexA: { value: null }, uTexB: { value: null },
   uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: { value: new THREE.Vector4() },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
-  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) },
+  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGi: v3(1, 1, 1),
 };
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;
-uniform float uTime, uCloud, uStars; uniform vec3 uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero; uniform sampler2D uNoise;
+uniform float uTime, uCloud, uStars; uniform vec3 uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero; uniform sampler2D uNoise;
 #define LAMPS ${LAMPS}
 uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS];
 float sq(float x){return x*x;} float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
@@ -69,7 +69,7 @@ void main(){
  float ao=mix(1.,tao,.9);
  // where he stands
  {vec2 h=vP.xz-uHero.xz;float dy=uHero.y-.7-vP.y;if(dy>-.35&&Ng.y>.4){float r=length(h);float bl=smoothstep(.55,.05,r)*exp(-max(dy,0.)*.35)*smoothstep(-.35,-.05,dy);ao*=1.-bl*.7;if(uHero.w>.5&&dy>.4)sh*=1.-.75*smoothstep(.42,.30,r);}}
- vec3 bounce=vG.rgb*vG.rgb*2.;
+ vec3 bounce=vG.rgb*vG.rgb*2.*uGi;
  vec3 c;
  if(vL==12.){float th=max(dot(-Ng,uSun),0.);Ng=faceforward(Ng,-V,Ng);c=lit(alb,normalize(mix(N,vec3(0.,1.,0.),.35)),vP,V,.55,0.,sh,vG.a,bounce,ao);c+=alb*uSunCol*sh*.30*(.4+th)*vec3(1.1,1.2,.5);}
  else c=lit(alb,N,vP,V,rough,metal,sh,vG.a*vG.a*.6+vG.a*.4,bounce,ao);
@@ -114,7 +114,7 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 N=normalize(vN);
  alb=mix(alb,uTint.rgb,uTint.a);
  if(uSplat.a>.0){float s=texture(uNoise,vO.xy*.9+vO.z*.6).r+texture(uNoise,vO.zy*2.3).g*.5;float k=smoothstep(1.32-uSplat.a*.85,1.36-uSplat.a*.85,s+.25);alb=mix(alb,uSplat.rgb,k);rough=mix(rough,.18,k);metal*=1.-k;}
  float sh=shadowAt(vP,N,smoothstep(.25,.6,vPr.a));float nl=dot(N,uSun);
- vec3 c=lit(alb,N,vP,V,rough,metal,sh*smoothstep(0.,.08,nl+.02),vPr.a*vPr.a*.5+vPr.a*.5,vPr.rgb*vPr.rgb*2.,ao);
+ vec3 c=lit(alb,N,vP,V,rough,metal,sh*smoothstep(0.,.08,nl+.02),vPr.a*vPr.a*.5+vPr.a*.5,vPr.rgb*vPr.rgb*2.*uGi,ao);
  // light that wraps round the edge, so nobody gets lost in front of a wall
  float rim=pow(1.-max(dot(N,V),0.),3.5);c+=(alb*.7+.12)*rim*(uSunCol*sh*.16*smoothstep(-.6,.5,nl)+ambient(N)*.55)*ao;c+=alb*uSunCol*sh*.10*smoothstep(-.35,.15,nl)*(1.-smoothstep(.0,.35,nl))*vec3(1.2,.7,.5);
  c+=vC.rgb*vC.rgb*vM.y*vM.y*7.*uGlowCol;c=mix(c,vec3(2.6,2.3,1.9),uFlash);

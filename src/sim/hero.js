@@ -1,0 +1,82 @@
+// How Hob moves. Everything a hand feels is a number in K.
+import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, sign } = Math;
+export const K = {
+  run: 6.9, crawl: 2.6, aim: 5.2, acc: 62, dec: 58, turnAcc: 95, airAcc: 30, airDec: 7, up: 23, down: 32, jump: 9.6, dbl: 8.7, high: 14.6, longV: 7.4, longH: 12.6, flipV: 6.6, flipH: 9.8, dodgeH: 12.5, dodgeT: .34, sink: 2.3, glide: 6.6, coyote: .12, buffer: .14, r: .30, top: 1.28,
+  melee: [{ t: .34, hit: .10, dmg: 12, r: 1.75, step: 5.4, next: .19 }, { t: .34, hit: .10, dmg: 12, r: 1.75, step: 5.4, next: .19 }, { t: .52, hit: .17, dmg: 24, r: 2.2, step: 7, next: .42 }], slam: { dmg: 36, r: 2.6 }, throwDmg: 14,
+};
+const RING = [[0, 0]]; for (let i = 0; i < 8; i++) RING.push([sin(i * PI / 4) * .2, cos(i * PI / 4) * .2]);
+const a = new V3(), b = new V3(), UP = new V3(0, 1, 0), DOWN = new V3(0, -1, 0); export const wrap = d => atan2(sin(d), cos(d)); export const turn = (from, to, k) => from + wrap(to - from) * min(1, k);
+export class Hero {
+  constructor(ph, emit) { this.ph = ph; this.emit = emit; this.pos = new V3(); this.vel = new V3(); this.hpMax = 50; this.hp = 50; this.put(0, 0, 0, 0); this.lock = false; this.has = { crank: true, dennis: true }; }
+  put(x, y, z, yaw = 0) { this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.yaw = yaw; this.st = 'air'; this.gnd = null; this.co = this.buf = 0; this.jumps = 0; this.tAir = 0; this.tGnd = 0; this.m = null; this.mBuf = 0; this.inv = 0; this.dodge = null; this.crouch = false; this.gliding = false; this.kind = 'fall'; this.rail = null; this.hook = null; this.stun = 0; this.dead = false; this.safe = this.pos.clone(); this.safeYaw = yaw; this.thrown = false; this.wallN = null; this.cling = null; this.apex = y; this.shootT = 0; this.landT = 9; this.mCount = 0; }
+  floor(up, down) { let best = null; for (let i = 0; i < 9; i++) { const q = RING[i]; a.set(this.pos.x + q[0], this.pos.y + up, this.pos.z + q[1]); const h = this.ph.ray(a, DOWN, up + down); if (h && h.n.y > .58 && h.d > .001 && (!best || h.p.y > best.p.y + (i ? .015 : 0))) best = h; } return best; }
+  // I: x, z where to (world, length up to 1), jump/held, crouch/crouchE, melee, throw, aim, face (yaw of the camera)
+  step(dt, I) {
+    const p = this.pos, v = this.vel; this.inv = max(0, this.inv - dt); this.shootT = max(0, this.shootT - dt); this.landT += dt; this.stun = max(0, this.stun - dt);
+    if (this.dead || this.lock) I = { x: 0, z: 0, face: I.face };
+    if (this.rail) return this.onRail(dt, I); if (this.hook) return this.onHook(dt, I); if (this.cling) return this.onCling(dt, I);
+    const wl = min(1, hypot(I.x, I.z)), onG = this.st === 'ground'; if (I.jump) this.buf = K.buffer; else this.buf = max(0, this.buf - dt); if (I.melee) this.mBuf = .16; else this.mBuf = max(0, this.mBuf - dt);
+    if (onG && this.gnd?.mover) p.addScaledVector(this.gnd.mover.vel, dt);
+    if (onG) { this.co = K.coyote; this.jumps = 0; this.tAir = 0; this.tGnd += dt; } else { this.co = max(0, this.co - dt); this.tAir += dt; }
+    const strafe = I.aim || this.shootT > 0; this.strafe = strafe; this.crouch = onG && !!I.crouch && !this.dodge && !this.m;
+    // ---- dodge: a roll on the ground, on the spot of the crouch key
+    if (I.dodge && onG && !this.dodge && !this.m) { const d = wl > .2 ? atan2(I.x, I.z) : strafe ? this.yaw + PI : this.yaw; this.dodge = { t: 0, d }; this.inv = max(this.inv, K.dodgeT * .8); this.emit('dodge', { rel: wrap(d - this.yaw) }); }
+    if (this.dodge) { const q = this.dodge; q.t += dt; const k = K.dodgeH * (q.t < K.dodgeT * .65 ? 1 : .45); v.x = sin(q.d) * k; v.z = cos(q.d) * k; if (q.t > K.dodgeT || !onG) this.dodge = null; }
+    // ---- along the ground
+    else if (!this.m || this.m.air) {
+      const long = this.kind === 'long' && !onG, flip = this.kind === 'flip' && !onG; let sp = this.crouch ? K.crawl : this.gliding ? K.glide : strafe ? K.aim + (I.aim ? 0 : .9) : K.run; if (long) sp = K.longH; if (flip) sp = K.flipH; if (this.stun > 0) sp *= .35;
+      const tx = I.x * sp, tz = I.z * sp, dx = tx - v.x, dz = tz - v.z, dl = hypot(dx, dz), against = v.x * I.x + v.z * I.z < 0; let ac = onG ? (wl > .05 ? (against ? K.turnAcc : K.acc) : K.dec) : wl > .05 ? K.airAcc : K.airDec; if (long || flip) ac = wl > .05 ? 10 : 3; if (this.stun > 0) ac *= .3; const st = min(dl, ac * dt); if (dl > 1e-6) { v.x += dx / dl * st; v.z += dz / dl * st; }
+      if (strafe) this.yaw = turn(this.yaw, I.face, dt * 20); else if (wl > .1 && !long && !flip) this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * (onG ? 17 : 10));
+    } else { v.x *= 1 - min(1, dt * 9); v.z *= 1 - min(1, dt * 9); }
+    // ---- up: jump, high jump, long jump, side flip, second jump
+    const sp = hypot(v.x, v.z), fwd = v.x * sin(this.yaw) + v.z * cos(this.yaw);
+    if (this.buf > 0 && (onG || this.co > 0) && !(this.m && !this.m.done)) {
+      const lift = onG && this.gnd?.mover ? max(0, this.gnd.mover.vel.y) : 0; let kind = 'jump'; const cr = I.crouch || this.dodge;
+      if (cr && this.has.dennis && sp > 3.4 && fwd > 2) { kind = 'long'; v.y = K.longV; const d = wl > .2 ? atan2(I.x, I.z) : this.yaw; this.yaw = d; v.x = sin(d) * K.longH; v.z = cos(d) * K.longH; } else if (cr && this.has.dennis) { kind = 'high'; v.y = K.high; }
+      else if (I.aim && wl > .3 && abs(wrap(atan2(I.x, I.z) - this.yaw)) > .7) { kind = 'flip'; v.y = K.flipV; const d = atan2(I.x, I.z); v.x = sin(d) * K.flipH; v.z = cos(d) * K.flipH; this.flipDir = wrap(d - this.yaw); this.inv = max(this.inv, .3); } else v.y = K.jump;
+      v.y += lift; this.leave(kind); this.jumps = kind === 'jump' ? 1 : 2; this.dodge = null; this.emit('jump', { kind });
+    } else if (I.jump && !onG && this.jumps < 2 && this.has.dennis && this.tAir > .06 && !(this.m?.slam)) { v.y = K.dbl; this.jumps = 2; this.kind = 'double'; this.buf = 0; this.tAir = .07; if (wl > .2) { const k = max(sp, 5), d = atan2(I.x, I.z); v.x = v.x * .35 + sin(d) * k * .65; v.z = v.z * .35 + cos(d) * k * .65; } this.m = null; this.emit('jump', { kind: 'double' }); }
+    if (!onG || this.st === 'air') {
+      const glide = this.has.dennis && I.held && v.y < -.6 && !this.m?.slam && this.tAir > .25 && !this.dead && this.stun <= 0; if (glide !== this.gliding) { this.gliding = glide; this.emit(glide ? 'glide' : 'fold'); if (glide && this.kind !== 'long') this.kind = 'glide'; }
+      if (this.st === 'air') { let g = v.y > 0 ? K.up : K.down; if (v.y > 0 && !I.held && this.kind === 'jump') g *= 1.9; if (abs(v.y) < 1.3 && I.held) g *= .75; if (this.m?.slam) g = this.m.t < .16 ? 4 : 95; if (glide) { v.y += (-K.sink - v.y) * min(1, dt * 11); } else v.y -= g * dt; v.y = max(v.y, -38); }
+    } else this.gliding = false;
+    this.melee(dt, I, wl);
+    // ---- go there
+    const oy = p.y; p.x += v.x * dt; p.z += v.z * dt; if (this.st !== 'ground') p.y += v.y * dt; this.apex = max(this.apex, p.y);
+    this.wallN = null; for (const hh of this.crouch ? [.62] : [.62, .98]) { a.set(p.x, p.y + hh, p.z); const ox = a.x, oy2 = a.y, oz = a.z; if (this.ph.push(a, K.r)) { const nx = a.x - ox, nz = a.z - oz, ny = a.y - oy2, l = hypot(nx, nz); if (l > 1e-5) { p.x += nx; p.z += nz; const d = (v.x * nx + v.z * nz) / l; if (d < 0) { v.x -= d * nx / l; v.z -= d * nz / l; } this.wallN = [nx / l, nz / l]; } if (ny < -.02 && v.y > 0 && abs(ny) > l) v.y = 0; } }
+    if (this.st === 'ground') { const h = this.floor(.45, .40); if (!h) { this.st = 'air'; v.y = this.gnd?.mover ? this.gnd.mover.vel.y : 0; this.kind = 'fall'; this.apex = p.y; this.gnd = null; this.tAir = 0; this.jumps = 1; } else { this.gnd = h; const dy = h.p.y - p.y; p.y += abs(dy) < .05 ? dy : dy * min(1, dt * 24); if (h.p.y - p.y > .28) p.y = h.p.y - .28; if (!h.mover && h.n.y > .9 && this.tGnd > .25) { this.safe.copy(p); this.safeYaw = this.yaw; } } }
+    else if (v.y <= 0) { const h = this.floor(.34 + max(0, oy - p.y), .02); if (h && h.p.y >= p.y - .02 && h.p.y <= oy + .36) this.land(h); else if (wl > .3 && !this.m?.slam) this.ledge(I, wl); } else if (v.y < 3.5 && this.tAir > .12 && wl > .3) this.ledge(I, wl);
+  }
+  leave(kind) { this.st = 'air'; this.kind = kind; this.co = this.buf = 0; this.gnd = null; this.tAir = 0; this.apex = this.pos.y; this.gliding = false; }
+  land(h) { const v = this.vel, fall = this.apex - h.p.y, slam = this.m?.slam, vy = v.y; this.pos.y = h.p.y; v.y = 0; this.st = 'ground'; this.gnd = h; this.tGnd = 0; this.co = K.coyote; this.landT = 0; this.landV = min(1, -vy / 22); this.gliding = false; if (slam) { this.m.t = 0; this.m.slam = false; this.m.landed = true; this.m.len = .34; v.x = v.z = 0; this.emit('slam', { p: this.pos.clone() }); } this.emit('land', { fall, v: this.landV, tag: h.tag, slam, kind: this.kind }); this.kind = 'run'; }
+  // ---- the crank: three hits, a slam from the air, and a throw that comes back
+  melee(dt, I, wl) {
+    if (!this.has.crank) return; const v = this.vel, onG = this.st === 'ground'; let m = this.m;
+    if (I.throw && !this.thrown && !m) { this.thrown = true; this.m = { throw: true, t: 0, len: .3, air: !onG }; if (I.face !== undefined) this.yaw = I.face; this.emit('throw', {}); return; }
+    if (m) {
+      const ot = m.t; m.t += dt; if (m.slam) return; if (m.landed || m.throw) { if (m.t > m.len) this.m = null; return; } const q = K.melee[m.n]; if (ot < q.hit && m.t >= q.hit) this.emit('swing', { n: m.n, dmg: q.dmg, r: q.r }); if (m.t < q.hit + .06) { v.x = sin(this.yaw) * q.step * m.k; v.z = cos(this.yaw) * q.step * m.k; } m.done = m.t > q.next;
+      if (this.mBuf > 0 && m.t > q.next && m.n < 2) { this.swing(m.n + 1, I, wl); return; } if (m.t > q.t) this.m = null; return;
+    }
+    if (this.mBuf > 0 && !this.thrown && !this.dodge) { if (!onG && this.tAir > .1) { this.mBuf = 0; this.m = { slam: true, t: 0, air: false }; v.y = max(v.y * .3, 3.4); v.x *= .5; v.z *= .5; this.gliding = false; this.emit('windup', {}); } else if (onG) this.swing(0, I, wl); }
+  }
+  swing(n, I, wl) { this.mBuf = 0; if (wl > .2) this.yaw = atan2(I.x, I.z); let k = wl > .2 || n ? 1 : .55; const t = this.near?.(this.pos, this.yaw); if (t) { this.yaw = atan2(t.x - this.pos.x, t.z - this.pos.z); k = min(1.6, max(0, (hypot(t.x - this.pos.x, t.z - this.pos.z) - .9) / (K.melee[n].step * .16))); } this.m = { n, t: 0, k }; this.emit('whoosh', { n }); }
+  // ---- edges: he catches them and pulls himself up without being asked twice
+  ledge(I, wl) { const p = this.pos, dx = I.x / wl, dz = I.z / wl; for (const d of [.38, .55]) { a.set(p.x + dx * d, p.y + 1.62, p.z + dz * d); const h = this.ph.ray(a, DOWN, 1.35); if (!h || h.n.y < .8 || h.d < .02) continue; const up = h.p.y - p.y; if (up < .3 || this.ph.ray(b.copy(h.p).setY(h.p.y + .06).clone(), UP, 1.2)) continue; a.set(p.x, h.p.y - .1, p.z); const w = this.ph.ray(a, b.set(dx, 0, dz), d + .35); if (!w || abs(w.n.y) > .4 || -(w.n.x * dx + w.n.z * dz) < .4) continue; this.cling = { t: 0, len: up > .9 ? .36 : .22, from: p.clone(), to: new V3(h.p.x + dx * .1, h.p.y + .01, h.p.z + dz * .1), up, mover: h.mover }; this.yaw = atan2(dx, dz); this.vel.set(0, 0, 0); this.gliding = false; this.m = null; this.emit('grab', { up }); return; } }
+  onCling(dt, I) { const c = this.cling, e = x => x * x * (3 - 2 * x); if (I.jump) this.buf = .2; else this.buf = max(0, this.buf - dt); c.t += dt; if (c.mover) for (const q of [c.from, c.to]) q.addScaledVector(c.mover.vel, dt); const t = min(1, c.t / c.len), y = e(min(1, t / .7)), f = e(max(0, (t - .4) / .6)); this.pos.set(c.from.x + (c.to.x - c.from.x) * f, c.from.y + (c.to.y - c.from.y) * y, c.from.z + (c.to.z - c.from.z) * f); if (t >= 1) { this.cling = null; this.st = 'ground'; this.kind = 'run'; this.tGnd = 0; this.jumps = 0; this.gnd = this.floor(.4, .3); this.vel.set(sin(this.yaw) * 3, 0, cos(this.yaw) * 3); } }
+  // ---- rails: a curve to slide along; jump to leave it or to clear what lies on it, left and right change to the next one
+  ride(r, s) { this.rail = { r, s, v: max(9, hypot(this.vel.x, this.vel.z)), y: 0, vy: 0, side: 0, lean: 0, off: null }; this.st = 'rail'; this.m = null; this.dodge = null; this.gliding = false; this.emit('rail', {}); }
+  onRail(dt, I) {
+    const q = this.rail, L = q.r.len; q.v += (15.5 - q.v) * min(1, dt * .8); q.s += q.v * dt; if (I.jump) this.buf = .16; else this.buf = max(0, this.buf - dt); if (q.y <= 0 && this.buf > 0) { q.vy = 8.6; q.y = .01; this.buf = 0; this.emit('jump', { kind: 'rail' }); } if (q.y > 0) { q.vy -= 26 * dt; q.y = max(0, q.y + q.vy * dt); if (q.y === 0) this.emit('clack', {}); }
+    const c = q.r.at(q.s, a), n = q.r.dir(q.s, b); this.yaw = atan2(n.x, n.z); const side = I.x * n.z - I.z * n.x; q.lean += (side * -.5 - q.lean) * min(1, dt * 6); this.side = side;
+    if (q.hop) { q.hop.t += dt / .42; const k = min(1, q.hop.t); this.pos.copy(q.hop.from).lerp(c, k); this.pos.y += sin(k * PI) * 1.2; if (k >= 1) { q.hop = null; this.emit('clack', {}); } } else { this.pos.set(c.x, c.y + .05 + q.y, c.z); if (abs(side) > .6 && q.y <= 0) { const o = q.r.beside?.(q.s, sign(side), this.pos); if (o && (q.wait = (q.wait || 0) + dt) > .06) { q.hop = { t: 0, from: this.pos.clone() }; q.r = o.r; q.s = o.s; q.wait = 0; this.emit('jump', { kind: 'rail' }); } } else q.wait = 0; }
+    this.vel.set(n.x * q.v, 0, n.z * q.v); if (q.s >= L - .3) { this.rail = null; this.leave('jump'); this.jumps = 1; this.vel.set(n.x * 8.5, 7.5, n.z * 8.5); this.emit('jump', { kind: 'jump' }); }
+  }
+  // ---- the hook: he throws the crank's end over a ring and swings
+  grapple(h) { this.hook = { h, L: max(3.2, min(h.len, this.pos.distanceTo(h.p) * .95)), t: 0 }; this.st = 'hook'; this.m = null; this.gliding = false; this.dodge = null; this.vel.y = max(this.vel.y, -4); this.jumps = 1; this.emit('hook', {}); }
+  onHook(dt, I) {
+    const q = this.hook, p = this.pos, v = this.vel, c = q.h.p; q.t += dt; a.set(p.x, p.y + 1.1, p.z); const wl = hypot(I.x, I.z); v.y -= 24 * dt; if (wl > .1) { v.x += I.x * 15 * dt; v.z += I.z * 15 * dt; this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * 5); } else this.yaw = turn(this.yaw, atan2(v.x, v.z), hypot(v.x, v.z) > 3 ? dt * 5 : 0); q.L += (min(q.h.len, 5.2) - q.L) * min(1, dt * 2);
+    a.addScaledVector(v, dt); b.copy(a).sub(c); const l = b.length(); if (l > q.L) { b.divideScalar(l); const o = v.dot(b); if (o > 0) v.addScaledVector(b, -o); a.copy(c).addScaledVector(b, l + (q.L - l) * min(1, dt * 14)); } const s = v.length(); if (s > 15) v.multiplyScalar(15 / s); this.ph.push(a, .4); p.set(a.x, a.y - 1.1, a.z);
+    if ((I.jump && q.t > .1)) { this.hook = null; this.leave('double'); this.jumps = 1; v.y = max(v.y * .7, 0) + 8.2; const h = hypot(v.x, v.z), k = max(h, 7.5); if (h > .5) { v.x *= k / h; v.z *= k / h; } this.emit('jump', { kind: 'double' }); this.emit('unhook', {}); } const f = this.floor(.2, .05); if (f && q.t > .3) { this.hook = null; this.st = 'air'; }
+  }
+  hurt(n, from, k = 1) { if (this.inv > 0 || this.dead || this.lock) return false; this.hp = max(0, this.hp - n); this.inv = 1.1; if (from && !this.rail && !this.hook) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z, l = hypot(dx, dz) || 1; this.vel.x = dx / l * 6 * k; this.vel.z = dz / l * 6 * k; if (k > 1.4) { this.vel.y = 6.5; if (this.st === 'ground') this.leave('fall'); this.jumps = 1; } this.stun = .22 * k; } this.m = null; this.cling = null; if (this.hp <= 0) { this.dead = true; this.rail = this.hook = null; if (this.st === 'rail' || this.st === 'hook') this.st = 'air'; this.emit('dead', {}); } else this.emit('hurt', { n }); return true; }
+}

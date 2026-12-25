@@ -1,0 +1,106 @@
+{
+ "title": {
+  "file": "title.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 60.25,
+  "length": 60.0,
+  "bpm": 96.0
+ },
+ "quay_calm": {
+  "file": "quay_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 90.25,
+  "length": 90.0,
+  "bpm": 128.0
+ },
+ "quay_fight": {
+  "file": "quay_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 90.25,
+  "length": 90.0,
+  "bpm": 128.0
+ },
+ "boss": {
+  "file": "boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 75.25,
+  "length": 75.0,
+  "bpm": 153.6
+ },
+ "boss2": {
+  "file": "boss2.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 75.25,
+  "length": 75.0,
+  "bpm": 153.6
+ },
+ "shop": {
+  "file": "shop.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 30.25,
+  "length": 30.0,
+  "bpm": 128.0
+ },
+ "hold": {
+  "file": "hold.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 10.25,
+  "length": 10.0,
+  "bpm": 96.0
+ },
+ "night": {
+  "file": "night.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 15.25,
+  "length": 15.0,
+  "bpm": 64.0
+ },
+ "found": {
+  "file": "found.mp3",
+  "loop": false,
+  "start": 0,
+  "end": 2.0,
+  "length": 2.0,
+  "bpm": 128.0
+ },
+ "level": {
+  "file": "level.mp3",
+  "loop": false,
+  "start": 0,
+  "end": 2.0,
+  "length": 2.0,
+  "bpm": 144.0
+ },
+ "won": {
+  "file": "won.mp3",
+  "loop": false,
+  "start": 0,
+  "end": 3.0,
+  "length": 3.0,
+  "bpm": 128.0
+ },
+ "down": {
+  "file": "down.mp3",
+  "loop": false,
+  "start": 0,
+  "end": 2.5,
+  "length": 2.5,
+  "bpm": 112.0
+ },
+ "done": {
+  "file": "done.mp3",
+  "loop": false,
+  "start": 0,
+  "end": 8.0,
+  "length": 8.0,
+  "bpm": 120.0
+ }
+}

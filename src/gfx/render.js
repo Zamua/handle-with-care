@@ -31,7 +31,7 @@ export class Render {
   }
   env(e) {
     const az = e.az * Math.PI / 180, el = e.el * Math.PI / 180, set = (u, c, k = 1) => u.value.set(c[0] * k, c[1] * k, c[2] * k); U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); set(U.uSunCol, e.sun, e.sunI); set(U.uZen, e.zen); set(U.uHor, e.hor); set(U.uHaze, e.haze); set(U.uHazeSun, e.hazeSun); set(U.uGnd, e.gnd);
-    U.uFog.value.set(...e.fog); U.uCloud.value = e.cloud; U.uStars.value = e.stars || 0; this.exposure = e.exposure; this.sat = e.sat; this.bloom = e.bloom; this.rays = e.rays;
+    U.uGi.value.set(...(e.gi || [1, 1, 1])); U.uFog.value.set(...e.fog); U.uCloud.value = e.cloud; U.uStars.value = e.stars || 0; this.exposure = e.exposure; this.sat = e.sat; this.bloom = e.bloom; this.rays = e.rays;
   }
   addCaster(m, depth) { depth.polygonOffset = true; depth.polygonOffsetFactor = 1.6; depth.polygonOffsetUnits = 4; m.layers.enable(1); this.casters.push([m, m.material, depth]); return m; }
   dropCaster(m) { const i = this.casters.findIndex(c => c[0] === m); if (i >= 0) this.casters.splice(i, 1); }

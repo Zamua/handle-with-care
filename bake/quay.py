@@ -325,12 +325,13 @@ for k in range(40):
     if abs(math.atan2(math.sin(tm + math.radians(104)), math.cos(tm + math.radians(104)))) < .24: continue
     W.beam((cx + math.cos(t0) * 18.8, Y + .45, cz + math.sin(t0) * 18.8), (cx + math.cos(t1) * 18.8, Y + .45, cz + math.sin(t1) * 18.8), .55, .9, plaster(CREAM), bevel=.1)
     if k % 4 == 0: W.box((X, Y, Zz), (.95, 1.35, .95), plaster(WHITE), bevel=.1, a=-math.degrees(tm)); W.dome((X, Y + 1.35, Zz), .42, .4, BRASS, 14, 5)
-LX, LZ = 78, 63.5
+LX, LZ = 78, 63.5; W.group = 'tower'  # one piece, so that it can go
 W.lathe((LX, Y - 1, LZ), [(5.4, 0), (5.4, 1.6), (5., 1.9), (4.4, 1.9), (4.35, 3.)], CONC, 36)
 for i in range(6): y0, y1 = 2 + i * 4.2, 2 + (i + 1) * 4.2; rad = lambda y: 4.2 - y * .068; W.lathe((LX, Y, LZ), [(rad(y0), y0), (rad(y1), y1)], plaster('#e5533d' if i % 2 else WHITE), 36)
 T = Y + 27.2; W.lathe((LX, T, LZ), [(2.35, 0), (2.9, .5), (3.6, .7), (3.6, 1.), (2.1, 1.)], CONC, 36); W.lathe((LX, T + 1, LZ), [(1.75, 0), (1.75, .5)], NAVY, 24); W.lathe((LX, T + 1.5, LZ), [(1.65, 0), (1.65, 2.3)], M('plain', '#ffe9a8', 2, .75), 24, solid=False); [W.beam((LX + math.cos(t) * 1.72, T + 1.4, LZ + math.sin(t) * 1.72), (LX + math.cos(t) * 1.72, T + 3.9, LZ + math.sin(t) * 1.72), .12, .12, NAVY) for t in np.linspace(0, 6.283, 9)[:-1]]; W.lathe((LX, T + 3.8, LZ), [(2.1, 0), (2.1, .15), (1.5, .7), (.5, 1.5), (.2, 1.7), (.12, 2.6), (.25, 2.7), (0, 3.1)], TILET, 24)
 for k in range(16): t = k / 16 * 6.283; W.cyl((LX + math.cos(t) * 3.4, T + 1, LZ + math.sin(t) * 3.4), .04, .9, NAVY, 6, solid=False)
 W.pipe([(LX + math.cos(t) * 3.4, T + 1.9, LZ + math.sin(t) * 3.4) for t in np.linspace(0, 6.283, 33)], .05, BRASS, 6, solid=False); door(LX, Y + .9, LZ - 4.28, 180, M('planks', '#3f8f94', 1.4), 1.4, 2.4); steps(LX, Y, LZ - 6.4, 0, 3., .9, 4, .4); [port(LX + math.sin(a) * rad(h_) * 1.0, Y + h_, LZ + math.cos(a) * rad(h_) * 1.0, math.degrees(a), .42, True) for h_, a in ((8, 2.7), (12.6, 3.5), (17, 2.6), (21, 3.4))]
+W.group = 'near'
 with W.at(66.4, Y, 60.4, 128): W.box((0, -.5, 0), (7, 4, 5), plaster(WHITE), bevel=.2); W.box((0, 3.4, 0), (7.6, .25, 5.6), CONC); W.dome((0, 3.6, 0), 2.4, 1.6, TILE, 24, 7); door(1.4, 0, 2.5, 0); window(-1.4, 1., 2.5, 0, 1.3, 1.2, True, True)
 E_('check', 74.4, Y, 34.4, 0, id='light', r=4); E_('say', 74.4, Y, 35, id='light', r=4); E_('zone', cx, Y, cz - 2, id='light', size=[17, 14, 16], round=1, boss='foreman', music='boss'); E_('boss', 78, Y, 52, 180, t='foreman')
 crates(64.4, Y, 47, 100, (2, 1), 'saa'); crates(91, Y, 45, -60, (2, 1), 'saa'); crates(90.6, Y, 58.6, -120, (3, 1), 'wwww'); E_('pad', 70, Y, 45, a=0, id='land'); lamp(63.6, Y, 53, 90, 4.4); lamp(92.2, Y, 52, -90, 4.4); palm(88.6, Y - .2, 62.6, 6.4, .14, 9); palm(62.8, Y - .2, 42.6, 5.6, .16, 12); E_('lost', 88, Y + .1, 65.2, id='glasses')

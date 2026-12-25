@@ -1,0 +1,94 @@
+// Every sound effect is made here from oscillators and noise. The music comes as loops from public/snd.
+const { min, max, random, sin, PI } = Math, clamp = (x, a, b) => max(a, min(b, x)), rnd = (a, b) => a + random() * (b - a), midi = m => 440 * 2 ** ((m - 69) / 12);
+export class Audio {
+  constructor(get, loops) { this.get = get; this.loops = loops; this.music = .75; this.sound = .9; this.buf = {}; this.play_ = {}; this.last = {}; this.cam = null; this.tick = 0; this.tickT = 0; }
+  start() {
+    if (this.c) { this.c.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.c = new C({ latencyHint: 'interactive' }); try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { }
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 8; lim.attack.value = .003; lim.release.value = .18; lim.connect(c.destination); this.mus = c.createGain(); this.duck = c.createGain(); this.sfx = c.createGain(); this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 20000; this.mus.connect(this.duck).connect(this.low).connect(lim); this.sfx.connect(lim);
+    const n = c.sampleRate * 1.3 | 0, ir = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lo = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate; lo += ((random() * 2 - 1) - lo) * (.15 + .6 * Math.exp(-t * 5)); d[i] = lo * Math.exp(-t * 5) * .4; } } this.rev = c.createConvolver(); this.rev.normalize = false; this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .22; this.rev.connect(rg).connect(this.sfx);
+    const nb = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; this.vol(this.music, this.sound); this.ready = true; c.resume?.(); this.sea = this.bed(420, .5); this.jet = this.bed(900, .7); this.grind = this.bed(2600, 3); if (this.want) this.score(...this.want);
+  }
+  vol(m, s) { this.music = m; this.sound = s; if (this.c) { this.mus.gain.setTargetAtTime(m * m * 1.0, this.c.currentTime, .05); this.sfx.gain.setTargetAtTime(s * s * .8, this.c.currentTime, .05); } }
+  hidden(h) { if (this.c) h ? this.c.suspend() : this.c.resume(); }
+  bed(f, q) { const c = this.c, s = c.createBufferSource(); s.buffer = this.nb; s.loop = true; const l = c.createBiquadFilter(); l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(l).connect(g).connect(this.sfx); s.start(0, random()); return { l, g, set: (v, f2) => { g.gain.setTargetAtTime(v, c.currentTime, .06); if (f2) l.frequency.setTargetAtTime(f2, c.currentTime, .06); } }; }
+  async load(n) { if (this.buf[n]) return this.buf[n]; return this.buf[n] = this.get(`snd/${n}.mp3`).then(b => new Promise((r, j) => { const p = this.c.decodeAudioData(b, r, j); p?.catch?.(j); })).catch(e => { delete this.buf[n]; console.warn(n, e); return null; }); }
+  // the music: names of loops and how loud each is. What is not named fades out. Loops named together begin together
+  async score(L, fade = .8) { this.want = [L, fade]; if (!this.ready) return; const id = this.sid = (this.sid || 0) + 1, names = Object.keys(L), B = await Promise.all(names.map(n => this.load(n))); if (id !== this.sid) return; const t = this.c.currentTime + .05, fresh = !names.some(n => this.play_[n]); for (const [n, p] of Object.entries(this.play_)) if (!(n in L)) { p.g.gain.setTargetAtTime(0, t, fade / 3); p.s.stop(t + fade * 2); delete this.play_[n]; } names.forEach((n, i) => { if (!B[i]) return; let p = this.play_[n]; if (!p) { const q = this.loops[n], s = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = B[i]; s.loop = true; s.loopStart = q.start; s.loopEnd = q.end; g.gain.value = 0; s.connect(g).connect(this.mus); s.start(t, q.start); p = this.play_[n] = { s, g }; } p.g.gain.setTargetAtTime(L[n], t, fade / 3); }); }
+  async sting(n) { if (!this.ready) return; const b = await this.load(n); if (!b) return; const c = this.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = this.music * this.music * 1.05; s.connect(g).connect(c.destination); s.start(); const t = c.currentTime; this.duck.gain.cancelScheduledValues(t); this.duck.gain.setTargetAtTime(.4, t, .05); this.duck.gain.setTargetAtTime(1, t + this.loops[n].length * .8, .4); }
+  muffle(on) { if (this.ready) this.low.frequency.setTargetAtTime(on ? 700 : 20000, this.c.currentTime, .08); }
+  // ---- building blocks
+  bus(v, p, wet = .15) { const c = this.c, g = c.createGain(); let e = g, k = v; if (p && this.cam) { const m = this.cam.matrixWorldInverse.elements, x = m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12], y = m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13], z = m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14], d = Math.hypot(x, y, z); k *= 1 / (1 + max(0, d - 6) * .075); if (c.createStereoPanner) { const s = c.createStereoPanner(); s.pan.value = clamp(x / max(d, 5) * .8, -.8, .8); g.connect(s); e = s; } } g.gain.value = k; e.connect(this.sfx); if (wet) { const w = c.createGain(); w.gain.value = wet; e.connect(w).connect(this.rev); } return g; }
+  tone(to, f, T, v, o = {}) { const c = this.c, t = c.currentTime + (o.at || 0), s = c.createOscillator(), g = c.createGain(); s.type = o.type || 'sine'; s.frequency.setValueAtTime(f, t); if (o.f1) s.frequency.exponentialRampToValueAtTime(o.f1, t + (o.ft || T)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? .003)); g.gain.exponentialRampToValueAtTime(1e-4, t + T); s.connect(g).connect(to); s.start(t); s.stop(t + T + .02); }
+  hiss(to, f, T, v, o = {}) { const c = this.c, t = c.currentTime + (o.at || 0), s = c.createBufferSource(); s.buffer = this.nb; s.loop = true; s.playbackRate.value = o.rate || 1; const l = c.createBiquadFilter(); l.type = o.type || 'bandpass'; l.frequency.setValueAtTime(f, t); if (o.f1) l.frequency.exponentialRampToValueAtTime(o.f1, t + T); l.Q.value = o.q ?? .8; const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? .002)); g.gain.exponentialRampToValueAtTime(1e-4, t + T); s.connect(l).connect(g).connect(to); s.start(t, random() * 1.8); s.stop(t + T + .02); }
+  ping(to, f, v, T = .4, o = {}) { for (const [k, a, d] of [[1, 1, 1], [2.76, .5, .6], [5.4, .25, .35]]) this.tone(to, f * k, T * d, v * a, o); }
+  // too many of the same at once is noise, not sound
+  rare(n, gap) { const t = this.c.currentTime; if (t - (this.last[n] ?? -9) < gap) return true; this.last[n] = t; return false; }
+  fx(n, p, k = 1) {
+    if (!this.ready || this.c.state !== 'running' || this.rare(n, GAP[n] ?? .03)) return; const r = rnd(.94, 1.06), S = this;
+    switch (n) {
+      case 'step': { const b = S.bus(.30 * k, p, .05); S.hiss(b, 700 * r, .05, .5, { type: 'lowpass' }); S.tone(b, 130 * r, .05, .4, { f1: 70 }); break; }
+      case 'stepwood': { const b = S.bus(.32 * k, p, .06); S.tone(b, 210 * r, .06, .5, { f1: 120, type: 'triangle' }); S.hiss(b, 1200 * r, .03, .3); break; }
+      case 'jump': { const b = S.bus(.5, p, .08); S.tone(b, 260, .14, .22, { f1: 540, type: 'triangle' }); S.hiss(b, 900, .12, .2, { f1: 2200 }); break; }
+      case 'double': case 'high': { const b = S.bus(.75, p, .15); S.hiss(b, 500, n === 'high' ? .55 : .32, .7, { f1: 2600, q: .6 }); S.tone(b, 120, .3, .5, { f1: 320, type: 'sawtooth' }); S.tone(b, 520, .16, .12, { f1: 1050, type: 'square' }); break; }
+      case 'flip': case 'dodge': { const b = S.bus(.6, p, .08); S.hiss(b, 600, .22, .5, { f1: 1900, a: .03 }); break; }
+      case 'land': { const b = S.bus(.35 + .5 * k, p, .1); S.tone(b, 110, .12, .7, { f1: 48 }); S.hiss(b, 800, .08, .4, { type: 'lowpass' }); break; }
+      case 'whoosh': { const b = S.bus(.65, p, .06); S.hiss(b, 500 * r, .2, .7, { f1: 2400 * r, a: .05, q: 1.4 }); break; }
+      case 'clonk': { const b = S.bus(.8, p, .2); S.ping(b, 620 * r, .35, .3); S.tone(b, 180, .12, .7, { f1: 70 }); S.hiss(b, 2400, .05, .5); break; }
+      case 'slam': { const b = S.bus(1, p, .35); S.tone(b, 120, .5, 1, { f1: 34 }); S.hiss(b, 700, .3, .8, { f1: 150, type: 'lowpass' }); S.ping(b, 410, .25, .5); break; }
+      case 'throw': { const b = S.bus(.6, p, .1); for (let i = 0; i < 6; i++) S.hiss(b, 900 + i * 60, .09, .5, { at: i * .085, a: .03, q: 2 }); break; }
+      case 'caught': { const b = S.bus(.5, p, .1); S.ping(b, 900, .2, .12); S.hiss(b, 1500, .04, .4); break; }
+      case 'crate': { const b = S.bus(.75, p, .15), f = 1 + min(k, 14) * .045; for (let i = 0; i < 4; i++) S.hiss(b, rnd(700, 2200) * f, rnd(.05, .14), .6, { at: i * .018, q: 2 }); S.tone(b, 230 * f * r, .1, .6, { f1: 90, type: 'triangle' }); S.tone(b, 340 * f, .06, .3, { type: 'square', f1: 200 }); break; }
+      case 'metal': { const b = S.bus(.7, p, .2); S.ping(b, 380 * r, .3, .35); S.hiss(b, 1800, .12, .5); S.tone(b, 160, .12, .5, { f1: 70 }); break; }
+      case 'coin': { const b = S.bus(.30, null, .12), t = S.c.currentTime; S.tick = t - S.tickT < .45 ? min(S.tick + 1, 22) : 0; S.tickT = t; const f = midi(84 + [0, 2, 4, 7, 9][S.tick % 5] + 12 * (S.tick / 5 | 0) * .5); S.ping(b, f, .28, .13); break; }
+      case 'tink': { const b = S.bus(.12, p, .1); S.ping(b, rnd(2600, 3600), .5, .09); break; }
+      case 'soup': { const b = S.bus(.55, null, .2); [60, 64, 67, 72].forEach((m, i) => S.tone(b, midi(m + 12), .2, .3, { at: i * .055, type: 'triangle' })); break; }
+      case 'ammo': { const b = S.bus(.55, null, .1); S.hiss(b, 2500, .04, .6); S.hiss(b, 1500, .05, .6, { at: .07 }); S.tone(b, 500, .08, .3, { at: .07, type: 'square', f1: 760 }); break; }
+      case 'solder': { const b = S.bus(.5, null, .4); [76, 83, 88].forEach((m, i) => S.ping(b, midi(m), .25, .4, { at: i * .07 })); break; }
+      case 'tacker': { const b = S.bus(.62, p, .10); S.hiss(b, 3200 * r, .035, .8, { q: .5 }); S.tone(b, 420 * r, .06, .7, { f1: 95, type: 'square' }); S.tone(b, 1700 * r, .03, .3, { f1: 700 }); break; }
+      case 'paint': { const b = S.bus(.8, p, .15); S.tone(b, 170, .16, 1, { f1: 60 }); S.hiss(b, 500, .14, .7, { f1: 180, q: .7 }); S.tone(b, 700, .1, .25, { f1: 300, at: .01 }); break; }
+      case 'splat': { const b = S.bus(1, p, .25); S.hiss(b, 900, .28, 1, { f1: 240, q: .6 }); S.tone(b, 200 * r, .2, .8, { f1: 55 }); for (let i = 0; i < 5; i++) S.tone(b, rnd(300, 900), .05, .3, { at: .03 + i * .03, f1: 200 }); break; }
+      case 'horn': { const b = S.bus(1, p, .35); for (const f of [233, 294, 349, 235]) S.tone(b, f, .42, .30, { type: 'sawtooth', a: .008, f1: f * .97 }); S.tone(b, 90, .3, .8, { f1: 45 }); S.hiss(b, 1200, .22, .5, { f1: 400 }); break; }
+      case 'toss': { const b = S.bus(.55, p, .08); S.hiss(b, 700, .15, .5, { f1: 1500, a: .03 }); S.tone(b, 300, .1, .3, { f1: 480 }); break; }
+      case 'laid': { const b = S.bus(.7, p, .15); S.ping(b, 700, .3, .2); S.tone(b, 300, .07, .5, { at: .06, type: 'square', f1: 520 }); break; }
+      case 'toast': { const b = S.bus(.6, p, .12); S.ping(b, 1250 * r, .3, .16); S.tone(b, 240, .07, .7, { f1: 520, type: 'triangle' }); break; }
+      case 'cables': { const b = S.bus(.6, p, .15); S.hiss(b, 4200, .13, .7, { q: .4, type: 'highpass' }); S.tone(b, 100 * r, .14, .6, { type: 'sawtooth', f1: 85 }); S.tone(b, rnd(900, 2400), .05, .3, { type: 'square', f1: 400 }); break; }
+      case 'flat': { const b = S.bus(.4, p, .1); S.tone(b, 330 * r, .13, .4, { type: 'triangle', f1: 440 }); S.hiss(b, 1900, .05, .5, { q: 3 }); break; }
+      case 'boxed': { const b = S.bus(.9, p, .2); for (let i = 0; i < 5; i++) S.hiss(b, 700 + i * 260, .06, .8, { at: i * .05, q: 2 }); S.tone(b, 600, .3, .4, { at: .26, f1: 1200, type: 'triangle' }); S.hiss(b, 3000, .18, .5, { at: .28, q: 1.5, f1: 5000 }); break; }
+      case 'whistle': { const b = S.bus(.5, p, .3); S.tone(b, 1900, .9, .5, { f1: 520 }); break; }
+      case 'piano': { const b = S.bus(1.1, p, .6); for (const m of [28, 35, 41, 44, 50, 53, 57, 60, 63, 66]) S.ping(b, midi(m) * rnd(.99, 1.01), .16, 1.8, { at: rnd(0, .03) }); S.tone(b, 90, .5, 1, { f1: 30 }); S.hiss(b, 900, .35, .9, { f1: 200 }); break; }
+      case 'boom': { const b = S.bus(1.05 * k, p, .4); S.tone(b, 150, .55, 1, { f1: 32 }); S.hiss(b, 1400, .5, 1, { f1: 110, type: 'lowpass' }); S.hiss(b, 3000, .07, .6); break; }
+      case 'hit': { const b = S.bus(.55, p, .08); S.hiss(b, 1900 * r, .05, .7, { q: 1.5 }); S.tone(b, 380 * r, .07, .5, { f1: 160, type: 'square' }); break; }
+      case 'clang': { const b = S.bus(.5, p, .2); S.ping(b, 1500 * r, .35, .22); break; }
+      case 'dead': { const b = S.bus(.85, p, .2); S.ping(b, 300 * r, .3, .4); S.tone(b, 700, .35, .35, { type: 'square', f1: 70 }); for (let i = 0; i < 5; i++) S.hiss(b, rnd(1000, 3500), .07, .6, { at: .03 + i * .05, q: 3 }); break; }
+      case 'alert': { const b = S.bus(.5, p, .15); S.tone(b, 520, .08, .4, { type: 'square' }); S.tone(b, 780, .13, .4, { type: 'square', at: .09 }); break; }
+      case 'wind': { const b = S.bus(.42, p, .12); S.tone(b, 300, .38, .4, { type: 'sawtooth', f1: 950, a: .08 }); break; }
+      case 'leap': { const b = S.bus(.6, p, .1); S.tone(b, 420, .22, .5, { type: 'sawtooth', f1: 180 }); S.hiss(b, 1600, .2, .5, { f1: 700 }); break; }
+      case 'foeshot': { const b = S.bus(.5, p, .12); S.tone(b, 900, .16, .5, { type: 'triangle', f1: 260 }); S.hiss(b, 1800, .05, .4); break; }
+      case 'siren': { const b = S.bus(.7, p, .25); for (let i = 0; i < 4; i++) S.tone(b, i % 2 ? 620 : 470, .2, .35, { type: 'square', at: i * .22, a: .01 }); break; }
+      case 'charge': { const b = S.bus(.8, p, .15); S.tone(b, 60, 1.2, .8, { type: 'sawtooth', f1: 130 }); S.hiss(b, 500, 1.1, .5, { f1: 1200, a: .1 }); break; }
+      case 'roar': { const b = S.bus(1.1, p, .6); for (const f of [70, 105, 141]) S.tone(b, f, 1.5, .5, { type: 'sawtooth', a: .12, f1: f * .8 }); S.hiss(b, 700, 1.3, .5, { a: .2, f1: 300 }); break; }
+      case 'steam': { const b = S.bus(.8, p, .3); S.hiss(b, 4200, 1.4, .8, { type: 'highpass', a: .05 }); S.tone(b, 1300, .5, .15, { f1: 1900 }); break; }
+      case 'foot': { const b = S.bus(.9, p, .3); S.tone(b, 80, .3, 1, { f1: 34 }); S.hiss(b, 500, .15, .5, { type: 'lowpass' }); break; }
+      case 'hurt': { const b = S.bus(.9, null, .1); S.tone(b, 330, .2, .5, { type: 'square', f1: 130 }); S.hiss(b, 900, .1, .7); S.tone(b, 110, .2, .8, { f1: 50 }); break; }
+      case 'fuse': { const b = S.bus(.6, p, .1); for (let i = 0; i < 5; i++) S.tone(b, 1150 + i * 90, .06, .5, { type: 'square', at: i * .15 }); break; }
+      case 'levelup': { const b = S.bus(.6, null, .5); [67, 72, 76, 79, 84].forEach((m, i) => S.ping(b, midi(m), .24, .5, { at: i * .06 })); break; }
+      case 'switch': { const b = S.bus(.45, null, .05); S.hiss(b, 2100, .03, .6); S.tone(b, 700, .05, .3, { type: 'square', at: .03 }); break; }
+      case 'dry': { const b = S.bus(.6, null, .05); S.hiss(b, 2800, .03, .7); S.tone(b, 200, .05, .4, { type: 'square' }); break; }
+      case 'ui': { const b = S.bus(.4, null, .05); S.tone(b, 620, .06, .4, { type: 'triangle', f1: 820 }); break; }
+      case 'buy': { const b = S.bus(.6, null, .3); S.hiss(b, 3000, .04, .7); [72, 79, 84].forEach((m, i) => S.ping(b, midi(m), .3, .5, { at: .06 + i * .07 })); break; }
+      case 'no': { const b = S.bus(.5, null, .05); S.tone(b, 190, .12, .5, { type: 'square' }); S.tone(b, 150, .16, .5, { type: 'square', at: .11 }); break; }
+      case 'talk': { const b = S.bus(.11 * k, null, .04); S.tone(b, p * rnd(.92, 1.1), .045, .6, { type: 'triangle', f1: p * rnd(.85, 1.2) }); break; }
+      case 'splash': { const b = S.bus(1, p, .4); S.hiss(b, 900, .7, 1, { f1: 300, a: .02, q: .5 }); S.tone(b, 200, .25, .6, { f1: 60 }); break; }
+      case 'hook': { const b = S.bus(.7, p, .2); S.ping(b, 820, .4, .35); S.hiss(b, 1400, .1, .5); break; }
+      case 'clack': { const b = S.bus(.6, p, .1); S.ping(b, 500 * r, .4, .16); S.hiss(b, 2500, .05, .6); break; }
+      case 'door': { const b = S.bus(1, p, .4); for (let i = 0; i < 16; i++) S.hiss(b, 500 + i * 25, .08, .6, { at: i * .09, q: 3 }); S.tone(b, 55, 1.5, .7, { type: 'sawtooth', f1: 85 }); S.tone(b, 90, .3, 1, { at: 1.45, f1: 40 }); break; }
+      case 'squeak': { const b = S.bus(.6, p, .3); for (let i = 0; i < 3; i++) S.tone(b, 900 + i * 90, .32, .22, { type: 'sawtooth', at: i * .42, a: .1, f1: 1250 }); break; }
+      case 'beam': { const b = S.bus(.8, p, .6); for (const f of [130, 196, 262]) S.tone(b, f, 3.2, .25, { a: .8, f1: f * 1.5 }); S.hiss(b, 1800, 3, .15, { a: .8, q: 4 }); break; }
+      case 'fall': { const b = S.bus(.9, null, .5); S.tone(b, 1500, 2.2, .3, { f1: 190, a: .05 }); S.hiss(b, 500, 2.1, .4, { a: 1.4, f1: 1400 }); break; }
+      case 'beep': { const b = S.bus(.5, p, .2); S.tone(b, 1180, .12, .5, { type: 'square' }); break; }
+      case 'tannoy': { const b = S.bus(.6, null, .7); S.ping(b, midi(79), .3, .7); S.ping(b, midi(76), .3, .7, { at: .28 }); S.ping(b, midi(72), .3, .9, { at: .56 }); break; }
+      case 'motor': { const b = S.bus(.8, p, .2); for (let i = 0; i < 5; i++) S.tone(b, 60 + i * 3, .14, .8, { type: 'sawtooth', at: i * .16, f1: 48 }); break; }
+    }
+  }
+}
+const GAP = { coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };

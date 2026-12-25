@@ -121,20 +121,20 @@ class World:
         # ---- cut long triangles so the light has corners to live in
         A = []
         for p in P: v, n, u, t = p['v'], p['n'], p['uv'], p['t']; T = np.broadcast_to(p['tint'], (len(v), 3)); d = np.c_[v, n, u, T]; d, t = subdivide(d, t, (lambda c: np.interp(near(c), [4, 45], [fine, coarse])) if near else (lambda c: np.full(len(c), fine)), 3 if p['group'] == 'far' else 9); A.append((d, t, p['layer'], p['glow'], p['group']))
-        D = np.concatenate([a[0] for a in A]); off = np.cumsum([0] + [len(a[0]) for a in A]); T = np.concatenate([a[1] + o for a, o in zip(A, off)]); L = np.concatenate([np.full(len(a[0]), a[2]) for a in A]); E = np.concatenate([np.full(len(a[0]), a[3]) for a in A]); Gp = np.concatenate([np.full(len(a[1]), a[4] == 'far') for a in A]); print('corners', len(D), 'triangles', len(T), flush=True)
+        D = np.concatenate([a[0] for a in A]); off = np.cumsum([0] + [len(a[0]) for a in A]); T = np.concatenate([a[1] + o for a, o in zip(A, off)]); L = np.concatenate([np.full(len(a[0]), a[2]) for a in A]); E = np.concatenate([np.full(len(a[0]), a[3]) for a in A]); Gp = np.concatenate([np.full(len(a[1]), {'far': 1, 'tower': 2}.get(a[4], 0)) for a in A]); print('corners', len(D), 'triangles', len(T), flush=True)
         q = np.round(np.c_[D[:, :3] * 500, D[:, 3:6] * 60, D[:, 6:8] * 400, D[:, 8:11] * 200, L * 7, E * 99]).astype(np.int32); _, first, inv = np.unique(q, axis=0, return_index=True, return_inverse=True); D, L, E, T = D[first], L[first], E[first], inv.ravel()[T]; good = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0]); T, Gp = T[good], Gp[good]; print('welded', len(D), len(T), flush=True)
         D[:, 3:6] /= np.linalg.norm(D[:, 3:6], axis=1, keepdims=True) + 1e-9; gi, sunv = bake_light(D, T, L, E, light, rays)
         J = dict(ents=s.ents, chunks=[]); B = bytearray()
         def add(a):
             while len(B) % 4: B.append(0)
             o = len(B); B.extend(a.tobytes()); return [o, int(a.size)]
-        c8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8); C = D[T][:, :, :3].mean(1); key = np.floor(C / [36, 60, 36]).astype(int); key = np.c_[key, L[T[:, 0]] == 12, Gp]; key[Gp] = [0, 0, 0, 0, 1]; uq, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
+        c8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8); C = D[T][:, :, :3].mean(1); key = np.floor(C / [36, 60, 36]).astype(int); key = np.c_[key, L[T[:, 0]] == 12, Gp]; key[Gp == 1] = [0, 0, 0, 0, 1]; key[Gp == 2] = [0, 0, 0, 0, 2]; uq, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
         for k in range(len(uq)):
             t = T[inv == k]; u, q = np.unique(t, return_inverse=True); q = q.reshape(-1, 3); d = D[u]; lo, hi = d[:, :3].min(0), d[:, :3].max(0); e = float((hi - lo).max()) or 1.
             # texture coordinates: move every piece back by whole tiles
             uv = d[:, 6:8].copy(); shift = np.zeros_like(uv); comp = np.arange(len(u))
             uv -= np.floor(np.median(uv, 0)); uv = np.where(np.abs(uv) > 31.9, np.mod(uv, 1), uv)
-            J['chunks'].append(dict(n=len(u), lo=[round(float(x), 4) for x in lo], hi=[round(float(x), 4) for x in hi], e=round(e, 5), leaf=int(uq[k][3]), far=int(uq[k][4]), p=add(np.c_[np.round((d[:, :3] - lo) / e * 65535).astype(np.uint16), L[u].astype(np.uint16)]), nn=add(np.c_[np.round(d[:, 3:6] * 127).astype(np.int8), np.round(E[u] * 127).astype(np.int8)]), uv=add(np.round(uv / 32 * 32767).astype(np.int16)), c=add(np.c_[c8(d[:, 8:11]), c8(sunv[u])]), g=add(c8(gi[u])), i=add(q.astype(np.uint32 if len(u) > 65535 else np.uint16).ravel()), big=int(len(u) > 65535)))
+            J['chunks'].append(dict(n=len(u), lo=[round(float(x), 4) for x in lo], hi=[round(float(x), 4) for x in hi], e=round(e, 5), leaf=int(uq[k][3]), far=int(uq[k][4] == 1), tower=int(uq[k][4] == 2), p=add(np.c_[np.round((d[:, :3] - lo) / e * 65535).astype(np.uint16), L[u].astype(np.uint16)]), nn=add(np.c_[np.round(d[:, 3:6] * 127).astype(np.int8), np.round(E[u] * 127).astype(np.int8)]), uv=add(np.round(uv / 32 * 32767).astype(np.int16)), c=add(np.c_[c8(d[:, 8:11]), c8(sunv[u])]), g=add(c8(gi[u])), i=add(q.astype(np.uint32 if len(u) > 65535 else np.uint16).ravel()), big=int(len(u) > 65535)))
         J['col'] = dict(p=add(col.reshape(-1).astype(np.float32)), l=add(cl))
         if probe is not None:
             lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); pr = bake_probes(g, light); J['probe'] = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=add(c8(pr)))
