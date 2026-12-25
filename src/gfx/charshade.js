@@ -81,7 +81,7 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
  alb*=vX.rgb*vX.rgb;
 #endif
  alb=mix(alb,uTint.rgb,uTint.a);
- if(uSplat.a>.0){float s=texture(uNoise,vO.xy*.9+vO.z*.6).r+texture(uNoise,vO.zy*2.3).g*.5;float k=smoothstep(1.32-uSplat.a*.85,1.36-uSplat.a*.85,s+.25);alb=mix(alb,uSplat.rgb,k);rough=mix(rough,.18,k);metal*=1.-k;skin*=1.-k;cloth*=1.-k;N=normalize(mix(N,G,k*.7));}
+ if(uSplat.a>.0){float s=texture(uNoise,vO.xy*.9+vO.z*.6).r+texture(uNoise,vO.zy*2.3).g*.5;float k=smoothstep(1.32-uSplat.a*.47,1.36-uSplat.a*.47,s+.10+max(G.y,-.4)*.42);alb=mix(alb,uSplat.rgb,k);rough=mix(rough,.18,k);metal*=1.-k;skin*=1.-k;cloth*=1.-k;N=normalize(mix(N,G,k*.7));}
  float sh=shadowAt(vP,G,smoothstep(.25,.6,vPr.a)),ng=dot(G,uSun),nl=dot(N,uSun),nv=max(dot(N,V),0.);float sky=vPr.a*vPr.a*.5+vPr.a*.5;vec3 bnc=vPr.rgb*vPr.rgb*2.*uGi,amb;
  // people stand out: in shade they get more light than the ground under them
  {float k=mix(2.2,1.,sh);sky*=k;bnc*=k;}amb=ambient(N)*sky+bnc;
@@ -99,5 +99,5 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
  c+=vC.rgb*vC.rgb*glow*glow*7.*uGlowCol;c+=alb*uSunCol*sh*.10*smoothstep(-.35,.15,nl)*(1.-smoothstep(.0,.35,nl))*vec3(1.2,.7,.5);
 #endif
  // hit: the edge goes hot, the body warms a little
- if(uFlash>.001){float e=pow(1.-max(dot(G,V),0.),1.8);c+=uFlash*(vec3(5.5,2.6,.9)*e+(alb+.05)*vec3(1.5,.75,.3));}
+ if(uFlash>.001){float e=pow(1.-max(dot(N,V),0.),2.6);c+=uFlash*(vec3(6.5,3.,1.)*e+alb*vec3(.8,.4,.16));}
  c=air(c,vP);o=vec4(min(c,vec3(60.)),0.);}`;
