@@ -17,6 +17,8 @@ export class UI {
   prompt(t) { this.put('pr', t || '', v => { const p = $('pr'); p.classList.toggle('on', !!v); if (v) p.innerHTML = `<k>E</k>${v}`; $('bM').classList.toggle('use', !!v); }); }
   got(ic, a, b, ms = 2600) { this.q.push([ic, a, b, ms]); if (!this.busy) this.next(); }
   next() { const q = this.q.shift(), g = $('got'); if (!q) { this.busy = false; return; } this.busy = true; g.innerHTML = `${q[0] >= 0 ? `<i class="ic" style="${icon(q[0])}"></i>` : ''}<b>${q[1]}</b>${q[2] ? `<span>${q[2]}</span>` : ''}`; g.classList.add('on'); setTimeout(() => { g.classList.remove('on'); setTimeout(() => this.next(), 300); }, q[3]); }
+  // the labels beside a weapon that has gone up: its name, its level, what it does better
+  up(name, v, more) { const u = $('up'); u.classList.toggle('on', !!name); if (!name) return; u.querySelector('b').textContent = name; u.querySelector('.a').textContent = v; const z = u.querySelector('.z'); u.classList.toggle('one', !more); if (more) { z.className = 'hx z ' + more[0]; z.lastElementChild.textContent = more[1]; } }
   tip(k, t) { const e = $('tip'); if (!t) { e.classList.remove('on'); return; } e.innerHTML = (k && !document.body.classList.contains('touch') ? `<k>${k}</k>` : '') + t; e.classList.add('on'); }
   // ---- talk. The words come quickly; a tap shows the rest
   line(who, text) { const [n, i, f, own] = WHO[who], F = $('say').querySelector('.f i').style; F.background = own ? `url(${own}) 0 0/100% 100%` : ''; if (!own) F.backgroundPosition = i * 25 + '% 0'; $('say').querySelector('b').textContent = n; this.sp = { text, n: 0, f }; this.text(text, 0); $('say').classList.add('on'); this.who = who; }

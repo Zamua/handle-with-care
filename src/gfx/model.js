@@ -14,7 +14,7 @@ function pix(R, name) {
 }
 // waits until the pictures of these models (all of them without names) are on the card
 export const pictures = (R, names = Object.keys(models)) => Promise.all(names.filter(n => models[n]?.tex).map(n => pix(R, n).ready));
-const look = (R, M, u) => { if (!M.tex) return { uniforms: u }; const { uC, uN, uM } = pix(R, M.name); return { uniforms: Object.assign(u, { uC, uN, uM }), defines: { TEX: M.rest ? 2 : 1 } }; };
+export const look = (R, M, u) => { if (!M.tex) return { uniforms: u }; const { uC, uN, uM } = pix(R, M.name); return { uniforms: Object.assign(u, { uC, uN, uM }), defines: { TEX: M.rest ? 2 : 1 } }; };
 export function readModels(buf) {
   const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n;
   for (const [k, m] of Object.entries(J)) {
@@ -26,7 +26,7 @@ export function readModels(buf) {
   }
   return models;
 }
-const own = () => ({ uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlash: { value: 0 }, uFade: { value: 1 }, uSplat: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlowCol: { value: new V3(1, 1, 1) } });
+const own = () => ({ uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlash: { value: 0 }, uFade: { value: 1 }, uSplat: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlowCol: { value: new V3(1, 1, 1) }, uGilt: { value: 0 } });
 // the same body in stiff pieces, for when it flies apart: every corner follows one bone only, and what spans two of them is left out, or it would stretch from piece to piece
 const STICK = /^(fing|thumb|indx|midd|ring|twist|clav|neck|jaw|lid|eye|brow|low|lip|cheek|tongue|toe)/;
 export function pieces(M) {

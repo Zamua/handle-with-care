@@ -43,7 +43,7 @@ export const SKIN_F = /* glsl */`#ifndef TEX
 #define TEX 0
 #endif
 ${COMMON}${SHADOW}${LIGHT}
-uniform vec4 uTint; uniform float uFlash,uFade; uniform vec4 uSplat; uniform vec3 uGlowCol; in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vPr; in vec3 vO; out vec4 o;
+uniform vec4 uTint; uniform float uFlash,uFade,uGilt; uniform vec4 uSplat; uniform vec3 uGlowCol; in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vPr; in vec3 vO; out vec4 o;
 #ifdef INST
 in vec4 vX;
 #endif
@@ -80,6 +80,8 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
 #ifdef INST
  alb*=vX.rgb*vX.rgb;
 #endif
+ // a weapon that has gone up: its bare metal turns to gold, from the grip to the muzzle
+ if(uGilt>0.){float g=smoothstep(.35,.7,metal)*smoothstep(.04,-.04,vO.z+.16-uGilt*.62+(texture(uNoise,vO.xy*3.).r-.5)*.05);alb=mix(alb,vec3(1.,.66,.20)*(.42+.75*luma(alb)),g*.88);rough=mix(rough,rough*.72,g);}
  alb=mix(alb,uTint.rgb,uTint.a);
  if(uSplat.a>.0){float s=texture(uNoise,vO.xy*.9+vO.z*.6).r+texture(uNoise,vO.zy*2.3).g*.5;float k=smoothstep(1.32-uSplat.a*.47,1.36-uSplat.a*.47,s+.10+max(G.y,-.4)*.42);alb=mix(alb,uSplat.rgb,k);rough=mix(rough,.18,k);metal*=1.-k;skin*=1.-k;cloth*=1.-k;N=normalize(mix(N,G,k*.7));}
  float sh=shadowAt(vP,G,smoothstep(.25,.6,vPr.a)),ng=dot(G,uSun),nl=dot(N,uSun),nv=max(dot(N,V),0.);float sky=vPr.a*vPr.a*.5+vPr.a*.5;vec3 bnc=vPr.rgb*vPr.rgb*2.*uGi,amb;

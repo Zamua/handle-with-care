@@ -71,6 +71,8 @@ export class Audio {
       case 'foot': { const b = S.bus(.9, p, .3); S.tone(b, 80, .3, 1, { f1: 34 }); S.hiss(b, 500, .15, .5, { type: 'lowpass' }); break; }
       case 'hurt': { const b = S.bus(.9, null, .1); S.tone(b, 330, .2, .5, { type: 'square', f1: 130 }); S.hiss(b, 900, .1, .7); S.tone(b, 110, .2, .8, { f1: 50 }); break; }
       case 'fuse': { const b = S.bus(.6, p, .1); for (let i = 0; i < 5; i++) S.tone(b, 1150 + i * 90, .06, .5, { type: 'square', at: i * .15 }); break; }
+      case 'forge': { const b = S.bus(.8, null, .3); S.hiss(b, 260, .75, .6, { f1: 3200, a: .5, q: 1.1 }); S.tone(b, 70, .8, .5, { f1: 210 }); [55, 62, 67].forEach((m, i) => S.ping(b, midi(m), .5, .12, { at: .1 + i * .09 })); break; }
+      case 'fit': { const b = S.bus(k ? .9 : .5, null, .12); S.ping(b, (k ? 330 : 620) * r, k ? .4 : .22, .3); S.hiss(b, k ? 900 : 2400, k ? .12 : .05, .6); if (k) S.tone(b, 150, .16, .7, { f1: 60 }); break; }
       case 'levelup': { const b = S.bus(.6, null, .5); [67, 72, 76, 79, 84].forEach((m, i) => S.ping(b, midi(m), .24, .5, { at: i * .06 })); break; }
       case 'switch': { const b = S.bus(.45, null, .05); S.hiss(b, 2100, .03, .6); S.tone(b, 700, .05, .3, { type: 'square', at: .03 }); break; }
       case 'dry': { const b = S.bus(.6, null, .05); S.hiss(b, 2800, .03, .7); S.tone(b, 200, .05, .4, { type: 'square' }); break; }
