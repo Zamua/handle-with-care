@@ -23,7 +23,7 @@ const setArm = (A, s, sw, o, el, tw, w = 1) => { const q = fk(sw, o, el, tw), i 
 export class HobGfx {
   // name: any model with the same bones. Without Dennis, tail or gills he simply has none
   constructor(R, name = 'hob') {
-    this.R = R; const B = this.B = new Body(R, name), b = this.b = B.b; this.t = random() * 9; this.clock = new Clock(); this.held = null; this.crank = name === 'hob' ? new Prop(R, 'crank') : null; this.props = {}; this.show = true; this.mood = 'ok'; this.talk = false;
+    this.R = R; const B = this.B = new Body(R, name), b = this.b = B.b; this.t = random() * 9; this.clock = new Clock(); this.held = null; this.tool = 'gun'; this.crank = name === 'hob' ? new Prop(R, 'crank') : null; this.props = {}; this.show = true; this.mood = 'ok'; this.talk = false;
     this.A = pose(); this.last = pose(); this.off = pose(); this.X = pose(); this.Y = pose(); this.et = 1; this.ed = .1; this.ph = 0; this.mv = 0; this.fast = 0; this.aim = 0; this.cr = 0; this.ready = 0; this.alert = 0; this.lead = 'L'; this.pv = new V3(); this.act = null; this.clips = []; this.idle = 0; this.next = 4; this.gh = [0, 0]; this.low = 0; this.lock = [null, null]; this.hold2 = 0; this.shotT = 0;
     this.lean = [new Spring(130, 13), new Spring(110, 12)]; this.sq = new Spring(300, 18, 1); this.kickB = new Spring(340, 22); this.kickU = new Spring(220, 15); this.beat = new Spring(190, 13); this.den = [new Spring(120, 7), new Spring(105, 6.5), new Spring(120, 7), new Spring(260, 13)]; this.fin = new Spring(180, 12); this.look = [0, 0]; this.eye = [0, 0, 0, 0]; this.dart = 0; this.blink = 2; this.face = { lid: .15, up: 0, in: 0, low: 0, corn: 0, jaw: 0, wide: 0 }; this.m5 = [0, 0, 0, 0, 0];
     // what the model's rest says about his limbs
@@ -44,6 +44,8 @@ export class HobGfx {
   }
   set on(x) { this.show = x; }
   hold(name) { if (this.held === name) return; const p = this.props[this.held]; if (p) p.on = false; this.held = name; if (name) { const q = this.props[name] ??= new Prop(this.R, name); q.on = true; this.sw = .18; } }
+  // what he used last stays in his hand: the wrench or the weapon
+  use(t) { if (this.tool === t) return; this.tool = t; if (t === 'gun') { this.wrenchT = 0; this.sw = .18; } else this.ease(.12); }
   // what the weapon wears at level five
   top(on) { const n = on && this.held ? 'w5_' + this.held.slice(2) : null; if (this.topN !== n) { if (this.topN) this.props[this.topN].on = false; this.topN = n; if (n) this.props[n] ??= new Prop(this.R, n); } return n ? this.props[n] : null; }
   kick(k = 1) { this.shotT = .35; this.alert = 4; this.kickB.kick(k * 11); this.kickU.kick(k * 7); }
@@ -84,7 +86,7 @@ export class HobGfx {
       const air = s => s && (s.startsWith('air') || s === 'glide'); this.ease(st === 'dead' ? .3 : st === 'roll' ? .07 : st === 'glide' || was === 'glide' ? .24 : st.startsWith('air') && was === 'ground' ? .10 : was === 'roll' ? .10 : .15);
       if (st === 'ground' && air(was)) { const q = h.landV || .3; this.clip(LAND, .30 + q * .95 * (sp > 3 ? .75 : 1), .30 + q * .22); this.sq.kick(-q * 5.5); this.den[3].kick(-q * 2.4); if (sp > 3) this.ph = this.lead === 'L' ? .98 : .48; }
       if (was === 'ground' && st.startsWith('air') && vy > 2) { this.sq.kick(3.4); const p = this.ph % 1; this.lead = sp < 1 ? (random() < .5 ? 'L' : 'R') : p < .5 ? 'R' : 'L'; } if (st === 'air:double') { this.sq.kick(3); this.den[3].kick(1.6); this.fin.kick(6); } if (was === 'hook' && !h.dead) { this.clip(FLICK); this.wrenchT = .34; } this.st = st; this.lock[0] = this.lock[1] = null; this.stT = 0;
-    } this.stT += dt; const act = this.act, armed = !!this.held && !m;
+    } this.stT += dt; if (m || h.hook) this.use('wrench'); const act = this.act, gun = !!this.held && this.tool === 'gun', armed = gun && !m; gunUp = gunUp && gun;
     if ((m && !this.m0) || (m && this.m0 && (m.n !== this.m0.n || m.landed !== this.m0.landed))) { this.ease(.06); this.alert = 4; if (act) this.act = null; } if (!m && this.m0) this.ease(.18); this.m0 = m ? { n: m.n, landed: m.landed } : null; if (h.inv > 1 && !(this.inv0 > 1) && !h.dead) { this.clip(HURT, 1); this.alert = 5; } this.inv0 = h.inv; if (gunUp !== this.gu) { this.gu = gunUp; this.ease(gunUp ? .11 : .22); }
     // ---- weight: he leans into a start, against a stop and into a bend
     const ax = (vx - this.pv.x) * idt, az = (vz - this.pv.z) * idt; this.pv.set(vx, 0, vz); const af = clamp((ax * sy + az * cy) / 60, -1, 1), al = clamp((ax * cy - az * sy) / 60, -1, 1), bend = clamp((h.turnV || 0) * sp / 45, -1, 1);
@@ -224,7 +226,7 @@ export class HobGfx {
   // ---- what he holds
   carry(dt, h, { m, c1, onG }, Qr, HQ) {
     if (!this.crank) return;
-    const b = this.b, t = this.t, pr = this.props[this.held], crank = c1 || !this.held || h.hook || (this.wrenchT = (this.wrenchT || 0) - dt) > 0, away = h.thrown, W1 = this.W1 ??= new Q4(); W1.copy(Qr).multiply(HQ.Rstick); const hd = O.copy(this.H.R.palm).applyMatrix4(b.handR.w), sc = this.sw > 0 ? 1 - sm(.09, .18, this.sw) * .6 : 1, act = this.act;
+    const b = this.b, t = this.t, pr = this.props[this.held], crank = c1 || !this.held || this.tool === 'wrench' || h.hook || (this.wrenchT = (this.wrenchT || 0) - dt) > 0, away = h.thrown, W1 = this.W1 ??= new Q4(); W1.copy(Qr).multiply(HQ.Rstick); const hd = O.copy(this.H.R.palm).applyMatrix4(b.handR.w), sc = this.sw > 0 ? 1 - sm(.09, .18, this.sw) * .6 : 1, act = this.act;
     this.crank.on = this.show && crank && !away && !(m?.throw && m.t > .10) && !(this.free && this.act?.name !== 'spin') && !(h.dead && this.stT > .3); if (this.crank.on) { this.crank.mesh.position.copy(hd); this.crank.mesh.quaternion.copy(W1); this.crankS = damp(this.crankS || 1.15, c1 ? 1.75 : 1.15, 40, dt); this.crank.mesh.scale.setScalar(this.crankS); }
     if (pr) { pr.on = this.show && !crank; if (pr.on) { const kb = this.kickB.x; pr.mesh.position.copy(hd); pr.mesh.quaternion.copy(W1); const big = this.gunS = damp(this.gunS || 1.5, this.aim > .2 ? 2.6 : 1.75, 14, dt), S1 = big * sc; pr.mesh.scale.set(S1 * (1 + kb * .12), S1 * (1 + kb * .12), S1 * (1 - kb * .16)); this.spinV = damp(this.spinV || 0, this.shotT > 0 ? 17 : .8, 5, dt); this.spin = (this.spin || 0) + this.spinV * dt; } }
     if (pr) pr.u.uGilt.value = max(0, this.lvl - 1) * .17; const tp = this.top(this.lvl > 4); if (tp) { tp.on = !!pr?.on; if (tp.on) { const q = tp.mesh, c = tp.M.spin; q.scale.copy(pr.mesh.scale); q.quaternion.copy(pr.mesh.quaternion); q.position.copy(pr.mesh.position); if (c) { qa.setFromAxisAngle(T.set(0, 0, 1), this.spin); T.set(c[0], c[1], 0); O.copy(T).applyQuaternion(qa); T.sub(O).multiplyScalar(q.scale.x).applyQuaternion(q.quaternion); q.position.add(T); q.quaternion.multiply(qa); } else if (this.shotT > 0) q.position.addScaledVector(T.set(0, 1, 0).applyQuaternion(q.quaternion), abs(sin(t * 34)) * .03 * q.scale.x); } } this.gun = pr?.on ? pr : null;
