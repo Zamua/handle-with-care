@@ -1,11 +1,18 @@
 """Surfaces only the woods have: they lie over layers the woods do without. python3 bake/wood_tex.py -> public/wood_tex.webp (a row for each: colour, relief, shade)"""
 from textures import *
 def bark():
-    # long plates with deep cracks between them, wandering upwards
-    w = fbm(3, 4, 301, fy=2) * .10 + fbm(9, 3, 302, fy=3) * .03; x = xx + w; d = np.full((N, N), 9.); k = 9
-    for i in range(k):
-        r = np.random.default_rng(310 + i); y = yy; path = (i + .5 + .32 * np.sin(2 * np.pi * (y * r.integers(1, 3) + r.uniform())) + .16 * np.sin(2 * np.pi * (y * r.integers(3, 6) + r.uniform()))) / k; q = np.abs(((x - path + .5) % 1) - .5); wd = .55 + .45 * np.sin(2 * np.pi * (y * 2 + r.uniform())); d = np.minimum(d, q * k / (.55 + .6 * wd))
-    plate = sm(.05, .42, d); crossc = sm(.05, .0, np.abs(fbm(5, 4, 305, fy=11)) - .012) * sm(.2, .5, d); grain = fbm(30, 4, 303, .6, fy=5); a = fbm(5, 6, 304); h = plate * 1.15 - crossc * .35 + grain * .22 + a * .2; c = grey(.44 + plate * .30 + grain * .16 + a * .12 - crossc * .12, (1.0, .90, .78)); moss = sm(.12, .42, fbm(4, 6, 306) + .25 * plate); c = lerp(c, np.stack([.40 + grain * .1, .50 + grain * .12, .22 + 0 * xx], -1), moss * .55); return h, c, .88 - plate * .06, 8.
+    # long plates, ragged at their ends, deep cracks between them, finer cracks across them, strands all the way down
+    w = fbm(4, 5, 301, .55, fy=2) * .055 + fbm(22, 4, 302, .6, fy=6) * .012; x, y = xx + w, yy + fbm(9, 4, 309, fy=5) * .035
+    def plates(m, k, seed, jit=.9):
+        r = np.random.default_rng(seed).uniform(0, 1, (k, m, 3)); X, Y = x * m, y * k; i0, j0 = np.floor(X).astype(int), np.floor(Y).astype(int); f1, f2, idn = np.full((N, N), 9.), np.full((N, N), 9.), np.zeros((N, N))
+        for a in (-1, 0, 1, 2 - 3):
+            for b in (-1, 0, 1):
+                if a == 2 - 3 and b == 9: continue
+                q = r[(j0 + b) % k, (i0 + a) % m]; d = np.hypot(X - i0 - a - .5 - (q[..., 0] - .5) * jit, (Y - j0 - b - .5 - (q[..., 1] - .5) * jit) * .85); near = d < f1 - 1e-9; far = ~near & (d > f1 + 1e-9) & (d < f2); f2 = np.where(near, f1, np.where(far, d, f2)); idn = np.where(near, q[..., 2], idn); f1 = np.where(near, d, f1)
+        return f2 - f1, idn
+    e, t = plates(11, 3, 311); e2, t2 = plates(23, 9, 312); strand = fbm(64, 4, 303, .6, fy=4); a = fbm(5, 6, 304); top = sm(.02, .34, e + fbm(30, 4, 313, fy=9) * .10); fine = sm(.0, .12, e2 + fbm(40, 3, 314) * .05); cross = sm(.05, .0, np.abs(fbm(6, 5, 305, .6, fy=14)) - .004) * top
+    h = top * (.95 + .25 * t) + fine * top * .22 - cross * .20 + strand * .26 + a * .15; c = grey(.36 + top * .26 + (t - .5) * .14 + (t2 - .5) * .06 * top + strand * .20 + a * .12 - cross * .10 + fine * .05, (1.0, .905, .80)); lich = sm(.20, .34, fbm(11, 6, 315, .6)) * top; c = lerp(c, col3(.66, .68, .56), lich * .45); moss = sm(.24, .34, fbm(5, 7, 306, .6) + .10 * top + strand * .16 + fbm(48, 4, 316) * .10); c = lerp(c, np.stack([.37 + strand * .16, .42 + strand * .18, .20 + strand * .05], -1), moss * .62); return h, c, .90 - top * .06, 9.
+col3 = lambda r, g, b: np.stack([r + 0 * xx, g + 0 * xx, b + 0 * xx], -1)
 def shingle():
     m, k = 6, 9; row = yy * k; best = np.full((N, N), -9.); col = np.zeros((N, N)); rr = np.random.default_rng(15).uniform(0, 1, (k, m)); g = fbm(48, 4, 321, .6, fy=4)
     for o in (1, 0):

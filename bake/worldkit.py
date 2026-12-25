@@ -189,7 +189,7 @@ def write(path, J, B):
         o = len(O); O.extend(b); return o
     def shape(c):
         I = get(c['i'], np.uint32 if c['big'] else np.uint16); u, f = np.unique(I, return_index=True); o = u[np.argsort(f)]; inv = np.zeros(c['n'], I.dtype); inv[o] = np.arange(len(o), dtype=I.dtype)       # corners in the order they are used
-        for k in cols: a = get(c[k], {2: np.uint16, 1: np.uint8}[size[k]]).reshape(-1, cols[k])[o]; c[k] = [put(thin(a, cols[k])), int(a.size), cols[k]]
+        for k in cols: a = get(c[k], {2: np.uint16, 1: np.uint8}[size[k]]).reshape(-1, cols[k])[o]; a = np.minimum((a.astype(int) + 2) // 4 * 4, 255).astype(np.uint8) if k == 'g' else a; c[k] = [put(thin(a, cols[k])), int(a.size), cols[k]]
         c['n'] = len(o); c['i'] = [put(thin(inv[I], 1)), int(I.size), 1]
     raw = lambda r, t: [put(bytes(B[r[0]:r[0] + r[1] * np.dtype(t).itemsize])), r[1]]
     for c in J.get('chunks', []): shape(c)
@@ -221,7 +221,7 @@ def things(kinds, path):
         lods, leaf = [], 0
         for P in q['L']: d, l, e_, t = join(P); r = float(np.linalg.norm(d[:, :3], axis=1).max()); leaf |= int(np.isin(l, CUT).any()); lods.append(pack(add, d, l, e_, t, np.ones(len(d)), np.c_[np.zeros((len(d), 3)), self_shade(d, t, l, r)]))
         J['things'][k] = dict(near=q['near'], leaf=leaf, lods=lods); print(k, [len(p) for p in [sum((x['t'].tolist() for x in P), []) for P in q['L']]], flush=True)
-    J['layers'] = sorted({LAYERS[p['layer']] for q in kinds.values() for P in q['L'] for p in P}); write(path, J, B)
+    n_ = {LAYERS[p['layer']] for q in kinds.values() for P in q['L'] for p in P}; J['layers'] = sorted(n_ | ({'goods'} if 'room' in n_ else set())); write(path, J, B)
 def lamplight(D, gi, lights, reach=9.):
     """adds the light of single lamps to what the sky gives"""
     if not lights: return gi

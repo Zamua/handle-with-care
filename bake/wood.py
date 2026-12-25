@@ -230,7 +230,7 @@ def through(pts, k=12):
         for t in np.linspace(t1, t2, k, endpoint=False): A1 = (t1 - t) / (t1 - t0) * a + (t - t0) / (t1 - t0) * b; A2 = (t2 - t) / (t2 - t1) * b + (t - t1) / (t2 - t1) * c; A3 = (t3 - t) / (t3 - t2) * c + (t - t2) / (t3 - t2) * d; B1 = (t2 - t) / (t2 - t0) * A1 + (t - t0) / (t2 - t0) * A2; B2 = (t3 - t) / (t3 - t1) * A2 + (t - t1) / (t3 - t1) * A3; o.append((t2 - t) / (t2 - t1) * B1 + (t - t1) / (t2 - t1) * B2)
     return np.array(o + [p[-2]])
 RUN = through(RAIL)
-for pts, r_ in ((RUN, .10), (through(R2), .085), (through(R3), .085)): W.pipe(pts - V(0, r_, 0), r_, M('steel', '#f0b04a', 1.), 8, solid=False); [W.cyl(tuple(pts[i] - V(0, .32, 0)), .16, .2, IRON, 8, solid=False) for i in range(4, len(pts), 9)]
+for pts, r_ in ((RUN, .10), (through(R2), .085), (through(R3), .085)): W.pipe(pts - V(0, r_, 0), r_, M('panel', '#ffc93f', 1.), 8, solid=False); [W.cyl(tuple(pts[i] - V(0, .32, 0)), .16, .2, IRON, 8, solid=False) for i in range(4, len(pts), 9)]
 # trees the line goes round; their arms carry it
 for i, (x, z, r_) in enumerate(((112.5, -33, 4.4), (127, 0, 4.), (92, -30, 2.8), (103, -62, 3.6), (142, -38, 3.8), (98, 6, 3.4), (122, 30, 4.2))): bole(x, z, r_, 60, seed=40 + i, seg=32); [root(x, z, t, r_, 7, i * 5 + t, .8, .8) for t in (30, 150, 270)]; canopy(x, 56, z, 17, 40 + i, 10); [glims(x + cos(a) * r_ * 1.02, 13 + a, z + sin(a) * r_ * 1.02, 90 - math.degrees(a), 5, i, 1.8) for a in (.8, 2.9, 5.)]; [shelf((x, z), t, r_ + .5, 6 + q * 3.7 + i, 1.1 + .3 * (q % 2)) for q, t in enumerate((20, 140, 250, 330))]
 for s_, tx, tz, r_ in ((62, 112.5, -33, 4.), (84, 112.5, -33, 4.), (108, 112.5, -33, 4.), (136, 127, 0, 3.8), (158, 127, 0, 3.8), (20, 92, -30, 2.6)):
@@ -364,7 +364,7 @@ def scatter():
         if y < .15 or (i == 3 and abs(z - CP[1]) < 13.6 and -21.5 < x - CP[0] < 14.5) or (i == 3 and abs(x - CP[0]) < 4.5 and z < CP[1]) or math.hypot(x - T1[0], z - T1[1]) < 6: continue
         way = any(math.hypot(x - u, z - v) < w for u, v, w in WAY); u = q.rand(); cnt += 1
         if way and u > .5: continue
-        W.put('grassA' if u < .42 else 'weed' if u < .62 else 'grassB' if u < .78 else 'fern' if u < .92 else 'toad' if u < .96 else 'daisy_', x, y - .03, z, q.uniform(0, 360), q.uniform(.7, 1.5) * (.8 if way else 1.))
+        W.put('grassA' if u < .42 else 'weed' if u < .62 else 'grassB' if u < .78 else 'fern' if u < .92 else 'toad' if u < .96 else 'daisy_', x, y - .03, z, q.uniform(0, 360), q.uniform(.7, 1.5) * (.8 if way else 1.), (np.array([.72, .95, .42]) if u < .62 else np.array([.85, 1., .62]) if u < .92 else np.ones(3)) * q.uniform(.8, 1.12))
 with W.set(solid=False): scatter()
 if __name__ == '__main__':
     quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=247, el=27, sun=[1., .72, .42], sunI=4.2, sky=[1.05, 1.12, 1.2])

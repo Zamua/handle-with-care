@@ -215,13 +215,13 @@ LANE = [(23.4, 8.), (12, 8.), (2, 9.2), (-10, 10.2), (-31, 11.)]
 W.slab([(-83, 26), (-73, 26), (-73, 13), (-83, 13)], 3, 8., SETTS); W.slab([(-83, 11), (-73, 11), (-73, 1), (-83, 1)], 3, 9.2, SETTS); W.slab([(-83, -1), (-73, -1), (-73, -22), (-83, -22)], 3, 10.2, SETTS); W.slab([(-83, -23.6), (-73, -23.6), (-73, -34), (-83, -34)], 3, 11., SETTS)
 for z, y0, y1 in ((13.2, 8., 9.2), (1.2, 9.2, 10.2), (-21.8, 10.2, 11.)): steps(-78, y0, z, 180, 10, y1 - y0, 5)
 for x in (-82.4, -73.6): [W.box((x, y - .3, (z0 + z1) / 2), (1.1, .46, abs(z0 - z1)), CONC, bevel=.06) for z0, z1, y in ((26, 13.4, 8.), (11, 1.4, 9.2), (-1, -21.8, 10.2), (-23.8, -34, 11.))]
-house(-87, 8., 19.4, 90, 10, 8, 5.6, BUTTER, 'hip', TILE, 'shop', 1); house(-68.6, 8., 20.4, -90, 9.6, 8, 6.2, SKYB, 'dome', TILET, 'door', 2); house(-68.4, 9.2, 8.8, -90, 9.4, 8, 5., ROSE, 'barrel', TILEN, 'shop', 3)
+house(-87, 8., 19.4, 90, 10, 8, 5.6, BUTTER, 'hip', TILE, 'shop', 1); house(-68.6, 8., 20.4, -90, 9.6, 8, 6.2, SKYB, 'dome', TILET, 'door', 2, back=True); house(-68.4, 9.2, 8.8, -90, 9.4, 8, 5., ROSE, 'barrel', TILEN, 'shop', 3, back=True)
 # the house to climb: cart, awning, balcony, roof
 house(-87.4, 9.2, 5.8, 90, 11, 8.2, 5.2, CORAL, 'flat', None, 'door', 4)
 W.box((-81.2, 9.2, 8.6), (1.6, 1.15, 2.4), WOODT, bevel=.06); [W.lathe((-81.2 + q * .86, 9.2 + .5, 8.6), [(0, -.06), (.48, -.06), (.52, 0), (.48, .06), (0, .06)], WOODD, 16, R=rot(0, 0, 90)) for q in (-1, 1)]
 W.box((-82.4, 11.9, 3.4), (2.2, .22, 5.2), CONC, bevel=.05); [W.beam((-83.2, 11.0, z), (-81.8, 11.9, z), .16, .16, NAVY) for z in (1.4, 5.4)]; crates(-82.4, 12.12, 1.9, 0, (1,), 's')
 house(-87.2, 10.2, -7.4, 90, 9.4, 8, 5.4, CREAM, 'flat', None, 'door', 5); house(-87.4, 10.2, -20.6, 90, 9.6, 8.4, 6.2, SKYB, 'flat', None, 'shop', 6)
-house(-68.6, 10.2, -5.6, -90, 11.4, 8.2, 7.4, WHITE, 'dome', TILE, 'shop', 7); house(-68.8, 10.2, -19.6, -90, 10.6, 8.2, 5.6, BUTTER, 'hip', TILEN, 'door', 8)
+house(-68.6, 10.2, -5.6, -90, 11.4, 8.2, 7.4, WHITE, 'dome', TILE, 'shop', 7, back=True); house(-68.8, 10.2, -19.6, -90, 10.6, 8.2, 5.6, BUTTER, 'hip', TILEN, 'door', 8, back=True)
 # across the lane
 for x, y, a, c, l in ((-80.6, 10.2, 88, '#3b6fd6', True), (-77.9, 10.2, 91, '#3b6fd6', False), (-75.2, 10.2, 89, '#d94a35', False), (-79.4, 12.7, 90, '#3b6fd6', True), (-76.5, 12.7, 92, '#f2b233', False)): container(x, y, -8.4, a, c, 6., 2.5, l)
 container(-78.2, 15.2, -8.4, 90, '#3b6fd6', 6., 2.5, True)
@@ -250,7 +250,7 @@ with W.at(-74, Y + 3.9, -53): W.blob((0, .3, 0), (.32, .3, .75), BRASS, 3, .05, 
 W.show = True
 ring = [(-98.4, -40, 90, 9.4, CORAL, 'shop', 'dome'), (-98.6, -50.6, 90, 10, CREAM, 'door', 'hip'), (-98.4, -62.2, 90, 10.4, SKYB, 'shop', 'barrel'), (-89, -76.6, 0, 9.6, BUTTER, 'shop', 'hip'), (-77.6, -76.8, 0, 11, WHITE, 'door', 'dome'), (-65.6, -76.6, 0, 11, CORAL, 'shop', 'barrel'), (-49.6, -39.6, -90, 9.4, MINT, 'shop', 'hip')]
 for i, (x, z, a, w, c, f, ro) in enumerate(ring): house(x, Y, z, a, w, 8, [6.2, 7.4, 5.8, 6.4, 8.6, 6., 6.6][i], c, ro, None, f, 20 + i)
-house(-90.4, Y, -31.2, 180, 6.6, 6.4, 5., ROSE, 'dome', TILET, 'door', 31); house(-62.6, Y, -30.2, 180, 13, 7.4, 6.8, SKYB, 'hip', TILE, 'shop', 32)
+house(-90.4, Y, -31.2, 180, 6.6, 6.4, 5., ROSE, 'dome', TILET, 'door', 31); house(-62.6, Y, -30.2, 180, 13, 7.4, 6.8, SKYB, 'hip', TILE, 'shop', 32, back=True)
 def stall(x, z, a, c, goods):
     with W.at(x, Y, z, a):
         W.box((0, 0, 0), (3.2, .95, 1.3), WOODD, top=WOOD); [W.cyl((X, 0, Z), .05, 2.7, WOODD, 6) for X in (-1.5, 1.5) for Z in (-.8, .8)]; awning(0, 2.95, -1., 0, 3.6, 2.3, c, .5); q = np.random.RandomState(int(x * x) % 99)

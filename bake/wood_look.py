@@ -1,29 +1,6 @@
 """How the town in the trees is built up close. Run inside wood.py, after the plain versions of the same things, which stay as what is solid (redo in town.py)."""
-from PIL import ImageFont
-import shapely.ops as _so
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'letters.py')).read(), 'letters.py', 'exec'))
 TRIM, MOSSY = M('paintwood', '#e6d3ae', 1.6, wear=.5, dirt=.15), M('leaves', '#b9c98a', 2.)
-_ft = ImageFont.truetype('/tmp/lilita.ttf', 200); _gl = {}
-def glyph(ch):
-    """a letter as a shape, one unit high"""
-    if ch not in _gl:
-        from PIL import Image, ImageDraw
-        w = int(_ft.getlength(ch)) + 8; im = Image.new('L', (w, 240)); ImageDraw.Draw(im).text((4, 10), ch, 255, _ft); a = np.array(im) > 127; b = []
-        for y in range(0, 240, 4):       # runs of points, joined and smoothed
-            r_ = a[y]; d = np.flatnonzero(np.diff(np.r_[0, r_.astype(int), 0]))
-            b += [_sg.box(u, 240 - y - 4.2, v, 240 - y + .2) for u, v in zip(d[::2], d[1::2])]
-        g = _so.unary_union(b).simplify(3.2) if b else _sg.Polygon(); _gl[ch] = (_sh.affinity.scale(g, 1 / 145, 1 / 145, origin=(0, 45)) if b else g, _ft.getlength(ch) / 145)
-    return _gl[ch]
-import shapely.affinity
-def text2(t, c, h, m, a=0, out=.02):
-    L = [glyph(ch) for ch in t]; w = sum(q[1] for q in L) * h * 1.06; x = -w / 2; vs, ts = [], []
-    for g, ad in L:
-        for p in getattr(g, 'geoms', [g]):
-            if p.is_empty: continue
-            for q in _sh.constrained_delaunay_triangles(p).geoms: v = np.array(q.exterior.coords)[:3]; s = (v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0]); k = len(vs); vs.extend((v if s > 0 else v[::-1]) * h + (x, -h * .70 + (-45 / 145) * 0)); ts.append([k, k + 1, k + 2])
-        x += ad * h * 1.06
-    if vs:
-        vs = np.array(vs)
-        with W.at(*c, a): W.mesh(np.c_[vs[:, 0], vs[:, 1], np.full(len(vs), out)], ts, vs, m, n=np.tile(V(0, 0, 1), (len(vs), 1)), solid=False)
 _plain_text = text
 def text(t, c, h, m, a=0, out=.02): (_plain_text if any(ch.isdigit() for ch in t) or W.low else text2)(t, c, h, m, a, out)
 # ---------------------------------------------------------------- leaves, ferns, mushrooms: things that come in numbers
@@ -53,21 +30,28 @@ def canopy(x, y, z, R, seed=0, n=9, m=None, h=.55):
 # ---------------------------------------------------------------- trunks: ivy, moss and shelves of small fungus climb them
 _bole = bole
 def bole(x, z, r, h, y0=-5., seed=0, flare=.55, m=None, seg=40, taper=.12, n=None, foot=4.5, lean=0., solid=True, jag=0.):
-    rad = _bole(x, z, r, h, y0, seed, flare, m, seg if W.low else int(seg * 1.5), taper, n if W.low or n else max(18, int((h - y0) / 1.5)), foot, lean, solid, jag)
-    if W.low or r < 2 or h > 100 or jag: return rad
+    if W.low: return _bole(x, z, r, h, y0, seed, flare, m, seg, taper, n, foot, lean, solid, jag)
+    with W.set(show=False): rad = _bole(x, z, r, h, y0, seed, flare, m, seg, taper, n, foot, lean, solid, jag)
+    with W.set(solid=False): _bole(x, z, r, h, y0, seed, flare, m, int(seg * 1.5), taper, n or max(18, int((h - y0) / 1.5)), foot, lean, False, jag)
+    if r < 2 or h > 100 or h < 25 or jag: return rad
     q = np.random.RandomState(seed + 900)
     with W.set(solid=False):
         for s_ in range(4):          # four streaks of ivy
             a0, y = q.uniform(0, 6.28), 0.
             while y < q.uniform(15, 27):
-                for _ in range(2): a = a0 + q.uniform(-.28, .28) * 4 / r; R = float(rad(a, y)) + .05; o = V(sin(a), 0, cos(a)); card('ivy', (x + o[0] * R, y + q.uniform(0, 1.2), z + o[2] * R), (o[0] * .10, -1, o[2] * .10), (cos(a), 0, -sin(a)), q.uniform(1.1, 2.0), q.uniform(.7, 1.2), tuple(o + V(0, .5, 0)), .12, (.95, 1., .78), .85, .06)
+                for _ in range(3): lean = q.uniform(-.55, .55); a = a0 + q.uniform(-.28, .28) * 4 / r; R = float(rad(a, y)) + .05; o = V(sin(a), 0, cos(a)); card('ivy', (x + o[0] * R, y + q.uniform(0, 1.2), z + o[2] * R), (o[0] * .10 + cos(a) * lean, -1, o[2] * .10 - sin(a) * lean), (cos(a), lean, -sin(a)), q.uniform(.7, 1.9), q.uniform(.4, .95), tuple(o + V(0, .5, 0)), .12, (.95, 1., .78), .85, .06)
                 y += .95; a0 += q.uniform(-.12, .12)
         for i in range(9): a, y = q.uniform(0, 6.28), q.uniform(1, 30); [small_shelf(x + sin(a + j * .10) * (float(rad(a, y)) - .05), y + j * .34, z + cos(a + j * .10) * (float(rad(a, y)) - .05), q.uniform(.22, .46)) for j in range(q.randint(2, 5))]
     return rad
 def small_shelf(x, y, z, r): W.lathe((x, y, z), [(.02, -.22 * r), (r * .8, -.06 * r), (r, .02), (r * .97, .08 * r + .02), (r * .7, .16 * r + .03), (0, .24 * r + .03)], M('plaster', '#d9a066', 1., dirt=.15), 12)
 def shelf2(c, t, R, y, r=1.95, seed=0):
     """a bracket fungus one can stand on: pores below, a pale rim, rings of brown above, moss where it meets the bark"""
-    x, z = pol(c, t, R); n = 14 if W.low else 40; q = np.random.RandomState(int(y * 7) + seed); m = lambda c_: M('plaster', c_, 1.7, dirt=.10); W.lathe((x, y, z), [(.05, -1.25 * r * .62), (r * .22, -.95 * r * .62), (r * .5, -.56 * r * .62), (r * .8, -.30 * r * .5), (r * .97, -.13)], m('#e9d3ac'), n); W.lathe((x, y, z), [(r * .97, -.13), (r * 1.02, -.09), (r * 1.03, -.05), (r * 1.0, -.012), (r * .96, .004)], m('#f3e4c4'), n)
+    x, z = pol(c, t, R); n = 14 if W.low else 40; q = np.random.RandomState(int(y * 7) + seed); m = lambda c_: M('plaster', c_, 1.7, dirt=.10); W.lathe((x, y, z), [(r * 1.00, -.13), (r * 1.02, -.09), (r * 1.03, -.05), (r * 1.0, -.012), (r * .96, .004)], m('#ecd2a0'), n)
+    o = V(x - c[0], 0, z - c[1]); o /= np.linalg.norm(o); a0 = math.atan2(o[0], o[2]); a = np.linspace(0, 2 * math.pi, (24 if W.low else 97)); K = ((1.0, -.13, 0), (.94, -.21, .010), (.80, -.31, .028), (.60, -.43, .034), (.36, -.60, .03), (.12, -.86, 0)); v, uv = [], []     # below: gills that run back to the trunk
+    for a_, h_, g_ in K:
+        for j_, u in enumerate(a): sh = (1 - a_) * .62; e = r * a_ * (1 + .02 * math.sin(u * 5 + seed)); v.append((x - o[0] * r * sh + math.sin(u) * e, y + h_ * r ** .8 - g_ * r * (j_ % 2), z - o[2] * r * sh + math.cos(u) * e)); uv.append((u * r, a_ * r))
+    N_ = len(a); T_ = [t_ for k in range(len(K) - 1) for j_ in range(N_ - 1) for b in (k * N_ + j_,) for t_ in ([b, b + N_, b + N_ + 1], [b, b + N_ + 1, b + 1])]; ga = np.array([1.12 if j_ % 2 else .62 for _ in K for j_ in range(N_)])[:, None]; v = np.array(v); nn = np.array([(math.sin(u) * .55, -.85, math.cos(u) * .55) for _ in K for u in a]); f0 = np.cross(v[T_[0][1]] - v[T_[0][0]], v[T_[0][2]] - v[T_[0][0]]); T_ = np.array(T_) if f0 @ nn[0] > 0 else np.array(T_)[:, ::-1]
+    W.mesh(v, T_, uv, m('#d9a56c'), n=nn, tint=np.clip(rgb('#d9a56c')[None] * (ga if not W.low else 1) * np.repeat([1.1, 1., .92, .82, .7, .55], N_)[:, None], 0, 1))
     P = [(r * a, .004 + .016 * (k % 2)) for k, a in enumerate((.96, .88, .80, .70, .60, .48, .34, .16))] + [(.0001, .01)]
     for (a, b), c_ in zip(zip(P, P[1:]), ('#e2a45a', '#c9803f', '#d99a52', '#a85a2c', '#c27a3e', '#8f4a26', '#a85a2c', '#7f4020')): W.lathe((x, y, z), [a, b], m(c_), n)
     if not W.low:
@@ -89,12 +73,12 @@ def ring2(c, r1, r2, t0, t1, y, m=DECK, th=.28, joists=True, step=6.):
     for u, v in zip(e, e[1:]): W.quad(P(v, r2 + .02, y - th), P(v, r2 + .02, y - .02), P(u, r2 + .02, y - .02), P(u, r2 + .02, y - th), DECKD, uv=[(0, v), (.28, v), (.28, u), (0, u)]); W.quad(P(u, r1, y - .055), P(u, r2, y - .055), P(v, r2, y - .055), P(v, r1, y - .055), DECKD); W.quad(P(u, r1, y - .06), P(v, r1, y - .06), P(v, r2, y - .06), P(u, r2, y - .06), DARKG)
     W.pipe([P(t, r2 + .04, y - .02) for t in e], .055, M('bark', '#a58a62', .8), 6, ends=False)
     if joists:
-        k = max(2, int((t1 - t0) * math.radians(1) * r2 / 3.4)); closed = (t1 - t0) > 359; lg = M('bark', '#a98a66', 1.1)
+        k = max(2, int((t1 - t0) * math.radians(1) * r2 / 3.4)); closed = (t1 - t0) > 359; lg = M('trunk', '#b08c66', 1.5)
         for i in range(k + (0 if closed else 1)): t = t0 + (t1 - t0) * i / k; W.pipe([P(t, r1 - .6, y - th - .13), P(t, r2 + .35, y - th - .13)], .15, lg, 9); lo = y - th - min(4.4, (r2 - r1) * .95); W.pipe([P(t, r1 - .4, lo), P(t, (r1 + r2) / 2, (lo + y - th) / 2 - .16), P(t, r2 - .5, y - th - .2)], .14, lg, 9); [W.pipe([(V(*P(t, r2 - .62, y - th - .30)) + V(cos(a) * .19, sin(a) * .19, 0)) for a in np.linspace(0, 6.28, 9)], .025, ROPE, 5, ends=False)]
         for i in range(int(math.radians(t1 - t0) * r2 / 1.5)): t = q.uniform(t0, t1); L = q.uniform(.6, 2.2); o = P(t, r2 + .05, y - .2); card('ivy', o, (0, -1, 0), (-sin(math.radians(t)), 0, cos(math.radians(t))), L, L * .6, (cos(math.radians(t)), .4, sin(math.radians(t))), .35, (1, 1, .8), .8, .08)
 NAMES_ = LAYERS; ring = redo(ring, ring2)
 def ropes2(pts, h=1.05, gap=2., post=.075, wall=True):
-    lg = M('bark', '#b0906a', .9); rp = M('wicker', '#d9bd88', .35); q = np.random.RandomState(int(abs(pts[0][0] * 9)))
+    lg = M('trunk', '#b8946c', 1.4); rp = M('wicker', '#d9bd88', .35); q = np.random.RandomState(int(abs(pts[0][0] * 9)))
     def one(p): W.pipe([tuple(V(*p) - V(0, .3, 0)), tuple(V(*p) + V(q.uniform(-.03, .03), h + .14, q.uniform(-.03, .03)))], [post * 1.15, post * .95], lg, 6 if W.low else 9); [W.pipe([tuple(V(*p) + V(cos(a) * post * 1.25, k + .015 * sin(a * 3), sin(a) * post * 1.25)) for a in np.linspace(0, 6.28, 9)], .022, rp, 4, ends=False) for k in ((h, h - .05, h * .52) if not W.low else ())]
     for a, b in zip(pts, pts[1:]):
         a, b = V(*a), V(*b); L = np.linalg.norm(b - a); n = max(1, round(L / gap)); p = [a + (b - a) * i / n for i in range(n + 1)]; [one(e) for e in p[:-1]]
@@ -113,14 +97,14 @@ def lantern2(x, y, z, drop=.8, s=1.):
     if drop > .1 or s >= .9: W.light(x, b + .1, z, '#ffbf78', 1.6 * s)
 lantern = redo(lantern, lantern2)
 def lpost2(x, y, z, a=0, h=3.2):
-    lg = M('bark', '#a98a66', 1.)
+    lg = M('trunk', '#b08c66', 1.4)
     with W.at(x, y, z, a): W.pipe([(0, -.2, 0), (.03, h * .4, .02), (-.02, h * .8, -.03), (0, h + .1, -.05)], [.13, .10, .085, .07], lg, 9); W.pipe([(0, h - .3, -.03), (.02, h - .02, .22), (0, h + .04, .55), (0, h - .08, .85)], [.06, .05, .045, .03], lg, 8); W.pipe([(0, h - .95, 0), (.02, h - .55, .22), (0, h - .10, .48)], [.045, .04, .03], lg, 7); [W.pipe([(cos(t) * .11, h - .32 + .012 * t, sin(t) * .11 - .03) for t in np.linspace(0, 18, 40)], .016, ROPE, 4, ends=False)]; lantern2(0, h - .08, .82, .16); W.put('toad', .16, 0, .05, 40, .9)
 lpost = redo(lpost, lpost2)
 # ---------------------------------------------------------------- the round houses
 _hut = hut
 def hut2(x, y, z, a, r=2.6, h=3.2, wall=None, roof=None, seed=0, shop=False, brackets=True, sign=None):
     if W.low: return _hut(x, y, z, a, r, h, wall, roof, seed, shop, brackets, None)
-    q = np.random.RandomState(seed + 70); c = wall.tint if wall else rgb(q.choice(['#d8a878', '#c98d64', '#8fb0a4', '#cfa05e', '#c9796a'])); m = M('paintwood', np.clip(c * 1.05, 0, 1), 1.5, wear=.4, dirt=.2); roof = roof or q.choice([SHING, SHINGR, SHINGT, SHINGB]); tr = TRIM; lg = M('bark', '#a98a66', 1.1); dc = q.choice(['#3f7f7a', '#b8503a', '#4f5f90', '#c98a2e'])
+    q = np.random.RandomState(seed + 70); c = wall.tint if wall else rgb(q.choice(['#d8a878', '#c98d64', '#8fb0a4', '#cfa05e', '#c9796a'])); m = M('paintwood', np.clip(c * 1.05, 0, 1), 1.5, wear=.4, dirt=.2); roof = roof or q.choice([SHING, SHINGR, SHINGT, SHINGB]); tr = TRIM; lg = M('trunk', '#b08c66', 1.5); dc = q.choice(['#3f7f7a', '#b8503a', '#4f5f90', '#c98a2e'])
     with W.at(x, y, z, a):
         # upright boards, each its own, on a dark core that has a hole where door and counter are
         n = int(2 * pi * r / .24); half = .74 if not shop else 1.16
@@ -158,7 +142,7 @@ def hut2(x, y, z, a, r=2.6, h=3.2, wall=None, roof=None, seed=0, shop=False, bra
             else:
                 D = PAINT(dc, .6); [W.box((-.54 + (i + .5) * 1.08 / 6, 0, -.03), (.17, 1.55 + math.sqrt(max(0, .30 - (-.54 + (i + .5) * .18) ** 2)), .05), D.but(tint=np.clip(D.tint * q.uniform(.86, 1.08), 0, 1)), bevel=.012) for i in range(6)]; [W.box((-.04, v, .005), (.94, .07, .02), IRN, bevel=.006) for v in (.35, 1.45)]; W.lathe((.38, 1.0, .0), [(.05, 0), (.045, .02), (.02, .03), (.02, .05), (.045, .06), (.04, .09), (0, .1)], BRZ, 12, R=rot(90)); W.pipe([(-.62, 0, .05), (-.62, 1.55, .05)] + [(cos(t) * .62, 1.55 + sin(t) * .60, .05) for t in np.linspace(pi, 0, 11)][1:] + [(.62, 0, .05)], .085, lg, 9); port2(0, 1.48, -.02, 0, .14, True); board((0, -.02, .36), (1.5, .06, .60), OAK, 3); lantern2(.98, 2.0, .16, .06, .8)
         for t in ((-62, 62) if not shop else (-78, 78)) + (180,):
-            with W.at(sin(math.radians(t)) * (r + .03), 1.05, cos(math.radians(t)) * (r + .03), t): port2(0, .55, .02, 0, .38, q.uniform() < .8); W.put('fbox', 0, -.02, .02, 0, (.95, 1, 1)); [W.box((s * .72, .10, .05), (.34, .92, .05), PAINT(dc, .6), bevel=.015) for s in (-1, 1)]
+            with W.at(sin(math.radians(t)) * (r + .03), 1.05, cos(math.radians(t)) * (r + .03), t): port2(0, .55, .02, 0, .38, q.uniform() < .8); W.mesh([(0, .55, .058)] + [(cos(e_) * .36, .55 + sin(e_) * .36, .058) for e_ in np.linspace(0, 6.2832, 21)], [[0, 1 + i_, 2 + i_] for i_ in range(20)], [(0, 0)] * 22, M('plain', '#ffc070', 1, .52), solid=False); [W.box((0, .55 - (.36 if v_ else .018), .07), (.036 if v_ else .72, .72 if v_ else .036, .03), OAKD, bevel=0, solid=False) for v_ in (0, 1)]; W.put('fbox', 0, -.02, .02, 0, (.95, 1, 1)); [W.box((s * .72, .10, .05), (.34, .92, .05), PAINT(dc, .6), bevel=.015) for s in (-1, 1)]
         if sign: L = len(sign) * .30 + .55; W.box((0, h + .22, r + .80), (L, .62, .09), M('paintwood', '#2f4f4c', 1.2, wear=.3), bevel=.03); [W.box((0, h + .22 + e, r + .80), (L + .06, .05, .12), BRZ, bevel=.01) for e in (0, .57)]; text2(sign, (0, h + .56, r + .855), .36, M('plain', '#ffe2a0', 2, .40)); [W.pipe([(s * L * .4, h + .84, r + .80), (s * L * .3, h + 1.15, r * .72)], .02, IRN, 5) for s in (-1, 1)]; W.light(0, h + .5, r + 1.3, '#ffcf90', .7)
         if brackets: [W.pipe([(X, -2.9, -r * .7), (X, -1.3, -r * .02), (X, -.3, r * .6)], .13, lg, 9) for X in (-r * .55, r * .55)]
 hut = redo(hut, hut2)
@@ -182,3 +166,10 @@ def rings2(c, y, R, n, seed=0, seg=40, out=True):
         ra, rb = (wob(a, i) if i else np.full(seg + 1, a)), wob(b, i + 1); v = np.r_[np.c_[c[0] + np.sin(t) * ra, np.full(seg + 1, y + .004), c[1] + np.cos(t) * ra], np.c_[c[0] + np.sin(t) * rb, np.full(seg + 1, y + .004), c[1] + np.cos(t) * rb]]; j = np.arange(seg); T_ = np.r_[np.c_[j, j + 1, seg + 1 + j + 1], np.c_[j, seg + 1 + j + 1, seg + 1 + j]]; W.mesh(v, T_, v[:, [0, 2]], M('sand' if False else 'plaster', ['#e6b67a', '#cf9558', '#eec48c', '#bf8448'][i % 4] if i else '#8a5c3a', 2.2, dirt=.12), n=np.tile(V(0, 1, 0), (len(v), 1)))
     for k in range(int(4 + R)): f = q.uniform(0, 6.28); L = q.uniform(.35, .8) * R; w = .012 + R * .003; d = V(cos(f), 0, sin(f)); s = V(-d[2], 0, d[0]); o = V(c[0], y + .009, c[1]) + d * R * q.uniform(.05, .2); W.mesh([o - s * w, o + s * w, o + d * L], [[0, 1, 2], [0, 2, 1]], [(0, 0), (.1, 0), (0, 1)], DARKG, n=np.tile(V(0, 1, 0), (3, 1)))
 rings = redo(rings, rings2)
+def steps3(x, y, z, a, w, rise, n, run=.42, m=None):
+    lg = M('trunk', '#b08c66', 1.5)
+    with W.at(x, y, z, a):
+        for i in range(n): board((0, rise * (i + 1) / n - .09, run * (i + .5)), (w, .088, run + .05), OAK, i); W.box((0, rise * i / n - .02, run * i + .04), (w - .3, rise / n - .06, .04), OAKD, bevel=0)
+        for s in (-1, 0, 1): W.beam((s * w * .46, -.25, .02), (s * w * .46, rise - .25, run * n), .16, .26, lg.but(scale=1.4))
+        for s in (-1, 1): P = [V(s * w * .48, rise * t, run * n * t) for t in np.linspace(0, 1, 3)]; [W.pipe([tuple(p - V(0, .3, 0)), tuple(p + V(0, 1.05, 0))], .06, lg, 8) for p in P]; W.pipe([tuple(p + V(0, 1.0, 0)) for p in P], .045, lg, 7)
+steps = redo(steps.plain if hasattr(steps, 'plain') else steps, steps3)

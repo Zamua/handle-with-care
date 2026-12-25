@@ -34,7 +34,7 @@ export function shape(arr, c) {
   const h = [0, 1, 2].map(k => (c.hi[k] - c.lo[k]) / c.e / 2); G.boundingSphere = new THREE.Sphere(new THREE.Vector3(...h), Math.hypot(...h)); return G;
 }
 // triangles of the same kind of surface side by side, so that each kind can have its own small shader: 0 plain, 1 hills, 2 glass
-function sortKinds(G) {
+export function sortKinds(G) {
   const I = G.index.array, P = G.attributes.position.data.array, n = I.length, kind = i => { const l = P[I[i] * 4 + 3] & 63; return l === 7 || l === 8 || l === 21 ? 1 : l === 40 || l === 41 ? 2 : 0; }, N = [0, 0, 0]; for (let i = 0; i < n; i += 3) N[kind(i)] += 3;
   const used = [0, 1, 2].filter(k => N[k]), at = [0, N[0], N[0] + N[1]]; used.forEach((k, j) => G.addGroup(at[k], N[k], j)); if (used.length > 1) { const S = I.slice(); for (let i = 0; i < n; i += 3) { const l = P[S[i] * 4 + 3] & 63, k = l === 7 || l === 8 || l === 21 ? 1 : l === 40 || l === 41 ? 2 : 0; I[at[k]++] = S[i]; I[at[k]++] = S[i + 1]; I[at[k]++] = S[i + 2]; } }
   return used;

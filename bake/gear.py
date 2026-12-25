@@ -147,4 +147,86 @@ def shopdoor(w):
     [W.cyl((0, y - .05, 0), .030, .17, IRN, 10) for y in (.36, 1.50)]
     W.box((.50, 1.16, -.040), (.20, .15, .012), BRZ, bevel=.004) if False else W.box((R, 1.12, .050), (.34, .045, .018), BRZ, bevel=.005)
 W.kind('shopdoor', shopdoor, near=20); GEAR['shopdoor'] = W.kinds['shopdoor']
+# ---- what hangs in the sky in the opening: a house pulled out of the ground, and the ship that pulls
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'letters.py')).read(), 'letters.py', 'exec'))
+def inline(w, name, x=0, y=0, z=0, a=0, size=1., tint='#ffffff', R=None):
+    """what W.put would scatter becomes part of the thing itself"""
+    R0, t0 = w.stack[-1]; S = np.broadcast_to(np.asarray(size, float), 3); Q = R0 @ (yaw(a) if R is None else R); o = t0 + R0 @ V(x, y, z); c = rgb(tint) if isinstance(tint, str) else np.asarray(tint, float); L = w.kinds[name]['L']
+    for p in L[-1 if w.low or name in ('sash', 'jar', 'bread') else 0]:
+        n = (p['n'] / S) @ Q.T; w.P.append({**p, 'v': (p['v'] * S) @ Q.T + o, 'n': n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9), 'tint': p['tint'] * c, 'solid': False, 'show': True})
+def whole(f):
+    def g(w):
+        keep = w.lights; w.put = lambda *a, **k: inline(w, *a, **k); w.show = True
+        try: f(w)
+        finally: del w.put; w.lights = keep
+    return g
+def torn(w, hx, hz, deep, seed=5):
+    """the ground that came along: earth, stones, roots, pipes, a piece of cellar"""
+    q = np.random.RandomState(seed); n, k = (28, 5) if w.low else (72, 14); a = np.linspace(0, 2 * math.pi, n + 1); vs, uv = [], []
+    for j in range(k + 1):
+        t = j / k; r = (1 - t ** 1.7) ** .62 * (1 + .10 * math.sin(t * 9))
+        for i, u in enumerate(a):
+            e = u % (2 * math.pi); m_ = 1 / max(abs(math.cos(e)) ** 5 + abs(math.sin(e)) ** 5, 1e-6) ** .2; b = 1 + .10 * math.sin(e * 3 + j) + .07 * math.sin(e * 7 + j * 2.3) + .045 * math.sin(e * 17 + j * 4.1); vs.append((math.cos(e) * hx * m_ * r * b, -.12 - deep * t * (1 + .12 * math.sin(e * 4 + 1) + .07 * math.sin(e * 11)), math.sin(e) * hz * m_ * r * b)); uv.append((e * hx, -deep * t * 1.4))
+    v = np.array(vs); T = np.array([t_ for j in range(k) for i in range(n) for o in (j * (n + 1) + i,) for t_ in ([o, o + 1, o + n + 2], [o, o + n + 2, o + n + 1])]); f = np.cross(v[T[:, 1]] - v[T[:, 0]], v[T[:, 2]] - v[T[:, 0]]); N = np.zeros_like(v); [np.add.at(N, T[:, c], f) for c in range(3)]; N[::n + 1] = N[n::n + 1] = N[::n + 1] + N[n::n + 1]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; N *= np.sign((N * (v - [0, 0, 0])).sum(1, keepdims=True)).mean() if False else 1; w.mesh(v, T, uv, M('soil', '#a5805c', 2.6), n=N, tint=np.clip(rgb('#c49a70')[None] * (1 - .35 * np.clip(-v[:, 1:2] / deep, 0, 1)), 0, 1))
+    if w.low: return
+    for i in range(46): u, t = q.uniform(0, 6.28), q.uniform(.03, .8); r = (1 - t ** 1.7) ** .62; s = q.uniform(.12, .46); w.blob((math.cos(u) * hx * r * 1.02, -.15 - deep * t, math.sin(u) * hz * r * 1.02), (s * 1.2, s * .8, s), M('ashlar' if i % 4 == 0 else 'rock', q.choice(['#cdbb9c', '#a8947a', '#8f8070']), 2.4), i, .3, 1.7, 9)
+    for i in range(40):
+        u, t = q.uniform(0, 6.28), q.uniform(.0, .92); r = (1 - t ** 1.7) ** .62; o = V(math.cos(u) * hx * r * .98, -.1 - deep * t, math.sin(u) * hz * r * .98); d = V(math.cos(u) * .5, -1, math.sin(u) * .5); L = q.uniform(.5, 2.0); c = q.normal(0, .22, (3, 3)); w.pipe([tuple(o), tuple(o + d * L * .35 + c[0] * L), tuple(o + d * L * .7 + c[1] * L), tuple(o + d * L + c[2] * L)], [.055 * L ** .5, .036 * L ** .5, .022 * L ** .5, .006], M('bark', '#a07c58', .8), 6)
+    for x, z, r, L, m in ((1.6, .8, .16, 1.5, M('rusty', '#8f7a68', 1.2)), (-1.9, -.4, .12, 1.9, M('corrugated', '#6f8f86', 1.2)), (.3, -1.5, .20, 1.2, M('plaster', '#b5633f', 1.4)), (-.6, 1.6, .06, 2.4, BRZ)):
+        y = -deep * .62; w.lathe((x, y - L, z), [(r * .8, 0), (r, 0), (r, L), (r * 1.25, L), (r * 1.25, L + .1)], m, 14, R=rot(q.uniform(-14, 14), 0, q.uniform(-14, 14))); w.lathe((x, y - L * .5, z), [(r * 1.0, 0), (r * 1.22, .01), (r * 1.22, .14), (r, .15)], m, 14)
+    with w.at(hx * .30, -1.75, hz * .84, 8):       # a corner of the cellar, shelf and jars still in it
+        br = M('brick', '#b98d70', 1.7, dirt=.3); [w.box((-.9 + .30 * i + (.15 if j % 2 else 0), .16 * j, -.05), (.285, .148, .34), br.but(tint=np.clip(br.tint * q.uniform(.75, 1.1), 0, 1)), bevel=.016) for j in range(9) for i in range(7) if not (j < 2 and i in (0, 1, 6)) and not (j == 2 and i == 0) and not (j < 1)]; board((0, .74, .24), (1.3, .04, .26), OAK, 1); [w.put('jar', -.5 + i * .24, .78, .24, i * 50, 1.2, q.choice(['#d8a066', '#8fb08a', '#c9503f'])) for i in range(4)]
+    for i in range(26): u = i / 26 * 6.283 + q.uniform(-.1, .1); m_ = 1 / max(abs(math.cos(u)) ** 5 + abs(math.sin(u)) ** 5, 1e-6) ** .2; s = q.uniform(.5, .95); w.box((math.cos(u) * hx * m_ * .97, -.16 + q.uniform(-.03, .04), math.sin(u) * hz * m_ * .97), (s, .15, s * .8), STONE.but(tint=np.clip(STONE.tint * q.uniform(.7, 1.), 0, 1)), R=rot(q.uniform(-9, 9), q.uniform(0, 90), q.uniform(-9, 9)), bevel=.03)
+    for i in range(16): u = q.uniform(0, 6.28); card('ivy', (math.cos(u) * hx * 1.04, -.1, math.sin(u) * hz * 1.04), (math.cos(u) * .1, -1, math.sin(u) * .1), (-math.sin(u), 0, math.cos(u)), q.uniform(.7, 1.6), q.uniform(.5, .9), (math.cos(u), .4, math.sin(u)), .3, (1, 1, .8), .8, .08)
+def skyhouse(w):
+    """8 by 7.2 m, two floors under a dome, floor at 0"""
+    w.stack.append((np.eye(3), np.zeros(3)))
+    try:
+        house2(0, 0, 0, 0, 7.7, 6.9, 6., '#f1dcae', 'dome', TILE, 'door', 6, True, .5, '#3f8f94', .15); torn(w, 4.35, 3.95, 3.1)
+        if not w.low:
+            with w.at(0, 0, -3.45, 180): vine(-2.2, .1, 5.2, 2.0, 'bougain', 4, 1.2)
+            with w.at(3.85, 0, 0, 90):       # washing that nobody took in
+                w.pipe([(-2.9, 4.0, .75), (-1, 3.86, .8), (1, 3.86, .8), (2.9, 4.0, .75)], .012, IRN, 4); [w.pipe([(s * 2.9, 4.0, 0), (s * 2.9, 4.0, .78)], .025, IRN, 6) for s in (-1, 1)]
+                for i, (x, c, l) in enumerate(((-2.1, '#efe6d2', .95), (-1.2, '#c9482f', .6), (-.4, '#e8d9b0', .8), (.5, '#3f7f8f', .7), (1.4, '#efe6d2', 1.0), (2.2, '#d9a02c', .55))):
+                    X = np.linspace(-.36, .36, 7); f = lambda a, y: .80 + .07 * math.sin(a * 9 + i) + (.10 * y if y else 0); P = [(x + a, 3.88 - y * l, f(a, y)) for y in (0, .5, 1) for a in X]; T_ = [t for r_ in (0, 1) for j in range(6) for o in (r_ * 7 + j,) for t in ([o, o + 7, o + 8], [o, o + 8, o + 1])]; mm = M('canvas', c, .8); w.mesh(P, T_, [(p[0], p[1]) for p in P], mm, n=np.tile(V(0, .1, 1), (21, 1))); w.mesh(np.array(P) - V(0, 0, .01), np.array(T_)[:, ::-1], [(p[0], p[1]) for p in P], mm, n=np.tile(V(0, .1, -1), (21, 1)))
+    finally: w.stack.pop()
+def ship(w):
+    """Stowe's ship: 18 m wide, 44 long (bow at +z), mostly seen from below"""
+    q = np.random.RandomState(12); B, BD, CR, OR, ST, DK = M('panel', '#3f69ad', 3.6, wear=.35, dirt=.25), M('panel', '#254a92', 3.2, wear=.4, dirt=.35), M('panel', '#efe4cc', 3., wear=.35, dirt=.2), M('panel', '#ef8a34', 2.4, wear=.5, dirt=.2), M('steel', '#a9b0b6', 2.), M('panel', '#33373d', 2.2, wear=.5, dirt=.3); GL = M('plain', '#a9f0ff', 1, .9)
+    # the hull: ribs from stern to bow, flat below, round at the shoulders
+    Z = [-22, -21, -14, 0, 12, 18, 21, 22.2]; WD = [7.6, 8.6, 9, 9, 8.8, 7.4, 5.0, 3.4]; LO = [-2.4, -3.0, -3.2, -3.2, -3.1, -2.6, -1.8, -1.0]; HI = [2.4, 3.0, 3.2, 3.2, 3.1, 2.8, 2.2, 1.6]
+    ring_ = lambda i: [(WD[i] * a, (LO[i] if b < 0 else HI[i]) * abs(b), Z[i]) for a, b in ((-.72, -1), (.72, -1), (.93, -.72), (1, -.25), (1, .35), (.90, .84), (.70, 1), (-.70, 1), (-.90, .84), (-1, .35), (-1, -.25), (-.93, -.72))]
+    R_ = [ring_(i) for i in range(len(Z))]
+    for r0, r1 in zip(R_, R_[1:]):
+        for j in range(12): a, b, c, d = V(*r0[j]), V(*r0[(j + 1) % 12]), V(*r1[(j + 1) % 12]), V(*r1[j]); w.quad(a, b, c, d, BD if j in (0,) else CR if j in (3, 9) else B)
+    for r_, sg in ((R_[0], 1), (R_[-1], -1)): c = np.mean(r_, 0); [w.mesh([c, r_[(j + 1) % 12], r_[j]] if sg > 0 else [c, r_[j], r_[(j + 1) % 12]], [[0, 1, 2]], [(0, 0), (1, 0), (0, 1)], BD) for j in range(12)]
+    w.box((0, 3.1, -14), (11.4, 2.4, 11.4), CR, bevel=.5); w.box((0, 5.4, -14), (9.6, .5, 9.4), B, bevel=.15); [w.quad((-4.6 + i * 1.55, 3.95, -8.26), (-3.25 + i * 1.55, 3.95, -8.26), (-3.25 + i * 1.55, 4.95, -8.26), (-4.6 + i * 1.55, 4.95, -8.26), M('plain', '#ffd58a', 1, .7)) for i in range(6)]
+    w.box((0, -4.0, 2), (11.6, .95, 31), DK, bevel=.22)      # the keel box
+    for s in (-1, 0, 1): w.lathe((s * 5.2, -.6, -21.6), [(1.5, 0), (1.9, .3), (2.0, 1.4), (1.7, 1.7), (2.2, 2.0), (2.35, 3.2), (2.1, 3.25), (1.6, 2.4)], DK, 14 if w.low else 30, R=rot(-90)); w.lathe((s * 5.2, -.6, -23.9), [(1.75, 0), (0, .12)], M('plain', '#7fe9ff', 1, .8), 14 if w.low else 26, R=rot(-90))
+    for x in (-3, 3):
+        for z in (-8, 4, 14): w.lathe((x, -3.95, z), [(1.0, 0), (1.25, .12), (1.6, .80), (1.6, .95), (1.42, .95), (1.2, .5)], ST, 12 if w.low else 28, R=rot(180)); w.lathe((x, -4.5, z), [(1.22, 0), (0, .06)], GL, 12 if w.low else 24, R=rot(180))
+    if w.low: return
+    below = lambda x, z, sx, sz, m, h=.14, y=-3.2, b=.03: w.box((x, y - h, z), (sx, h + .05, sz), m, bevel=b)
+    for z in np.arange(-19, 17, 2.6):         # plates, each a little prouder or paler than the next
+        for x in (-6.0, 6.0):
+            if abs(z) > 18: continue
+            t = BD.tint * q.uniform(.78, 1.18); below(x, z, .72 * 0 + 1.1 + q.uniform(0, .5), 2.4, BD.but(tint=np.clip(t, 0, 1)), q.uniform(.04, .16))
+    for i in range(16): z = -12.5 + i * 1.92; [w.box((x, -4.12, z), (q.uniform(1.0, 2.4), .16, q.uniform(.9, 1.6)), M('panel', q.choice(['#454a52', '#2b2e34', '#5a5146', '#3a3f47']), 1.8, wear=.6, dirt=.3), bevel=.03) for x in (-4.4, 0, 4.4) if not any(abs(x - a) < 2.1 and abs(z - b) < 2. for a in (-3, 3) for b in (-8, 4, 14)) or x == 0]
+    for z0 in (-3.0, 9.0):                    # loading hatches with striped edges, slats in the vents
+        w.box((0, -4.16, z0), (3.0, .16, 4.4), OR, bevel=.05); w.box((0, -4.20, z0), (2.5, .1, 3.9), DK, bevel=.03); [w.box((0, -4.26, z0 - 1.7 + i * .38), (2.4, .08, .14), ST, bevel=.01) for i in range(10)]
+        for s in (-1, 1): [w.at(s * 1.38, -4.17, z0 - 1.65 + i * 1.1, R=yaw(90) @ rot(90)).__enter__() and (pic('hazard', 0, 0, 1.1, .20, z=.002), w.stack.pop()) for i in range(4)]
+    for z in (-15.5, 17.0): w.box((0, -3.3, z), (7.2, .3, 1.8), DK, bevel=.05); [w.box((-3.2 + i * .46, -3.42, z), (.10, .2, 1.6), ST, bevel=.01, R=rot(0, 0, 25)) for i in range(15)]
+    for s in (-1, 1):                         # pipes along the shoulders, lamps, ladders, letters, the containers
+        for k, (r, m) in enumerate(((.20, M('rusty', '#b98a5a', 1.4)), (.13, ST), (.10, OR))): w.pipe([(s * (7.0 + k * .42), -2.95 + k * .16, -18), (s * (7.0 + k * .42), -2.95 + k * .16, 4 + k * 3), (s * (6.4 + k * .3), -3.2, 6 + k * 3), (s * 5.6, -3.7, 7 + k * 3)], r, m, 10)
+        for z in np.arange(-17, 17, 3.4): w.lathe((s * 8.62, -2.2, z), [(.20, 0), (.22, .08), (.16, .10)], ST, 12, R=rot(0, 0, s * 135) if s > 0 else rot(0, 0, -135)); w.lathe((s * 8.70, -2.28, z), [(.15, 0), (0, .06)], M('plain', '#ff7a4a' if s < 0 else '#8effa8', 1, .95), 10, R=rot(0, 0, s * -135))
+        for z in np.arange(-18, 17, 5.8): w.box((s * 9.02, -.8, z), (.16, 2.6, .34), BD, bevel=.04)
+        text2('STOWE', (s * 9.12, .15, 2), 2.0, M('paintwood', '#fff4dc', 3., wear=.3), 90 * s); text2('WE MOVE HOMES', (s * 9.12, -1.02, 2), .62, M('paintwood', '#ffd98a', 3.), 90 * s) if True else None
+        [stain_ for stain_ in ()]; [pic(['drip1', 'drip2'][i % 2], 0, 0, 0.01, 0.01) for i in range(0)]
+        for i, (z, y, c) in enumerate(((-3, 3.2, '#d94a35'), (3.4, 3.2, '#4f9f94'), (9.8, 3.2, '#ef8a3a'), (.2, 5.7, '#3b6fd6'), (6.6, 5.7, '#d9b04a'))): container2(s * 4.2, y, z, 90, c, 6., 2.5)
+        for z in (-3, .2, 3.4, 6.6, 9.8): w.pipe([(s * 7.0, 3.1, z), (s * 5.6, 5.7 if z in (-3, 9.8) else 8.25, z), (s * 2.8, 5.75 if z in (-3, 9.8) else 8.28, z), (0, 3.2, z)], .06, M('canvas', '#e08a34', .6), 6)
+    text2('STOWE', (0, 0, 0), .01, B) if False else None
+    with w.at(0, -4.18, -11.6, R=yaw(180) @ rot(90)): text2('STOWE', (0, 0, 0), 2.2, M('paintwood', '#fff4dc', 3., wear=.3), 0, .03)
+    for i in range(3): w.pipe([(-1.5 + i * 1.5, 5.8, -16 + i), (-1.5 + i * 1.5, 8.6 + i * .7, -16 + i)], [.07, .02], ST, 6)
+    w.dome((3, 5.9, -16.4), 1.0, .7, CR, 20, 6); w.lathe((-3, 5.9, -12), [(.5, 0), (.5, 1.2), (.7, 1.3), (.7, 1.6), (.4, 1.6)], DK, 16)
+W.kind('skyhouse', whole(skyhouse), near=85); W.kind('ship', whole(ship), near=230); GEAR['skyhouse'], GEAR['ship'] = W.kinds['skyhouse'], W.kinds['ship']
 things(GEAR, 'public/gear.bin')

@@ -9,11 +9,11 @@ more.push({ k: 'box', zone: 'market', wave: 1, p: [-65, 11, -58], a: -75, foes: 
 const less = e => e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
 // the people of the town (src/gfx/folk.js). Who has no model yet is left out
 const folk = (who, x, y, z, a, act, ...to) => more.push({ k: 'folk', who, p: [x, y, z], a, act, to: to.length ? to : undefined });
-folk('keeper', -90.0, 11.05, -46, 90, 'lean'); folk('baker', -89.8, 11.05, -58, 90, 'chat'); folk('fisher', -82.6, 11.05, -69.4, 0, 'lean'); folk('keeper', -60.5, 11.05, -37.3, 200, 'chat');
+folk('keeper', -90.0, 11.05, -46, 90, 'lean'); folk('baker', -88.7, 11.05, -56.4, 200, 'chat'); folk('fisher', -82.6, 11.05, -69.4, 0, 'lean'); folk('keeper', -60.5, 11.05, -37.3, 200, 'chat');
 folk('elder', -86.6, 11.05, -57.2, 250, 'chat'); folk('local', -86.4, 11.05, -45.4, 265, 'chat'); folk('child', -86.6, 11.05, -44.2, 250, 'chat');
 folk('local', -70.4, 11.05, -66.6, 210, 'chat'); folk('elder', -71.6, 11.05, -68.2, 40, 'chat'); folk('baker', -76.2, 11.05, -71.6, 0, 'sweep');
 folk('fisher', -57.6, 11.05, -44, 180, 'carry', [-57.6, 11.05, -52], [-64, 11.05, -44]); folk('local', -84, 11.05, -63, 90, 'stroll', [-68, 11.05, -64], [-60, 11.05, -56], [-62, 11.05, -44], [-84, 11.05, -41]); folk('child', -66, 11.05, -47.6, 0, 'stroll', [-74, 11.05, -44.4], [-83, 11.05, -52], [-74, 11.05, -61.6]);
-folk('fisher', -78, 11.05, -8, 180, 'lean'); folk('elder', -76.6, 8.05, 26, 200, 'sit');
+folk('fisher', -35.95, 15.05, -52.9, 90, 'lean'); folk('fisher', -78, 11.05, -8, 180, 'lean'); folk('elder', -76.6, 8.05, 26, 200, 'sit');
 // the door of the shop opens only in scenes: something solid stands in it
 more.push({ k: 'walls', id: 'shopdoor', p: [-82.2, 8, 41.66], w: [[-82.85, 41.66, -81.55, 41.66, 8, 2.3]] });
 const { sin, cos } = Math;

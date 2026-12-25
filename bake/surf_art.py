@@ -47,7 +47,7 @@ def sprigs():
         for sd in (-1, 1): ln = (118 * math.sin(math.pi * min(1, .20 + t * .72)) ** .8 + 8) * q; L.leaf(128 * q, y, 90 - sd * (72 - 48 * t) + r.uniform(-4, 4), ln, 11.5 * q, .3 + t * .4 + r.uniform(0, .25), pick(r, (.34, .50, .15), (.44, .58, .20), (.28, .43, .14)), 'leaf')
     L.leaf(128 * q, 0, 90, 490 * q, 7 * q, 2., (.58, .60, .28), 'blade'); L.put(H, C, A)
     L = Leafs('ivy')
-    for k in range(5): x = (30 + k * 49) * q; top = r.uniform(0, 30) * q; ln = r.uniform(330, 500) * q; twig(L, x, 511 * q - top, -90 + r.uniform(-5, 5), ln, 17, 52 * q, (G3, G1, (.26, .40, .16)), 'heart', .88, (.30, .22, .15), 1, r.uniform(0, .5))
+    for k, (x, top, ln, a) in enumerate(((128, 0, 495, 0), (96, 6, 400, -5), (163, 10, 430, 5), (70, 34, 250, -9), (190, 28, 300, 8), (46, 66, 150, -14), (212, 60, 170, 13), (118, 60, 330, -9), (146, 90, 360, 9))): twig(L, x * q, (511 - top) * q, -90 + a + r.uniform(-2, 2), ln * q, max(6, int(ln / 27)), 47 * q, (G3, G1, (.26, .40, .16)), 'heart', .88, (.30, .22, .15), 1, r.uniform(0, .5))
     L.put(H, C, A)
     L = Leafs('tuft'); [L.leaf((128 + r.normal(0, 30)) * q, 0, 90 + r.normal(0, 24), r.uniform(110, 250) * q, r.uniform(7, 12) * q, r.uniform(0, 1), pick(r, (.46, .56, .20), (.38, .50, .17), (.66, .62, .32)), 'blade') for _ in range(75)]; L.put(H, C, A)
     L = Leafs('daisy'); [L.leaf((128 + r.normal(0, 34)) * q, 0, 90 + r.normal(0, 25), r.uniform(70, 170) * q, 9 * q, r.uniform(0, .6), pick(r, G2, G1), 'blade') for _ in range(50)]
