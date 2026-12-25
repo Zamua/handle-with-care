@@ -29,4 +29,13 @@ def ambrose():
     return m.bake(.03, floor=0)
 def letter():
     m = one('letter'); m.bricks([((0, 0, 0), (.16, .10, .008), WHITE), ((.11, .055, .009), (.028, .030, .002), RED)], .003, rough=.9); m.tube([(-.155, .095, .010), (0, -.01, .011), (.155, .095, .010)], .004, '#b8a888', 'root', 4); return m.bake(.03)
-if __name__ == '__main__': write([ambrose(), letter()], 'public/wood_models.bin')
+def log():
+    """what the second boss rolls at you: ten metres of tree, cut at both ends, two turns of cling film"""
+    m = one('log'); FILM = '#a9d8d2'
+    def bark(v, N, C):
+        a = np.arctan2(v[:, 1], v[:, 2]); r = np.hypot(v[:, 1], v[:, 2]); k = (.80 + .22 * np.sin(a * 9 + np.sin(v[:, 0] * 1.7) * 1.6) + .10 * np.sin(a * 23 + v[:, 0] * 3))[:, None]; end = np.abs(N[:, 0]) > .6; ringed = V(.86, .66, .42) * (.86 + .16 * np.sin(r * 42))[:, None]
+        return np.where(end[:, None], ringed, C * k)
+    add(m, [(cyl((-5, 0, 0), (5, 0, 0), .64, .64, .05), '#8a5a34')], res=.06, tris=1500, rough=.9, paint=bark)
+    for x in (-2.9, 2.5): add(m, [(cyl((x - .55, 0, 0), (x + .55, 0, 0), .675, .675, .02), FILM)], res=.05, tris=420, rough=.2)
+    return m.bake(.07)
+if __name__ == '__main__': write([ambrose(), letter(), log()], 'public/wood_models.bin')

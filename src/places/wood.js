@@ -17,14 +17,14 @@ const mix = (a, b, k) => { const o = {}; for (const n in a) o[n] = Array.isArray
 export default {
   more, less,
   id: 'wood', name: 'Tall Acre', sub: 'Muchelm', first: 'land', sea: [-60, -160, 230, 130], water: { shallow: [.20, .19, .07], deep: [.022, .034, .026], calm: .35, mirror: [.66, .74, .56] }, models: 'wood_models.bin', tex: 'wood_tex.webp', layers: [10, 4],
-  env: evening, tough: 1.6, arena: 16.1, boss: 'wood_boss', bossName: 'The Night Foreman', barge: [140, 118, -190], who: WHO, names: NAMES, talk: TALK, scenes: SCENES,
+  env: evening, tough: 1.6, arena: 16.1, plan: [['hook', 'log'], ['log', 'sweep', 'hook'], ['stamp', 'log', 'load', 'hook']], boss: 'wood_boss', bossName: 'The Night Foreman', barge: [140, 118, -190], who: WHO, names: NAMES, talk: TALK, scenes: SCENES,
   end: { h: 'They are in storage', back: 'Back to Tall Acre' },
   title: { hob: [-1.4, 2.65, 66.4, 2.5], fill: [-.4, 4.8, 63.8], cam: (t, tall) => [[1.6 + sin(t) * 1.2, 4.0, 63.0 + cos(t * .8) * .5], [tall ? -2.2 : -4.4 + sin(t * .7) * .4, tall ? 3.3 : 4.0, 68.4], tall ? 52 : 42] },
   // what a visitor from a link has with him, as if he had come here the long way
   guest: { money: 3200, solder: 5, lvl: 5, cur: 'tacker', open: ['quay', 'wood'], at: { quay: { check: 'light', done: ['end'], said: [], gone: [] } }, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 3, ammo: 90 }, paint: { lvl: 2, ammo: 14 }, horn: { lvl: 2, ammo: 10 }, toast: { lvl: 1, ammo: 4 }, phone: { lvl: 1, ammo: 3 }, cables: { lvl: 1, ammo: 80 } } },
-  planets: [{ at: [-.62, .40, -.62], r: .20, a: [.55, .66, .72], b: [.80, .86, .82], ax: [.2, 1, .4], haze: .45 }, { at: [.42, .52, -.75], r: .045, a: [.95, .62, .42], b: [.98, .86, .66], ax: [.35, 1, .25], ring: 1.1, haze: .42 }],
+  planets: [{ at: [.74, .34, -.50], r: .20, a: [.55, .66, .72], b: [.80, .86, .82], ax: [.2, 1, .4], haze: .62 }, { at: [.42, .52, -.75], r: .045, a: [.95, .62, .42], b: [.98, .86, .66], ax: [.35, 1, .25], ring: 1.1, haze: .42 }],
   make(X) {
-    const { THREE, R, act, snd, say, v, rnd, sm, damp, eu, wrap, rgb } = X, P = new X.Body(R, 'ambrose'), M4 = THREE.Matrix4, q = new THREE.Quaternion(), UP = v(0, 1, 0), one = v(1, 1, 1), a = v(), S = { rise: 0, k: -1, at: null, look: 0, letter: [] };
+    const { THREE, R, act, snd, say, v, rnd, sm, damp, eu, wrap, rgb } = X, P = new X.Body(R, 'ambrose'), M4 = THREE.Matrix4, q = new THREE.Quaternion(), UP = v(0, 1, 0), one = v(1, 1, 1), a = v(), S = { logs: new Map(), rise: 0, k: -1, at: null, look: 0, letter: [] };
     const chunks = () => X.world().chunks, lift = h => { for (const m of chunks()) if (!m.userData.tower) { m.position.y = m.userData.y0 - h; m.updateMatrix(); m.updateMatrixWorld(true); } X.water().material.uniforms.uY.value = -h; };
     const store = on => { for (const m of chunks()) m.visible = m.userData.y0 > 100 ? on : !on; X.water().visible = X.sky().visible = !on; X.stage.barge.on = !on; };
     const air = k => { if (abs(k - S.k) < .002) return; S.k = k; const e = mix(evening, high, k); e.fog[2] = -S.h; R.env(e); };
@@ -34,7 +34,7 @@ export default {
     const stowe = (x, y, z, yaw) => { act.stowe ??= new X.Body(R, 'stowe'); act.stowe.on = true; act.st = { p: v(x, y, z), yaw, t: 0 }; };
     const clear = () => { S.rise = 0; S.h = 0; S.k = -1; S.at = null; S.hall = S.shut = false; S.van = null; S.cat = 0; lift(0); store(false); R.env(evening); S.k = 0; X.G && (X.G.floorY = .25); if (S.door) { S.door.dispose(); S.door = null; } for (const p of S.letter) p.dispose(); S.letter.length = 0; for (const m of ['hooks', 'floats', 'lost']) X.stage[m].mesh.visible = true; X.stage.bargeP?.set(140, 118, -190); };
     return {
-      leave() { P.dispose(); if (S.door) S.door.dispose(); for (const p of S.letter) p.dispose(); S.letter.length = 0; }, reset() { clear(); },
+      leave() { P.dispose(); for (const p of S.logs.values()) p.dispose(); S.logs.clear(); if (S.door) S.door.dispose(); for (const p of S.letter) p.dispose(); S.letter.length = 0; }, reset() { clear(); },
       go: {
         sky() { R.env(evening); X.music('calm'); X.G.quiet = true; X.hob.on = false; X.stage.van.on = false; }, crash() { S.van = { t: 0 }; X.stage.van.on = X.stage.vanFly = true; snd('fall'); },
         out() { X.hob.on = true; X.G.hero.put(2.5, 2.7, 71.5, PI + .35); X.stage.vanFly = false; S.van = null; }, post() { S.at = { p: v(-.6, 2.6, 67.2), yaw: .65 }; X.G.hero.yaw = PI + .55; },
@@ -49,6 +49,7 @@ export default {
       },
       won(id) { if (id === 'deck') X.G.later.push([1.0, () => { X.G.open('shutter'); say('w_gate'); }]); if (id === 'camp') X.G.later.push([.8, () => X.G.open('bar2')]); },
       on: {
+        logfall({ q }) { snd('beam', q.p); }, logland({ q }) { snd('boom', q.p, .7); snd('crate', q.p, 1); X.fx.puff(q.p, 16, '#e8cfa0', 1.6, 5, .9); X.cam.hit(max(0, .7 - q.p.distanceTo(X.G.hero.pos) / 30)); },
         roar({ ph }) { if (ph === 1 && !S.rise) { S.rise = .01; snd('beam'); X.cam.hit(1); } }, splash() { if (S.rise) { a.copy(X.G.hero.pos).setY(TOP - 7); X.fx.puff(a, 14, '#d8d4e6', 1.2, 4, 1); } },
         cleared() { if (S.rise && !X.G.fight?.fin) clear(); },
       },
@@ -67,6 +68,9 @@ export default {
         // the tree goes up with everybody on it
         if (S.rise && !S.hall) { S.rise += dt; const t = S.rise; S.h = sm(0, 16, t) * 150 + max(0, t - 10) * .8; lift(S.h); air(sm(1, 13, t)); G.floorY = S.h > 4 ? TOP - 8 : .25; for (const n of ['hooks', 'floats', 'lost']) X.stage[n].mesh.visible = S.h < 2; X.stage.van.on = S.h < 2; if (!S.up) X.stage.bargeP.set(TREE[0] - 30, TOP + 160 - 70 * sm(0, 20, t) + sin(T * .3) * 2, TREE[1] - 60); if (t < 9) { X.cam.shake = max(X.cam.shake, .16 * (1 - t / 9)); if (random() < dt * 30) { const w = rnd(0, 6.28); fx.puff(a.set(TREE[0] + cos(w) * 17, TOP - 1, TREE[1] + sin(w) * 17), 1, '#cbb79a', 1, 2, 1.4, -2); } } }
         for (const d of X.stage.vend) { const on = !S.hall && S.h < 2; d.B.on = on; d.q.visible = on; }
+        // the logs that roll across the top of the tree
+        for (const [o, p] of S.logs) if (!G.logs.includes(o)) { p.dispose(); S.logs.delete(o); }
+        for (const o of G.logs) { let p = S.logs.get(o); if (!p) S.logs.set(o, p = new X.Prop(R, 'log')); p.mesh.position.set(o.p.x, o.p.y + .65 + o.y, o.p.z); p.mesh.rotation.set(o.spin, atan2(o.d.x, o.d.z), 0, 'YXZ'); p.mesh.scale.set(o.w / 5, 1, 1); if (o.st === 'roll' && random() < dt * 30) { const w = rnd(-o.w, o.w); fx.puff(a.set(o.p.x + o.d.z * w - o.d.x * .5, o.p.y + .1, o.p.z - o.d.x * w - o.d.z * .5), 1, '#e8cfa0', .5, 1, .6); } }
         // Mrs Ambrose
         const e = S.at || (S.rise || S.hall ? null : post()); P.on = !!e && !S.gone; if (!P.on) return; const j = P.b, d = hypot(H.pos.x - e.p.x, H.pos.z - e.p.z), tk = document.querySelector('#say.on b')?.textContent === 'Mrs Ambrose' ? 1 : 0; const to = d < 9 ? wrap(atan2(H.pos.x - e.p.x, H.pos.z - e.p.z) - e.yaw) : 0; S.look = damp(S.look, max(-.9, min(.9, to)), 3, dt);
         P.root.compose(e.p, q.setFromAxisAngle(UP, e.yaw), one); const br = sin(T * 1.7); eu(j.neck.q, .04 + br * .03, S.look * .45, 0); eu(j.head.q, tk * abs(sin(T * 11)) * .09 - .02, S.look * .55, sin(T * .9) * .06); eu(j.eyeL.q, sin(T * 1.3) * .10, sin(T * .8) * .12, -.05 + sin(T * 1.1) * .06); eu(j.eyeR.q, sin(T * 1.3 + 1) * .10, sin(T * .8 + .7) * .12, .05 + sin(T * 1.2) * .06); eu(j.shell.q, br * .025, 0, sin(T * .85) * .02); eu(j.tail.q, 0, sin(T * 1.2) * .16, 0); eu(j.bag.q, 0, 0, sin(T * 1.7) * .05); P.flush();

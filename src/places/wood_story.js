@@ -12,7 +12,7 @@ export const TALK = {
   w_camp: [['tannoy', 'Whoever signed for the big tree, I can\'t read your writing. And nobody unwraps anything till I\'ve been through it. Derek, that\'s you as well.']],
   a2: [['ambrose', 'I had a parcel for a Mr Stowe. He wasn\'t in, so I\'ve had his sandwich.'], ['hob', 'Did you sign for that tree?'], ['ambrose', 'I sign for everything, dear, it\'s quicker.']],
   w_hook: [['hob', 'They\'ve had the bridge.'], ['dennis', 'I don\'t enjoy the swinging. I know you do.']],
-  w_base: [['ambrose', 'Lovely old thing. I did her post when she was this high.'], ['hob', 'How did you get across the water?'], ['ambrose', 'You\'ve gone ever so green. Have you eaten?']],
+  w_base: [['ambrose', 'Lovely old thing. I did her post when she was this high.'], ['dennis', 'She\'s in front of us again.'], ['hob', 'Don\'t ask.'], ['ambrose', 'I can hear you, dear.']],
   w_up: [['tannoy', 'Night team, do the straps up before you turn the lights off. We\'re still looking for Kevin.']],
   w_top: [['hob', 'They\'ve had the top off.'], ['dennis', 'Somebody lived in that bit. There\'s a sock.']],
   phase1: [['night', 'Hold on to something. That\'s the lift.']],
