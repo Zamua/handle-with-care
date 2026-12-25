@@ -1,0 +1,3 @@
+yard(); { const G = game.G; G.quiet = false; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; G.crates.length = 0; }
+const H=game.G.hero;put(-66,11.05,-46,-Math.PI*.6);H.hpMax=H.hp=9e5;step(.3);const f=foe('mover',-68.2,11.05,-46.7,1.3);f.hp=f.max=900;foe('mover',-73,11.05,-51,1).hp=900;foe('packer',-72,11.05,-49,1);foe('packer',-73.4,11.05,-47.4,1);foe('mover',-75,11.05,-46,1);for(const q of game.G.foes)q.wake();step(.5);
+const at=[.1,.5,.9,3.0,3.4,3.8];return{t:6,at:at.map(t=>[t,{melee:1}]),each:()=>{H.inv=9},cam:t=>[[H.pos.x+.6,H.pos.y+1.9,H.pos.z+3.4],[H.pos.x-2.2,H.pos.y+.85,H.pos.z-.7],46]};
