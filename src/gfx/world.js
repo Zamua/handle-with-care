@@ -39,12 +39,12 @@ export function sortKinds(G) {
   const used = [0, 1, 2].filter(k => N[k]), at = [0, N[0], N[0] + N[1]]; used.forEach((k, j) => G.addGroup(at[k], N[k], j)); if (used.length > 1) { const S = I.slice(); for (let i = 0; i < n; i += 3) { const l = P[S[i] * 4 + 3] & 63, k = l === 7 || l === 8 || l === 21 ? 1 : l === 40 || l === 41 ? 2 : 0; I[at[k]++] = S[i]; I[at[k]++] = S[i + 1]; I[at[k]++] = S[i + 2]; } }
   return used;
 }
-// the same chunk with far fewer triangles, never more than 7 cm off, for when it is far away. Light and tint count too, so that nothing changes color; the edges stay, so that no gap opens to its neighbor
+// the same chunk with far fewer triangles, never more than 7 cm off (30 cm behind the edge of the place), for when it is far away. Light and tint count too, so that nothing changes color; the edges stay, so that no gap opens to its neighbor
 export const farReady = MS.ready;
 function farther(G, c) {
   const Q = G.attributes.position.data.array, g = G.attributes.gi.array, t = G.attributes.tint.array, n = Q.length / 4, I = new Uint32Array(G.index.array), P = new Float32Array(n * 3), A = new Float32Array(n * 6), k = .4 / 255; if (I.length < 1200) return null;
   for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { P[i * 3 + j] = Q[i * 4 + j] / 65535 * c.e; A[i * 6 + j] = g[i * 4 + j] * k; A[i * 6 + 3 + j] = t[i * 4 + j] * k / 2; }
-  const L = G.groups.map(q => [MS.simplifyWithAttributes(I.slice(q.start, q.start + q.count), P, 3, A, 6, [1, 1, 1, 1, 1, 1], null, Math.floor(q.count * .2 / 3) * 3, .07, ['LockBorder', 'ErrorAbsolute'])[0], q.materialIndex]), all = L.reduce((a, l) => a + l[0].length, 0); if (all > I.length * .8) return null;
+  const L = G.groups.map(q => [MS.simplifyWithAttributes(I.slice(q.start, q.start + q.count), P, 3, A, 6, [1, 1, 1, 1, 1, 1], null, Math.floor(q.count * (c.far ? .06 : .2) / 3) * 3, c.far ? .3 : .07, ['LockBorder', 'ErrorAbsolute'])[0], q.materialIndex]), all = L.reduce((a, l) => a + l[0].length, 0); if (all > I.length * .8) return null;
   const F = new THREE.BufferGeometry(), X = new G.index.array.constructor(all); let o = 0; for (const [a, m] of L) { X.set(a, o); F.addGroup(o, a.length, m); o += a.length; } for (const k in G.attributes) F.setAttribute(k, G.attributes[k]); F.setIndex(new THREE.BufferAttribute(X, 1)); F.boundingSphere = G.boundingSphere; return F;
 }
 export class WorldGfx {
