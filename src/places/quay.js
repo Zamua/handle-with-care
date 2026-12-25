@@ -11,7 +11,7 @@ const { sin, cos } = Math;
 export default {
   more, less,
   id: 'quay', name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5, arena: [78, 52, 17.9], gate: [[69.2, 34.75], [78.5, 33.3]],
-  env: { az: 300, el: 31, sun: [1, .80, .55], sunI: 7.0, zen: [.050, .21, .60], hor: [.30, .58, .88], haze: [.42, .62, .80], hazeSun: [1.0, .66, .36], gi: [1.0, 1.08, 1.25], gnd: [.15, .13, .13], fog: [.0016, .05, 0, .0010], cloud: .42, exposure: .80, sat: 1.14, bloom: 1, rays: .16 },
+  env: { az: 238, el: 34, sun: [1, .82, .60], sunI: 7.4, zen: [.045, .24, .74], hor: [.32, .68, 1.05], haze: [.42, .70, .95], hazeSun: [.95, .72, .50], gi: [1.15, 1.25, 1.45], gnd: [.15, .13, .13], fog: [.0012, .05, 0, .0008], cloud: .42, exposure: .72, sat: 1.18, bloom: 1, rays: .16 },
   night: { az: 40, el: 48, sun: [.52, .68, 1], sunI: 1.0, zen: [.008, .020, .060], hor: [.030, .062, .115], haze: [.030, .058, .10], hazeSun: [.05, .08, .14], gnd: [.012, .016, .026], gi: [.20, .27, .42], fog: [.0022, .05, 0, .0012], cloud: .30, stars: 1, exposure: 1.7, sat: 1.0, bloom: 1.5, rays: .05 },
   next: 'wood', first: 'yard', houses: true, barge: [-58, 92, -190], wild: p => Math.hypot(p.x - 78, p.z - 52) > 20,
   end: { h: 'They follow the lighthouse', back: 'Back to the quay' },

@@ -115,13 +115,13 @@ float dens(vec2 p){vec4 a=texture(uNoise,p*.06+uTime*.0005),b=texture(uNoise,p*.
 // at: where, r: angular size, a and b: colours, ax: axis, ring: how wide
 vec3 planet(vec3 c,vec3 n,vec3 at,float r,vec3 a,vec3 b,vec3 ax,float ring,float hz,float id){ax=normalize(ax);float cs=dot(n,at);if(cs<.2)return c;vec3 q=n/cs-at;float d=length(q)/r;float front=0.;vec3 rc=vec3(0.);float ra=0.;
  if(ring>0.){float den=dot(n,ax);float t=dot(at,ax)/den;vec3 h=n*t-at;float R=length(h)/r;if(t>0.&&R>1.25&&R<1.25+ring){float k=(R-1.25)/ring;float s=texture(uNoise,vec2(k*.9+id*.3,.37)).r;s=smoothstep(.35,.62,s+.12*sin(k*60.));ra=s*smoothstep(0.,.06,k)*smoothstep(1.,.85,k)*.85;rc=mix(a,b,texture(uNoise,vec2(k*2.,.7)).g)*1.15;front=t<1.?1.:0.;vec3 back=h+uSun*2.;float sh=dot(h,uSun);if(sh<0.&&length(h-uSun*sh)<r)rc*=.18;}}
- vec3 air=c;if(ra>0.&&front<.5)c=mix(c,rc*uSunCol*.24+air*hz,ra);
- if(d<1.){vec3 N=normalize(q/r-at*sqrt(1.-d*d));float lat=dot(N,ax);vec3 sd=normalize(cross(ax,vec3(.3,.1,.9)));float lon=atan(dot(N,sd),dot(N,cross(ax,sd)));vec4 w=texture(uNoise,vec2(lon*.16,lat*.5)+id*.37);float band=texture(uNoise,vec2(.13+id*.2,lat*.55+w.g*.07)).r+.25*(w.b-.5);vec3 s=mix(a,b,smoothstep(.38,.62,band));s*=.85+.3*w.g;float l=smoothstep(-.12,.7,dot(N,uSun));vec3 pc=s*uSunCol*.40*l;pc+=air*(hz*.6+.35*pow(1.-sqrt(1.-d*d),2.));c=mix(c,pc,smoothstep(1.,.992,d));}
- if(ra>0.&&front>.5)c=mix(c,rc*uSunCol*.24+air*hz,ra);return c;}
+ vec3 air=c;if(ra>0.&&front<.5)c=mix(c,rc*uSunCol*.13+air*hz,ra);
+ if(d<1.){vec3 N=normalize(q/r-at*sqrt(1.-d*d));float lat=dot(N,ax);vec3 sd=normalize(cross(ax,vec3(.3,.1,.9)));float lon=atan(dot(N,sd),dot(N,cross(ax,sd)));vec4 w=texture(uNoise,vec2(lon*.16,lat*.5)+id*.37);float band=texture(uNoise,vec2(.13+id*.2,lat*.55+w.g*.07)).r+.25*(w.b-.5);vec3 s=mix(a,b,smoothstep(.38,.62,band));s*=.85+.3*w.g;float l=smoothstep(-.12,.7,dot(N,uSun));vec3 pc=s*uSunCol*.24*l;pc+=air*(hz*.7+.35*pow(1.-sqrt(1.-d*d),2.));c=mix(c,pc,smoothstep(1.,.992,d));}
+ if(ra>0.&&front>.5)c=mix(c,rc*uSunCol*.13+air*hz,ra);return c;}
 void main(){vec3 n=normalize(d);vec3 c=skyBase(n);float s=max(dot(n,uSun),0.);
  if(uStars>.01){vec3 q=n*220.;vec3 id=floor(q),fr=fract(q)-.5;float h=hash(id.xy+id.z*17.3);float st=smoothstep(.986,1.,h)*smoothstep(.42,0.,length(fr))*(.6+.4*sin(uTime*(1.+h*3.)+h*600.));vec4 mn=texture(uNoise,n.xy*.7+n.z*.4),m2=texture(uNoise,n.zy*1.7+n.x*.3);c+=uStars*(st*vec3(1.6,1.7,2.)+smoothstep(.45,.85,mn.r)*mix(uHaze,uHazeSun,m2.g)*.8);}
  ${glsl}
  c+=uSunCol*smoothstep(.99955,.99972,dot(n,uSun))*7.*(1.-uCloud*.5);
- if(n.y>.004&&uCloud>.01){vec2 p=n.xz/(n.y+.12);float dn=dens(p);vec2 l=normalize(uSun.xz)*.5;float sh=dens(p+l)*.7+dens(p+l*2.)*.4;vec3 lt=uSunCol*(.24+.5*pow(s,6.)+pow(s,40.))*exp(-sh*1.3);vec3 cl=mix(uHor,uZen,.25)*.75+uHazeSun*.12+lt;c=mix(c,mix(hazeCol(n),cl,smoothstep(0.,.25,n.y)),dn*smoothstep(.004,.13,n.y)*.92);}
+ if(n.y>.004&&uCloud>.01){vec2 p=n.xz/(n.y+.12);float dn=dens(p);vec2 l=normalize(uSun.xz)*.5;float sh=dens(p+l)*.7+dens(p+l*2.)*.4;vec3 lt=uSunCol*(.17+.35*pow(s,6.)+.7*pow(s,40.))*(exp(-sh*1.6)+.25*exp(-sh*.4));vec3 cl=mix(uHor,vec3(luma(uHor)),.55)*.95+uHazeSun*.16+lt*1.15;c=mix(c,mix(hazeCol(n),cl,smoothstep(0.,.25,n.y)),dn*smoothstep(.004,.13,n.y)*.92);}
  c=mix(hazeCol(n),c,smoothstep(-.02,.05,n.y));o=vec4(c,1.);}`, { depthWrite: false, side: THREE.BackSide })); m.frustumCulled = false; m.renderOrder = 50; m.userData.still = true; return m;
 }
