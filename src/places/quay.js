@@ -7,7 +7,9 @@ more.push({ k: 'pickup', what: 'horn', p: [-66.3, 17.88, -1.4] });
 // what a wave brings besides what is baked in: men on top of the containers, and containers let down full of them
 const post = (wave, x, y, z, a) => ({ k: 'foe', zone: 'pier1', wave, t: 'mover', p: [x, y, z], a, post: 1 });
 more.push({ k: 'box', zone: 'market', wave: 1, p: [-65, 11, -58], a: -75, foes: ['packer', 'packer', 'packer', 'mover', 'packer'] }, post(2, 77, 5.4, -58, -90), post(2, 77, 7.9, -63, -90), post(2, 57, 5.45, -44, 90), { k: 'box', zone: 'pier2', wave: 2, p: [62, 3, -3], a: 100, foes: ['lifter', 'packer', 'packer'] }, { k: 'box', zone: 'pier2', wave: 2, wait: 7, p: [77, 3, -7], a: -90, foes: ['lifter', 'packer', 'packer'] });
-const less = e => e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
+// the bolt that lifts the gate of the cable car, in the open in front of it (the baked entry is the old hand wheel in the corner)
+more.push({ k: 'valve', id: 'shutter', opens: 'shutter', after: 'market', p: [-58.4, 11.02, -58], a: 90, to: [-54.0, -58] });
+const less = e => e.k === 'valve' && !e.after || e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
 // the people of the town (src/gfx/folk.js). Who has no model yet is left out
 const folk = (who, x, y, z, a, act, ...to) => more.push({ k: 'folk', who, p: [x, y, z], a, act, to: to.length ? to : undefined });
 folk('keeper', -90.0, 11.05, -46, 90, 'lean'); folk('baker', -88.7, 11.05, -56.4, 200, 'chat'); folk('fisher', -82.6, 11.05, -69.4, 0, 'lean'); folk('keeper', -60.5, 11.05, -37.3, 200, 'chat');

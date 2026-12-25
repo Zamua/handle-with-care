@@ -6,7 +6,7 @@ export const TALK = {
   lane: [['hob', 'They\'re taking Mrs Oakley\'s standard lamp.'], ['hob', 'Oi! That\'s my tacker!']],
   block: [['hob', 'They\'ve parked across the lane. We can go up by Mr Finch\'s balcony.'], ['dennis', 'Will he mind?'], ['hob', 'He\'ll shout.']],
   market: [['nan', 'Is that Hob? You\'re thin. There\'s men in overalls all over my market and one of them\'s been rude about the fish. Here, borrow this. It\'s for the shutters but it\'ll do.']],
-  shutter: [['nan', 'Lovely. Now the shutter\'s jammed, it\'s the red wheel you want, I\'d do it myself but I\'m in a machine.']],
+  shutter: [['nan', 'Lovely. Now the shutter\'s jammed. It\'s the big bolt wants turning, with that thing you hit people with. I\'d do it myself but I\'m in a machine.']],
   cable: [['dennis', 'The sign says the next car isn\'t for...']],
   pier1: [['tannoy', 'Would whoever is hitting my staff please stop. Derek, have you told them? Well, go and tell them.']],
   gap: [['hob', 'There\'s a ring on that crane. I can get the crank round it.'], ['dennis', 'My label says not to be swung.']],
@@ -31,4 +31,4 @@ export const LINES = {
   boss: [['foreman', 'You can\'t be in here without a hard hat.'], ['hob', 'I\'ve come about the lighthouse.'], ['foreman', 'Everybody\'s come about something. Have you got a form?'], ['dennis', 'Good morning. I\'m a bomb.']],
   ending: [['foreman', 'That\'s me on my break.'], ['hob', 'They\'ve left the light on.'], ['stowe', 'And that\'s the lighthouse. Derek, what\'s after this? The one with the trees?'], ['stowe', 'That can\'t be right. Do it again. I had a small breakfast.'], ['stowe', 'Oh, hello. We\'re closed.'], ['hob', 'It turns over and then it dies.'], ['dennis', 'What does it need?'], ['hob', 'A motor.'], ['dennis', 'I\'m demolition, though.']],
 };
-export const TIPS = { move: ['W A S D', 'Run'], jump: ['Space', 'Jump twice'], glide: ['Hold Space', 'Glide'], crank: ['F', 'Crank'], fire: ['Click', 'Fire'], wheel: ['Tab', 'Weapons'], high: ['Shift + Space', 'High jump'], strafe: ['Right click', 'Aim'], throw: ['R', 'Throw the crank'] };
+export const TIPS = { move: ['W A S D', 'Run'], jump: ['Space', 'Jump twice'], glide: ['Hold Space', 'Glide'], crank: ['F', 'Crank'], fire: ['Click', 'Fire'], wheel: ['Tab', 'Weapons'], high: ['Shift + Space', 'High jump'], strafe: ['Right click', 'Aim'], throw: ['R', 'Throw the crank'], push: ['W A S D', 'Push'] };

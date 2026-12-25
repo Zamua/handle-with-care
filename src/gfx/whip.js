@@ -6,7 +6,7 @@ export class Whip {
   // the place in the wrench it comes from
   from(hob, out) { const c = hob.crank, m = models.crank.muzzle || [0, .55, .1]; if (c.on || !hob.b) return out.set(...m).multiplyScalar(c.mesh.scale.x).applyQuaternion(c.mesh.quaternion).add(c.mesh.position); return out.setFromMatrixPosition(hob.b.handR.w); }
   step(dt, H, hob, say) {
-    const f = this.fx, k = H.hook && H.hook.h, cam = this.R.cam.position; this.heat += ((k ? 1 : this.st ? .6 : 0) - this.heat) * (1 - exp(-dt * (k ? 30 : 5))); const g = .30 + this.heat * 1.5 + (k ? sin(this.T * 31) * .12 : 0); this.T = (this.T || 0) + dt; hob.crank.u.uGlowCol.value.set(.42 * g, .92 * g, 1.15 * g);
+    const f = this.fx, k = H.hook && H.hook.h, cam = this.R.cam.position; this.heat += ((k ? 1 : this.st || H.turn ? .6 : 0) - this.heat) * (1 - exp(-dt * (k ? 30 : 5))); const g = .30 + this.heat * 1.5 + (k ? sin(this.T * 31) * .12 : 0); this.T = (this.T || 0) + dt; hob.crank.u.uGlowCol.value.set(.42 * g, .92 * g, 1.15 * g);
     if (k && this.on !== k) { this.on = k; this.st = 'cast'; this.t = -THROW; this.to.copy(k.p); }
     if (!k && this.on) { this.on = null; if (this.st) { this.st = 'back'; this.t = 0; say('back', this.a); this.pop(this.to, 10); } } if (!this.st) return; this.t += dt; const A = this.from(hob, this.a), t = this.t; let reach = 1, loose = 0;
     if (t < 0) { this.sent = false; f.p({ x: A.x, y: A.y, z: A.z, now: 1, life: 1, s0: .2 + .5 * (1 + t / THROW), s1: .5, c: MID, k: 1.6, kind: 9, pow: .01 }); return; } if (!this.sent) { this.sent = true; say('cast', A); f.p({ x: A.x, y: A.y, z: A.z, life: .10, s0: .5, s1: .9, c: MID, k: 5, kind: 10, pow: .5 }); }
