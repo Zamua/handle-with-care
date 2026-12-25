@@ -1,0 +1,20 @@
+// Things that move or break, of the same stuff as the town (bake/gear.py): crates, the shutter. Their light comes from the air where they stand.
+import * as THREE from 'three';
+import { mat } from './render.js'; import { worldF } from './shaders.js'; import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F } from './surface.js'; import { shape, readWorld } from './world.js';
+const KEYS = ['iA', 'iB', 'iC', 'iT'], D = { INST: 1, AIR: 1 }, two = { side: THREE.DoubleSide }; let W = null, M4 = null;
+export const readGear = buf => { W = readWorld(buf); }, gearLayers = () => W.J.layers;
+const mats = () => M4 ??= [mat(WORLD_V, worldF(SURFACE), { defines: { ...D } }), mat(WORLD_V, worldF(SURFACE), { ...two, defines: { ...D } }), mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: D }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: D })];
+// the same handling as Many in model.js: begin, add(matrix, r, g, b), end
+export class Gear {
+  constructor(R, name, max) {
+    this.R = R; const k = W.J.things[name], m = mats(); this.near = k.near; this.max = max;
+    this.L = k.lods.map(c => { const g = shape(W.arr, c), G = new THREE.InstancedBufferGeometry(); for (const n in g.attributes) G.setAttribute(n, g.attributes[n]); G.setIndex(g.index); G.instanceCount = 0; const A = KEYS.map(n => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(n, a); return a; }), o = new THREE.Mesh(G, m[k.leaf]); o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; R.scene.add(o); R.addCaster(o, m[2 + k.leaf]); return { G, A, m: o, n: 0, at: [c.e, ...c.lo] }; });
+  }
+  begin() { for (const l of this.L) l.n = 0; }
+  add(M, r = 1, g = 1, b = 1) {
+    const e = M.elements, p = this.R.cam.position, far = this.near * ({ high: 1.3, mid: 1, low: .6, least: .3 }[this.R.qn] || 1), l = this.L[Math.hypot(e[12] - p.x, e[13] - p.y, e[14] - p.z) > far ? this.L.length - 1 : 0]; if (l.n >= this.max) return;
+    const i = l.n++ * 4, [s, x, y, z] = l.at; for (let k = 0; k < 3; k++) { const a = l.A[k].array, u = e[k], v = e[4 + k], w = e[8 + k]; a[i] = u * s; a[i + 1] = v * s; a[i + 2] = w * s; a[i + 3] = u * x + v * y + w * z + e[12 + k]; } const t = l.A[3].array; t[i] = r; t[i + 1] = g; t[i + 2] = b; t[i + 3] = 1;
+  }
+  end() { for (const l of this.L) { l.G.instanceCount = l.n; l.m.visible = l.n > 0; if (l.n) for (const a of l.A) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * 4); a.needsUpdate = true; } } }
+  dispose() { for (const l of this.L) { this.R.scene.remove(l.m); this.R.dropCaster(l.m); l.G.dispose(); } }
+}

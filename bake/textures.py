@@ -1,10 +1,10 @@
 """Tileable surfaces, drawn from noise. Each layer: colour + height, and relief + roughness + shade. Colours are light and grey where a tint will be laid over them.
 python3 bake/textures.py -> public/tex_a.webp, public/tex_b.webp (columns of 512 px layers)"""
-import numpy as np, sys
+import numpy as np, sys, os
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 from PIL import Image
-N = 512; yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / N
+N = int(os.environ.get("TEXN", 512)); yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / N
 NAMES = ['plaster', 'panel', 'concrete', 'paving', 'tiles', 'planks', 'corrugated', 'grass', 'rock', 'sand', 'cardboard', 'steel', 'leaves', 'brick', 'cloth', 'plain']
 def perlin(fx, fy, seed, x=None, y=None):
     r = np.random.default_rng(seed * 7919 + fx * 31 + fy); a = r.uniform(0, 2 * np.pi, (fy, fx)); gx, gy = np.cos(a), np.sin(a); X = (xx if x is None else x) * fx; Y = (yy if y is None else y) * fy

@@ -2,13 +2,16 @@
 Metres, y up. A material is (surface, tint, metres per tile, glow)."""
 import json, math, struct, os, multiprocessing as mp
 import numpy as np
-LAYERS = ['plaster', 'panel', 'concrete', 'paving', 'tiles', 'planks', 'corrugated', 'grass', 'rock', 'sand', 'cardboard', 'steel', 'leaves', 'brick', 'cloth', 'plain']
+LAYERS = ['plaster', 'panel', 'concrete', 'paving', 'tiles', 'planks', 'corrugated', 'grass', 'rock', 'sand', 'cardboard', 'steel', 'leaves', 'brick', 'cloth', 'plain', 'setts', 'slabs', 'ashlar', 'paintwood', 'rusty', 'cliff', 'soil', 'quay', 'bark', 'wicker', 'canvas', 'sprigs', 'stains', 'signs', 'goods', 'mosaic', 'trunk', 'shingle'] + [''] * 6 + ['room', 'pool']
+SOFT, CUT, STAIN = (12, 14, 26, 27), (12, 27, 29), 28      # moves in the wind; seen from both sides and cut out; blended into what lies under it
+# which of the first sixteen each one is to the light that bounces
+KIN = {16: 3, 17: 2, 18: 3, 19: 5, 20: 5, 21: 8, 22: 3, 23: 2, 24: 5, 25: 5, 26: 14, 27: 12, 28: 15, 29: 15, 30: 5, 31: 15, 32: 10, 33: 4, 40: 3, 41: 15}
 V = lambda *a: np.array(a, float)
 rgb = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 class M:
-    """a surface. scale: metres per tile, glow: 0..1, tint: hex"""
-    def __init__(s, layer, tint='#ffffff', scale=2.4, glow=0.): s.layer = LAYERS.index(layer); s.tint = rgb(tint) if isinstance(tint, str) else np.array(tint, float); s.scale = scale; s.glow = glow
-    def but(s, tint=None, scale=None, glow=None): return M(LAYERS[s.layer], s.tint if tint is None else tint, scale or s.scale, s.glow if glow is None else glow)
+    """a surface. scale: metres per tile, glow: 0..1, tint: hex, wear: how much of the skin is gone (edges of boxes take it as it is, faces a third), wet and dirt: 0..1"""
+    def __init__(s, layer, tint='#ffffff', scale=2.4, glow=0., wear=0., wet=0., dirt=0.): s.layer = LAYERS.index(layer); s.tint = rgb(tint) if isinstance(tint, str) else np.array(tint, float); s.scale = scale; s.glow = glow; s.wear, s.wet, s.dirt = wear, wet, dirt
+    def but(s, tint=None, scale=None, glow=None, layer=None, **k): return M(layer or LAYERS[s.layer], s.tint if tint is None else tint, scale or s.scale, s.glow if glow is None else glow, k.get('wear', s.wear), k.get('wet', s.wet), k.get('dirt', s.dirt))
 def yaw(a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 def rot(x=0, y=0, z=0): x, z = math.radians(x), math.radians(z); return yaw(y) @ np.array([[1, 0, 0], [0, math.cos(x), -math.sin(x)], [0, math.sin(x), math.cos(x)]]) @ np.array([[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]])
 noise_ = np.random.RandomState(3).uniform(-1, 1, (64, 64, 64))
@@ -20,7 +23,19 @@ def noise(p, f=1.):
             for c in (0, 1): o = o + noise_[(i[..., 0] + a) & 63, (i[..., 1] + b) & 63, (i[..., 2] + c) & 63] * (t[..., 0] if a else 1 - t[..., 0]) * (t[..., 1] if b else 1 - t[..., 1]) * (t[..., 2] if c else 1 - t[..., 2])
     return o
 class World:
-    def __init__(s): s.P = []; s.ents = []; s.stack = [(np.eye(3), np.zeros(3))]; s.solid = True; s.group = 'main'; s.flex = 0; s.rnd = np.random.RandomState(7); s.shade = 1.; s.low = False
+    def __init__(s): s.P = []; s.ents = []; s.stack = [(np.eye(3), np.zeros(3))]; s.solid = True; s.group = 'main'; s.flex = 0; s.rnd = np.random.RandomState(7); s.shade = 1.; s.low = False; s.show = True; s.dirt = 0.; s.kinds = {}; s.lights = []; s.life = {}
+    # ---- things that stand about by the hundred. kind(name, how it is built): built once (and once simpler, with s.low), put() as often as you like
+    def kind(s, name, build, far=60, near=14, cast=True, big=False, thin=False, occ=False, lods=2, lamp=None):
+        """far: metres until it is gone, near: until it gets simpler, thin: fewer and fewer of them far off, occ: takes part in the light for others"""
+        L = []; keep = (s.P, s.stack, s.low, s.solid, s.group, s.flex, s.shade)
+        for k in range(lods): s.P, s.stack, s.low, s.solid = [], [(np.eye(3), np.zeros(3))], k > 0, False; build(s); L.append(s.P)
+        s.P, s.stack, s.low, s.solid, s.group, s.flex, s.shade = keep; s.kinds[name] = dict(L=L, far=far, near=near, cast=cast, big=big, thin=thin, occ=occ, lamp=lamp, at=[])
+    def put(s, name, x=0, y=0, z=0, a=0, size=1., tint='#ffffff', R=None):
+        q = s.kinds[name]['lamp']
+        if q:
+            with s.at(x, y, z, a): s.light(*q)
+        R0, t0 = s.stack[-1]; Q = R0 @ (yaw(a) if R is None else R) * np.asarray(size, float); s.kinds[name]['at'].append((Q, t0 + R0 @ V(x, y, z), rgb(tint) if isinstance(tint, str) else np.asarray(tint, float)))
+    def light(s, x, y, z, c='#ffc98a', k=1.): s.lights.append((s.world(x, y, z), rgb(c) ** 2.2 * k))      # a lamp that lights what is near it, only in the bake
     # ---- where things are put: with w.at(x, y, z, yaw): ...
     class _At:
         def __init__(s, w, T): s.w, s.T = w, T
@@ -36,12 +51,12 @@ class World:
         def __exit__(s, *a): [setattr(s.w, q, v) for q, v in s.old.items()]
     def set(s, **k): return World._Set(s, k)
     # ---- raw triangles
-    def mesh(s, v, t, uv, m, n=None, solid=None, tint=None):
+    def mesh(s, v, t, uv, m, n=None, solid=None, tint=None, wear=None, wet=None, dirt=None):
         """v corners, t triangles, uv in metres"""
-        v, t, uv = np.asarray(v, float), np.asarray(t, int), np.asarray(uv, float)
+        v, t, uv = np.asarray(v, float), np.asarray(t, int), np.asarray(uv, float); uv = uv - (np.floor(uv.mean(0) / m.scale) * m.scale if m.layer < 40 and len(uv) else 0)      # near 0, so that it keeps its fineness
         if len(t) == 0: return
         if n is None: c = v[t]; f = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]); f /= np.linalg.norm(f, axis=1, keepdims=True) + 1e-12; v, uv, n = v[t].reshape(-1, 3), uv[t].reshape(-1, 2), np.repeat(f, 3, 0); tint = None if tint is None else np.asarray(tint)[t].reshape(-1, 3); t = np.arange(len(v)).reshape(-1, 3)
-        R, o = s.stack[-1]; T = np.broadcast_to(m.tint, (len(v), 3)) if tint is None else np.asarray(tint); s.P.append(dict(v=v @ R.T + o, n=np.asarray(n) @ R.T, uv=uv / m.scale, t=t, layer=m.layer, tint=T * s.shade, glow=m.glow if m.layer not in (12, 14) else s.flex, solid=s.solid if solid is None else solid, group=s.group))
+        R, o = s.stack[-1]; T = np.broadcast_to(m.tint, (len(v), 3)) if tint is None else np.asarray(tint); wear = m.wear / 3 if wear is None and m.wear else wear; q7 = lambda x: np.round(np.clip(np.broadcast_to(x, len(v)), 0, 1) * 7).astype(int); code = m.layer + 64 * q7(m.wear if wear is None else wear) + 512 * q7(m.wet if wet is None else wet) + 4096 * q7(max(m.dirt, s.dirt) if dirt is None else dirt); s.P.append(dict(v=v @ R.T + o, n=np.asarray(n) @ R.T, uv=uv / m.scale, t=t, layer=m.layer, code=code, tint=T * s.shade, glow=m.glow if m.layer not in SOFT else s.flex, solid=s.solid if solid is None else solid, show=s.show, group=s.group))
     def quad(s, a, b, c, d, m, uv=None, **k):
         """a b c d anticlockwise as you look at it. uv: a to b is across, a to d is up"""
         a, b, c, d = V(*a), V(*b), V(*c), V(*d); w, h = np.linalg.norm(b - a), np.linalg.norm(d - a); s.mesh([a, b, c, d], [[0, 1, 2], [0, 2, 3]], uv or [[0, 0], [w, 0], [w, h], [0, h]], m, **k)
@@ -68,7 +83,7 @@ class World:
                     for q in (-1, 1):
                         strip((V(-hx + b, yb, q * hz), V(hx - b, yb, q * hz)), (V(-hx + b, y, q * (hz - b)), V(hx - b, y, q * (hz - b))), V(0, 0, q), V(0, sy, 0), 2 * hx); strip((V(q * hx, yb, -hz + b), V(q * hx, yb, hz - b)), (V(q * (hx - b), y, -hz + b), V(q * (hx - b), y, hz - b)), V(q, 0, 0), V(0, sy, 0), 2 * hz)
                         for r in (-1, 1): i = len(vs); vs.extend([V(q * hx, yb, r * (hz - b)), V(q * (hx - b), yb, r * hz), V(q * (hx - b), y, r * (hz - b))]); ns.extend([V(q, 0, 0), V(0, 0, r), V(0, sy, 0)]); uv.extend([[0, 0], [b, 0], [0, b]]); cr = np.cross(vs[i + 1] - vs[i], vs[i + 2] - vs[i]); ts.append([i, i + 1, i + 2] if cr @ V(q, sy, r) > 0 else [i, i + 2, i + 1])
-                s.mesh(vs, ts, uv, m, n=np.array(ns), **k)
+                s.mesh(vs, ts, uv, m, n=np.array(ns), wear=m.wear or None, **k)
     def lathe(s, c, prof, m, seg=24, a0=0, a1=360, smooth=True, R=None, **k):
         """turned: prof is (radius, height) from the foot up, seen from outside"""
         seg = max(7, seg // 2) if s.low else seg; p = np.array(prof, float); n = len(p); full = a1 - a0 >= 360; a = np.radians(np.linspace(a0, a1, seg + 1)); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; rm = max(p[:, 0].max(), .01)
@@ -114,32 +129,96 @@ class World:
         with s.at(*c): s.mesh(X, T, np.c_[a.ravel() * R, t.ravel() * R], m, n=N, solid=solid)
 
     # ---- out
-    def finish(s, name, fine=.9, coarse=3.5, near=None, rays=96, light=None, probe=None, view=140):
+    def finish(s, name, fine=.9, coarse=3.5, near=None, rays=96, light=None, probe=None, view=140, always=()):
         """near(points) -> how far from where people walk; light: the sun and sky for the bake; probe: (low corner, high corner, cell)"""
-        P = s.P; print(name, 'pieces', len(P), 'triangles', sum(len(p['t']) for p in P), flush=True); tris = np.concatenate([p['v'][p['t']] for p in P if p['group'] != 'far' or True]).astype(np.float32); col = np.concatenate([p['v'][p['t']] for p in P if p['solid']]).astype(np.float32); cl = np.concatenate([np.full(len(p['t']), p['layer']) for p in P if p['solid']]).astype(np.uint8)
+        rnd = np.random.RandomState(5); tris = lambda P: sum(len(p['t']) for p in P); many = {}
+        for k, q in s.kinds.items():        # a handful of a small thing costs less as part of the walls
+            if not q['at']: continue
+            if len(q['at']) * tris(q['L'][0]) > 2600: many[k] = q; continue
+            for Q, o, T in q['at']:
+                inv = np.linalg.inv(Q).T
+                for p in q['L'][0]: n = p['n'] @ inv.T; s.P.append(dict(p, v=p['v'] @ Q.T + o, n=n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9), tint=p['tint'] * T, group='main', solid=False, show=True))
+        sol = [p for p in s.P if p['solid']]; P = [p for p in s.P if p['show']]; print(name, 'pieces', len(P), 'triangles', tris(P), 'kinds', {k: (len(q['at']), [tris(l) for l in q['L']]) for k, q in many.items()}, flush=True); col = np.concatenate([p['v'][p['t']] for p in sol]).astype(np.float32); cl = np.concatenate([np.full(len(p['t']), p['layer'] if p['layer'] < 16 else KIN.get(p['layer'], 15)) for p in sol]).astype(np.uint8)
         good = np.linalg.norm(np.cross(col[:, 1] - col[:, 0], col[:, 2] - col[:, 0]), axis=1) > 1e-6; col, cl = col[good], cl[good]
         # ---- cut long triangles so the light has corners to live in
         A = []
-        for p in P: v, n, u, t = p['v'], p['n'], p['uv'], p['t']; T = np.broadcast_to(p['tint'], (len(v), 3)); d = np.c_[v, n, u, T]; d, t = subdivide(d, t, (lambda c: np.interp(near(c), [4, 45], [fine, coarse])) if near else (lambda c: np.full(len(c), fine)), 3 if p['group'] == 'far' else 9); A.append((d, t, p['layer'], p['glow'], p['group']))
-        D = np.concatenate([a[0] for a in A]); off = np.cumsum([0] + [len(a[0]) for a in A]); T = np.concatenate([a[1] + o for a, o in zip(A, off)]); L = np.concatenate([np.full(len(a[0]), a[2]) for a in A]); E = np.concatenate([np.full(len(a[0]), a[3]) for a in A]); Gp = np.concatenate([np.full(len(a[1]), {'far': 1, 'tower': 2}.get(a[4], 0)) for a in A]); print('corners', len(D), 'triangles', len(T), flush=True)
-        q = np.round(np.c_[D[:, :3] * 500, D[:, 3:6] * 60, D[:, 6:8] * 400, D[:, 8:11] * 200, L * 7, E * 99]).astype(np.int32); _, first, inv = np.unique(q, axis=0, return_index=True, return_inverse=True); D, L, E, T = D[first], L[first], E[first], inv.ravel()[T]; good = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0]); T, Gp = T[good], Gp[good]; print('welded', len(D), len(T), flush=True)
-        D[:, 3:6] /= np.linalg.norm(D[:, 3:6], axis=1, keepdims=True) + 1e-9; gi, sunv = bake_light(D, T, L, E, light, rays)
-        J = dict(ents=s.ents, chunks=[]); B = bytearray()
+        for p in P: v, n, u, t = p['v'], p['n'], p['uv'], p['t']; T = np.broadcast_to(p['tint'], (len(v), 3)); c = p['code']; d = np.c_[v, n, u, T, c // 64 % 8, c // 512 % 8, c // 4096]; d, t = subdivide(d, t, (lambda c: np.interp(near(c), [4, 45], [fine, coarse])) if near else (lambda c: np.full(len(c), fine)), 3 if p['group'] == 'far' or p['layer'] in (27, 28, 29, 40, 41) else 9); A.append((d, t, p['layer'], p['glow'], 'small' if p['group'] == 'main' and p['layer'] != STAIN and np.ptp(v, 0).max() < .75 else p['group']))
+        D = np.concatenate([a[0] for a in A]); off = np.cumsum([0] + [len(a[0]) for a in A]); T = np.concatenate([a[1] + o for a, o in zip(A, off)]); L = np.concatenate([np.full(len(a[0]), a[2]) for a in A]); E = np.concatenate([np.full(len(a[0]), a[3]) for a in A]); Gp = np.concatenate([np.full(len(a[1]), {'far': 1, 'tower': 2, 'small': 3}.get(a[4], 0)) for a in A]); print('corners', len(D), 'triangles', len(T), flush=True)
+        q = np.round(np.c_[D[:, :3] * 500, D[:, 3:6] * 60, D[:, 6:8] * 400, D[:, 8:11] * 200, D[:, 11:14], L * 7, E * 99]).astype(np.int32); _, first, inv = np.unique(q, axis=0, return_index=True, return_inverse=True); D, L, E, T = D[first], L[first], E[first], inv.ravel()[T]; good = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0]); T, Gp = T[good], Gp[good]; print('welded', len(D), len(T), flush=True)
+        D[:, 3:6] /= np.linalg.norm(D[:, 3:6], axis=1, keepdims=True) + 1e-9
+        # ---- the light: stains and leaves stop none of it, scattered things ask for theirs at five points, large ones stand in the way of it too
+        bD, bT, bL, bE = [D[:, :11]], [T[~np.isin(L[T[:, 0]], (27, STAIN, 29))]], [L], [E]; m = len(D); ask = {}
+        for k, q in many.items():
+            pts = np.concatenate([p['v'] for p in q['L'][0]]); mid = (pts.min(0) + pts.max(0)) / 2; hy = pts[:, 1].max(); w = float(max(pts[:, 0].max() - pts[:, 0].min(), pts[:, 2].max() - pts[:, 2].min())) / 2; Qs, os_ = np.array([a[0] for a in q['at']]), np.array([a[1] for a in q['at']]); n = len(Qs); ask[k] = (m, n); N5 = np.array([[0, 1, 0], [.8, .6, 0], [-.8, .6, 0], [0, .6, .8], [0, .6, -.8]]); P5 = np.array([[mid[0], hy + .03, mid[2]]] + [[mid[0] + x * (w + .03), mid[1] + .1 * hy, mid[2] + z * (w + .03)] for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1))]); X = np.einsum('nij,mj->nmi', Qs, P5) + os_[:, None]; d = np.zeros((n * 5, 11)); d[:, :3] = X.reshape(-1, 3); d[:, 3:6] = np.tile(N5, (n, 1)); d[:, 8:11] = .8; i = m + np.arange(n)[:, None] * 5; bD.append(d); bT.append(np.concatenate([i + [0, 1, 2], i + [0, 3, 4]])); bL.append(np.full(n * 5, 15)); bE.append(np.zeros(n * 5)); m += n * 5
+            if q['occ']:
+                for p in q['L'][-1]:
+                    if p['layer'] in (27, STAIN, 29): continue
+                    for Q, o, T_ in q['at']: d = np.zeros((len(p['v']), 11)); d[:, :3] = p['v'] @ Q.T + o; x = p['n'] @ np.linalg.inv(Q); d[:, 3:6] = x / (np.linalg.norm(x, axis=1, keepdims=True) + 1e-9); d[:, 8:11] = p['tint'] * T_; bD.append(d); bT.append(p['t'] + m); bL.append(np.full(len(d), p['layer'])); bE.append(np.zeros(len(d))); m += len(d)
+        bD, bT, bL, bE = np.concatenate(bD), np.concatenate(bT), np.concatenate(bL), np.concatenate(bE); kin = np.arange(64); kin[list(KIN)] = list(KIN.values()); print('light for', len(bD), 'corners', flush=True); gi, sunv = bake_light(bD, bT, kin[bL], np.where(np.isin(bL, SOFT + (40,)), 0, bE), light, rays); gi = lamplight(bD, gi, s.lights)
+        J = dict(ents=s.ents, life=s.life, chunks=[], layers=sorted({LAYERS[l] for l in set(L.tolist()) | {p['layer'] for q in many.values() for l in q['L'] for p in l} if l < 40} | set(always) | ({'grass', 'cliff', 'soil', 'sand'} if 7 in L or 8 in L else set()) | ({'goods'} if 40 in L else set()) | ({'mosaic'} if 41 in L else set()))); B = bytearray()
         def add(a):
             while len(B) % 4: B.append(0)
             o = len(B); B.extend(a.tobytes()); return [o, int(a.size)]
-        c8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8); C = D[T][:, :, :3].mean(1); key = np.floor(C / [36, 60, 36]).astype(int); key = np.c_[key, L[T[:, 0]] == 12, Gp]; key[Gp == 1] = [0, 0, 0, 0, 1]; key[Gp == 2] = [0, 0, 0, 0, 2]; uq, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
-        for k in range(len(uq)):
-            t = T[inv == k]; u, q = np.unique(t, return_inverse=True); q = q.reshape(-1, 3); d = D[u]; lo, hi = d[:, :3].min(0), d[:, :3].max(0); e = float((hi - lo).max()) or 1.
-            # texture coordinates: move every piece back by whole tiles
-            uv = d[:, 6:8].copy(); shift = np.zeros_like(uv); comp = np.arange(len(u))
-            uv -= np.floor(np.median(uv, 0)); uv = np.where(np.abs(uv) > 31.9, np.mod(uv, 1), uv)
-            J['chunks'].append(dict(n=len(u), lo=[round(float(x), 4) for x in lo], hi=[round(float(x), 4) for x in hi], e=round(e, 5), leaf=int(uq[k][3]), far=int(uq[k][4] == 1), tower=int(uq[k][4] == 2), p=add(np.c_[np.round((d[:, :3] - lo) / e * 65535).astype(np.uint16), L[u].astype(np.uint16)]), nn=add(np.c_[np.round(d[:, 3:6] * 127).astype(np.int8), np.round(E[u] * 127).astype(np.int8)]), uv=add(np.round(uv / 32 * 32767).astype(np.int16)), c=add(np.c_[c8(d[:, 8:11]), c8(sunv[u])]), g=add(c8(gi[u])), i=add(q.astype(np.uint32 if len(u) > 65535 else np.uint16).ravel()), big=int(len(u) > 65535)))
-        J['col'] = dict(p=add(col.reshape(-1).astype(np.float32)), l=add(cl))
+        chunk = lambda *a, **k: pack(add, *a, **k)
+        side = np.where(np.isin(L, CUT), 1, np.where(L == STAIN, 2, 0)); C = D[T][:, :, :3].mean(1); key = np.floor(C / [36, 60, 36]).astype(int); key = np.c_[key, side[T[:, 0]], Gp]; key[Gp == 1, :3] = 0; key[Gp == 1, 3] = np.minimum(key[Gp == 1, 3], 1); key[Gp == 2] = [0, 0, 0, 0, 2]; uq, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
+        for k in range(len(uq)): t = T[inv == k]; u, q = np.unique(t, return_inverse=True); J['chunks'].append(chunk(D[u], L[u], E[u], q.reshape(-1, 3), sunv[u], gi[u], leaf=int(uq[k][3]), far=int(uq[k][4] == 1), tower=int(uq[k][4] == 2), small=int(uq[k][4] == 3)))
+        # ---- scattered things, sorted into squares of eight metres
+        J['kinds'] = []
+        for k, q in many.items():
+            m, n = ask[k]; g = gi[m:m + n * 5].reshape(n, 5, 4).mean(1); sv = sunv[m:m + n * 5].reshape(n, 5).mean(1); Qs, os_, Ts = np.array([a[0] for a in q['at']]), np.array([a[1] for a in q['at']]), np.array([a[2] for a in q['at']]); pts = np.concatenate([p['v'] for p in q['L'][0]]); r = float(np.linalg.norm(pts, axis=1).max()); cell = 8 if q['far'] < 90 else 24; kk = np.floor(os_ / cell).astype(int); _, ci = np.unique(kk, axis=0, return_inverse=True); ci = ci.ravel(); o = np.lexsort((rnd.uniform(size=n), ci)); lods, leaf = [], 0
+            for P_ in q['L']:
+                d, l, e_, t = join(P_)
+                leaf |= int(np.isin(l, CUT).any()); lods.append(chunk(d, l, e_, t, np.ones(len(d)), np.c_[np.zeros((len(d), 3)), self_shade(d, t, l, r)]))
+            cells = [[int(np.searchsorted(ci[o], c)), int((ci == c).sum())] for c in range(ci.max() + 1)]; [c.extend([round(float(x), 2) for x in (lambda p: [*(p.min(0) + p.max(0)) / 2, np.linalg.norm(p.max(0) - p.min(0)) / 2 + r * np.abs(Qs).max() * 1.2])(os_[o][c[0]:c[0] + c[1]])]) for c in cells]
+            # a shape is stored between 0 and 1: its own size and corner go into the place it stands
+            for L_ in lods: L_['at'] = [L_['e'], *L_['lo']]
+            c8 = C8; J['kinds'].append(dict(name=k, n=n, far=q['far'], near=q['near'], cast=int(q['cast']), big=int(q['big']), thin=int(q['thin']), leaf=leaf, lods=lods, cells=cells, m=add(np.concatenate([Qs[o], os_[o][:, :, None]], 2).astype(np.float32).ravel()), t=add(np.c_[c8(np.clip(Ts[o], 0, 1)), c8(sv[o])]), g=add(c8(g[o]))))
+        c8 = C8; J['col'] = dict(p=add(col.reshape(-1).astype(np.float32)), l=add(cl))
         if probe is not None:
             lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); pr = bake_probes(g, light); J['probe'] = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=add(c8(pr)))
         h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(f'public/{name}.bin', 'wb').write(struct.pack('<I', len(h)) + h + bytes(B)); print(f'{name}.bin', round((len(B) + len(h)) / 1e6, 2), 'MB', len(J['chunks']), 'chunks,', len(col), 'solid triangles', flush=True)
 
+# ---- one thing by itself
+def join(P):
+    """pieces as one list of corners, each corner once"""
+    d = np.concatenate([np.c_[p['v'], p['n'], p['uv'], np.broadcast_to(p['tint'], (len(p['v']), 3)), p['code'] // 64 % 8, p['code'] // 512 % 8, p['code'] // 4096] for p in P]); l = np.concatenate([np.full(len(p['v']), p['layer']) for p in P]); e_ = np.concatenate([np.full(len(p['v']), p['glow']) for p in P]); of = np.cumsum([0] + [len(p['v']) for p in P]); t = np.concatenate([p['t'] + a for p, a in zip(P, of)]); d[:, 3:6] /= np.linalg.norm(d[:, 3:6], axis=1, keepdims=True) + 1e-9; w = np.unique(np.round(np.c_[d[:, :3] * 2000, d[:, 3:6] * 60, d[:, 6:8] * 400, d[:, 8:] * 200, l, e_ * 99]).astype(np.int32), axis=0, return_index=True, return_inverse=True); d, l, e_, t = d[w[1]], l[w[1]], e_[w[1]], w[2].ravel()[t]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])]
+    return d, l, e_, t
+C8 = c8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8)
+LW = lambda d, l: (l + 64 * np.round(d[:, 11]) + 512 * np.round(d[:, 12]) + 4096 * np.round(d[:, 13])).astype(np.uint16)
+def pack(add, d, l, e_, t, sun, g, **k):
+    lo, hi = d[:, :3].min(0), d[:, :3].max(0); e = float((hi - lo).max()) or 1.; uv = d[:, 6:8].copy()
+    # texture coordinates: move every piece back by whole tiles
+    for q_ in np.unique(l): uv[l == q_] -= np.floor(np.median(uv[l == q_], 0)) if q_ not in (40, 41) else 0
+    uv = np.where((np.abs(uv) > 31.9) & ~np.isin(l, (41,))[:, None], np.mod(uv, 1), uv)
+    return dict(n=len(d), lo=[round(float(x), 4) for x in lo], hi=[round(float(x), 4) for x in hi], e=round(e, 5), p=add(np.c_[np.round((d[:, :3] - lo) / e * 65535).astype(np.uint16), LW(d, l)]), nn=add(np.c_[np.round(d[:, 3:6] * 127).astype(np.int8), np.round(e_ * 127).astype(np.int8)]), uv=add(np.round(np.clip(uv / 32, -1, 1) * 32767).astype(np.int16)), c=add(np.c_[c8(d[:, 8:11]), c8(sun)]), g=add(c8(g)), i=add(t.astype(np.uint32 if len(d) > 65535 else np.uint16).ravel()), big=int(len(d) > 65535), **k)
+def things(kinds, path):
+    """things that move, each with its simpler self: they take their light from the air where they stand"""
+    J, B = dict(things={}), bytearray()
+    def add(a):
+        while len(B) % 4: B.append(0)
+        o = len(B); B.extend(a.tobytes()); return [o, int(a.size)]
+    for k, q in kinds.items():
+        lods, leaf = [], 0
+        for P in q['L']: d, l, e_, t = join(P); r = float(np.linalg.norm(d[:, :3], axis=1).max()); leaf |= int(np.isin(l, CUT).any()); lods.append(pack(add, d, l, e_, t, np.ones(len(d)), np.c_[np.zeros((len(d), 3)), self_shade(d, t, l, r)]))
+        J['things'][k] = dict(near=q['near'], leaf=leaf, lods=lods); print(k, [len(p) for p in [sum((x['t'].tolist() for x in P), []) for P in q['L']]], flush=True)
+    J['layers'] = sorted({LAYERS[p['layer']] for q in kinds.values() for P in q['L'] for p in P}); h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<I', len(h)) + h + bytes(B)); print(path, round((len(B) + len(h)) / 1e6, 2), 'MB')
+def lamplight(D, gi, lights, reach=9.):
+    """adds the light of single lamps to what the sky gives"""
+    if not lights: return gi
+    from scipy.spatial import cKDTree
+    P, N = D[:, :3], D[:, 3:6]; tree = cKDTree(P); add = np.zeros((len(P), 3)); O, W_, I, C = [], [], [], []
+    for p, c in lights:
+        i = np.array(tree.query_ball_point(p, reach), int)
+        if not len(i): continue
+        d = np.array(p) - P[i]; r2 = (d * d).sum(1); d /= np.sqrt(r2)[:, None] + 1e-6; k = (np.maximum((N[i] * d).sum(1), 0) * .85 + .15 * (N[i] * d > -.2).all(1)) / (r2 + .35) * np.clip(1 - r2 / reach ** 2, 0, 1) ** 2; q = k * c.max() > .004; O.append(P[i][q] + N[i][q] * .03); W_.append((np.array(p) - O[-1]) * .93); I.append(i[q]); C.append(k[q][:, None] * c)
+    O, W_, I, C = map(np.concatenate, (O, W_, I, C)); print('lamps', len(lights), 'rays', len(O), flush=True); h = np.concatenate([_S['scene'].run(O[a:a + 500000].astype(np.float32), W_[a:a + 500000].astype(np.float32), np.ones(len(O[a:a + 500000]), np.float32), output=1)['tfar'] for a in range(0, len(O), 500000)]); v = (h >= .999)[:, None]
+    for j in range(3): add[:, j] = np.bincount(I, (C * v)[:, j], len(P))
+    g = gi.copy(); g[:, :3] = np.sqrt(np.clip(gi[:, :3] ** 2 * 2 + add, 0, 2) / 2); return g
+def self_shade(d, t, l, r, rays=48):
+    """how open a thing is in its own corners"""
+    tt = t[~np.isin(l[t[:, 0]], (27, 28, 29))]
+    if len(tt) < 4: return np.ones(len(d))
+    S, m = _scene(d[:, :3][tt].astype(np.float32)); dr = _dirs(rays, 3); T, B = _frame(d[:, 3:6]); W = (T[:, None] * dr[None, :, :1] + B[:, None] * dr[None, :, 1:2] + d[:, None, 3:6] * dr[None, :, 2:]).reshape(-1, 3); O = np.repeat(d[:, :3] + d[:, 3:6] * .004, rays, 0); h = S.run(O.astype(np.float32), W.astype(np.float32), output=1); hit = (h['primID'] >= 0) * np.clip(1.2 - h['tfar'] / max(.15, r * .8), 0, 1); o = 1 - hit.reshape(len(d), rays).mean(1); return np.where(np.isin(l, (27, 28, 29)), 1, np.clip(o * 1.06, .12, 1))
 def subdivide(d, t, limit, rounds=9):
     if rounds < 9: return d, t
     for _ in range(rounds):

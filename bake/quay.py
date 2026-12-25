@@ -1,11 +1,11 @@
 """Pell Quay: the town, the harbour, the lighthouse. python3 bake/quay.py [quick] -> public/quay.bin
 x right (east), z towards the south, y up, the sea is at 0. The way goes: yard, lane, roofs, market, cable car, two piers, causeway, lighthouse."""
-import sys
+import sys, os
 from worldkit import *
 W = World(); r = np.random.RandomState(11)
 CREAM, CORAL, SKYB, BUTTER, WHITE, MINT, ROSE = '#f7e9cc', '#f0937a', '#a9d3d2', '#f4cd7c', '#f6f1e6', '#a8d2b0', '#eeb3a6'
 plaster = lambda c: M('plaster', c, 3.2)
-CONC, CONCD, PAVE, SETTS = M('concrete', '#e4ddd0', 3.), M('concrete', '#a49c92', 3.), M('paving', '#efe2cc', 4.4), M('brick', '#d8c7ae', 1.7)
+CONC, CONCD, PAVE, SETTS = M('slabs', '#d0c3aa', 2.4, wear=.3, dirt=.12), M('quay', '#9c958a', 3., dirt=.2), M('paving', '#b8a88f', 3.2, dirt=.08), M('setts', '#b9ae9e', 1.9, dirt=.1)
 TILE, TILET, TILEN = M('tiles', '#e0674a', 2.2), M('tiles', '#4fb0a4', 2.2), M('tiles', '#3f5f8f', 2.2)
 WOOD, WOODD, WOODT = M('planks', '#d9a771', 1.6), M('planks', '#9a6b45', 1.6), M('planks', '#5ab0a8', 1.6)
 BRASS, STEEL, IRON = M('steel', '#eec06a', 1.5), M('steel', '#cfd6dc', 1.5), M('steel', '#7d8590', 1.5)
@@ -149,6 +149,7 @@ def boat(x, z, a, c='#e5533d', s=1.):
         t = [q for i in range(n - 1) for j in range(4) for o in (i * 5 + j,) for q in ([o, o + 5, o + 6], [o, o + 6, o + 1])]; W.mesh(v, np.array(t)[:, ::-1], uv, M('planks', c, 1.6)); W.mesh(v, t, uv, WOOD)
         W.slab([(-.8 * s, -1.9 * s), (.8 * s, -1.9 * s), (.85 * s, 1.2 * s), (-.85 * s, 1.2 * s)], .1, .22 * s, WOOD); W.box((0, .2, -.6 * s), (1.1 * s, 1.1 * s, 1.2 * s), plaster(WHITE)); W.box((0, .2 + 1.1 * s, -.6 * s), (1.4 * s, .1, 1.5 * s), M('planks', c, 1.6)); W.cyl((0, .2, .7 * s), .05, 2.8 * s, WOODD, 8, solid=False)
 
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'town.py')).read(), 'town.py', 'exec'))        # the same things again, as they are seen from near
 # ---- entities
 def crates(x, y, z, a, rows, kinds='', boom=None):
     """a stack: rows is how many stand in each layer, kinds: w wood, m metal, b boom, a ammo, s soup, one letter each from the ground up"""
@@ -234,10 +235,12 @@ E_('lost', -91, 16.45, -18.2, id='kite'); E_('lost', -70.5, 17.9, -3, id='cat')
 
 # ================================================================ C the market
 Y = 11.
+W.show = False      # from here to market.py: what is solid, not what is seen
 W.slab([(-94, -34), (-54, -34), (-54, -72), (-94, -72)], 3, Y, PAVE, M('rock', '#cdb9a2', 4.))
 W.lathe((-74, Y, -53), [(0, 0), (4.6, 0), (4.6, .22), (4.2, .24), (4.2, .6), (4.35, .62), (4.35, .8), (3.75, .8), (3.75, .4), (0, .4)], CONC, 32); W.lathe((-74, Y + .4, -53), [(.9, 0), (.7, .5), (.42, .9), (.4, 1.6), (1.6, 2.0), (1.7, 2.2), (1.5, 2.2), (.3, 1.95), (.28, 2.8), (.8, 3.05), (.85, 3.2), (.2, 3.2), (.16, 3.5), (0, 3.5)], CONC, 24)
 W.lathe((-74, Y + .62, -53), [(3.75, 0), (0, .001)], M('plain', '#5fd0dc', 3), 28, solid=False)
 with W.at(-74, Y + 3.9, -53): W.blob((0, .3, 0), (.32, .3, .75), BRASS, 3, .05, 1, 14); W.pipe([(0, .3, -.7), (0, .7, -1.), (0, 1.1, -.8)], [.1, .08, .02], BRASS, 6); W.blob((0, .5, .7), (.26, .22, .28), BRASS, 2, .05, 1, 12)
+W.show = True
 ring = [(-98.4, -40, 90, 9.4, CORAL, 'shop', 'dome'), (-98.6, -50.6, 90, 10, CREAM, 'door', 'hip'), (-98.4, -62.2, 90, 10.4, SKYB, 'shop', 'barrel'), (-89, -76.6, 0, 9.6, BUTTER, 'shop', 'hip'), (-77.6, -76.8, 0, 11, WHITE, 'door', 'dome'), (-65.6, -76.6, 0, 11, CORAL, 'shop', 'barrel'), (-49.6, -39.6, -90, 9.4, MINT, 'shop', 'hip')]
 for i, (x, z, a, w, c, f, ro) in enumerate(ring): house(x, Y, z, a, w, 8, [6.2, 7.4, 5.8, 6.4, 8.6, 6., 6.6][i], c, ro, None, f, 20 + i)
 house(-90.4, Y, -31.2, 180, 6.6, 6.4, 5., ROSE, 'dome', TILET, 'door', 31); house(-62.6, Y, -30.2, 180, 13, 7.4, 6.8, SKYB, 'hip', TILE, 'shop', 32)
@@ -246,21 +249,28 @@ def stall(x, z, a, c, goods):
         W.box((0, 0, 0), (3.2, .95, 1.3), WOODD, top=WOOD); [W.cyl((X, 0, Z), .05, 2.7, WOODD, 6) for X in (-1.5, 1.5) for Z in (-.8, .8)]; awning(0, 2.95, -1., 0, 3.6, 2.3, c, .5); q = np.random.RandomState(int(x * x) % 99)
         for i in range(3):
             W.box((-1.05 + i * 1.05, .95, .1), (.9, .22, .9), WOOD, bevel=.02, skip='Y'); [W.blob((-1.05 + i * 1.05 + q.uniform(-.3, .3), 1.12 + q.uniform(0, .08), .1 + q.uniform(-.3, .3)), .13, M('plain', goods[i % len(goods)]), k, .08, 1, 6, solid=False) for k in range(9)]
+stall = redo(stall, stall2)
 stall(-88.6, -46, 90, '#e5533d', ['#f29a3a', '#e5533d', '#7fc04f']); stall(-88.4, -58, 90, '#3f8f94', ['#f4d34a', '#c9502f', '#ff8fa0']); stall(-82.6, -68, 0, '#e2a33a', ['#7fc04f', '#f29a3a']); stall(-61, -38.6, 200, '#3f5f8f', ['#e8e0cf', '#5fb0c8'])
 for x, z, a in ((-91.6, -37, 135), (-56.6, -37, -135), (-91.6, -69.4, 45), (-66, -69.8, 0), (-80, -36, 180), (-57, -66, -60)): lamp(x, Y, z, a, 4.)
 for x, z in ((-92.4, -52), (-71, -70.6), (-55.4, -47), (-86.6, -36)): planter(x, Y, z, 1.25, True)
 palm(-82, Y, -44.5, 6.4, .1, 2); palm(-66, Y, -62.5, 7., .12, 3); palm(-64.4, Y, -44.2, 5.6, .15, 4)
+W.show = False
 [W.box((x, Y - .05, z), (2., .35, 2.), CONC) for x, z in ((-82, -44.5), (-66, -62.5), (-64.4, -44.2))]
 W.box((-70, Y, -40.2), (2.4, .5, .8), WOOD); W.box((-79.6, Y, -61.6), (2.4, .5, .8), WOOD, a=30); container(-86.5, Y, -51.8, 78, '#3b6fd6', 6, 2.5, True) if False else None
+W.show = True
 E_('vendor', -57.2, Y, -43, -60, id='market'); E_('check', -62, Y, -46, 180, id='market', r=7); E_('zone', -74, Y, -52, id='market', size=[19, 8, 18], door='shutter', music='fight')
 for w_, L in enumerate(([('packer', -80, -60), ('packer', -76, -62), ('packer', -72, -62), ('packer', -68, -60), ('mover', -74, -66)], [('mover', -86, -64), ('mover', -62, -66), ('mover', -88, -48), ('packer', -60, -58), ('packer', -60, -54), ('packer', -88, -54)], [('lifter', -74, -67), ('packer', -64, -52), ('packer', -84, -52), ('packer', -66, -48), ('drone', -70, -60), ('drone', -80, -58)])): [foe(t, x, Y, z, 0, 'market', w_) for t, x, z in L]
 crates(-91.4, Y, -43, 90, (3, 2, 1), 'wwbwww'); crates(-68.6, Y, -70.4, 0, (4, 3, 1), 'wmwwwasw'); crates(-56, Y, -52.4, 90, (2, 1), 'sas'); crates(-90, Y, -66, 60, (3, 1), 'wwaw'); crates(-78, Y, -35.6, 0, (3,), 'wsw')
 E_('say', -77, Y, -36.5, id='market', r=6); E_('lost', -74, Y + 4.05, -51.6, id='trumpet')
 # the way up to the cable car, behind a shutter
+W.show = False
 for z in (-52.6, -63.4): W.box((-53.6, Y, z), (1.6, 5.4, 1.6), plaster(CREAM), bevel=.12); W.box((-53.6, Y + 5.4, z), (2., .3, 2.), CONC); W.dome((-53.6, Y + 5.7, z), .7, .6, TILET, 16, 5)
 W.box((-53.6, Y + 4.5, -58), (1.1, 1.1, 9.4), plaster(CREAM), bevel=.1); W.box((-54.25, Y + 4.55, -58), (.14, .95, 6.4), NAVY); text('CABLE CAR', (-54.33, Y + 5.02, -58), .56, M('plain', '#ffe6a8', 2, .6), -90)
 E_('door', -53.6, Y, -58, 90, id='shutter', w=9.2, h=4.5); E_('valve', -56.2, Y, -65.6, 60, id='shutter', opens='shutter')
-steps(-52.6, Y, -58, 90, 9, 4., 11, .46); W.slab([(-47.7, -49), (-35, -49), (-35, -68), (-47.7, -68)], 4, 15., PAVE, M('rock', '#cdb9a2', 4.)); W.box((-50.4, Y - 3, -52.9), (5.6, 5.4, 1.), plaster(CREAM), bevel=.1); W.box((-50.4, Y - 3, -63.1), (5.6, 5.4, 1.), plaster(CREAM), bevel=.1)
+W.show = True
+steps(-52.6, Y, -58, 90, 9, 4., 11, .46); W.slab([(-47.7, -49), (-35, -49), (-35, -68), (-47.7, -68)], 4, 15., PAVE, M('rock', '#cdb9a2', 4.)); 
+with W.set(show=False): W.box((-50.4, Y - 3, -52.9), (5.6, 5.4, 1.), plaster(CREAM), bevel=.1); W.box((-50.4, Y - 3, -63.1), (5.6, 5.4, 1.), plaster(CREAM), bevel=.1)
+with W.set(solid=False): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'market.py')).read(), 'market.py', 'exec'))
 # the station: a roof on four posts, the big wheel, the cable
 for x, z in ((-45.6, -65), (-38.4, -65), (-45.6, -59.5), (-38.4, -59.5)): W.lathe((x, 15, z), [(.34, 0), (.34, .3), (.2, .5), (.18, 4.6), (.4, 5.)], NAVY, 14)
 with W.at(-42, 20, -62.2): R = 4.4; [W.dome((0, 0, 0), 4.9, 1.7, TILE, 32, 7, .25), W.lathe((0, 1.65, 0), [(.5, 0), (.5, .3), (.14, .5), (.07, 1.8), (.24, 1.95), (0, 2.3)], BRASS, 14), W.lathe((0, -.02, 0), [(0, 0), (5.1, 0)], WOOD, 32, smooth=False)]
@@ -374,4 +384,5 @@ if __name__ == '__main__':
     gx, gz = np.meshgrid(np.linspace(-210, 130, 512), np.linspace(-175, 130, 512)); h = ground(gx, gz)
     for x0, x1, z0, z1 in ((50, 80, -76, -36), (52, 86, -23, 5), (70, 78, 5, 12), (44, 120, -104, -70)): pass
     Image.fromarray(np.clip((h + 7) / 8 * 255, 0, 255).astype(np.uint8)).save('public/quay_sea.png')
+    W.life['chim'] = sorted((c for c in CHIM if near(np.array([c]))[0] < 60), key=lambda c: near(np.array([c]))[0])
     W.finish('quay', fine=1.5 if quick else 1.15, coarse=6 if quick else 5., near=near, rays=24 if quick else 128, light=LIGHT, probe=((-106, -1, -82), (104, 35, 76), 3. if quick else 2.4))

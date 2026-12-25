@@ -4,9 +4,11 @@ out
 public/t.bin
 xfer
 __pycache__
+public/surf.bin
 public/quay.bin
 public/models.bin
 public/people.bin
 public/wood.bin
 public/wood_models.bin
 public/_*
+public/gear.bin

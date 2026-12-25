@@ -1,29 +1,48 @@
-// A baked place (bake/worldkit.py): pictures of surfaces, chunks of stone, light in the corners, light in the air.
+// A baked place (bake/worldkit.py): pictures of surfaces, chunks of stone, light in the corners, light in the air, and what is scattered about in it.
 import * as THREE from 'three';
-import { U, WORLD_V, WORLD_F, DEPTH_WORLD_V, DEPTH_F, COMMON, LIGHT, SHADOW } from './shaders.js';
+import { U, worldF, COMMON, SHADOW } from './shaders.js';
+import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F, NAMES, SLOTS } from './surface.js';
+import { Scatter } from './scatter.js';
 import { mat } from './render.js';
-const img = b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-const pixels = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; im.close(); c.width = c.height = 1; return d; };
-// patch: a place's own surfaces, { file: layers }: a picture with a row for each layer, colour and relief and shade side by side
-export async function loadSurfaces(R, a, b, c, noise, patch, layers = []) {
-  const [A, B, C, N] = (await Promise.all([a, b, c, noise].map(img))).map(pixels), S = 512, W = 2048, tA = new Uint8Array(S * S * 64), tB = new Uint8Array(S * S * 64);
-  for (let l = 0; l < 16; l++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const s = (((l >> 2) * S + S - 1 - y) * W + (l & 3) * S + x) * 4, t = ((l * S + y) * S + x) * 4; tA[t] = A[s]; tA[t + 1] = A[s + 1]; tA[t + 2] = A[s + 2]; tA[t + 3] = C[s + 1]; tB[t] = B[s]; tB[t + 1] = B[s + 1]; tB[t + 2] = B[s + 2]; tB[t + 3] = C[s]; }
-  if (patch) { const P = pixels(await img(patch)), w = S * 3; layers.forEach((l, k) => { for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const s = ((k * S + S - 1 - y) * w + x) * 4, t = ((l * S + y) * S + x) * 4, q = s + S * 4, r = q + S * 4; tA[t] = P[s]; tA[t + 1] = P[s + 1]; tA[t + 2] = P[s + 2]; tA[t + 3] = P[r + 1]; tB[t] = P[q]; tB[t + 1] = P[q + 1]; tB[t + 2] = P[q + 2]; tB[t + 3] = P[r]; } }); }
-  const mk = d => { const t = new THREE.DataArrayTexture(d, S, S, 16); t.format = THREE.RGBAFormat; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.anisotropy = R.q.aniso; t.needsUpdate = true; R.r.initTexture(t); t.image.data = null; return t; }; U.uTexA.value?.dispose(); U.uTexB.value?.dispose(); U.uTexA.value = mk(tA); U.uTexB.value = mk(tB); if (U.uNoise.value) return;
-  const n = new THREE.DataTexture(new Uint8Array(N), 512, 512, THREE.RGBAFormat); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.minFilter = THREE.LinearMipmapLinearFilter; n.magFilter = THREE.LinearFilter; n.generateMipmaps = true; n.needsUpdate = true; U.uNoise.value = n;
+const img = (b, o) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...o });
+let CV; const pixels = (im, keep) => { const c = keep ? CV ??= document.createElement('canvas') : document.createElement('canvas'); if (c.width !== im.width || c.height !== im.height || !keep) { c.width = im.width; c.height = im.height; } const x = c.getContext('2d', { willReadFrequently: true }); x.globalCompositeOperation = 'copy'; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; im.close(); if (!keep) c.width = c.height = 1; return d; };
+// surf.bin holds every surface there is (bake/surf.py). A place names those it uses; swap puts one in the stead of another
+let have = '';
+export async function loadSurfaces(R, buf, noise, used = NAMES.slice(0, 16), swap = {}) {
+  if (!U.uNoise.value) { const N = pixels(await img(noise)), n = new THREE.DataTexture(new Uint8Array(N), 512, 512, THREE.RGBAFormat); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.minFilter = THREE.LinearMipmapLinearFilter; n.magFilter = THREE.LinearFilter; n.generateMipmaps = true; n.needsUpdate = true; U.uNoise.value = n; }
+  const S = R.q.tex || (R.qn === 'high' || R.qn === 'mid' && !matchMedia('(pointer:coarse)').matches ? 1024 : 512), L = [...new Set(['plaster', ...used])].filter(n => NAMES.includes(n)), key = S + L.join() + JSON.stringify(swap); if (key === have) return; have = key; U.uTexA.value?.dispose(); U.uTexB.value?.dispose();
+  const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = J.at, pic = (l, k) => img(new Blob([new Uint8Array(buf, 4 + n + at[l][k][0], at[l][k][1])], { type: 'image/webp' }), { resizeWidth: S, resizeHeight: S, resizeQuality: 'medium', imageOrientation: 'flipY' });
+  const mk = () => { const t = new THREE.DataArrayTexture(null, S, S, L.length); t.format = THREE.RGBAFormat; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = R.q.aniso; t.generateMipmaps = false; return t; }, tA = mk(), tB = mk(), gl = R.r.getContext(), a = new Uint8Array(S * S * 4), b = new Uint8Array(S * S * 4), lay = new Array(SLOTS).fill(0);
+  // sent up one by one, so that a phone never holds them all twice
+  const ids = [tA, tB].map(t => { const id = gl.createTexture(), lv = Math.log2(S) + 1; gl.bindTexture(gl.TEXTURE_2D_ARRAY, id); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, lv, gl.RGBA8, S, S, L.length); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const e = R.r.extensions.get('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D_ARRAY, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(R.q.aniso, R.r.capabilities.getMaxAnisotropy())); return id; });
+  for (let l = 0; l < L.length; l++) {
+    const src = swap[L[l]] || L[l], [A, B, C] = (await Promise.all([0, 1, 2].map(k => pic(src, k)))).map(x => pixels(x, true).slice()); for (let i = 0; i < a.length; i += 4) { a[i] = A[i]; a[i + 1] = A[i + 1]; a[i + 2] = A[i + 2]; a[i + 3] = C[i + 1]; b[i] = B[i]; b[i + 1] = B[i + 1]; b[i + 2] = B[i + 2]; b[i + 3] = C[i]; }
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); ids.forEach((id, k) => { gl.bindTexture(gl.TEXTURE_2D_ARRAY, id); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, l, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, k ? b : a); }); lay[NAMES.indexOf(L[l])] = l;
+  }
+  [tA, tB].forEach((t, k) => { gl.bindTexture(gl.TEXTURE_2D_ARRAY, ids[k]); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); const p = R.r.properties.get(t); p.__webglTexture = ids[k]; p.__webglInit = true; p.__version = t.version; t.addEventListener('dispose', () => gl.deleteTexture(ids[k])); }); R.r.resetState(); U.uTexA.value = tA; U.uTexB.value = tB; U.uLay.value = lay;
 }
 export function readWorld(buf) { const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n; return { J, arr: (T, [at, len]) => new T(buf, o + at, len) }; }
+// the numbers of a chunk or of a scattered thing as a geometry
+export function shape(arr, c) {
+  const G = new THREE.BufferGeometry(), P = new THREE.InterleavedBuffer(arr(Uint16Array, c.p), 4), N = new THREE.InterleavedBuffer(arr(Int8Array, c.nn), 4); G.setAttribute('position', new THREE.InterleavedBufferAttribute(P, 3, 0, true)); G.setAttribute('layer', new THREE.InterleavedBufferAttribute(P, 1, 3, false)); G.setAttribute('normal', new THREE.InterleavedBufferAttribute(N, 3, 0, true)); G.setAttribute('glow', new THREE.InterleavedBufferAttribute(N, 1, 3, true));
+  G.setAttribute('uv', new THREE.BufferAttribute(arr(Int16Array, c.uv), 2, true)); G.setAttribute('tint', new THREE.BufferAttribute(arr(Uint8Array, c.c), 4, true)); G.setAttribute('gi', new THREE.BufferAttribute(arr(Uint8Array, c.g), 4, true)); G.setIndex(new THREE.BufferAttribute(arr(c.big ? Uint32Array : Uint16Array, c.i), 1));
+  const h = [0, 1, 2].map(k => (c.hi[k] - c.lo[k]) / c.e / 2); G.boundingSphere = new THREE.Sphere(new THREE.Vector3(...h), Math.hypot(...h)); return G;
+}
 export class WorldGfx {
   constructor(R, W) {
-    this.R = R; const { J, arr } = W; this.mats = [mat(WORLD_V, WORLD_F, { defines: { FADE: 1 } }), mat(WORLD_V, WORLD_F, { side: THREE.DoubleSide, defines: { FADE: 1 } })]; const D = mat(DEPTH_WORLD_V, DEPTH_F, { side: THREE.DoubleSide }); this.chunks = [];
+    this.R = R; const { J, arr } = W, F = worldF(SURFACE), two = { side: THREE.DoubleSide }, D = [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, two), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, two)]; this.chunks = []; this.small = [];
+    // stains lie on what is there: drawn after it, blended into it, and still part of the solid picture
+    const stain = mat(WORLD_V, F, { defines: { STAIN: 1 }, depthWrite: false, extra: { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 } });
+    this.mats = [mat(WORLD_V, F, { defines: { FADE: 1 } }), mat(WORLD_V, F, { ...two, defines: { FADE: 1 } }), stain, ...D]; this.made = [];
     for (const c of J.chunks) {
-      const G = new THREE.BufferGeometry(), P = new THREE.InterleavedBuffer(arr(Uint16Array, c.p), 4), N = new THREE.InterleavedBuffer(arr(Int8Array, c.nn), 4); G.setAttribute('position', new THREE.InterleavedBufferAttribute(P, 3, 0, true)); G.setAttribute('layer', new THREE.InterleavedBufferAttribute(P, 1, 3, false)); G.setAttribute('normal', new THREE.InterleavedBufferAttribute(N, 3, 0, true)); G.setAttribute('glow', new THREE.InterleavedBufferAttribute(N, 1, 3, true));
-      G.setAttribute('uv', new THREE.BufferAttribute(arr(Int16Array, c.uv), 2, true)); G.setAttribute('tint', new THREE.BufferAttribute(arr(Uint8Array, c.c), 4, true)); G.setAttribute('gi', new THREE.BufferAttribute(arr(Uint8Array, c.g), 4, true)); G.setIndex(new THREE.BufferAttribute(arr(c.big ? Uint32Array : Uint16Array, c.i), 1));
-      const h = [0, 1, 2].map(k => (c.hi[k] - c.lo[k]) / c.e / 2); G.boundingSphere = new THREE.Sphere(new THREE.Vector3(...h), Math.hypot(...h)); const m = new THREE.Mesh(G, this.mats[c.leaf]); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (!c.far) R.addCaster(m, D); m.userData.tower = c.tower; m.userData.still = true; this.chunks.push(m);
+      const G = shape(arr, c), m = new THREE.Mesh(G, this.mats[c.leaf]); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); m.userData.mid = new THREE.Vector3(...c.lo).add(new THREE.Vector3(...c.hi)).multiplyScalar(.5); m.userData.tower = c.tower; m.userData.still = true; this.chunks.push(m);
     }
+    this.scatter = J.kinds ? new Scatter(R, W, this) : null;
     const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = t; U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
   }
-  dispose() { for (const m of this.chunks) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); } this.mats.forEach(m => m.dispose()); this.probe.dispose(); }
+  // once a picture, before it is drawn
+  step(focus) { U.uFine.value = this.R.qn === 'high' || this.R.qn === 'mid' ? 1 : 0; const p = this.R.cam.position, far = { high: 62, mid: 50, low: 34, least: 26 }[this.R.qn] || 50; for (const m of this.small) m.visible = m.userData.mid.distanceTo(p) < far; this.scatter?.step(this.R.cam, focus); }
+  dispose() { for (const m of this.chunks) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); } this.scatter?.dispose(); this.mats.forEach(m => m.dispose()); this.probe.dispose(); }
 }
 // the sea: small waves, sky in it, foam where it is shallow
 export async function makeSea(R, depth, box, o = {}) {

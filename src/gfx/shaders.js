@@ -4,7 +4,7 @@ const v3 = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) });
 export const LAMPS = 8;
 export const U = {
   uTime: { value: 0 }, uCam: v3(), uSun: v3(0, 1, 0), uSunCol: v3(), uZen: v3(), uHor: v3(), uHaze: v3(), uHazeSun: v3(), uGnd: v3(),
-  uFog: { value: new THREE.Vector4(.003, .05, 0, 1) }, uCloud: { value: .4 }, uStars: { value: 0 }, uNoise: { value: null }, uTexA: { value: null }, uTexB: { value: null },
+  uFog: { value: new THREE.Vector4(.003, .05, 0, 1) }, uCloud: { value: .4 }, uStars: { value: 0 }, uNoise: { value: null }, uTexA: { value: null }, uTexB: { value: null }, uLay: { value: new Array(36).fill(0) }, uFine: { value: 1 },
   uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: { value: new THREE.Vector4() }, uShadow2: { value: null }, uShadowM2: { value: new THREE.Matrix4() }, uShadowP2: { value: new THREE.Vector4() },
   // what the renderer knows of the picture so far: shade from the depth, the surroundings as a mirror, the depth of the solid things
   uScreen: { value: null }, uScreenOn: { value: 0 }, uRes: { value: new THREE.Vector4(1, 1, 1, 1) }, uEnv: { value: null }, uEnvOn: { value: 0 }, uDepth: { value: null }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
@@ -59,47 +59,29 @@ vec3 lit(vec3 alb,vec3 n,vec3 p,vec3 v,float rough,float metal,float sh,float sk
  for(int i=0;i<LAMPS;i++){if(i>=uLampN)break;vec4 L=uLampP[i];vec3 l=L.xyz-p;float d2=dot(l,l),R2=L.w*L.w;if(d2<R2){float d=sqrt(d2);l/=d;float k=sq(1.-d2/R2)/(1.+d2*.35);vec3 hh=normalize(l+v);float hn=max(dot(n,hh),0.),a3=max(a2,.004),dd=a3/(3.14159*sq(hn*hn*(a3-1.)+1.));c+=uLampC[i]*k*(dif*(max(dot(n,l),0.)*.85+.15)*mix(ao,1.,.5)+F0*min(dd,12.)*.25*max(dot(n,l),0.));}}
  return c;}
 `;
-// ---- the world: one material, sixteen surfaces, light from the bake in its corners
-export const WORLD_V = /* glsl */`${COMMON}
-in float layer; in vec4 tint; in vec4 gi; in float glow; out vec3 vP; out vec3 vN; out vec2 vUv; flat out float vL; out vec4 vT; out vec4 vG; out float vE;
-void main(){vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vUv=uv*32.;vL=floor(layer+.5);vT=tint;vG=gi;vE=glow;
- if(vL==12.){float k=glow*2.;float t=uTime*1.7;w.xyz+=k*vec3(sin(t+w.x*.7+w.z*.3),sin(t*1.3+w.z)*.35,cos(t*.8+w.z*.6))*.055;vE=0.;}
- if(vL==14.){float k=glow*2.;float t=uTime*2.6;w.xyz+=vN*k*(sin(t+w.x*1.7+w.z*1.3)*.05+sin(t*1.7+w.x*3.1)*.025);vE=0.;}
- vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-export const WORLD_F = /* glsl */`${COMMON}${SHADOW}${LIGHT}
-uniform sampler2DArray uTexA,uTexB;in vec3 vP;in vec3 vN;in vec2 vUv;flat in float vL;in vec4 vT;in vec4 vG;in float vE;out vec4 o;
+// ---- the world: surface() in surface.js says what a point is made of, the light is here
+export const worldF = SURFACE => /* glsl */`${COMMON}${SHADOW}${LIGHT}${SURFACE} out vec4 o;
 void main(){
  vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;
 #ifdef FADE
  {vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<9.&&vN.y<.75)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
- vec4 A,B;vec3 N;vec4 nz=texture(uNoise,vP.xz*.021+vP.y*.013);vec3 tint=vT.rgb*vT.rgb;
- if(vL==8.||vL==7.){vec3 w=pow(abs(Ng),vec3(6.));w/=w.x+w.y+w.z;vec3 q=vP/6.5;vec4 ax=texture(uTexA,vec3(q.zy,8.)),ay=texture(uTexA,vec3(q.xz,8.)),az=texture(uTexA,vec3(q.xy,8.)),bx=texture(uTexB,vec3(q.zy,8.)),by=texture(uTexB,vec3(q.xz,8.)),bz=texture(uTexB,vec3(q.xy,8.));A=ax*w.x+ay*w.y+az*w.z;B=bx*w.x+by*w.y+bz*w.z;
-  N=normalize(Ng+vec3(0.,bx.y*2.-1.,bx.x*2.-1.)*w.x+vec3(by.x*2.-1.,0.,by.y*2.-1.)*w.y+vec3(bz.x*2.-1.,bz.y*2.-1.,0.)*w.z);A.rgb*=vec3(1.,.93,.84)*(.86+.3*texture(uNoise,vP.xz*.013+vP.y*.05).g);
-  if(vL==7.){vec4 gA=texture(uTexA,vec3(vP.xz/3.4,7.)),gB=texture(uTexB,vec3(vP.xz/3.4,7.));float g=smoothstep(.70,.80,Ng.y+(nz.r-.5)*.22+(gA.a-.5)*.10);vec4 far=texture(uTexA,vec3(vP.xz/11.,7.));gA.rgb=mix(gA.rgb,far.rgb,.4)*mix(vec3(1.15,1.05,.8),vec3(.85,1.,.9),smoothstep(.35,.65,nz.g));
-   vec4 sA=texture(uTexA,vec3(vP.xz/5.,9.)),sB=texture(uTexB,vec3(vP.xz/5.,9.));float s=smoothstep(2.1,1.5,vP.y+(nz.b-.5)*1.6)*smoothstep(.62,.72,Ng.y);vec3 gN=normalize(Ng+vec3(gB.x*2.-1.,0.,1.-gB.y*2.)*.8),sN=normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.));A=mix(mix(A,gA,g),sA,s);B=mix(mix(B,gB,g),sB,s);N=normalize(mix(mix(N,gN,g),sN,s));float wet=smoothstep(.75,.1,vP.y);A.rgb*=1.-.35*wet;B.z=mix(B.z,.35,wet);}
- }else{A=texture(uTexA,vec3(vUv,vL));B=texture(uTexB,vec3(vUv,vL));
- vec3 dp1=dFdx(vP),dp2=dFdy(vP);vec2 u1=dFdx(vUv),u2=dFdy(vUv);vec3 p2=cross(dp2,Ng),p1=cross(Ng,dp1);vec3 T=p2*u1.x+p1*u2.x,Bt=p2*u1.y+p1*u2.y;float im=inversesqrt(max(max(dot(T,T),dot(Bt,Bt)),1e-12));vec2 nm=B.xy*2.-1.;
- N=normalize(T*im*nm.x+Bt*im*nm.y+Ng*sqrt(max(.05,1.-dot(nm,nm))));}
- vec3 alb=pow(A.rgb,vec3(2.2))*tint*1.25;float rough=B.z,tao=B.w,metal=0.;
- if(vL==11.){metal=.9;}
- if(vL==3.)alb*=.70;
- if(vL==0.||vL==2.||vL==13.){float wall=1.-abs(Ng.y);vec4 n2=texture(uNoise,vec2(dot(vP.xz,vec2(.7,.7)),vP.y*.12)*.13);alb*=1.-.22*smoothstep(.5,.8,n2.r)*wall;}
- alb*=.86+.30*nz.r;
- if(vL==1.||vL==6.){rough=mix(rough,.75,smoothstep(.45,.8,nz.g));}
- float sh=shadowAt(vP,Ng,vT.a)*smoothstep(0.,.1,dot(Ng,uSun)+.03);
- float ao=mix(1.,tao,.9);
+ Surf s=surface(V,dist,Ng);
+ float sh=shadowAt(vP,Ng,vT.a)*smoothstep(0.,.1,dot(Ng,uSun)+.03),ao=s.ao;
  // where he stands
  {vec2 h=vP.xz-uHero.xz;float dy=uHero.y-.7-vP.y;if(dy>-.35&&Ng.y>.4){float r=length(h);float bl=smoothstep(.55,.05,r)*exp(-max(dy,0.)*.35)*smoothstep(-.35,-.05,dy);ao*=1.-bl*.7;if(uHero.w>.5&&dy>.4)sh*=1.-.75*smoothstep(.42,.30,r);}}
- vec3 bounce=vG.rgb*vG.rgb*2.*uGi;
- vec3 c;
- if(vL==12.){float th=max(dot(-Ng,uSun),0.);Ng=faceforward(Ng,-V,Ng);c=lit(alb,normalize(mix(N,vec3(0.,1.,0.),.35)),vP,V,.55,0.,sh,vG.a,bounce,ao);c+=alb*uSunCol*sh*.30*(.4+th)*vec3(1.1,1.2,.5);}
- else c=lit(alb,N,vP,V,rough,metal,sh,vG.a*vG.a*.6+vG.a*.4,bounce,ao);
- c+=tint*vE*vE*9.*(.55+.45*pow(max(dot(N,V),0.),.7));
- c=air(c,vP);if(!(luma(c)<1e4))c=vec3(0.);o=vec4(min(c,vec3(60.)),0.);}`;
+ vec3 c=lit(s.alb,s.n,vP,V,s.rough,s.metal,sh,s.sky,vG.rgb*vG.rgb*2.*uGi,ao);
+ // leaves and cloth let light through
+ if(s.thin>0.){float sb=shadowAt(vP,-Ng,vT.a);float th=max(dot(-s.n,uSun),0.);float fw=pow(max(dot(-V,uSun),0.),4.);c+=s.alb*uSunCol*sb*s.thin*(.30*th+.35*fw+.06)*vec3(1.1,1.12,.62)*mix(ao,1.,.4);}
+ c+=s.emit;c=air(c,vP);if(!(luma(c)<1e4))c=vec3(0.);
+#ifdef STAIN
+ o=vec4(min(c,vec3(60.)),s.alpha);
+#else
+ o=vec4(min(c,vec3(60.)),0.);
+#endif
+}`;
 // ---- people and things: bones, colour in the corners
 export const DEPTH_F = `precision highp float; out vec4 o; void main(){o=vec4(1.);}`;
-export const DEPTH_WORLD_V = `void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`;
 export const DEPTH_SKIN_V = n => `precision highp float;
 #if ${n} > 0
 uniform vec4 uBones[${n * 3}]; in vec4 bi; in vec4 bw;
