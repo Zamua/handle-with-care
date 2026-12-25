@@ -22,7 +22,7 @@ export class Body {
     this.mat = mat(SKIN_V(n), SKIN_F, { uniforms: this.u }); this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
     this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush();
   }
-  get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = v; }
+  get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = !!v; }
   flush() { // root: where the whole body is. Every bone's w is its place in the world
     const m = Body.m ??= new M4(), t = Body.t ??= new V3(), U = this.u.uBones.value; this.B.forEach((b, i) => { t.copy(b.l).add(b.o); m.compose(t, b.q, b.s); if (b.loose) b.w.copy(b.loose); else b.w.multiplyMatrices(b.p < 0 ? this.root : this.B[b.p].w, m); const e = b.w.elements, r = b.r, x = e[12] - e[0] * r.x - e[4] * r.y - e[8] * r.z, y = e[13] - e[1] * r.x - e[5] * r.y - e[9] * r.z, z = e[14] - e[2] * r.x - e[6] * r.y - e[10] * r.z; U[i * 3].set(e[0], e[4], e[8], x); U[i * 3 + 1].set(e[1], e[5], e[9], y); U[i * 3 + 2].set(e[2], e[6], e[10], z); });
     this.mat.uniformsNeedUpdate = this.dmat.uniformsNeedUpdate = true;
@@ -33,7 +33,7 @@ export class Body {
 // a stiff thing: a weapon in a hand, a machine
 export class Prop {
   constructor(R, name, shadow = true) { const M = this.M = models[name]; this.R = R; this.u = own(); this.mat = mat(SKIN_V(0), SKIN_F, { uniforms: this.u }); this.mesh = new THREE.Mesh(M.G, this.mat); R.scene.add(this.mesh); if (shadow) { this.dmat = mat(DEPTH_SKIN_V(0), DEPTH_F, { side: THREE.DoubleSide }); R.addCaster(this.mesh, this.dmat); } }
-  get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = v; }
+  get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = !!v; }
   dispose() { this.R.scene.remove(this.mesh); this.R.dropCaster(this.mesh); this.mat.dispose(); this.dmat?.dispose(); }
 }
 // many of the same: crates, washers, pieces that fly off

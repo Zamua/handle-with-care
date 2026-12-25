@@ -196,7 +196,7 @@ with W.at(-81, Y, 45.6, 180):      # the shop, front to the north
 E_('van', -72.5, Y, 43.5, 200); E_('start', -81.5, Y, 38.5, 180); E_('check', -81.5, Y, 38.5, 180, id='yard', r=4)
 for x, z in ((-93, 49), (-93.6, 47.6), (-92, 49.6), (-67.5, 28)): barrel(x, Y, z, r.choice([WOOD, M('panel', '#4c8fb0', 2), M('panel', '#d94a35', 2)]))
 planter(-73.6, Y, 41.2 + 8.6); planter(-86.8, Y, 40.9, 1.1); planter(-69, Y, 49.6, 1.4, True); lamp(-83.2, Y, 27.2, 180); lamp(-72.8, Y, 27.2, 180); lamp(-94, Y, 38, 90)
-W.box((-92.6, Y, 33.5), (2.6, .85, 5.2), WOODD, top=WOOD); W.box((-92.6, Y + .85, 32), (1.2, .5, .9), REDP); W.cyl((-92.8, Y + .85, 34.5), .35, .16, STEEL, 16); W.box((-88.4, Y, 29), (3.2, 1.3, 1.6), STOWE, bevel=.08); W.box((-86.8, Y, 29.2), (1.2, .7, 1.2), WOOD)
+W.box((-92.6, Y, 33.5), (2.6, .85, 5.2), WOODD, top=WOOD); W.box((-92.6, Y + .85, 32), (1.2, .5, .9), REDP); W.cyl((-92.8, Y + .85, 34.5), .35, .16, STEEL, 16); W.box((-88.4, Y, 29), (3.2, 1.3, 1.6), STOWE, bevel=.08); W.box((-86.0, Y, 29.3), (1.2, .7, 1.2), WOOD, bevel=.04)
 for i, (x, z, h) in enumerate(((-93.9, 29.4, 1.2), (-92.6, 28.2, .8), (-91.2, 27.6, .5))): W.lathe((x, Y, z), [(.55, 0), (.62, .1), (.62, h - .1), (.55, h), (.36, h), (.34, h - .1), (.34, 0)], M('plain', '#2c2c30'), 18)
 crates(-88, Y, 35.8, 20, (3, 2, 1), 'wwwwww'); crates(-70.5, Y, 33.4, -30, (3, 1), 'wwww'); crates(-77.2, Y, 30.4, 5, (2, 1), 'wmw'); crates(-93, Y, 43.6, 90, (3, 2), 'wwsww')
 container(-78, Y, 24.4, 3, '#3b6fd6', 8.4, 2.6, True)       # stands in the gateway: the first thing to climb

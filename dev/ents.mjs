@@ -1,0 +1,1 @@
+import fs from 'fs'; const b = fs.readFileSync('public/quay.bin'), n = b.readUInt32LE(0), J = JSON.parse(b.subarray(4, 4 + n)); for (const e of J.ents) if (!['crate', 'foe', 'coin'].includes(e.k)) console.log(e.k, e.id || e.t || '', JSON.stringify(e.p), e.a, JSON.stringify(e.size || ''));
