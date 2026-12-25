@@ -76,53 +76,6 @@ void main(){
  c+=tint*vE*vE*9.*(.55+.45*pow(max(dot(N,V),0.),.7));
  c=air(c,vP);if(!(luma(c)<1e4))c=vec3(0.);o=vec4(min(c,vec3(60.)),0.);}`;
 // ---- people and things: bones, colour in the corners
-export const SKIN_V = n => /* glsl */`${COMMON}
-#if ${n} > 0
-uniform vec4 uBones[${n * 3}]; in vec4 bi; in vec4 bw;
-#endif
-uniform sampler3D uProbe; uniform vec3 uProbeLo,uProbeSz; in vec4 col; in vec4 mr;
-#ifdef INST
-in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iX; out vec4 vX;
-#endif
-out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vM; out vec4 vPr; out vec3 vO;
-void main(){vec4 p=vec4(position,1.);vec3 n=normal;vO=position;
-#if ${n} > 0
- vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int k=0;k<4;k++){int j=int(bi[k]+.5)*3;float w=bw[k];a+=uBones[j]*w;b+=uBones[j+1]*w;c+=uBones[j+2]*w;}
- p=vec4(dot(a,p),dot(b,p),dot(c,p),1.);n=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n));
-#endif
-#ifdef INST
- p=vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);n=vec3(dot(iA.xyz,n),dot(iB.xyz,n),dot(iC.xyz,n));vX=iX;vec4 w=p;vN=normalize(n);
-#else
- vec4 w=modelMatrix*p;vN=normalize(mat3(modelMatrix)*n);
-#endif
- vP=w.xyz;vC=col;vM=mr;vPr=textureLod(uProbe,(vP+vN*.6-uProbeLo)/uProbeSz,0.);gl_Position=projectionMatrix*viewMatrix*w;}`;
-export const SKIN_F = /* glsl */`${COMMON}${SHADOW}${LIGHT}
-uniform vec4 uTint; uniform float uFlash,uFade; uniform vec4 uSplat; uniform vec3 uGlowCol; in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vPr; in vec3 vO; out vec4 o;
-#ifdef INST
-in vec4 vX;
-#endif
-void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 N=normalize(vN);
- float fade=uFade;
-#ifdef INST
- fade*=vX.a;
-#endif
- fade*=smoothstep(.35,.9,dist);
-#ifdef INST
- {vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L;if(t<L-.6&&L<12.)fade*=mix(.25,1.,smoothstep(.45,.95,length(q-b*(t/L))));fade*=smoothstep(.5,1.5,dist);}
-#endif
- if(fade<.99&&fade<.01+.98*dither())discard;
- vec3 alb=vC.rgb*vC.rgb;float rough=vC.a,metal=vM.x,ao=vM.z;
-#ifdef INST
- alb*=vX.rgb*vX.rgb;
-#endif
- alb=mix(alb,uTint.rgb,uTint.a);
- if(uSplat.a>.0){float s=texture(uNoise,vO.xy*.9+vO.z*.6).r+texture(uNoise,vO.zy*2.3).g*.5;float k=smoothstep(1.32-uSplat.a*.85,1.36-uSplat.a*.85,s+.25);alb=mix(alb,uSplat.rgb,k);rough=mix(rough,.18,k);metal*=1.-k;}
- float sh=shadowAt(vP,N,smoothstep(.25,.6,vPr.a));float nl=dot(N,uSun);
- vec3 c=lit(alb,N,vP,V,rough,metal,sh*smoothstep(0.,.08,nl+.02),vPr.a*vPr.a*.5+vPr.a*.5,vPr.rgb*vPr.rgb*2.*uGi,ao);
- // light that wraps round the edge, so nobody gets lost in front of a wall
- float rim=pow(1.-max(dot(N,V),0.),3.5);c+=(alb*.7+.12)*rim*(uSunCol*sh*.16*smoothstep(-.6,.5,nl)+ambient(N)*.55)*ao;c+=alb*uSunCol*sh*.10*smoothstep(-.35,.15,nl)*(1.-smoothstep(.0,.35,nl))*vec3(1.2,.7,.5);
- c+=vC.rgb*vC.rgb*vM.y*vM.y*7.*uGlowCol;c=mix(c,vec3(2.6,2.3,1.9),uFlash);
- c=air(c,vP);o=vec4(min(c,vec3(60.)),0.);}`;
 export const DEPTH_F = `precision highp float; out vec4 o; void main(){o=vec4(1.);}`;
 export const DEPTH_WORLD_V = `void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`;
 export const DEPTH_SKIN_V = n => `precision highp float;
