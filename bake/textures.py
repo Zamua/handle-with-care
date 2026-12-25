@@ -30,7 +30,7 @@ def layer(n):
     elif n == 'panel':
         u, v, r, e = grid(2, 2, 0); seam = sm(.007, .003, e); hx, hy = (xx * 16) % 1 - .5, (yy * 16) % 1 - .5; riv = sm(.16, .10, np.hypot(hx, hy)) * (e < .044) * (e > .018); scr = sm(.44, .60, fbm(6, 6, 21, .6)); wear = sm(.030, .0, e + fbm(12, 5, 22) * .03) * .7; edge = np.clip(wear * sm(-.1, .25, fbm(20, 4, 23)), 0, 1)
         h = -seam * 1.2 + riv * .5 - edge * .08 + fbm(3, 2, 24) * .12; c = grey(.90 + (r - .5) * .06 + fbm(4, 5, 25) * .07 - scr * .08); c = lerp(c, grey(.42 + .1 * fbm(30, 3, 26), (1.05, .98, .9)), edge * .75); c *= (1 - .6 * seam)[..., None]; rough = .42 + fbm(7, 5, 27) * .16 + scr * .15 + seam * .3; s = 7
-    elif n == 'concrete': a = fbm(4, 7, 31); pits = sm(.30, .16, cells(40, 32)[0][..., 0]) * sm(.0, .3, fbm(8, 3, 33)); u, v, r, e = grid(2, 2); j = sm(.006, .002, e); h = a * .18 - pits * .35 - j; c = grey(.76 + a * .16 - pits * .15 - j * .3 + (r - .5) * .05, (1, .985, .955)); rough = .86 + a * .08; s = 7
+    elif n == 'concrete': a = fbm(4, 7, 31); pits = sm(.26, .13, cells(40, 32)[0][..., 0]) * sm(.0, .3, fbm(8, 3, 33)); u, v, r, e = grid(2, 2); j = sm(.006, .002, e); h = a * .18 - pits * .16 - j; c = grey(.76 + a * .16 - pits * .06 - j * .3 + (r - .5) * .05, (1, .985, .955)); rough = .86 + a * .08; s = 7
     elif n == 'paving':
         d, i, r = cells(7, 41, .55); e = d[..., 1] - d[..., 0] + fbm(16, 3, 42) * .04; g = sm(.13, .04, e); dome = sm(.0, .5, e); a = fbm(18, 5, 43); h = dome * .7 + a * .18 - g * .8 + r[i[..., 0]] * .25; c = grey(.72 + (r[i[..., 0]] - .5) * .22 + a * .12, (1, .97, .92)); c = lerp(c, (.42, .38, .31), g * .8); rough = .72 + g * .2 + a * .1; s = 9
     elif n == 'tiles':
