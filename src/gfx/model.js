@@ -27,14 +27,22 @@ export function readModels(buf) {
   return models;
 }
 const own = () => ({ uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlash: { value: 0 }, uFade: { value: 1 }, uSplat: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlowCol: { value: new V3(1, 1, 1) } });
+// the same body in stiff pieces, for when it flies apart: every corner follows one bone only, and what spans two of them is left out, or it would stretch from piece to piece
+const STICK = /^(fing|thumb|indx|midd|ring|twist|clav|neck|jaw|lid|eye|brow|low|lip|cheek|tongue|toe)/;
+export function pieces(M) {
+  if (M.cut) return M.cut; const { bi, bw } = M.G.attributes, n = bi.count, up = M.bones.map((b, i) => { while (STICK.test(M.bones[i].n) && M.bones[i].p >= 0) i = M.bones[i].p; return i; }), I = new Uint8Array(n * 4), W = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { let k = 0; for (let j = 1; j < 4; j++) if (bw.array[i * 4 + j] > bw.array[i * 4 + k]) k = j; I[i * 4] = up[bi.array[i * 4 + k]]; W[i * 4] = 255; }
+  const A = new THREE.BufferAttribute(I, 4, false), B = new THREE.BufferAttribute(W, 4, true); return M.cut = M.L.map(G => { const g = new THREE.BufferGeometry(), q = G.index.array, o = []; for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setAttribute('bi', A); g.setAttribute('bw', B); for (let i = 0; i < q.length; i += 3) { const a = I[q[i] * 4]; if (a === I[q[i + 1] * 4] && a === I[q[i + 2] * 4]) o.push(q[i], q[i + 1], q[i + 2]); } g.setIndex(new THREE.BufferAttribute(new Uint16Array(o), 1)); g.boundingSphere = G.boundingSphere; return g; });
+}
 // one body with bones. Poses are set as turns relative to the bone above; flush() works out the rest
 export class Body {
   constructor(R, name) {
     const M = this.M = models[name], n = M.bones.length; this.R = R; this.u = { ...own(), uBones: { value: Array.from({ length: n * 3 }, () => new THREE.Vector4()) } };
     this.mat = mat(SKIN_V(n), SKIN_F, look(R, M, this.u)); this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
     this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush();
-    if (M.L.length > 1) { this.mesh.updateMatrixWorld = () => { const i = this.far(); this.mesh.L = [M.L[i], M.L[Math.max(i, 1)]]; }; this.mesh.updateMatrixWorld(); }   // called once a frame when the camera stands where it will be for the picture
+    if (M.L.length > 1) { this.mesh.updateMatrixWorld = () => { const i = this.far(); const L = this.L ?? M.L; this.mesh.L = [L[i], L[Math.max(i, 1)]]; }; this.mesh.updateMatrixWorld(); }   // called once a frame when the camera stands where it will be for the picture
   }
+  // from here on it is in pieces
+  split() { this.L = pieces(this.M); this.mesh.geometry = this.L[0]; if (this.mesh.L) this.mesh.updateMatrixWorld(); }
   get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = !!v; }
   flush() { // root: where the whole body is. Every bone's w is its place in the world
     const m = Body.m ??= new M4(), t = Body.t ??= new V3(), U = this.u.uBones.value; this.B.forEach((b, i) => { t.copy(b.l).add(b.o); m.compose(t, b.q, b.s); if (b.loose) b.w.copy(b.loose); else b.w.multiplyMatrices(b.p < 0 ? this.root : this.B[b.p].w, m); const e = b.w.elements, r = b.r, x = e[12] - e[0] * r.x - e[4] * r.y - e[8] * r.z, y = e[13] - e[1] * r.x - e[5] * r.y - e[9] * r.z, z = e[14] - e[2] * r.x - e[6] * r.y - e[10] * r.z; U[i * 3].set(e[0], e[4], e[8], x); U[i * 3 + 1].set(e[1], e[5], e[9], y); U[i * 3 + 2].set(e[2], e[6], e[10], z); });
