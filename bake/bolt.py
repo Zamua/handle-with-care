@@ -51,7 +51,11 @@ def boltline():
     C = cast('boltline', 256); C.scale = .2; C.part('bed', [A(B_((.25, .012, 0), (.246, .020, .120), .010)), X(B_((.25, .036, 0), (.215, .012, .060), .004), .0005)], .0030, 260, .0005, mat=steel('#5b6169', .4, 5.), hgt=lambda p, n: groove(np.abs(np.abs(p[:, 2]) / Q - .09) * Q, .001, .001))
     C.part('light', [A(B_((.25, .024, 0), (.213, .006, .058), .003))], .0026, 60, .0003, mat=flatc(BLUE, .3), glow=.95, ao=0); return C
 
-ALL = dict(boltpad=boltpad, bolt=bolt, boltline=boltline)
+def boltrope():
+    """the wire the ring of the crane comes up on, 1 long, downwards"""
+    C = cast('boltrope', 64); C.scale = .2; C.part('wire', [A(C_((0, -1, 0), (0, 0, 0), .028, .028, .002))], .0060, 48, .001, mat=steel('#3a3d42', .5, 8.)); return C
+
+ALL = dict(boltrope=boltrope, boltpad=boltpad, bolt=bolt, boltline=boltline)
 if __name__ == '__main__':
     a = sys.argv[1:]
     for k in [k for k in ALL if k in a or not a]: build(ALL[k](), '/tmp/arms')

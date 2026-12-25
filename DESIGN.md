@@ -58,6 +58,14 @@ Files: `bake/wood.py`, `bake/wood_tex.py`, `bake/acre.py`, `src/places/wood.js` 
 - End: the tree lands in the storage hall next to the lighthouse and Hob's ladder. The letters are Stowe's own unpaid reminders. Stowe comes in person, small, on a wheeled chair, admires Mrs Ambrose's shell, tries nothing on, and shuts the door. Dennis makes a light. Never say what Stowe is looking for.
 - Tests: `dev/walk-wood.mjs [part]`, `dev/esc-wood.mjs`, `dev/travel.mjs "" a|b`. Bake about 10 to 30 minutes, `quick` for tests.
 
+## Wrench bolts (the user, 2026-12-25: "wrench bolts should be throughout periodically")
+Part of the game in every place, about three to a place, well apart. A bolt on a round pad that only Hob's wrench fits: he locks on, runs round it, and something big moves with him.
+- Each one moves something else, and he sees it move while he turns. Not only gates. So far, place 1: the market gate goes up, the ring of the crane comes up out of the water, the harbour barrier goes down. Place 2: a lift he stands on and winds up himself, the post line gate, the last long lift.
+- In the open, on the way he goes anyway, in front of what it moves. A line of light leads there.
+- Flush while there is a fight, up when it is won (`after`, or on a lift when nobody is left round it). Never while somebody shoots at him: he can't fight back.
+- Two turns, about 4 s. Lifts three or four. Letting go stops it and loses nothing. No text beyond "Turn" and "Push".
+- To add one, in `more` of the place, no bake: `{ k: 'valve', id, p, a, turns }` and one of `opens: <door>`, `hook: <hook>`, `lift: <lift>`; `a` is the way the camera looks, `to` where the line of light ends. Needs 3 m of flat floor. Rules `bolt`, `boltStep`, `wind` in `src/sim/game.js`, drawing `src/gfx/bolt.js`, test `dev/bolt.mjs`. Add it to the place's walk test with `screw(id)`.
+
 ## Dialogue rules
 Read each line aloud. If nobody at a counter would say it, it goes.
 Never:

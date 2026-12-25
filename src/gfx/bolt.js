@@ -6,14 +6,16 @@ export class Bolts {
   make(o) {
     const p = (n, s) => { const q = new Prop(this.R, n, s); q.mesh.position.copy(o.p); q.mesh.scale.setScalar(Q); return q; }, B = { pad: p('boltpad', false), bolt: p('bolt', true), line: [], glow: 0, lamp: 0 }; B.pad.mesh.rotation.y = .1; if (o.to) { const dx = o.to[0] - o.p.x, dz = o.to[1] - o.p.z, l = Math.hypot(dx, dz) - 1.9, n = max(1, Math.round(l / .5)); for (let i = 0; i < n; i++) { const q = p('boltline', false), k = 1.9 + i * l / n; q.mesh.position.x += dx / (l + 1.9) * k; q.mesh.position.z += dz / (l + 1.9) * k; q.mesh.rotation.y = Math.atan2(-dz, dx); q.mesh.scale.x = Q * l / n / .5; B.line.push(q); } } this.L.set(o, B); return B;
   }
-  clear() { for (const B of this.L.values()) for (const q of [B.pad, B.bolt, ...B.line]) q.dispose(); this.L.clear(); }
+  clear() { for (const B of this.L.values()) for (const q of [B.pad, B.bolt, ...B.line, ...B.rope ? [B.rope] : []]) q.dispose(); this.L.clear(); }
   step(dt, G, fx) { this.fx = fx;
     this.T += dt; for (const o of this.L.keys()) if (!G.valves.includes(o)) { this.clear(); break; } const T = this.T, cam = this.R.cam.position, f = this.fx, H = G.hero;
     for (const o of G.valves) {
       const B = this.L.get(o) || this.make(o), t = H.turn?.o === o ? H.turn : null, live = o.st === 'ready' || o.st === 'rise', want = live ? 1 : o.st === 'done' ? .30 : o.st === 'sink' ? 1.6 : .05, d = o.p.distanceTo(cam); B.glow += (want - B.glow) * min(1, dt * 6); const near = G.near?.v === o, beat = live && !t ? .72 + .28 * sin(T * (near ? 8 : 3.6)) : 1, g = B.glow * beat * (near ? 1.35 : 1); for (const q of [B.pad, B.bolt, ...B.line]) q.on = d < 90;
-      B.bolt.mesh.position.y = o.p.y + o.y; B.bolt.mesh.rotation.y = o.rot; B.bolt.u.uGlowCol.value.set(.42 * g, .92 * g, 1.15 * g); const p = g * .8; B.pad.u.uGlowCol.value.set(.42 * p, .92 * p, 1.15 * p);
+      B.pad.mesh.position.y = o.p.y; B.bolt.mesh.position.y = o.p.y + o.y; B.bolt.mesh.rotation.y = o.rot; B.bolt.u.uGlowCol.value.set(.42 * g, .92 * g, 1.15 * g); const p = g * .8; B.pad.u.uGlowCol.value.set(.42 * p, .92 * p, 1.15 * p);
       // the pawl clicks, twelve times a turn; the gate rattles along
       const c = o.rot / (PI / 6) | 0; if (t && B.c !== undefined && c !== B.c) this.say('boltclick', o.p, sat(t.v / 3)); B.c = c;
+      // the ring of the crane hangs on a rope of its own until it is up
+      if (o.h) { const c = B.rope ??= new Prop(this.R, 'boltrope', true), y = o.h.top + .55 - o.h.p.y - .5; c.on = o.h.low && y > .02; c.mesh.position.set(o.h.p.x, o.h.top + .55, o.h.p.z); c.mesh.scale.set(Q, max(.02, y) * Q, Q); }
       // the line fills up as he turns
       B.line.forEach((q, i) => { const on = sat(o.k * B.line.length * 1.02 - i), k = (.08 + .22 * (live ? max(0, sin(T * 4 - i * 1.1)) : 0)) * (o.k < 1 ? 1 : 0) + on * (o.st === 'done' ? .6 : 1.3); q.u.uGlowCol.value.set(.42 * k, .92 * k, 1.15 * k); });
       if (d > 60 || !live && o.st !== 'sink') continue;

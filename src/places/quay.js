@@ -9,7 +9,9 @@ const post = (wave, x, y, z, a) => ({ k: 'foe', zone: 'pier1', wave, t: 'mover',
 more.push({ k: 'box', zone: 'market', wave: 1, p: [-65, 11, -58], a: -75, foes: ['packer', 'packer', 'packer', 'mover', 'packer'] }, post(2, 77, 5.4, -58, -90), post(2, 77, 7.9, -63, -90), post(2, 57, 5.45, -44, 90), { k: 'box', zone: 'pier2', wave: 2, p: [62, 3, -3], a: 100, foes: ['lifter', 'packer', 'packer'] }, { k: 'box', zone: 'pier2', wave: 2, wait: 7, p: [77, 3, -7], a: -90, foes: ['lifter', 'packer', 'packer'] });
 // the bolt that lifts the gate of the cable car, in the open in front of it (the baked entry is the old hand wheel in the corner)
 more.push({ k: 'valve', id: 'shutter', opens: 'shutter', after: 'market', p: [-58.4, 11.02, -58], a: 90, to: [-54.0, -58] });
-const less = e => e.k === 'valve' && !e.after || e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
+// one winds the ring of the crane up out of the water, one lets the barrier at the end of the harbour down
+more.push({ k: 'valve', id: 'gap', hook: 'gap', after: 'pier1', p: [63, 3.02, -40.4], a: 0, to: [63, -36.2] }, { k: 'valve', id: 'bar2', opens: 'bar2', after: 'pier2', p: [73, 3.02, .2], a: 0, to: [73.6, 4.4] });
+const less = e => e.k === 'valve' && e.p[2] === -65.6 || e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
 // the people of the town (src/gfx/folk.js). Who has no model yet is left out
 const folk = (who, x, y, z, a, act, ...to) => more.push({ k: 'folk', who, p: [x, y, z], a, act, to: to.length ? to : undefined });
 folk('keeper', -88.5, 11.05, -48.5, 75, 'lean'); folk('baker', -88.7, 11.05, -56.4, 200, 'chat'); folk('keeper', -85.7, 11.05, -67.5, 10, 'lean'); folk('fisher', -60.5, 11.05, -37.3, 200, 'lean');
