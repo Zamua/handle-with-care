@@ -28,7 +28,7 @@ float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return 
 #define dither() fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))
 vec3 hazeCol(vec3 d){float s=max(dot(d,uSun),0.);return uHaze+uHazeSun*(pow(s,5.)*.35+pow(s,28.)*.5);}
 vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);vec3 c=mix(uHor,uZen,1.-exp(-y*3.2));c=mix(c,hazeCol(d),exp(-y*11.));return c+uHazeSun*(pow(s,8.)*.18+pow(s,60.)*.45)*(1.-.6*exp(-y*5.));}
-vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*max(d-12.,0.)*1.25+low*smoothstep(4.,45.,d))));}
+vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*max(d-12.,0.)*1.25+low*smoothstep(4.,45.,d)+smoothstep(190.,420.,d)*exp(-max(p.y,0.)*.09)*uFog.w*1600.)));}
 `;
 export const SHADOW = /* glsl */`
 uniform sampler2DShadow uShadow,uShadow2; uniform mat4 uShadowM,uShadowM2; uniform vec4 uShadowP,uShadowP2;
