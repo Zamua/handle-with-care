@@ -66,7 +66,7 @@ void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normaliz
   step(dt) { for (const s of this.shocks) s.t += dt; this.shocks = this.shocks.filter(s => s.t < .45); for (const h of this.hots) h.t += dt; this.hots = this.hots.filter(h => h.t < h.life); }
   // hot air over p for a while
   heat(p, size = 1.5, power = 1, life = .6) { this.hots.push({ p: p.clone(), size, power, life, t: 0 }); if (this.hots.length > 4) this.hots.shift(); }
-  swap(on) { for (const q of this.casters) q[0].material = q[on ? 2 : 1]; }
+  swap(on) { for (const q of this.casters) { q[0].material = q[on ? 2 : 1]; if (q[0].L) q[0].geometry = q[0].L[on ? 1 : 0]; } }   // L: the mesh to be seen, and a lighter one for shadows and depth
   sunMap(s, focus) {
     const R = s.range, q = this.q.shadow, c = this.shCam, tex = 2 * R / q, S = U.uSun.value; c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 240; c.updateProjectionMatrix(); c.position.set(0, 0, 0); c.up.set(0, 1, 0); c.lookAt(-S.x, -S.y, -S.z); c.updateMatrixWorld();
     const f = focus.clone().applyMatrix4(c.matrixWorld.clone().invert()); f.x = Math.round(f.x / tex) * tex; f.y = Math.round(f.y / tex) * tex; f.applyMatrix4(c.matrixWorld); c.position.copy(f).addScaledVector(S, 120); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); U[s.m].value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);

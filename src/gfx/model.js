@@ -32,8 +32,8 @@ export class Body {
   constructor(R, name) {
     const M = this.M = models[name], n = M.bones.length; this.R = R; this.u = { ...own(), uBones: { value: Array.from({ length: n * 3 }, () => new THREE.Vector4()) } };
     this.mat = mat(SKIN_V(n), SKIN_F, look(R, M, this.u)); this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
-    if (M.L.length > 1) this.mesh.updateMatrixWorld = () => { this.mesh.geometry = M.L[this.far()]; };   // called once a frame when the camera stands where it will be for the picture
     this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush();
+    if (M.L.length > 1) { this.mesh.updateMatrixWorld = () => { const i = this.far(); this.mesh.L = [M.L[i], M.L[Math.max(i, 1)]]; }; this.mesh.updateMatrixWorld(); }   // called once a frame when the camera stands where it will be for the picture
   }
   get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = !!v; }
   flush() { // root: where the whole body is. Every bone's w is its place in the world
@@ -41,7 +41,7 @@ export class Body {
     this.mat.uniformsNeedUpdate = this.dmat.uniformsNeedUpdate = true;
   }
   // which mesh for this distance: metres count for a body of 1.4 m, bigger ones keep their detail for longer. Phones start with the second
-  far() { const e = this.root.elements, c = U.uCam.value, d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * 1.4 / (this.M.e * (Math.hypot(e[4], e[5], e[6]) || 1)), small = this.R.qn === 'low' || this.R.qn === 'least'; return Math.min(d < (small ? 1.6 : 7) ? 0 : d < (small ? 9 : 20) ? 1 : 2, this.M.L.length - 1); }
+  far() { const e = this.root.elements, c = U.uCam.value, d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * 1.4 / (this.M.e * (Math.hypot(e[4], e[5], e[6]) || 1)), small = this.R.qn === 'low' || this.R.qn === 'least'; return Math.min(d < (small ? 1.6 : 3.4) ? 0 : d < (small ? 9 : 20) ? 1 : 2, this.M.L.length - 1); }
   at(n, out = new V3(), off) { const b = this.b[n]; if (off) return out.copy(off).applyMatrix4(b.w); return out.setFromMatrixPosition(b.w); }
   dispose() { this.R.scene.remove(this.mesh); this.R.dropCaster(this.mesh); this.mat.dispose(); this.dmat.dispose(); }
 }
