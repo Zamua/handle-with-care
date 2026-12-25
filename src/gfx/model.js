@@ -50,9 +50,10 @@ export class Body {
     this.mat.uniformsNeedUpdate = this.dmat.uniformsNeedUpdate = true;
   }
   // which mesh for this distance: metres count for a body of 1.4 m, bigger ones keep their detail for longer. Phones start with the second
-  far() { const e = this.root.elements, c = U.uCam.value, z = 1.4 / (this.M.e * (Math.hypot(e[4], e[5], e[6]) || 1)), d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * (z < 1 ? z ** .6 : z), small = this.R.qn === 'low' || this.R.qn === 'least'; return Math.min(d < (small ? 1.6 : 3.4) ? 0 : d < (small ? 7 : 16) ? 1 : d < (small ? 14 : 34) ? 2 : 3, this.M.L.length - 1); }
+  // a root made tiny hides the body around one loose part: that part is still full size
+  far() { const e = this.root.elements, c = U.uCam.value, k = Math.hypot(e[4], e[5], e[6]), z = 1.4 / (this.M.e * (k > .001 ? k : 1)), d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * (z < 1 ? z ** .6 : z), small = this.R.qn === 'low' || this.R.qn === 'least'; return Math.min(d < (small ? 1.6 : 3.4) ? 0 : d < (small ? 7 : 16) ? 1 : d < (small ? 14 : 34) ? 2 : 3, this.M.L.length - 1); }
   // is any of him in the picture? In pieces he always counts as seen
-  seen() { if (this.L || this.R.whole || !this.R.fr) return true; const e = this.root.elements, s = Math.hypot(e[4], e[5], e[6]), b = Body.ball ??= new THREE.Sphere(); b.center.set(e[12] + e[4] * this.M.e * .5, e[13] + e[5] * this.M.e * .5, e[14] + e[6] * this.M.e * .5); b.radius = this.M.e * s * 1.6 + .6; return this.R.fr.intersectsSphere(b); }
+  seen() { if (this.L || this.R.whole || !this.R.fr) return true; const e = this.root.elements, s = Math.hypot(e[4], e[5], e[6]), b = Body.ball ??= new THREE.Sphere(); if (s < .001) return true; b.center.set(e[12] + e[4] * this.M.e * .5, e[13] + e[5] * this.M.e * .5, e[14] + e[6] * this.M.e * .5); b.radius = this.M.e * s * 1.6 + .6; return this.R.fr.intersectsSphere(b); }
   at(n, out = new V3(), off) { const b = this.b[n]; if (off) return out.copy(off).applyMatrix4(b.w); return out.setFromMatrixPosition(b.w); }
   dispose() { this.R.scene.remove(this.mesh); this.R.dropCaster(this.mesh); this.mat.dispose(); this.dmat.dispose(); }
 }

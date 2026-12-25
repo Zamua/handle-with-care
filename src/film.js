@@ -1,7 +1,7 @@
 // Scenes as a film: shots with a lens, focus, light and moves; lines that run on over a cut; people who do things at a given second.
-// A film: { lines: [[who, text], ...], shots: [...], start(), end() }.
+// A film: { lines: [[who, text], ...], shots: [...], start(), step(dt), end() }.
 // Its length comes from its text, or from its recording: K.voice(who, text) gives { len, at, loud } (speech.js) or nothing, K.speak(who, text) starts it, K.quiet() ends it, K.said() is the second it has got to: the picture follows the sound
-// A shot: cam, and how long: t seconds, or say (number of a line), with pre (silence before it) and post (after it). cut: .6 goes to the next shot when the line is at 60%; the next one has on: 1 and hears the rest.
+// A shot: cam, and how long: t seconds, or say (number of a line), with pre (silence before it) and post (after it). cut: .6 goes to the next shot when the line is at about 60%, between two words; the next one has on: 1 and hears the rest.
 //   go(): when it begins. do: [[second, () => {}], ...]. each(t, dt): in every picture. mood: Hob's face. card: [title, below]. light: [{ at, col, r, k }, ...]. off: 1 names the speaker, for one who is not in the picture
 // cam: { at, look, mm, to: { at, look, mm }, d (seconds of the move, else the whole shot), ease: io | in | out | lin, wait, hand (held by hand, 0 to 1), f (f-stop, small is a soft background), focus, rack: [from second, to second, new focus], lag, roll, play (ends as the camera of the game) }
 // A place is [x, y, z], a name ('hob': his eyes, 'dennis', ...), or [name, x, y, z]: so far from it.
@@ -12,6 +12,8 @@ const hash = n => { const x = sin(n * 127.1) * 43758.5453; return (x - floor(x))
 export const times = (s, k = 1) => { let t = .06; const L = []; for (const c of s.toLowerCase()) { L.push(t * k); t += c === ',' ? .16 : /[.!?]/.test(c) ? .24 : c === ' ' ? .035 : .046; } L.end = t * k; return L; };
 // what stands at the foot of the picture at one time: whole sentences, as many as fit in about two lines. [text, letters up to its end]
 export const pages = s => { const P = []; let n = 0; for (const q of s.match(/[^.!?]+[.!?]+\s*|.+$/g)) { n += q.length; const l = P.at(-1); if (l && l[0].length + q.length < 58) { l[0] += q; l[1] = n; } else P.push([q, n]); } P.at(-1)[1] = 1e9; return P.map(([t, e]) => [t.trim(), e]); };
+// a cut inside a line falls between two sentences if one is near, or else between two words
+const gap = (l, t) => { let at = t, d = 9; for (const m of l.text.matchAll(/([.,!?]?)\s+(?=\S)/g)) { const x = l.L[m.index + m[0].length] - .06, q = Math.abs(x - t) - (m[1] ? .55 : 0); if (q < d) { d = q; at = x; } } return at; };
 export const lens = mm => atan(12 / mm) * 360 / PI;
 export class Film {
   // K: what the game lends. who: name -> where he is
@@ -22,13 +24,13 @@ export class Film {
   next() {
     this.flush(); const s = this.now = this.F.shots[++this.i]; if (!s) { this.done = true; return; } this.t = 0; this.fresh = true; this.wait = (s.do || []).slice().sort((a, b) => a[0] - b[0]); const { hob, ui } = this.K; s.go?.(); if (s.mood) hob.mood = s.mood; if (s.card) ui.card(s.card[0], s.card[1]); else ui.card();
     this.K.cut?.(); if (!s.on && this.line) this.hush(); this.len = s.t || 2; if (s.say !== undefined) { const [w, text, k = 1.35] = this.F.lines[s.say], own = this.K.voice?.(w, text), L = own ? own.at : times(text, k); this.line = { w, text, L, own, end: own ? own.len : L.end, t: -(s.pre ?? .2), k, off: s.off }; }
-    const l = this.line; if (l) this.len = max(s.t || 0, (s.cut ? l.end * s.cut : l.end + (s.post ?? .5)) - l.t);
+    const l = this.line; if (l) this.len = max(s.t || 0, (s.cut ? gap(l, l.end * s.cut) : l.end + (s.post ?? .5)) - l.t);
   }
   hush() { if (this.line?.own) this.K.quiet?.(); this.line = null; this.K.ui.sub(); this.K.ui.sp = null; this.K.ui.who = null; }
   // he has pressed: on to the next line, or out of a shot without words
   press() { const F = this.F.shots; if (this.t < .25) return; do this.next(); while (!this.done && F[this.i].on); }
   step(dt) {
-    const s = this.now, { ui, hob } = this.K; if (!s) return; this.t += dt; this.T += dt; while (this.wait.length && this.wait[0][0] <= this.t) this.wait.shift()[1](); s.each?.(this.t, dt);
+    const s = this.now, { ui, hob } = this.K; if (!s) return; this.t += dt; this.T += dt; this.F.step?.(dt); while (this.wait.length && this.wait[0][0] <= this.t) this.wait.shift()[1](); s.each?.(this.t, dt);
     const l = this.line; if (l) { const o = l.t; l.t += dt; { const h = l.own && o > 0 ? this.K.said?.() : null, d = h - l.t; if (h != null && d > 0) { l.t += d; this.t += d; } } if (o < 0 && l.t >= 0 || o === 0) { l.P = pages(l.text); l.p = -1; ui.who = l.w; ui.sp = { text: l.text, n: 0, f: this.K.pitch(l.w), k: l.k, t: 0, ...l.own }; if (l.own) this.K.speak?.(l.w, l.text); }
       if (l.t >= 0 && ui.sp) { const q = ui.sp, was = q.n; q.t = l.t; while (q.n < l.L.length && l.L[q.n] <= l.t) q.n++; if (l.t >= l.end) q.n = l.text.length; const pg = l.P.findIndex(p => q.n < p[1]); if (pg >= 0 && pg !== l.p) { l.p = pg; ui.sub(l.P[pg][0], l.off ? l.w : ''); } if (!l.own) for (let i = was; i < q.n; i++) if (i % 3 === 0 && /\w/.test(l.text[i])) { this.K.snd('talk', q.f); break; } this.talks = l.t < l.end ? l.w : ''; } if (l.t > l.end + .9 && ui.sp) { ui.sub(); } } else this.talks = '';
     if (this.t >= this.len) { this.next(); if (this.done) return; } this.shoot(dt);
