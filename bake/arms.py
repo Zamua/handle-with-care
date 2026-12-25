@@ -300,6 +300,44 @@ def hookpoint():
     C.part('neck', [A(cyl((0, .450, 0), (0, .560, 0), .060, .048, .012)), A(ell((0, .575, 0), (.074, .060, .074)), .012), A(cyl((0, .60, 0), (0, .660, 0), .030, .030, .004), .004)], .0065, 700, .002, mat=steel('#5d6269', .32, 6.)); C.part('collar', [A(torus((0, .530, 0), (0, 1, 0), .058, .012))], .0055, 260, .001, mat=brass(.2, 7.))
     Screws([(at(a + d, .468, z), at(a + d, 1.)) for a in an(4) for d in (-.12, .12) for z in (-.028, .028)], .0120, .005).add(C, res=.0032, tris=640); return C
 
+# ---- what lies about and what flies: washers, nuts, tins, splinters. Small on the screen, so small pictures
+def small(n, size=256, k=1.): C = one(n, size); C.scale = k; return C
+def papered(iron, paper, h):
+    """a tin with a paper label round it, a little frayed at its edges"""
+    def f(c):
+        k = smooth(.0015, -.0015, np.abs(c.p[:, 1] + .001) - h - .0022 * fbm(c.p, .012, 3, 9.)) * (np.abs(c.n[:, 1]) < .5); a, b = iron(c), paper(c); return {q: a[q] * (1 - (k[:, None] if q == 'alb' else k)) + b[q] * (k[:, None] if q == 'alb' else k) for q in a}
+    return f
+def washer():
+    C = small('washer', 256); an = lambda p: np.arctan2(p[:, 1], p[:, 0]); C.part('ring', [A(turned((0, 0, 0), [(.057, -.012), (.064, -.018), (.116, -.018), (.130, -.008), (.130, .008), (.116, .018), (.064, .018), (.057, .012)], (0, 0, 1)), 1e-4)], .0065, 300, .001, mat=lambda c: (lambda o, k: {**o, 'alb': np.clip(o['alb'] * 1.12, 0, 1) * (1 - .55 * k)[:, None]})(steel('#dfa23c', .20, 11.)(c), smooth(.004, .001, np.abs(np.abs(np.hypot(c.p[:, 0], c.p[:, 1]) - .090) - .017)) * (np.abs(c.n[:, 2]) > .8)), hgt=lambda p, n: -.0016 * smooth(.004, .001, np.abs(np.abs(np.hypot(p[:, 0], p[:, 1]) - .090) - .017)) + .0012 * np.sin(an(p) * 44) * (np.hypot(p[:, 0], p[:, 1]) > .122), glow=.10); return C
+def nut():
+    C = small('nut', 256); hx = [(.128 * math.cos(math.radians(60 * i)), .128 * math.sin(math.radians(60 * i))) for i in range(6)]; r = lambda p: np.hypot(p[:, 0], p[:, 1]); C.part('nut', [A(plate((0, 0, 0), hx, .042, .010)), X(cyl((0, 0, -.1), (0, 0, .1), .060, .060, .002)), X(cyl((0, 0, .032), (0, 0, .06), .062, .082, .002)), X(cyl((0, 0, -.032), (0, 0, -.06), .062, .082, .002))], .0060, 380, .002, mat=steel('#b9c4cf', .20, 12.), hgt=lambda p, n: .0030 * np.sin((p[:, 2] / .012 + np.arctan2(p[:, 1], p[:, 0]) / 6.2832) * 6.2832) * (r(p) < .064) - .0012 * smooth(.003, .001, np.abs(r(p) - .100)) * (np.abs(n[:, 2]) > .8), glow=.08); return C
+def spring():
+    C = small('spring', 256); C.part('wire', [A(helix((0, 0, 0), 1, .075, -.105, .105, 4, .0150))], .0060, 620, .001, mat=steel('#cf7a34', .20, 13.), glow=.08); return C
+def soup():
+    def label(c):
+        t = np.arctan2(c.p[:, 0], c.p[:, 2]); y = c.p[:, 1]; s = lambda b: text(b, np.stack([t * .102, y, 0 * y], -1), (0, .040 if b == 'SOUP' else -.040, 0), (1, 0, 0), (0, 1, 0), .062 if b == 'SOUP' else .020); al = np.where((y > .0)[:, None], rgb('#d2601a'), rgb('#f1e4c6')) ; e = smooth(.004, .001, np.abs(y + .001)); al = al * (1 - e)[:, None] + rgb('#d8a53a') * e[:, None]; w = s('SOUP'); al = al * (1 - w)[:, None] + rgb('#fbf3df') * w[:, None]; w = s('OF THE DAY'); al = al * (1 - w)[:, None] + rgb('#7a1c14') * w[:, None]; b = smooth(.026, .023, np.hypot((np.abs(t) - 2.0) * .102, y + .004)); al = al * (1 - b)[:, None] + rgb('#2f7d4f') * b[:, None]; al, d = grime(c, al * (1 + .05 * fbm(c.p, .02, 4, 3.))[:, None], '#4a2c16', .6); return dict(alb=al, rough=np.clip(.46 + .1 * fbm(c.p, .01, 3), .2, 1), metal=0.)
+    C = small('soup', 512); r = lambda p: np.hypot(p[:, 0], p[:, 2]); C.part('can', [A(cyl((0, -.128, 0), (0, .128, 0), .1000, .1000, .006))] + [A(torus((0, s * .127, 0), (0, 1, 0), .0985, .0062)) for s in (1, -1)] + [X(cyl((0, s * .122, 0), (0, s * .14, 0), .090, .090, .002)) for s in (1, -1)], .0055, 760, .001, mat=papered(steel('#b4bac0', .22, 14.), label, .084), hgt=lambda p, n: .0016 * np.sin(p[:, 1] * 2 * np.pi / .018) * (np.abs(p[:, 1]) > .085) * (r(p) > .095) - .0014 * smooth(.003, .001, np.abs(r(p) - .062)) * (np.abs(n[:, 1]) > .8))
+    return C
+def ammo():
+    C = small('ammo', 512); C.part('box', [A(box((0, -.012, 0), (.160, .098, .100), .010))] + [A(box((s * .158, -.012, z), (.006, .085, .012), .003), .003) for s in (1, -1) for z in (-.06, .06)], .0075, 620, .002, mat=enamel('#5c6b3c', 15., .46, decal=lambda c: [('#e8b52a', smooth(.0296, .0290, np.abs(c.p[:, 1] + .035))), ('#1a1a18', smooth(.0296, .0290, np.abs(c.p[:, 1] + .035)) * smooth(.0125, .0115, np.abs((c.p[:, 0] + c.p[:, 1] + c.p[:, 2]) % .050 - .025))), ('#efe6cc', text('TACKS', c.p, (0, .030, .10), (1, 0, 0), (0, 1, 0), .052) * (c.n[:, 2] > .7)), ('#efe6cc', text('TACKS', c.p, (0, .030, -.10), (-1, 0, 0), (0, 1, 0), .052) * (c.n[:, 2] < -.7))]), hgt=enamel_h(15.), glow=.10)
+    C.part('lid', [A(box((0, .098, 0), (.166, .018, .106), .008)), A(box((0, .117, 0), (.120, .004, .066), .003), .002)], .0065, 300, .002, mat=enamel('#47532e', 16., .42)); C.part('iron', [A(tube([(-.055, .112, 0), (-.050, .152, 0), (0, .166, 0), (.050, .152, 0), (.055, .112, 0)], .0090)), A(box((0, .080, .108), (.022, .034, .006), .003)), A(box((0, .080, -.108), (.022, .034, .006), .003))], .0055, 300, .001, mat=steel('#9aa1a8', .28, 17.)); return C
+def solder():
+    C = small('solder', 256); C.part('sides', [A(cyl((x - .010, 0, 0), (x + .010, 0, 0), .105, .105, .005)) for x in (-.09, .09)] + [A(cyl((x - .013, 0, 0), (x + .013, 0, 0), .040, .040, .004)) for x in (-.09, .09)] + [X(cyl((-.2, 0, 0), (.2, 0, 0), .020, .020, .002))], .0060, 980, .0005, mat=enamel('#5a35c8', 18., .30, decal=lambda c: [('#f0e6d0', smooth(.003, .001, np.abs(np.hypot(c.p[:, 1], c.p[:, 2]) - .080)) * (np.abs(c.n[:, 0]) > .8))]), coat=.4, glow=.18)
+    C.part('wire', [A(cyl((-.081, 0, 0), (.081, 0, 0), .070, .070, .002))], .0060, 260, .001, mat=steel('#d6e2ea', .16, 19.), hgt=lambda p, n: .0038 * np.abs(np.sin((p[:, 0] / .0125 + np.arctan2(p[:, 1], p[:, 2]) / 12.566) * np.pi)), glow=.22); return C
+def plank():
+    """a piece of a broken board: torn at both ends. Pale, the tint comes with it"""
+    j = lambda P: .020 * noise(P * V(0, 1, 1), V(1, .018, .018), 3.) + .016 * noise(P * V(0, 1, 1), V(1, .006, .03), 7.); b, lo, hi = box((0, 0, 0), (.30, .055, .017), .002); f = lambda P: np.maximum(b(P), np.abs(P[..., 0]) - .200 - j(P * V(1, 1, 1) + V(0, .37, 0) * (P[..., :1] > 0))); C = small('plank', 256)
+    C.part('wood', [A((f, V(-.26, lo[1], lo[2]), V(.26, hi[1], hi[2])), 1e-4)], .0070, 340, .0005, mat=lambda c: (lambda o, t: {**o, 'alb': np.clip(o['alb'] * (1 - t[:, None]) + rgb('#fff0d0') * t[:, None], 0, 1)})(wood('#e6d6bc', 0, 4., .62)(c), smooth(.165, .205, np.abs(c.p[:, 0])) * .7), hgt=wood_h(0, 4.)); return C
+def bit():
+    """a torn piece of sheet metal, bent. Pale, the tint comes with it"""
+    b, lo, hi = box((0, 0, 0), (.095, .075, .0065), .002); q = lambda P: P + np.stack([0 * P[..., 0], 0 * P[..., 0], 5.5 * (P[..., 0] ** 2) - 3. * P[..., 1] ** 2 - .012], -1); f = lambda P: np.maximum(b(q(P)), np.hypot(P[..., 0], P[..., 1] * 1.15) - .072 - .017 * noise(P * V(1, 1, 0), .032, 5.)) * .8 + 9 * np.maximum(np.hypot(P[..., 0], P[..., 1] * 1.15) - .092, 0); C = small('bit', 256); C.part('sheet', [A((f, V(-.10, -.085, -.07), V(.10, .085, .05)), 1e-4)], .0045, 300, .0005, mat=enamel('#f0ece4', 21., .34, wear=1.25), hgt=enamel_h(21.)); return C
+def tack():
+    C = small('tack', 256); C.part('pin', [A(cyl((0, 0, -.12), (0, 0, .055), .0105, .0095, .001)), A(cyl((0, 0, .050), (0, 0, .125), .0095, .0008, .0005))], .0036, 150, .001, mat=steel('#c9d0d6', .16, 22.), glow=.20); C.part('head', [A(turned((0, 0, -.125), [(0, -.016), (.020, -.012), (.036, -.002), (.0385, .004), (.034, .008), (0, .008)], (0, 0, 1)))], .0040, 170, .001, mat=brass(.16, 23.), glow=.20); return C
+def tin():
+    """a paint tin on its way. The label is white, the paint tints it"""
+    C = small('tin', 512); r = lambda p: np.hypot(p[:, 0], p[:, 2]); C.part('can', [A(cyl((0, -.110, 0), (0, .100, 0), .100, .100, .005))] + [A(torus((0, y, 0), (0, 1, 0), .0990, .0062)) for y in (-.108, .100)] + [X(cyl((0, .098, 0), (0, .12, 0), .088, .088, .002)), A(cyl((0, .080, 0), (0, .1015, 0), .080, .080, .004))], .0055, 760, .001, mat=papered(steel('#c6ccd2', .24, 24.), lambda c: (lambda t, y: dict(alb=np.clip(np.where((np.abs(y + .004) < .030)[:, None], rgb('#ffffff'), rgb('#d9d4cb')) * (1 - .82 * text('PAINT', np.stack([(np.abs(t) - 1.57) * np.sign(t) * .102, y, 0 * y], -1), (0, -.004, 0), (1, 0, 0), (0, 1, 0), .044))[:, None] * (1 + .04 * fbm(c.p, .02, 3))[:, None], 0, 1), rough=.42, metal=0.))(np.arctan2(c.p[:, 0], c.p[:, 2]), c.p[:, 1]), .070)); C.part('handle', [A(tube([(-.100, .055, 0), (-.112, .075, 0), (-.085, .150, 0), (0, .185, 0), (.085, .150, 0), (.112, .075, 0), (.100, .055, 0)], .0055))], .0045, 220, .001, mat=steel('#a8b0b8', .22, 25.)); return C
+LOOSE = ('washer', 'nut', 'spring', 'soup', 'ammo', 'solder', 'plank', 'bit', 'tack', 'tin')
+
 # ---- level five: what is screwed on top. The rest of the tool stays as it is
 gold = lambda seed=0.: steel('#e0ae48', .13, seed)
 def w5_tacker():
@@ -339,7 +377,7 @@ def slim(k):
     for q, m, ql in (('tc', 1., 58), ('tn', .75, 60), ('tm', .4, 66)): im = Image.open(io.BytesIO(z[q].tobytes())); b = io.BytesIO(); n = int(im.width * m); im.resize((n, n), Image.LANCZOS).save(b, 'WEBP', quality=ql, method=6); z[q] = np.frombuffer(b.getvalue(), np.uint8)
     np.savez(f'/tmp/arms/slim/{k}.npz', **z)
 
-ALL = {k: f for k, f in list(globals().items()) if (k[:2] in ('w_', 'w5') or k in ('crank', 'hookpoint')) and callable(f)}
+ALL = {k: f for k, f in list(globals().items()) if (k[:2] in ('w_', 'w5') or k in ('crank', 'hookpoint') + LOOSE) and callable(f)}
 if __name__ == '__main__':
     a = sys.argv[1:]; n = [k for k in a if k in ALL] or ([] if a else list(ALL))
     for k in n: build(ALL[k](), '/tmp/arms')
