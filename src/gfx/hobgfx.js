@@ -230,6 +230,6 @@ export class HobGfx {
     if (pr) pr.u.uGilt.value = max(0, this.lvl - 1) * .17; const tp = this.top(this.lvl > 4); if (tp) { tp.on = !!pr?.on; if (tp.on) { const q = tp.mesh, c = tp.M.spin; q.scale.copy(pr.mesh.scale); q.quaternion.copy(pr.mesh.quaternion); q.position.copy(pr.mesh.position); if (c) { qa.setFromAxisAngle(T.set(0, 0, 1), this.spin); T.set(c[0], c[1], 0); O.copy(T).applyQuaternion(qa); T.sub(O).multiplyScalar(q.scale.x).applyQuaternion(q.quaternion); q.position.add(T); q.quaternion.multiply(qa); } else if (this.shotT > 0) q.position.addScaledVector(T.set(0, 1, 0).applyQuaternion(q.quaternion), abs(sin(t * 34)) * .03 * q.scale.x); } } this.gun = pr?.on ? pr : null;
     this.q.visible = this.show; this.q.matrix.copy(b.dennis.w).multiply(this.fm); this.q.matrixWorldNeedsUpdate = true;
   }
-  muzzle(out) { const p = this.gun, m = p && (models[p.M.name].muzzle || [0, .1, .3]); if (!p) return out.set(0, .9, .4).applyMatrix4(this.B.root); return out.set(...m).multiplyScalar(1.3).applyQuaternion(p.mesh.quaternion).add(p.mesh.position); }
+  muzzle(out) { const p = this.gun, m = p && (models[p.M.name].muzzle || [0, .1, .3]); if (!p) return out.set(0, .9, .4).applyMatrix4(this.B.root); return out.set(...m).multiply(p.mesh.scale).applyQuaternion(p.mesh.quaternion).add(p.mesh.position); }
   jet(out) { const j = models.hob.jet || [0, .5, -.3]; return out.set(...j).applyMatrix4(this.b.dennis.w.clone().multiply(M.makeTranslation(-this.b.dennis.r.x, -this.b.dennis.r.y, -this.b.dennis.r.z))); }
 }
