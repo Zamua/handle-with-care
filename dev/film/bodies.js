@@ -1,0 +1,4 @@
+yard(); { const G = game.G; G.quiet = true; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; for (const c of G.crates) c.m && (c.m.on = false); G.crates.length = 0; for (const [f, g] of [...game.foes]) { g.dispose?.(); game.foes.delete(f); } }
+put(-66,11.05,-40,-1.5);step(.3); const G=game.G, z=-46.2, L=[['keeper','chat',-71,-47.4,60],['baker','chat',-69.8,-47,-115],['fisher','sweep',-68.4,-47.2,20],['elder','lean',-67.2,-46.8,20],['local','carry',-72,-45.6,90],['child','sit',-66.2,-46.8,10]].map(([who,act,x,z,a])=>({k:'folk',who,act,a,p:[x,11.05,z],to:act==='carry'?[[-65,11.05,-45.4]]:undefined}));
+G.other=[...G.other.filter(e=>e.k!=='folk'),...L]; window.TT=game.town(G,[[-76,11.05,-52]]); step(1);
+return{t:7,each:t=>{if(t>5&&!window.wr){window.wr=1;G.quiet=false;G.fight=G.zones.market||{id:'x'}}},cam:()=>[[-68.4,12.3,-41.2],[-69,11.65,-46.8],44]};
