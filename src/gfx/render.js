@@ -1,33 +1,41 @@
 // The picture: scene in high range, one shadow map that follows the hero, glow, sun rays, tone.
 import * as THREE from 'three';
-import { U, COMMON } from './shaders.js';
+import { U, COMMON, SOFT, LAMPS } from './shaders.js';
+import { makeScreen } from './screen.js';
 const G3 = THREE.GLSL3, V3 = THREE.Vector3;
-export const mat = (vs, fs, o = {}) => new THREE.ShaderMaterial({ glslVersion: G3, uniforms: { ...U, ...(o.uniforms || {}) }, vertexShader: vs, fragmentShader: fs, defines: o.defines || {}, side: o.side ?? THREE.FrontSide, transparent: !!o.transparent, depthWrite: o.depthWrite ?? true, depthTest: o.depthTest ?? true, ...(o.extra || {}) });
-// see-through things leave the sky mask in alpha alone
+// a see-through material is tested against the depth of the solid picture and fades out where it meets it. soft: over how many metres, own: true if the shader does all that itself
+const veil = (fs, soft, pre) => { const head = fs.includes('softZ') ? '' : `precision highp float;uniform vec4 uRes;uniform vec2 uNearFar;uniform sampler2D uDepth;${SOFT}`; return head + fs.replace('void main(', 'void main0(') + `\nvoid main(){float kZ=softZ(${soft.toFixed(3)});if(kZ<=0.)discard;main0();o.a*=kZ;${pre ? 'o.rgb*=kZ;' : ''}}`; };
+export const mat = (vs, fs, o = {}) => new THREE.ShaderMaterial({ glslVersion: G3, uniforms: { ...U, ...(o.uniforms || {}) }, vertexShader: '#define VERT\n' + vs, fragmentShader: (o.transparent || o.extra?.transparent) && !o.own ? veil(fs, o.soft ?? .15, o.extra?.blendSrc === THREE.OneFactor) : fs, defines: o.defines || {}, side: o.side ?? THREE.FrontSide, transparent: !!o.transparent, depthWrite: o.depthWrite ?? true, depthTest: o.depthTest ?? true, ...(o.extra || {}) });
+// see-through things have a picture of their own: its alpha says how much of what lies behind is hidden
 const B = { blending: THREE.CustomBlending, transparent: true, depthWrite: false };
 export const ADD = { ...B, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
-export const MIX = { ...B, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
-export const PRE = { ...B, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+export const MIX = { ...B, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
+export const PRE = { ...B, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
+// near, far: the two sun maps and how far they reach. veil: size of the see-through picture. ao, haze: how many steps
 export const QUALITY = {
-  high: { shadow: 2048, range: 34, msaa: 4, pr: 2, aniso: 8, max: 2.4e6 }, mid: { shadow: 1536, range: 30, msaa: 4, pr: 1.5, aniso: 4, max: 1.3e6 },
-  low: { shadow: 1024, range: 26, msaa: 2, pr: 1.15, aniso: 2, max: .75e6 }, least: { shadow: 1024, range: 22, msaa: 0, pr: 1, aniso: 1, max: .5e6 },
+  high: { shadow: 2048, near: 13, far: 62, msaa: 4, pr: 2, aniso: 8, max: 2.4e6, veil: 1, ao: 14, haze: 16, env: 128, lamps: 8 }, mid: { shadow: 1536, near: 12, far: 52, msaa: 4, pr: 1.5, aniso: 4, max: 1.3e6, veil: 1, ao: 10, haze: 12, env: 96, lamps: 8 },
+  low: { shadow: 1024, near: 10, far: 42, msaa: 2, pr: 1.15, aniso: 2, max: .75e6, veil: .5, ao: 7, haze: 8, env: 64, lamps: 4 }, least: { shadow: 1024, near: 9, far: 34, msaa: 0, pr: 1, aniso: 1, max: .5e6, veil: .5, ao: 0, haze: 0, env: 64, lamps: 4 },
 };
 export class Render {
   constructor(canvas, q = 'mid') {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(60, 1, .1, 4000); this.casters = []; this.fade = 0; this.white = 0; this.exposure = 1; this.sat = 1; this.bloom = 1; this.rays = .2; this.hurt = 0; this.shocks = [];
-    this.shCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 300); this.shCam.layers.set(1); this.initPost(); this.quality(q);
+    this.shCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 300); this.shCam.layers.set(1); this.eyeCam = new THREE.CubeCamera(.3, 900, new THREE.WebGLCubeRenderTarget(2)); this.eyeCam.children.forEach(c => c.layers.set(3)); this.scr = makeScreen(); this.hots = []; this.blur = 0; this.haze = 1; this.tick = 0; this.initPost(); this.quality(q);
   }
   quality(name) {
-    this.qn = name; const q = this.q = QUALITY[name]; this.shRT?.dispose(); this.shRT = new THREE.WebGLRenderTarget(q.shadow, q.shadow, { depthBuffer: true, generateMipmaps: false });
-    const d = this.shRT.depthTexture = new THREE.DepthTexture(q.shadow, q.shadow, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; U.uShadow.value = d; U.uShadowP.value.set(1 / q.shadow, 1.9 * q.range / q.shadow, 0, 0); if (this.w) this.size(this.w, this.h);
+    this.qn = name; const q = this.q = QUALITY[name]; for (const s of this.sun || []) s.rt.dispose(); this.cube?.forEach(c => c.dispose());
+    this.sun = [['uShadow', 'uShadowM', 'uShadowP', q.near], ['uShadow2', 'uShadowM2', 'uShadowP2', q.far]].map(([t, m, p, range]) => {
+      const rt = new THREE.WebGLRenderTarget(q.shadow, q.shadow, { depthBuffer: true, generateMipmaps: false }), d = rt.depthTexture = new THREE.DepthTexture(q.shadow, q.shadow, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; U[t].value = d; U[p].value.set(1 / q.shadow, 2.2 * range / q.shadow, 0, 0); return { rt, t, m, range, at: null };
+    });
+    // the surroundings as a mirror: one is looked into while the other is drawn, a side in every frame
+    this.cube = [0, 1].map(() => new THREE.WebGLCubeRenderTarget(q.env, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter })); this.eye = { side: 0, at: null, front: 0, ready: false }; U.uEnvOn.value = 0; U.uEnv.value = this.cube[0].texture; U.uLampN.value = q.lamps; if (this.w) this.size(this.w, this.h);
   }
   size(w, h) {
     this.w = w; this.h = h; let pr = Math.min(this.q.pr, devicePixelRatio || 1); pr = Math.min(pr, Math.sqrt(this.q.max / (w * h))); if (this.fixed) pr = this.fixed; const W = Math.max(2, Math.round(w * pr)), H = Math.max(2, Math.round(h * pr)); this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.W = W; this.H = H;
-    this.rt?.dispose(); this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: this.q.msaa, depthBuffer: true, generateMipmaps: false });
-    (this.mips || []).flat().forEach(t => t.dispose()); this.mips = []; const o = { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false }; let a = W, b = H; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push([new THREE.WebGLRenderTarget(a, b, o), new THREE.WebGLRenderTarget(a, b, o)]); }
-    this.ray?.forEach(t => t.dispose()); this.ray = [0, 1].map(() => new THREE.WebGLRenderTarget(Math.max(2, W >> 2), Math.max(2, H >> 2), o));
+    this.all?.forEach(t => t.dispose()); this.all = []; const o = { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false }, mk = (a, b, x = o) => { const t = new THREE.WebGLRenderTarget(Math.max(2, a | 0), Math.max(2, b | 0), x); this.all.push(t); return t; }, deep = (a, b, x) => { const t = mk(a, b, x); t.depthTexture = new THREE.DepthTexture(t.width, t.height, THREE.UnsignedIntType); t.depthTexture.minFilter = t.depthTexture.magFilter = THREE.NearestFilter; return t; };
+    this.rt = deep(W, H, { type: THREE.HalfFloatType, samples: this.q.msaa, depthBuffer: true, generateMipmaps: false }); this.mid = mk(W, H); this.veil = mk(W * this.q.veil, H * this.q.veil); this.pre = deep(W / 2, H / 2, { depthBuffer: true, generateMipmaps: false }); this.shade = [0, 1].map(() => mk(W / 2, H / 2, { ...o, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })); this.air = [0, 1].map(() => mk(W / 4, H / 4)); U.uScreen.value = this.shade[0].texture;
+    this.mips = []; let a = W, b = H; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push([mk(a, b), mk(a, b)]); } this.ray = [0, 1].map(() => mk(W >> 2, H >> 2));
   }
   env(e) {
     const az = e.az * Math.PI / 180, el = e.el * Math.PI / 180, set = (u, c, k = 1) => u.value.set(c[0] * k, c[1] * k, c[2] * k); U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); set(U.uSunCol, e.sun, e.sunI); set(U.uZen, e.zen); set(U.uHor, e.hor); set(U.uHaze, e.haze); set(U.uHazeSun, e.hazeSun); set(U.uGnd, e.gnd);
@@ -41,32 +49,62 @@ export class Render {
     this.pDown = M(`uniform sampler2D t; uniform vec2 px; uniform float first; vec3 s(vec2 q){vec3 c=min(texture(t,q).rgb,vec3(30.));if(first>.5){float l=max(c.r,max(c.g,c.b));c*=max(l-1.1,0.)/max(l,1e-3)*.9+.05;}return c;} void main(){vec3 a=s(v)*.25;a+=(s(v+px)+s(v-px)+s(v+px*vec2(1.,-1.))+s(v+px*vec2(-1.,1.)))*.125;a+=(s(v+px*vec2(2.,0.))+s(v-px*vec2(2.,0.))+s(v+px*vec2(0.,2.))+s(v-px*vec2(0.,2.)))*.0625;o=vec4(a,1.);}`, { t: t(), px: v2(), first: { value: 0 } });
     this.pUp = M(`uniform sampler2D t,b; uniform vec2 px; void main(){vec3 a=texture(t,v).rgb*.25;a+=(texture(t,v+px*vec2(1.,0.)).rgb+texture(t,v-px*vec2(1.,0.)).rgb+texture(t,v+px*vec2(0.,1.)).rgb+texture(t,v-px*vec2(0.,1.)).rgb)*.125;a+=(texture(t,v+px).rgb+texture(t,v-px).rgb+texture(t,v+px*vec2(1.,-1.)).rgb+texture(t,v+px*vec2(-1.,1.)).rgb)*.0625;o=vec4(texture(b,v).rgb+a*.92,1.);}`, { t: t(), b: t(), px: v2() });
     this.pRay = M(`uniform sampler2D t; uniform vec2 s; uniform float len, first; void main(){vec2 d=(s-v)*len/10.;vec3 a=vec3(0.);float w=0.;vec2 p=v;for(int i=0;i<10;i++){vec4 c=texture(t,p);vec3 q=first>.5?min(c.rgb,vec3(3.))*smoothstep(.6,1.,c.a):c.rgb;float k=1.-float(i)*.06;a+=q*k;w+=k;p+=d;}o=vec4(a/w,1.);}`, { t: t(), s: v2(), len: { value: .3 }, first: { value: 1 } });
-    this.pOut = M(/* glsl */`uniform sampler2D t,bl,ry; uniform float ex,bk,rk,time,fade,white,sat,asp,hurt,grey; uniform vec2 res; uniform vec4 shock[3]; uniform float shK[3]; uniform mat4 iVP; uniform vec3 cam;
+    this.pOut = M(/* glsl */`uniform sampler2D t,bl,ry,d; uniform mat4 was; uniform vec2 nf; uniform float blur,focus; uniform float ex,bk,rk,time,fade,white,sat,asp,hurt,grey; uniform vec2 res; uniform vec4 shock[3]; uniform float shK[3]; uniform mat4 iVP; uniform vec3 cam;
+vec3 mid(){vec4 q=iVP*vec4(0.,0.,1.,1.);return q.xyz/q.w-cam;}
 vec3 tm(vec3 x){x=max(x,0.);return (x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);}
 void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normalize(q.xyz/q.w-cam);for(int i=0;i<3;i++){if(shK[i]>.001){vec3 oc=shock[i].xyz-cam;float al=dot(oc,rd);float b=length(oc-rd*max(al,0.)),r=shock[i].w,w=.35+r*.08,e=(b-r)/w,g=exp(-e*e)*shK[i];vec2 c0=normalize(v-.5+1e-4);u-=c0*g*.016*sign(-e)*min(abs(e)*2.,1.);sw+=g;}}
  vec3 c;vec2 ca=(v-.5)*(.0008+sw*.004+hurt*.006);c.r=texture(t,u+ca).r;c.g=texture(t,u).g;c.b=texture(t,u-ca).b;vec2 ps=1./res;vec3 nb=texture(t,u+vec2(ps.x,0.)).rgb+texture(t,u-vec2(ps.x,0.)).rgb+texture(t,u+vec2(0.,ps.y)).rgb+texture(t,u-vec2(0.,ps.y)).rgb;vec3 sh=c-nb*.25;c+=clamp(sh*.30,-.12*c-.02,.12*c+.02);
+ // speed: smeared along the way the picture moved, not nearer than the hero
+ if(blur>.01){float z=nf.x*nf.y/(nf.y-texture(d,u).r*(nf.y-nf.x));vec3 w=cam+rd*z/max(dot(rd,normalize(mid())),.2);vec4 q0=was*vec4(w,1.);vec2 mv=(u-(q0.xy/q0.w*.5+.5))*.9;mv+=(v-.5)*.05*dot(v-.5,v-.5)*4.;float far=smoothstep(focus*1.02,focus*1.5,z);mv*=blur*far;float ml=length(mv);mv*=min(1.,.06/max(ml,1e-5));if(ml>.0006){vec3 a=c;float n=1.;for(int i=1;i<8;i++){vec2 p=u-mv*(float(i)/7.-.5);float zz=nf.x*nf.y/(nf.y-texture(d,p).r*(nf.y-nf.x));float k=step(focus*1.02,zz);a+=texture(t,p).rgb*k;n+=k;}c=a/n;}}
  c+=texture(bl,u).rgb*bk;c+=texture(ry,u).rgb*rk;c*=ex;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat*1.08*(1.-grey));
  vec3 m=vec3(.59719*c.r+.35458*c.g+.04823*c.b,.07600*c.r+.90834*c.g+.01566*c.b,.02840*c.r+.13383*c.g+.83777*c.b);c=tm(m*1.05);c=clamp(vec3(1.60475*c.r-.53108*c.g-.07367*c.b,-.10208*c.r+1.10813*c.g-.00605*c.b,-.00327*c.r-.07276*c.g+1.07602*c.b),0.,1.);
  c=mix(c,c*c*(3.-2.*c),.22);vec2 vg=(v-.5)*vec2(min(asp,1.6)*.78,1.);float e=smoothstep(.32,.95,length(vg));c*=1.-.30*e;c=mix(c,vec3(.75,.05,.02),hurt*smoothstep(.34,.95,length(vg))*.5);
- c=mix(c,vec3(1.,.98,.94),white)*(1.-fade);c=pow(max(c,0.),vec3(1./2.2));float gr=fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453);c+=(gr-.5)*.014;o=vec4(c,1.);}`, { t: t(), bl: t(), ry: t(), ex: { value: 1 }, bk: { value: .1 }, rk: { value: 0 }, time: { value: 0 }, fade: { value: 0 }, white: { value: 0 }, sat: { value: 1 }, asp: { value: 1 }, hurt: { value: 0 }, grey: { value: 0 }, res: v2(), shock: { value: [0, 0, 0].map(() => new THREE.Vector4()) }, shK: { value: [0, 0, 0] }, iVP: { value: new THREE.Matrix4() }, cam: { value: new V3() } });
+ c=mix(c,vec3(1.,.98,.94),white)*(1.-fade);c=pow(max(c,0.),vec3(1./2.2));float gr=fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453);c+=(gr-.5)*.014;o=vec4(c,1.);}`, { t: t(), bl: t(), ry: t(), d: t(), was: { value: new THREE.Matrix4() }, nf: v2(), blur: { value: 0 }, focus: { value: 5 }, ex: { value: 1 }, bk: { value: .1 }, rk: { value: 0 }, time: { value: 0 }, fade: { value: 0 }, white: { value: 0 }, sat: { value: 1 }, asp: { value: 1 }, hurt: { value: 0 }, grey: { value: 0 }, res: v2(), shock: { value: [0, 0, 0].map(() => new THREE.Vector4()) }, shK: { value: [0, 0, 0] }, iVP: { value: new THREE.Matrix4() }, cam: { value: new V3() } });
   }
   pass(m, rt) { this.fs.material = m; this.r.setRenderTarget(rt); this.r.render(this.fsScene, this.fsCam); }
   shock(p, size = 4, power = 1) { this.shocks.push({ p: p.clone(), t: 0, size, power }); if (this.shocks.length > 3) this.shocks.shift(); }
-  step(dt) { for (const s of this.shocks) s.t += dt; this.shocks = this.shocks.filter(s => s.t < .45); }
+  step(dt) { for (const s of this.shocks) s.t += dt; this.shocks = this.shocks.filter(s => s.t < .45); for (const h of this.hots) h.t += dt; this.hots = this.hots.filter(h => h.t < h.life); }
+  // hot air over p for a while
+  heat(p, size = 1.5, power = 1, life = .6) { this.hots.push({ p: p.clone(), size, power, life, t: 0 }); if (this.hots.length > 4) this.hots.shift(); }
+  swap(on) { for (const q of this.casters) q[0].material = q[on ? 2 : 1]; }
+  sunMap(s, focus) {
+    const R = s.range, q = this.q.shadow, c = this.shCam, tex = 2 * R / q, S = U.uSun.value; c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 240; c.updateProjectionMatrix(); c.position.set(0, 0, 0); c.up.set(0, 1, 0); c.lookAt(-S.x, -S.y, -S.z); c.updateMatrixWorld();
+    const f = focus.clone().applyMatrix4(c.matrixWorld.clone().invert()); f.x = Math.round(f.x / tex) * tex; f.y = Math.round(f.y / tex) * tex; f.applyMatrix4(c.matrixWorld); c.position.copy(f).addScaledVector(S, 120); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); U[s.m].value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
+    const k = U[s.t].value; U[s.t].value = null; this.r.setRenderTarget(s.rt); this.r.clear(); this.r.render(this.scene, c); U[s.t].value = k;
+  }
+  // the near map always, the wide one every third time or when the hero has gone some way
   shadows(focus) {
-    const R = this.q.range, c = this.shCam, tex = 2 * R / this.q.shadow, S = U.uSun.value; c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 240; c.updateProjectionMatrix(); c.position.set(0, 0, 0); c.up.set(0, 1, 0); c.lookAt(-S.x, -S.y, -S.z); c.updateMatrixWorld();
-    const f = focus.clone().applyMatrix4(c.matrixWorld.clone().invert()); f.x = Math.round(f.x / tex) * tex; f.y = Math.round(f.y / tex) * tex; f.applyMatrix4(c.matrixWorld); c.position.copy(f).addScaledVector(S, 120); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); U.uShadowM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
-    for (const q of this.casters) q[0].material = q[2]; const sh = U.uShadow.value; U.uShadow.value = null; this.r.setRenderTarget(this.shRT); this.r.clear(); this.r.render(this.scene, c); U.uShadow.value = sh; for (const q of this.casters) q[0].material = q[1];
+    this.swap(true); const [a, b] = this.sun; this.sunMap(a, focus); if (!b.at || this.tick % 3 === 0 || b.at.distanceTo(focus) > 4 || !b.sun.equals(U.uSun.value)) { this.sunMap(b, focus); (b.at ??= new V3()).copy(focus); (b.sun ??= new V3()).copy(U.uSun.value); }
+  }
+  mirror(focus) {
+    const e = this.eye, r = this.r; if (!e.at) { if (e.last && e.last.distanceTo(focus) < 3 && e.sun.equals(U.uSun.value)) return; e.at = focus.clone(); e.at.y += .9; e.side = 0; }
+    const back = this.cube[1 - e.front], C = this.eyeCam, cam = U.uCam.value.clone(); if (C.coordinateSystem !== r.coordinateSystem) { C.coordinateSystem = r.coordinateSystem; C.updateCoordinateSystem(); } C.position.copy(e.at); C.updateMatrixWorld(true); U.uCam.value.copy(e.at); const on = U.uEnvOn.value; U.uEnvOn.value = 0; U.uScreenOn.value = 0;
+    for (const n = e.ready ? 1 : 6, t = e.side + n; e.side < t && e.side < 6; e.side++) { back.texture.generateMipmaps = e.side === 5; r.setRenderTarget(back, e.side); r.clear(); r.render(this.scene, C.children[e.side]); } U.uCam.value.copy(cam); U.uEnvOn.value = on;
+    if (e.side >= 6) { e.front = 1 - e.front; U.uEnv.value = back.texture; U.uEnvOn.value = 1; e.ready = true; (e.last ??= new V3()).copy(e.at); e.last.y -= .9; (e.sun ??= new V3()).copy(U.uSun.value); e.at = null; }
+  }
+  // which things belong to which drawing: 0 solid, 1 throws a shadow, 2 see-through, 3 stands still and shows in mirrors
+  sort() { this.scene.traverse(o => { const m = o.material; if (!m) return; const v = m.transparent, l = o.layers; if (v !== l.isEnabled(2)) { if (v) { l.disable(0); l.enable(2); } else { l.enable(0); l.disable(2); } } if (o.userData.still && !l.isEnabled(3)) l.enable(3); }); }
+  lamps() { // the strongest first, so that a phone may stop after four
+    const P = U.uLampP.value, C = U.uLampC.value, k = P.map((p, i) => p.w > 0 ? (C[i].x + C[i].y + C[i].z) * p.w : -1); for (let i = 1; i < LAMPS; i++) for (let j = i; j > 0 && k[j] > k[j - 1]; j--) for (const A of [P, C, k]) [A[j], A[j - 1]] = [A[j - 1], A[j]];
   }
   frame(focus) {
-    const r = this.r, cam = this.cam; r.info.reset(); cam.updateMatrixWorld(); U.uCam.value.copy(cam.position); this.scene.updateMatrixWorld(); this.shadows(focus || cam.position);
-    r.setRenderTarget(this.rt); r.setClearColor(0, 1); r.clear(); r.render(this.scene, cam); let src = this.rt; const D = this.pDown.uniforms, P = this.pUp.uniforms, O = this.pOut.uniforms, Y = this.pRay.uniforms;
+    const r = this.r, cam = this.cam, S = this.scr, q = this.q, set = (m, o) => { for (const n in o) m.uniforms[n].value = o[n]; }; this.tick++; r.info.reset(); cam.updateMatrixWorld(); cam.layers.set(0); U.uCam.value.copy(cam.position); this.scene.updateMatrixWorld(); this.sort(); this.lamps(); r.setClearColor(0, 0); const at = focus || cam.position; this.shadows(at);
+    U.uNearFar.value.set(cam.near, cam.far); const vp = this.vp ??= new THREE.Matrix4(), iVP = this.iVP ??= new THREE.Matrix4(); vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); iVP.copy(vp).invert(); const ty = Math.tan(cam.fov * Math.PI / 360);
+    if (q.ao) { // depth of the solid things at half size, and what follows from it
+      const a = S.ao.uniforms, p = this.pre; cam.layers.set(1); r.setRenderTarget(p); r.clear(); r.render(this.scene, cam); cam.layers.set(0); a.d.value = p.depthTexture; a.px.value.set(1 / p.width, 1 / p.height); a.nf.value.set(cam.near, cam.far); a.ta.value.set(ty * cam.aspect, ty); a.sun.value.copy(U.uSun.value).transformDirection(cam.matrixWorldInverse); a.N.value = q.ao; a.K.value = q.ao > 8 ? 8 : 5;
+      this.pass(S.ao, this.shade[1]); const s = S.soft.uniforms; s.t.value = this.shade[1].texture; s.px.value.set(1 / p.width, 0); this.pass(S.soft, this.shade[0]); s.t.value = this.shade[0].texture; s.px.value.set(0, 1 / p.height); this.pass(S.soft, this.shade[1]); U.uScreen.value = this.shade[1].texture;
+    }
+    this.swap(false); this.mirror(at); U.uScreenOn.value = q.ao ? 1 : 0; U.uRes.value.set(this.W, this.H, 1 / this.W, 1 / this.H); r.setClearColor(0, 1); r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, cam); r.setClearColor(0, 0);
+    const deep = this.rt.depthTexture; U.uDepth.value = deep; if (q.haze) { const h = S.haze.uniforms, s = S.hazeSoft.uniforms; h.d.value = deep; h.iVP.value.copy(iVP); h.N.value = q.haze; h.thick.value = .012 * this.haze; this.pass(S.haze, this.air[0]); s.t.value = this.air[0].texture; s.px.value.set(1 / this.air[0].width, 0); this.pass(S.hazeSoft, this.air[1]); s.t.value = this.air[1].texture; s.px.value.set(0, 1 / this.air[0].height); this.pass(S.hazeSoft, this.air[0]); }
+    { const v = this.veil; U.uRes.value.set(v.width, v.height, 1 / v.width, 1 / v.height); cam.layers.set(2); r.setRenderTarget(v); r.clear(); r.render(this.scene, cam); cam.layers.set(0); }
+    { const j = S.join.uniforms; set(S.join, { c: this.rt.texture, f: this.veil.texture, h: this.air[0].texture, time: U.uTime.value }); j.iVP.value.copy(iVP); j.cam.value.copy(cam.position); for (let i = 0; i < 4; i++) { const h = this.hots[i]; j.hk.value[i] = h ? h.power * Math.max(0, 1 - h.t / h.life) : 0; if (h) j.hot.value[i].set(h.p.x, h.p.y + h.t * .8, h.p.z, h.size); } this.pass(S.join, this.mid); }
+    let src = this.mid; const D = this.pDown.uniforms, P = this.pUp.uniforms, O = this.pOut.uniforms, Y = this.pRay.uniforms;
     for (let i = 0; i < 6; i++) { D.t.value = src.texture; D.px.value.set(1 / src.width, 1 / src.height); D.first.value = i ? 0 : 1; this.pass(this.pDown, this.mips[i][0]); src = this.mips[i][0]; }
     let up = this.mips[5][0]; for (let i = 4; i >= 0; i--) { P.t.value = up.texture; P.b.value = this.mips[i][0].texture; P.px.value.set(1 / up.width, 1 / up.height); this.pass(this.pUp, this.mips[i][1]); up = this.mips[i][1]; }
     const sp = U.uSun.value.clone().multiplyScalar(1000).add(cam.position).project(cam), fw = cam.getWorldDirection(new V3()).dot(U.uSun.value), rk = Math.max(0, fw - .1) / .9 * this.rays;
-    if (rk > .01) { Y.s.value.set(sp.x * .5 + .5, sp.y * .5 + .5); Y.t.value = this.rt.texture; Y.first.value = 1; Y.len.value = .16; this.pass(this.pRay, this.ray[0]); Y.first.value = 0; Y.t.value = this.ray[0].texture; Y.len.value = .75; this.pass(this.pRay, this.ray[1]); }
-    O.t.value = this.rt.texture; O.bl.value = up.texture; O.ry.value = this.ray[1].texture; O.rk.value = rk > .01 ? rk : 0; O.ex.value = this.exposure; O.bk.value = .085 * this.bloom; O.time.value = U.uTime.value; O.fade.value = this.fade; O.white.value = this.white; O.sat.value = this.sat; O.hurt.value = this.hurt; O.grey.value = this.grey || 0; O.asp.value = cam.aspect; O.res.value.set(this.W, this.H); O.cam.value.copy(cam.position); O.iVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert();
-    for (let i = 0; i < 3; i++) { const s = this.shocks[i]; O.shK.value[i] = s ? s.power * (1 - s.t / .45) ** 2 : 0; if (s) O.shock.value[i].set(s.p.x, s.p.y, s.p.z, .3 + s.size * (1 - (1 - s.t / .45) ** 2)); } this.pass(this.pOut, null);
+    if (rk > .01) { Y.s.value.set(sp.x * .5 + .5, sp.y * .5 + .5); Y.t.value = this.mid.texture; Y.first.value = 1; Y.len.value = .16; this.pass(this.pRay, this.ray[0]); Y.first.value = 0; Y.t.value = this.ray[0].texture; Y.len.value = .75; this.pass(this.pRay, this.ray[1]); }
+    set(this.pOut, { t: this.mid.texture, bl: up.texture, ry: this.ray[1].texture, d: deep, rk: rk > .01 ? rk : 0, ex: this.exposure, bk: .085 * this.bloom, time: U.uTime.value, fade: this.fade, white: this.white, sat: this.sat, hurt: this.hurt, grey: this.grey || 0, asp: cam.aspect, blur: this.was ? this.blur : 0 }); O.nf.value.set(cam.near, cam.far); O.res.value.set(this.W, this.H); O.cam.value.copy(cam.position); O.iVP.value.copy(iVP); O.was.value.copy(this.was || vp); O.focus.value = at.distanceTo(cam.position);
+    for (let i = 0; i < 3; i++) { const s = this.shocks[i]; O.shK.value[i] = s ? s.power * (1 - s.t / .45) ** 2 : 0; if (s) O.shock.value[i].set(s.p.x, s.p.y, s.p.z, .3 + s.size * (1 - (1 - s.t / .45) ** 2)); } this.pass(this.pOut, null); (this.was ??= new THREE.Matrix4()).copy(vp);
   }
 }
 // ---- the sky with clouds and, if the place has them, worlds hanging in it
@@ -85,5 +123,5 @@ void main(){vec3 n=normalize(d);vec3 c=skyBase(n);float s=max(dot(n,uSun),0.);
  ${glsl}
  c+=uSunCol*smoothstep(.99955,.99972,dot(n,uSun))*7.*(1.-uCloud*.5);
  if(n.y>.004&&uCloud>.01){vec2 p=n.xz/(n.y+.12);float dn=dens(p);vec2 l=normalize(uSun.xz)*.5;float sh=dens(p+l)*.7+dens(p+l*2.)*.4;vec3 lt=uSunCol*(.24+.5*pow(s,6.)+pow(s,40.))*exp(-sh*1.3);vec3 cl=mix(uHor,uZen,.25)*.75+uHazeSun*.12+lt;c=mix(c,mix(hazeCol(n),cl,smoothstep(0.,.25,n.y)),dn*smoothstep(.004,.13,n.y)*.92);}
- c=mix(hazeCol(n),c,smoothstep(-.02,.05,n.y));o=vec4(c,1.);}`, { depthWrite: false, side: THREE.BackSide })); m.frustumCulled = false; m.renderOrder = 50; return m;
+ c=mix(hazeCol(n),c,smoothstep(-.02,.05,n.y));o=vec4(c,1.);}`, { depthWrite: false, side: THREE.BackSide })); m.frustumCulled = false; m.renderOrder = 50; m.userData.still = true; return m;
 }

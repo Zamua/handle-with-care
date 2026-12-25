@@ -1,19 +1,28 @@
 // What every surface shares: air, sky, sun, shadow, lamps. All colours are linear.
 import * as THREE from 'three';
 const v3 = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) });
-export const LAMPS = 6;
+export const LAMPS = 8;
 export const U = {
   uTime: { value: 0 }, uCam: v3(), uSun: v3(0, 1, 0), uSunCol: v3(), uZen: v3(), uHor: v3(), uHaze: v3(), uHazeSun: v3(), uGnd: v3(),
   uFog: { value: new THREE.Vector4(.003, .05, 0, 1) }, uCloud: { value: .4 }, uStars: { value: 0 }, uNoise: { value: null }, uTexA: { value: null }, uTexB: { value: null },
-  uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: { value: new THREE.Vector4() },
+  uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: { value: new THREE.Vector4() }, uShadow2: { value: null }, uShadowM2: { value: new THREE.Matrix4() }, uShadowP2: { value: new THREE.Vector4() },
+  // what the renderer knows of the picture so far: shade from the depth, the surroundings as a mirror, the depth of the solid things
+  uScreen: { value: null }, uScreenOn: { value: 0 }, uRes: { value: new THREE.Vector4(1, 1, 1, 1) }, uEnv: { value: null }, uEnvOn: { value: 0 }, uDepth: { value: null }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
   uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGi: v3(1, 1, 1),
 };
+export const SOFT = /* glsl */`
+#ifndef VERT
+float softZ(float fade){float w=1./gl_FragCoord.w,z=texture(uDepth,gl_FragCoord.xy*uRes.zw).r;z=uNearFar.x*uNearFar.y/(uNearFar.y-z*(uNearFar.y-uNearFar.x));float d=z-w;return d<=-.02-w*.002?0.:clamp((d+.02+w*.002)/max(fade,1e-3),0.,1.);}
+#endif
+`;
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;
 uniform float uTime, uCloud, uStars; uniform vec3 uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero; uniform sampler2D uNoise;
 #define LAMPS ${LAMPS}
-uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS];
+uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS]; uniform int uLampN; uniform vec4 uRes; uniform vec2 uNearFar; uniform sampler2D uDepth;
+// for see-through things: 0 behind what is solid, 1 when it is fade metres in front
+${SOFT}
 float sq(float x){return x*x;} float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 #define dither() fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))
@@ -22,20 +31,30 @@ vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);vec3 c=mix(
 vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*d+low)));}
 `;
 export const SHADOW = /* glsl */`
-uniform sampler2DShadow uShadow; uniform mat4 uShadowM; uniform vec4 uShadowP;
-float shadowAt(vec3 p,vec3 n,float baked){vec4 q=uShadowM*vec4(p+n*uShadowP.y,1.);vec3 s=q.xyz*.5+.5;float e=max(max(abs(q.x),abs(q.y)),abs(q.z));if(e>=1.)return baked;float r=uShadowP.x*1.25;float a=dither()*6.2832;vec2 u=vec2(cos(a),sin(a))*r,w=vec2(-u.y,u.x);
- float v=texture(uShadow,vec3(s.xy,s.z));v+=texture(uShadow,vec3(s.xy+u,s.z));v+=texture(uShadow,vec3(s.xy-u,s.z));v+=texture(uShadow,vec3(s.xy+w,s.z));v+=texture(uShadow,vec3(s.xy-w,s.z));return mix(v*.2,baked,smoothstep(.82,1.,e));}
+uniform sampler2DShadow uShadow,uShadow2; uniform mat4 uShadowM,uShadowM2; uniform vec4 uShadowP,uShadowP2;
+float shTap(sampler2DShadow t,vec3 s,float r){vec2 a=vec2(r,0.),b=vec2(0.,r),c=vec2(r)*.7,d=vec2(c.x,-c.y);float v=texture(t,s)*2.;v+=texture(t,vec3(s.xy+a,s.z))+texture(t,vec3(s.xy-a,s.z))+texture(t,vec3(s.xy+b,s.z))+texture(t,vec3(s.xy-b,s.z));v+=texture(t,vec3(s.xy+c,s.z))+texture(t,vec3(s.xy-c,s.z))+texture(t,vec3(s.xy+d,s.z))+texture(t,vec3(s.xy-d,s.z));return v*.1;}
+// a sharp map round the hero, a wide one round that, and beyond it what was baked
+float shadowAt(vec3 p,vec3 n,float baked){vec4 q=uShadowM*vec4(p+n*uShadowP.y,1.);float e=max(max(abs(q.x),abs(q.y)),abs(q.z));float near=1.;if(e<1.){near=shTap(uShadow,q.xyz*.5+.5,uShadowP.x*1.9);if(e<.85)return near;}
+ vec4 w=uShadowM2*vec4(p+n*uShadowP2.y,1.);float f=max(max(abs(w.x),abs(w.y)),abs(w.z));float far=f<1.?mix(shTap(uShadow2,w.xyz*.5+.5,uShadowP2.x*1.3),baked,smoothstep(.85,1.,f)):baked;return e<1.?mix(near,far,smoothstep(.85,1.,e)):far;}
 `;
 export const LIGHT = /* glsl */`
-vec3 ambient(vec3 n){float t=n.y*.5+.5;float s=dot(n,normalize(vec3(uSun.x,.25,uSun.z)))*.5+.5;return mix(uGnd,mix(uHor,uZen,.5)*1.05+uHaze*.2,t)+uHazeSun*.10*s*s;}
+uniform sampler2D uScreen; uniform float uScreenOn,uEnvOn; uniform samplerCube uEnv;
+// x: shade in corners, y: small shadows where things touch
+vec2 screenShade(){if(uScreenOn<.5)return vec2(1.);float z=1./gl_FragCoord.w;vec2 s=vec2(textureSize(uScreen,0)),q=gl_FragCoord.xy*uRes.zw*s-.5,f=fract(q);ivec2 i=ivec2(floor(q)),m=ivec2(s)-1;vec2 a=vec2(0.);float w=1e-5;
+ for(int k=0;k<4;k++){ivec2 o=ivec2(k&1,k>>1);vec3 t=texelFetch(uScreen,clamp(i+o,ivec2(0),m),0).rgb;float g=(o.x==1?f.x:1.-f.x)*(o.y==1?f.y:1.-f.y)+.02;g*=exp(-abs(t.b-z)/(.012*z+.01));a+=t.rg*g;w+=g;}return (a+vec2(1e-5))/w;}
+vec3 ambient(vec3 n){float t=n.y*.5+.5;float s=dot(n,normalize(vec3(uSun.x,.25,uSun.z)))*.5+.5;return mix(uGnd,mix(uHor,uZen,.62)*1.0+uHaze*.12,t)+uHazeSun*.10*s*s;}
+vec3 mirror(vec3 r,float rough){vec3 s=mix(skyBase(normalize(vec3(r.x,abs(r.y)*.9+.05,r.z))),ambient(r),rough)*mix(uGnd*1.3,vec3(1.),smoothstep(-.35,.15,r.y));return uEnvOn>.5?mix(textureLod(uEnv,r,sqrt(rough)*6.).rgb,ambient(r),rough*rough*.6):s;}
 // sky: how much of the sky gets here, bounce: light that came off other things
 vec3 lit(vec3 alb,vec3 n,vec3 p,vec3 v,float rough,float metal,float sh,float sky,vec3 bounce,float ao){
- float nv=max(dot(n,v),.03),a=max(rough*rough,.02),a2=a*a,kk=sq(rough+1.)/8.;vec3 F0=mix(vec3(.04),alb,metal),dif=alb*(1.-metal);
+ vec2 sc=screenShade();sh*=sc.y;ao*=sc.x;vec3 dn=dFdx(n),dm=dFdy(n);float vr=min((dot(dn,dn)+dot(dm,dm))*.35,.16);
+ float nv=max(dot(n,v),.03),a=sqrt(max(rough*rough*rough*rough,.0006)+vr),a2=a*a,kk=sq(rough+1.)/8.;vec3 F0=mix(vec3(.04),alb,metal),dif=alb*(1.-metal);
  float nl=max(dot(n,uSun),0.);vec3 h=normalize(v+uSun);float nh=max(dot(n,h),0.);float D=a2/(3.14159*sq(nh*nh*(a2-1.)+1.));float G=1./((nl*(1.-kk)+kk)*(nv*(1.-kk)+kk)*4.);vec3 F=F0+(1.-F0)*pow(1.-max(dot(v,h),0.),5.);
- vec3 c=uSunCol*sh*nl*(dif*.70+min(D*G,20.)*F);
- vec3 amb=ambient(n)*sky+bounce;vec3 r=reflect(-v,n);vec3 env=mix(skyBase(normalize(vec3(r.x,abs(r.y)*.9+.05,r.z))),ambient(r),rough)*mix(uGnd*1.3,vec3(1.),smoothstep(-.35,.15,r.y));vec3 Fe=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.);
- c+=dif*amb*ao+(env*sky+bounce*.8)*Fe*ao*(1.-rough*.45);
- for(int i=0;i<LAMPS;i++){vec4 L=uLampP[i];vec3 l=L.xyz-p;float d2=dot(l,l),R2=L.w*L.w;if(d2<R2){float d=sqrt(d2);l/=d;float k=sq(1.-d2/R2)/(1.+d2*.35);float hn=max(dot(n,normalize(l+v)),0.);c+=uLampC[i]*k*(dif*(max(dot(n,l),0.)*.8+.2)+F0*pow(hn,mix(90.,8.,rough))*(1.-rough)*4.);}}
+ vec3 c=uSunCol*sh*nl*(dif*.70+min(D*G,24.)*F);
+ // a corner of a coloured thing is coloured, not black
+ vec3 aoc=max(vec3(ao),((ao*(2.0404*alb-.3324)+(-4.7951*alb+.6417))*ao+(2.7552*alb+.6903))*ao);vec3 amb=ambient(n)*sky+bounce;
+ vec3 Fe=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.);float so=clamp(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao,0.,1.);float open=clamp(sky*1.4+luma(bounce)*1.2,.08,1.);
+ c+=dif*amb*aoc+mirror(reflect(-v,n),rough)*Fe*so*open*(1.-rough*.35);
+ for(int i=0;i<LAMPS;i++){if(i>=uLampN)break;vec4 L=uLampP[i];vec3 l=L.xyz-p;float d2=dot(l,l),R2=L.w*L.w;if(d2<R2){float d=sqrt(d2);l/=d;float k=sq(1.-d2/R2)/(1.+d2*.35);vec3 hh=normalize(l+v);float hn=max(dot(n,hh),0.),a3=max(a2,.004),dd=a3/(3.14159*sq(hn*hn*(a3-1.)+1.));c+=uLampC[i]*k*(dif*(max(dot(n,l),0.)*.85+.15)*mix(ao,1.,.5)+F0*min(dd,12.)*.25*max(dot(n,l),0.));}}
  return c;}
 `;
 // ---- the world: one material, sixteen surfaces, light from the bake in its corners
