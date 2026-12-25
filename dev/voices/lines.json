@@ -1,402 +1,60 @@
 [
  {
-  "id": "quay.talk.dennis",
-  "who": "dennis",
-  "vid": "RNVlafYJITBMvCO8Dx0o",
-  "lines": [
-   "There's a motor in the back. Jump, then jump again and I'll do the second one.",
-   "I had some of your tea.",
-   "Will he mind?",
-   "The sign says the next car isn't for...",
-   "My label says not to be swung.",
-   "He's opened his vents. Aim underneath, where it's orange.",
-   "Soup. Now, please.",
-   "The red ones are a sort of cousin of mine.",
-   "It still is.",
-   "Four metres.",
-   "You're shooting at him.",
-   "He hasn't got your ladder.",
-   "Do you have ears? I've been looking."
-  ],
-  "text": "There's a motor in the back. Jump, then jump again and I'll do the second one.\n\nI had some of your tea.\n\nWill he mind?\n\nThe sign says the next car isn't for...\n\nMy label says not to be swung.\n\nHe's opened his vents. Aim underneath, where it's orange.\n\nSoup. Now, please.\n\nThe red ones are a sort of cousin of mine.\n\nIt still is.\n\nFour metres.\n\nYou're shooting at him.\n\nHe hasn't got your ladder.\n\nDo you have ears? I've been looking."
- },
- {
-  "id": "quay.talk.dennis1",
-  "who": "dennis",
-  "vid": "RNVlafYJITBMvCO8Dx0o",
-  "lines": [
-   "The roof's off. It'll be fine.",
-   "That's the soup."
-  ],
-  "text": "The roof's off. It'll be fine.\n\nThat's the soup."
- },
- {
-  "id": "quay.talk.hob",
+  "id": "quay.intro.hob",
   "who": "hob",
   "vid": "wo6udizrrtpIxWGp2qJk",
   "lines": [
-   "What's it run on?",
-   "They're taking Mrs Oakley's standard lamp.",
-   "Oi! That's my tacker!",
-   "They've parked across the lane. We can go up by Mr Finch's balcony.",
-   "He'll shout.",
-   "There's a ring on that crane. I can get the crank round it.",
-   "Tide took the middle out in the spring. The council were going to send somebody.",
-   "My sandwich was in that pocket!",
-   "That nearly had my foot off!",
-   "It felt closer."
+   "It wants emptying now and again.",
+   "Everybody got one. Mine's under the kettle.",
+   "Stowe. He sent me a bill.",
+   "There's people in it.",
+   "Well, have a seat. I've just put the kettle on.",
+   "My ladder's in there."
   ],
-  "text": "What's it run on?\n\nThey're taking Mrs Oakley's standard lamp.\n\nOi! That's my tacker!\n\nThey've parked across the lane. We can go up by Mr Finch's balcony.\n\nHe'll shout.\n\nThere's a ring on that crane. I can get the crank round it.\n\nTide took the middle out in the spring. The council were going to send somebody.\n\nMy sandwich was in that pocket!\n\nThat nearly had my foot off!\n\nIt felt closer."
+  "text": "It wants emptying now and again.\n\nEverybody got one. Mine's under the kettle.\n\nStowe. He sent me a bill.\n\nThere's people in it.\n\nWell, have a seat. I've just put the kettle on.\n\nMy ladder's in there."
  },
  {
-  "id": "quay.talk.hob1",
-  "who": "hob",
-  "vid": "wo6udizrrtpIxWGp2qJk",
+  "id": "quay.intro.oakley",
+  "who": "oakley",
+  "vid": "EQx6HGDYjkDpcli6vorJ",
   "lines": [
-   "Get down off there, you'll hurt yourself!",
-   "That's for my ladder!",
-   "Well, somebody has.",
-   "Mind your own business.",
-   "I left the kettle on.",
-   "Are you leaking?"
+   "I'll bring your ladder back Sunday.",
+   "Did you get one of these? It says I owe for storage. I've never stored a thing in my life.",
+   "I only went out for milk."
   ],
-  "text": "Get down off there, you'll hurt yourself!\n\nThat's for my ladder!\n\nWell, somebody has.\n\nMind your own business.\n\nI left the kettle on.\n\nAre you leaking?"
+  "text": "I'll bring your ladder back Sunday.\n\nDid you get one of these? It says I owe for storage. I've never stored a thing in my life.\n\nI only went out for milk."
  },
  {
-  "id": "quay.talk.nan",
-  "who": "nan",
-  "vid": "kkPJzQOWz2Oz9cUaEaQd",
-  "lines": [
-   "Is that Hob? You're thin. There's men in overalls all over my market and one of them's been rude about the fish. Here, borrow this. It's for the shutters but it'll do.",
-   "Lovely. Now the shutter's jammed, it's the red wheel you want, I'd do it myself but I'm in a machine.",
-   "That's the big crane they've got up there, he was at my wedding, he did a speech. Watch his hook."
-  ],
-  "text": "Is that Hob? You're thin. There's men in overalls all over my market and one of them's been rude about the fish. Here, borrow this. It's for the shutters but it'll do.\n\nLovely. Now the shutter's jammed, it's the red wheel you want, I'd do it myself but I'm in a machine.\n\nThat's the big crane they've got up there, he was at my wedding, he did a speech. Watch his hook."
- },
- {
-  "id": "quay.talk.nan1",
-  "who": "nan",
-  "vid": "kkPJzQOWz2Oz9cUaEaQd",
-  "lines": [
-   "Is that solder? Bring it here, I can do things with solder."
-  ],
-  "text": "Is that solder? Bring it here, I can do things with solder."
- },
- {
-  "id": "quay.talk.tannoy",
-  "who": "tannoy",
+  "id": "quay.intro.stowe",
+  "who": "stowe",
   "vid": "l9yjqAhh8GXv7ZJxsLZO",
   "lines": [
-   "Would whoever is hitting my staff please stop. Derek, have you told them? Well, go and tell them."
+   "Derek, is this Low Tilly? We start on the houses as soon as it's light.",
+   "When the street's empty, the bomb goes down and somebody sweeps up. Where is the bomb?"
   ],
-  "text": "Would whoever is hitting my staff please stop. Derek, have you told them? Well, go and tell them."
- },
- {
-  "id": "quay.talk.foreman",
-  "who": "foreman",
-  "vid": "M5E055lOUxMi0kJpGyE9",
-  "lines": [
-   "That was a new boom. That comes out of somebody's wages.",
-   "I was going to have my lunch."
-  ],
-  "text": "That was a new boom. That comes out of somebody's wages.\n\nI was going to have my lunch."
+  "text": "Derek, is this Low Tilly? We start on the houses as soon as it's light.\n\nWhen the street's empty, the bomb goes down and somebody sweeps up. Where is the bomb?"
  },
  {
   "id": "quay.intro.dennis",
   "who": "dennis",
   "vid": "RNVlafYJITBMvCO8Dx0o",
   "lines": [
-   "Nine. Eight. Seven.",
-   "Seven.",
-   "It appears to be stuck.",
-   "I'm very sorry about the roof. I was meant for the whole street.",
-   "I could still go off, by the way."
+   "Excuse me. I believe I'm tomorrow.",
+   "I'm very sorry about the roof. I'm with Stowe Self Storage. Demolition.",
+   "I was meant for the whole street, after they'd packed it. I believe I'm a day early.",
+   "Nobody said.",
+   "They can't take anything without the list. The Foreman has it, at the lighthouse."
   ],
-  "text": "Nine. Eight. Seven.\n\nSeven.\n\nIt appears to be stuck.\n\nI'm very sorry about the roof. I was meant for the whole street.\n\nI could still go off, by the way."
- },
- {
-  "id": "quay.intro.hob",
-  "who": "hob",
-  "vid": "wo6udizrrtpIxWGp2qJk",
-  "lines": [
-   "You've said that one.",
-   "That was my roof.",
-   "Kettle's on. Mind the step.",
-   "That's Mrs Oakley's house. She's got my ladder in there.",
-   "Get on."
-  ],
-  "text": "You've said that one.\n\nThat was my roof.\n\nKettle's on. Mind the step.\n\nThat's Mrs Oakley's house. She's got my ladder in there.\n\nGet on."
+  "text": "Excuse me. I believe I'm tomorrow.\n\nI'm very sorry about the roof. I'm with Stowe Self Storage. Demolition.\n\nI was meant for the whole street, after they'd packed it. I believe I'm a day early.\n\nNobody said.\n\nThey can't take anything without the list. The Foreman has it, at the lighthouse."
  },
  {
   "id": "quay.intro.tannoy",
   "who": "tannoy",
   "vid": "l9yjqAhh8GXv7ZJxsLZO",
   "lines": [
-   "Good morning, Pell Quay. Gordon Stowe, Stowe Self Storage. Would the owner of a yellow van please move it. You're blocking the lorry.",
-   "Everybody else, leave everything where it is. We're taking the lot.",
-   "No, the blue ones go at the back. Is this still on?"
+   "Good morning, Pell Quay. Gordon Stowe, Stowe Self Storage. You've all had the letter.",
+   "Would the owner of a yellow van please move it. You're blocking the lorry."
   ],
-  "text": "Good morning, Pell Quay. Gordon Stowe, Stowe Self Storage. Would the owner of a yellow van please move it. You're blocking the lorry.\n\nEverybody else, leave everything where it is. We're taking the lot.\n\nNo, the blue ones go at the back. Is this still on?"
- },
- {
-  "id": "quay.boss.foreman",
-  "who": "foreman",
-  "vid": "M5E055lOUxMi0kJpGyE9",
-  "lines": [
-   "You can't be in here without a hard hat.",
-   "Everybody's come about something. Have you got a form?"
-  ],
-  "text": "You can't be in here without a hard hat.\n\nEverybody's come about something. Have you got a form?"
- },
- {
-  "id": "quay.boss.hob",
-  "who": "hob",
-  "vid": "wo6udizrrtpIxWGp2qJk",
-  "lines": [
-   "I've come about the lighthouse."
-  ],
-  "text": "I've come about the lighthouse."
- },
- {
-  "id": "quay.boss.dennis",
-  "who": "dennis",
-  "vid": "RNVlafYJITBMvCO8Dx0o",
-  "lines": [
-   "Good morning. I'm a bomb."
-  ],
-  "text": "Good morning. I'm a bomb."
- },
- {
-  "id": "quay.ending.foreman",
-  "who": "foreman",
-  "vid": "M5E055lOUxMi0kJpGyE9",
-  "lines": [
-   "That's me on my break."
-  ],
-  "text": "That's me on my break."
- },
- {
-  "id": "quay.ending.hob",
-  "who": "hob",
-  "vid": "wo6udizrrtpIxWGp2qJk",
-  "lines": [
-   "They've left the light on.",
-   "It turns over and then it dies.",
-   "A motor."
-  ],
-  "text": "They've left the light on.\n\nIt turns over and then it dies.\n\nA motor."
- },
- {
-  "id": "quay.ending.stowe",
-  "who": "stowe",
-  "vid": "l9yjqAhh8GXv7ZJxsLZO",
-  "lines": [
-   "And that's the lighthouse. Derek, what's after this? The one with the trees?",
-   "That can't be right. Do it again. I had a small breakfast.",
-   "Oh, hello. We're closed."
-  ],
-  "text": "And that's the lighthouse. Derek, what's after this? The one with the trees?\n\nThat can't be right. Do it again. I had a small breakfast.\n\nOh, hello. We're closed."
- },
- {
-  "id": "quay.ending.dennis",
-  "who": "dennis",
-  "vid": "RNVlafYJITBMvCO8Dx0o",
-  "lines": [
-   "What does it need?",
-   "I'm demolition, though."
-  ],
-  "text": "What does it need?\n\nI'm demolition, though."
- },
- {
-  "id": "wood.talk.dennis",
-  "who": "dennis",
-  "vid": "RNVlafYJITBMvCO8Dx0o",
-  "lines": [
-   "Sorry about the bridge. That was us.",
-   "There are birds in it. I can hear them.",
-   "We ran all the way. How did you get up here?",
-   "Is it meant to do that?",
-   "What makes you say that?",
-   "I don't enjoy the swinging. I know you do.",
-   "She's in front of us again.",
-   "Somebody lived in that bit. There's a sock.",
-   "That's your collar. Sorry.",
-   "There's a beetle on my label. I think it's reading.",
-   "I thought the spanner was yours."
-  ],
-  "text": "Sorry about the bridge. That was us.\n\nThere are birds in it. I can hear them.\n\nWe ran all the way. How did you get up here?\n\nIs it meant to do that?\n\nWhat makes you say that?\n\nI don't enjoy the swinging. I know you do.\n\nShe's in front of us again.\n\nSomebody lived in that bit. There's a sock.\n\nThat's your collar. Sorry.\n\nThere's a beetle on my label. I think it's reading.\n\nI thought the spanner was yours."
- },
- {
-  "id": "wood.talk.hob",
-  "who": "hob",
-  "vid": "wo6udizrrtpIxWGp2qJk",
-  "lines": [
-   "We'll use the stumps.",
-   "They've wrapped that one up already.",
-   "Keep still, then.",
-   "It'll hold.",
-   "Ready?",
-   "Did you sign for that tree?",
-   "They've had the bridge.",
-   "Don't ask.",
-   "They've had the top off.",
-   "Something's burning.",
-   "Leave it alone.",
-   "Did you bring the spanner?"
-  ],
-  "text": "We'll use the stumps.\n\nThey've wrapped that one up already.\n\nKeep still, then.\n\nIt'll hold.\n\nReady?\n\nDid you sign for that tree?\n\nThey've had the bridge.\n\nDon't ask.\n\nThey've had the top off.\n\nSomething's burning.\n\nLeave it alone.\n\nDid you bring the spanner?"
- },
- {
-  "id": "wood.talk.ambrose",
-  "who": "ambrose",
-  "vid": "RILOU7YmBhvwJGDGjNmP",
-  "lines": [
-   "There you are. I've done the whole of the second class waiting for you.",
-   "Mind my letters, dear.",
-   "I had a parcel for a Mr Stowe. He wasn't in, so I've had his sandwich.",
-   "I sign for everything, dear, it's quicker.",
-   "Lovely old thing. I did her post when she was this high.",
-   "I can hear you, dear."
-  ],
-  "text": "There you are. I've done the whole of the second class waiting for you.\n\nMind my letters, dear.\n\nI had a parcel for a Mr Stowe. He wasn't in, so I've had his sandwich.\n\nI sign for everything, dear, it's quicker.\n\nLovely old thing. I did her post when she was this high.\n\nI can hear you, dear."
- },
- {
-  "id": "wood.talk.nan",
-  "who": "nan",
-  "vid": "kkPJzQOWz2Oz9cUaEaQd",
-  "lines": [
-   "They've plugged me in next to the hat man, he doesn't say much, and you've got sawdust all down you. Oh, there's a whole crowd of them on the back stairs.",
-   "That's the gate up. It's only for parcels, that line, so tuck your elbows in."
-  ],
-  "text": "They've plugged me in next to the hat man, he doesn't say much, and you've got sawdust all down you. Oh, there's a whole crowd of them on the back stairs.\n\nThat's the gate up. It's only for parcels, that line, so tuck your elbows in."
- },
- {
-  "id": "wood.talk.tannoy",
-  "who": "tannoy",
-  "vid": "l9yjqAhh8GXv7ZJxsLZO",
-  "lines": [
-   "Whoever signed for the big tree, I can't read your writing. And nobody unwraps anything till I've been through it. Derek, that's you as well.",
-   "Night team, do the straps up before you turn the lights off. We're still looking for Kevin."
-  ],
-  "text": "Whoever signed for the big tree, I can't read your writing. And nobody unwraps anything till I've been through it. Derek, that's you as well.\n\nNight team, do the straps up before you turn the lights off. We're still looking for Kevin."
- },
- {
-  "id": "wood.talk.night",
-  "who": "night",
-  "vid": "qMeZLxL57iwdz7D3XC3e",
-  "lines": [
-   "Hold on to something. That's the lift.",
-   "I don't like heights. I did say, when I started."
-  ],
-  "text": "Hold on to something. That's the lift.\n\nI don't like heights. I did say, when I started."
- },
- {
-  "id": "wood.arrive.dennis",
-  "who": "dennis",
-  "vid": "RNVlafYJITBMvCO8Dx0o",
-  "lines": [
-   "I'm so sorry. I said left and I meant the other one."
-  ],
-  "text": "I'm so sorry. I said left and I meant the other one."
- },
- {
-  "id": "wood.arrive.hob",
-  "who": "hob",
-  "vid": "wo6udizrrtpIxWGp2qJk",
-  "lines": [
-   "Exhaust's come off.",
-   "We're after a ship. Big blue thing. It's got a lighthouse in it."
-  ],
-  "text": "Exhaust's come off.\n\nWe're after a ship. Big blue thing. It's got a lighthouse in it."
- },
- {
-  "id": "wood.arrive.ambrose",
-  "who": "ambrose",
-  "vid": "RILOU7YmBhvwJGDGjNmP",
-  "lines": [
-   "Are you the van? I've a card here for a van.",
-   "It says nobody was in.",
-   "They're up at the old tree, dear, with a saw. I'm going that way myself."
-  ],
-  "text": "Are you the van? I've a card here for a van.\n\nIt says nobody was in.\n\nThey're up at the old tree, dear, with a saw. I'm going that way myself."
- },
- {
-  "id": "wood.boss.night",
-  "who": "night",
-  "vid": "qMeZLxL57iwdz7D3XC3e",
-  "lines": [
-   "You can't be up here, I'm lifting.",
-   "I knocked.",
-   "Nobody tells nights anything."
-  ],
-  "text": "You can't be up here, I'm lifting.\n\nI knocked.\n\nNobody tells nights anything."
- },
- {
-  "id": "wood.boss.hob",
-  "who": "hob",
-  "vid": "wo6udizrrtpIxWGp2qJk",
-  "lines": [
-   "There's people live in this tree."
-  ],
-  "text": "There's people live in this tree."
- },
- {
-  "id": "wood.boss.dennis",
-  "who": "dennis",
-  "vid": "RNVlafYJITBMvCO8Dx0o",
-  "lines": [
-   "Good evening. I'm a bomb."
-  ],
-  "text": "Good evening. I'm a bomb."
- },
- {
-  "id": "wood.ending.night",
-  "who": "night",
-  "vid": "qMeZLxL57iwdz7D3XC3e",
-  "lines": [
-   "Tell them I clocked out."
-  ],
-  "text": "Tell them I clocked out."
- },
- {
-  "id": "wood.ending.dennis",
-  "who": "dennis",
-  "vid": "RNVlafYJITBMvCO8Dx0o",
-  "lines": [
-   "That's Mrs Oakley's house up there. I can see into the kitchen.",
-   "I can make a light. It's only a small one."
-  ],
-  "text": "That's Mrs Oakley's house up there. I can see into the kitchen.\n\nI can make a light. It's only a small one."
- },
- {
-  "id": "wood.ending.hob",
-  "who": "hob",
-  "vid": "wo6udizrrtpIxWGp2qJk",
-  "lines": [
-   "That's my ladder.",
-   "Stowe Self Storage. Final reminder."
-  ],
-  "text": "That's my ladder.\n\nStowe Self Storage. Final reminder."
- },
- {
-  "id": "wood.ending.ambrose",
-  "who": "ambrose",
-  "vid": "RILOU7YmBhvwJGDGjNmP",
-  "lines": [
-   "Low Tilly, wasn't it? I've some post for Low Tilly.",
-   "It's a long way, dear. I stopped for the winter.",
-   "It's taken."
-  ],
-  "text": "Low Tilly, wasn't it? I've some post for Low Tilly.\n\nIt's a long way, dear. I stopped for the winter.\n\nIt's taken."
- },
- {
-  "id": "wood.ending.stowe",
-  "who": "stowe",
-  "vid": "l9yjqAhh8GXv7ZJxsLZO",
-  "lines": [
-   "Oh, that's nice. The round one. Is it warm?",
-   "They always are. Derek, get the door."
-  ],
-  "text": "Oh, that's nice. The round one. Is it warm?\n\nThey always are. Derek, get the door."
+  "text": "Good morning, Pell Quay. Gordon Stowe, Stowe Self Storage. You've all had the letter.\n\nWould the owner of a yellow van please move it. You're blocking the lorry."
  }
 ]
