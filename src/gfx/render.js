@@ -13,7 +13,7 @@ export const MIX = { ...B, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMi
 export const PRE = { ...B, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
 // near, far: the two sun maps and how far they reach. veil: size of the see-through picture. ao, haze: how many steps
 export const QUALITY = {
-  high: { shadow: 2048, near: 13, far: 62, msaa: 4, pr: 2, aniso: 8, max: 2.4e6, veil: 1, ao: 14, haze: 16, env: 128, lamps: 8 }, mid: { shadow: 1536, near: 12, far: 52, msaa: 4, pr: 1.5, aniso: 4, max: 1.3e6, veil: 1, ao: 10, haze: 12, env: 96, lamps: 8 },
+  high: { shadow: 2048, near: 13, far: 62, msaa: 4, pr: 2, aniso: 8, max: 2.4e6, veil: 1, ao: 11, haze: 12, env: 128, lamps: 8 }, mid: { shadow: 1536, near: 12, far: 52, msaa: 4, pr: 1.5, aniso: 4, max: 1.3e6, veil: 1, ao: 9, haze: 10, env: 96, lamps: 8 },
   low: { shadow: 1024, near: 10, far: 42, msaa: 2, pr: 1.15, aniso: 2, max: .75e6, veil: .5, ao: 7, haze: 8, env: 64, lamps: 4 }, least: { shadow: 1024, near: 9, far: 34, msaa: 0, pr: 1, aniso: 1, max: .5e6, veil: .5, ao: 0, haze: 0, env: 64, lamps: 4 },
 };
 export class Render {
@@ -120,7 +120,7 @@ export function makeSky(place) {
 float dens(vec2 p){vec4 a=texture(uNoise,p*.06+uTime*.0005),b=texture(uNoise,p*.21+uTime*.0009);return smoothstep(1.-uCloud,1.35-uCloud*.6,a.r*.66+b.g*.34+texture(uNoise,p*.7).b*.12);}
 // at: where, r: angular size, a and b: colours, ax: axis, ring: how wide
 vec3 planet(vec3 c,vec3 n,vec3 at,float r,vec3 a,vec3 b,vec3 ax,float ring,float hz,float id){ax=normalize(ax);float cs=dot(n,at);if(cs<.2)return c;vec3 q=n/cs-at;float d=length(q)/r;float front=0.;vec3 rc=vec3(0.);float ra=0.;
- if(ring>0.){float den=dot(n,ax);float t=dot(at,ax)/den;vec3 h=n*t-at;float R=length(h)/r;if(t>0.&&R>1.25&&R<1.25+ring){float k=(R-1.25)/ring;float s=texture(uNoise,vec2(k*.9+id*.3,.37)).r;s=smoothstep(.35,.62,s+.12*sin(k*60.));ra=s*smoothstep(0.,.06,k)*smoothstep(1.,.85,k)*.85;rc=mix(a,b,texture(uNoise,vec2(k*2.,.7)).g)*1.15;front=t<1.?1.:0.;vec3 back=h+uSun*2.;float sh=dot(h,uSun);if(sh<0.&&length(h-uSun*sh)<r)rc*=.55;}}
+ if(ring>0.){float den=dot(n,ax);float t=dot(at,ax)/den;vec3 h=n*t-at;float R=length(h)/r;if(t>0.&&R>1.25&&R<1.25+ring){float k=(R-1.25)/ring;float s=texture(uNoise,vec2(k*.9+id*.3,.37)).r;s=smoothstep(.35,.62,s+.12*sin(k*60.));ra=s*smoothstep(0.,.06,k)*smoothstep(1.,.85,k)*.85;rc=mix(a,b,texture(uNoise,vec2(k*2.,.7)).g)*1.15;front=t<1.?1.:0.;vec3 back=h+uSun*2.;float sh=dot(h,uSun);rc*=1.-.6*smoothstep(.02,-.10,sh)*smoothstep(r*1.12,r*.72,length(h-uSun*sh));}}
  vec3 air=c;if(ra>0.&&front<.5)c=mix(c,rc*uSunCol*.13+air*.75,ra);
  if(d<1.){vec3 N=normalize(q/r-at*sqrt(1.-d*d));float lat=dot(N,ax);vec3 sd=normalize(cross(ax,vec3(.3,.1,.9)));float lon=atan(dot(N,sd),dot(N,cross(ax,sd)));vec4 w=texture(uNoise,vec2(lon*.16,lat*.5)+id*.37);float band=texture(uNoise,vec2(.13+id*.2,lat*.55+w.g*.07)).r+.25*(w.b-.5);vec3 s=mix(a,b,smoothstep(.38,.62,band));s*=.85+.3*w.g;float l=smoothstep(-.12,.7,dot(N,uSun));float rm=pow(d,7.);vec3 pc=s*s*uSunCol*.105*(l+.04);pc+=air*(.26+.5*rm)+uSunCol*vec3(1.,.42,.14)*.30*rm*smoothstep(-.2,.6,dot(N,uSun));c=mix(c,pc,smoothstep(1.,.992,d));}
  if(ra>0.&&front>.5)c=mix(c,rc*uSunCol*.13+air*.75,ra);return c;}
