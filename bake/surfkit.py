@@ -196,8 +196,13 @@ def write(names, src, path):
         while len(B) % 4: B.append(0)
         o = len(B); B.extend(a.tobytes()); return [o, a.size]
     c8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8)
+    import meshoptimizer as mo, meshoptimizer.simplifier as ms, ctypes as ct
+    f_, u_, z_ = ct.POINTER(ct.c_float), ct.POINTER(ct.c_uint), ct.c_size_t; ms.lib.meshopt_simplifyWithAttributes.argtypes = [u_, u_, z_, f_, z_, z_, f_, z_, f_, z_, ct.POINTER(ct.c_ubyte), z_, ct.c_float, ct.c_uint, f_]      # the package declares them wrongly
+    def fewer(z, k):
+        """the same corners, fewer triangles between them: for far away and for phones"""
+        ix = z['t'].astype(np.uint32).ravel(); out = np.zeros_like(ix); p = z['v'].astype(np.float32); A = np.c_[z['N'], z['uv'][:, :2] * 2].astype(np.float32); n = mo.simplify_with_attributes(out, ix, np.ascontiguousarray(p), np.ascontiguousarray(A), np.array([.25, .25, .25, .05, .05], np.float32), target_index_count=int(len(ix) * k) // 3 * 3, target_error=.05, options=0); return out[:n].copy()
     for k in names:
         z = np.load(f'{src}/{k}.npz'); v, n = z['v'], len(z['v']); lo = v.min(0); e = float((v.max(0) - lo).max()); W = c8(z['w']); W[:, 0] += (255 - W.sum(1, dtype=int)).astype(np.uint8); assert n < 65536
-        J[k] = dict(n=n, lo=[round(float(x), 5) for x in lo], e=round(e, 6), bones=json.loads(str(z['bones'])), p=add(np.c_[np.round((v - lo) / e * 65535).astype(np.uint16), np.zeros(n, np.uint16)]), nn=add(np.c_[np.round(z['N'] * 127), z['uv'][:, 2] * 127].astype(np.int8)), uv=add(np.round(np.clip(z['uv'][:, :2], 0, 1) * 65535).astype(np.uint16)), m=add(c8(z['m'])), bi=add(z['ix'].astype(np.uint8)), bw=add(W), i=add(z['t'].astype(np.uint16).ravel()), tex={x.upper(): add(z['t' + x]) for x in 'cnm'}, rest=1, **json.loads(str(z['extra'])))
-        print(k, n, 'vertices', len(z['t']), 'triangles', [round(x[1] / 1e6, 2) for x in J[k]['tex'].values()], 'MB')
+        J[k] = dict(n=n, lo=[round(float(x), 5) for x in lo], e=round(e, 6), bones=json.loads(str(z['bones'])), p=add(np.c_[np.round((v - lo) / e * 65535).astype(np.uint16), np.zeros(n, np.uint16)]), nn=add(np.c_[np.round(z['N'] * 127), z['uv'][:, 2] * 127].astype(np.int8)), uv=add(np.round(np.clip(z['uv'][:, :2], 0, 1) * 65535).astype(np.uint16)), m=add(c8(z['m'])), bi=add(z['ix'].astype(np.uint8)), bw=add(W), i=add(z['t'].astype(np.uint16).ravel()), lod=[add(q.astype(np.uint16)) for q in (fewer(z, .42), fewer(z, .15))], tex={x.upper(): add(z['t' + x]) for x in 'cnm'}, rest=1, **json.loads(str(z['extra'])))
+        print(k, n, 'vertices', len(z['t']), 'triangles, then', [x[1] // 3 for x in J[k]['lod']], [round(x[1] / 1e6, 2) for x in J[k]['tex'].values()], 'MB')
     h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<I', len(h)) + h + bytes(B)); print(path, round((len(B) + len(h)) / 1e6, 2), 'MB')

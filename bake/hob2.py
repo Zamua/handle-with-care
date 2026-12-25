@@ -225,4 +225,4 @@ def tail(C, T, skinC, skinH, mem):
     def h(p, n): e = up(p); k = smooth(.0, .015, e); return skinH(back)(p, n) * (1 - k) + k * (.0010 * np.abs(np.sin(p[:, 2] * 150 + e * 9)) ** .6 - .0006 * crease(p, .014, 3., 3, 4))
     C.part('tail', q, .0046, 3000, .02, lambda P: .0012 * fbm(P, .04, 2), m, h, soft=.032, sss=.8, coat=.42, thick=lambda v: .8 + .2 * smooth(.0, .02, up(v)))
 
-if __name__ == '__main__': Q = 'quick' in sys.argv; C = hob(); build(C, 'out', 1024 if Q else 2048); write(['hob'], 'out', 'public/people.bin')
+if __name__ == '__main__': Q = 'quick' in sys.argv; C = hob(); build(C, 'out', 1024 if Q else 2048) if 'write' not in sys.argv else 0; write(['hob'], 'out', 'public/people.bin')

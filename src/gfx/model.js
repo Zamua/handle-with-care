@@ -21,8 +21,8 @@ export function readModels(buf) {
     const a = (T, [at, len]) => new T(buf, o + at, len), G = new THREE.BufferGeometry(), P = a(Uint16Array, m.p), p = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++) for (let c = 0; c < 3; c++) p[i * 3 + c] = m.lo[c] + P[i * 4 + c] / 65535 * m.e;
     G.setAttribute('position', new THREE.BufferAttribute(p, 3)); G.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a(Int8Array, m.nn), 4), 3, 0, true));
     if (m.c) G.setAttribute('col', new THREE.BufferAttribute(a(Uint8Array, m.c), 4, true)); G.setAttribute('mr', new THREE.BufferAttribute(m.m ? a(Uint8Array, m.m) : new Uint8Array(m.n * 4).map((_, i) => i % 4 === 2 ? 255 : 0), 4, true)); if (m.bi) { G.setAttribute('bi', new THREE.BufferAttribute(a(Uint8Array, m.bi), 4, false)); G.setAttribute('bw', new THREE.BufferAttribute(a(Uint8Array, m.bw), 4, true)); }
-    if (m.uv) G.setAttribute('uv', new THREE.BufferAttribute(a(Uint16Array, m.uv), 2, true)); if (m.rest) G.setAttribute('side', new THREE.InterleavedBufferAttribute(G.attributes.normal.data, 1, 3, true)); if (m.tex && typeof m.tex !== 'string') m.pics = Object.fromEntries(Object.entries(m.tex).map(([k, [at, len]]) => [k, new Blob([new Uint8Array(buf, o + at, len)])])); G.setIndex(new THREE.BufferAttribute(a(Uint16Array, m.i), 1));
-    G.computeBoundingSphere(); G.computeBoundingBox(); models[k] = { ...m, name: k, G, bones: m.bones.map(([n, p, x, y, z]) => ({ n, p, r: new V3(x, y, z) })) };
+    if (m.uv) G.setAttribute('uv', new THREE.BufferAttribute(a(Uint16Array, m.uv), 2, true)); if (m.rest) G.setAttribute('side', new THREE.InterleavedBufferAttribute(G.attributes.normal.data, 1, 3, true)); if (m.tex && typeof m.tex !== 'string') m.pics = Object.fromEntries(Object.entries(m.tex).map(([k, [at, len]]) => [k, new Blob([new Uint8Array(buf, o + at, len)])])); G.setIndex(new THREE.BufferAttribute(a(Uint16Array, m.i), 1)); const L = [G]; for (const q of m.lod || []) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(new THREE.BufferAttribute(a(Uint16Array, q), 1)); L.push(g); }
+    G.computeBoundingSphere(); G.computeBoundingBox(); models[k] = { ...m, name: k, G, L, bones: m.bones.map(([n, p, x, y, z]) => ({ n, p, r: new V3(x, y, z) })) };
   }
   return models;
 }
@@ -32,6 +32,7 @@ export class Body {
   constructor(R, name) {
     const M = this.M = models[name], n = M.bones.length; this.R = R; this.u = { ...own(), uBones: { value: Array.from({ length: n * 3 }, () => new THREE.Vector4()) } };
     this.mat = mat(SKIN_V(n), SKIN_F, look(R, M, this.u)); this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
+    if (M.L.length > 1) this.mesh.updateMatrixWorld = () => { this.mesh.geometry = M.L[this.far()]; };   // called once a frame when the camera stands where it will be for the picture
     this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush();
   }
   get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = !!v; }
@@ -39,6 +40,8 @@ export class Body {
     const m = Body.m ??= new M4(), t = Body.t ??= new V3(), U = this.u.uBones.value; this.B.forEach((b, i) => { t.copy(b.l).add(b.o); m.compose(t, b.q, b.s); if (b.loose) b.w.copy(b.loose); else b.w.multiplyMatrices(b.p < 0 ? this.root : this.B[b.p].w, m); const e = b.w.elements, r = b.r, x = e[12] - e[0] * r.x - e[4] * r.y - e[8] * r.z, y = e[13] - e[1] * r.x - e[5] * r.y - e[9] * r.z, z = e[14] - e[2] * r.x - e[6] * r.y - e[10] * r.z; U[i * 3].set(e[0], e[4], e[8], x); U[i * 3 + 1].set(e[1], e[5], e[9], y); U[i * 3 + 2].set(e[2], e[6], e[10], z); });
     this.mat.uniformsNeedUpdate = this.dmat.uniformsNeedUpdate = true;
   }
+  // which mesh for this distance: metres count for a body of 1.4 m, bigger ones keep their detail for longer. Phones start with the second
+  far() { const e = this.root.elements, c = U.uCam.value, d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * 1.4 / (this.M.e * (Math.hypot(e[4], e[5], e[6]) || 1)), small = this.R.qn === 'low' || this.R.qn === 'least'; return Math.min(d < (small ? 1.6 : 7) ? 0 : d < (small ? 9 : 20) ? 1 : 2, this.M.L.length - 1); }
   at(n, out = new V3(), off) { const b = this.b[n]; if (off) return out.copy(off).applyMatrix4(b.w); return out.setFromMatrixPosition(b.w); }
   dispose() { this.R.scene.remove(this.mesh); this.R.dropCaster(this.mesh); this.mat.dispose(); this.dmat.dispose(); }
 }
