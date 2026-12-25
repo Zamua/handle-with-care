@@ -240,6 +240,23 @@ def box_carried():
     C = Cast('box_carried', 512); C.bone('root', (0, 0, 0)); wd = lambda c: (lambda b: dict(alb=grime(c, mixc('#cda066', '#8f6536', np.clip(.35 + .30 * fbm(c.p, [.07, .005, .07], 4) + .3 * (b - .5), 0, 1)), '#33210f', .8)[0] * (1 - .8 * text('LEMONS', c.p, (0, -.022, .13), (1, 0, 0), (0, 1, 0), .045) * (c.n[:, 2] > .7))[:, None], rough=.72))(np.sin(np.floor((c.p[:, 1] + .2) / .062) * 43.7) * .5 + .5)
     q = [S(box((0, y, s * .125), (.190, .0265, .0065), .003), None, 'root') for y in (-.075, -.014, .047) for s in (1, -1)] + [S(box((s * .186, y, 0), (.0065, .0265, .125), .003), None, 'root') for y in (-.075, -.014, .047) for s in (1, -1)] + [S(box((sx * .172, -.012, sz * .112), (.011, .100, .011), .003), None, 'root') for sx in (1, -1) for sz in (1, -1)] + [S(box((0, -.100, 0), (.188, .006, .126), .003), None, 'root')]; C.part('crate', q, .0060, 700, .0005, None, wd, lambda p, n: .0006 * fbm(p, [.05, .003, .05], 3))
     rs = np.random.RandomState(4); L = [S(ell((x + rs.uniform(-.008, .008), .040 + rs.uniform(0, .022) + .018 * (abs(x) < .1), z + rs.uniform(-.008, .008)), (.043, .034, .034), (rs.uniform(-30, 30), rs.uniform(0, 180), rs.uniform(-20, 20))), None, 'root') for x in (-.135, -.045, .045, .135) for z in (-.075, .0, .075)]; C.part('lemons', L, .0070, 900, .001, None, lambda c: dict(alb=grime(c, mixc('#f2c92a', '#d99a14', np.clip(.35 + .4 * fbm(c.p, .03, 3), 0, 1)), '#5a4a10', .7)[0], rough=.42), lambda p, n: -.0004 * smooth(.35, .1, cells(p, .0045, 2)[0]), coat=.3, sss=.2); return C
+def rod():
+    """held at the origin, the tip up and bent forward (+z)"""
+    C = Cast('rod', 512); C.bone('root', (0, 0, 0)); P_ = lambda t: (0, t, .30 * max(0, t / 2.55) ** 2.4); ts = np.linspace(.12, 2.55, 15); r = lambda t: .0125 - .0088 * t / 2.55
+    C.part('stick', [S(cap(P_(a), P_(b), r(a), r(b)), None, 'root') for a, b in zip(ts[:-1], ts[1:])], .0052, 420, .001, None, lambda c: dict(alb=grime(c, mixc('#c98f4a', '#8a5428', np.clip(.4 + .3 * fbm(c.p, [.004, .06, .004], 3) + .5 * (np.sin(c.p[:, 1] * 22) > .93), 0, 1)), '#3a2614', .4)[0], rough=.35), None, coat=.5)
+    C.part('grip', [S(cap((0, -.34, 0), (0, .16, 0), .019, .017), None, 'root'), S(ell((0, -.355, 0), .024), None, 'root', .003)], .0050, 260, .001, None, lambda c: dict(alb=grime(c, mixc('#c9a878', '#8f6c44', np.clip(.5 + .5 * fbm(c.p, .008, 3), 0, 1)), '#33210f', .6)[0], rough=.85), lambda p, n: .0006 * fbm(p, .005, 3))
+    C.part('reel', [S(cyl((-.030, .20, .045), (.030, .20, .045), .042, .042, .004), None, 'root'), S(cap((0, .20, 0), (0, .20, .03), .008), None, 'root', .003), S(cap((.032, .20, .045), (.060, .20, .045), .006), None, 'root', .002), S(cap((.060, .20, .045), (.060, .235, .070), .005), None, 'root', .001), S(ell((.072, .237, .072), (.016, .010, .010)), None, 'root', .001)] + [S(torus((0, a, P_(a)[2] + .012), (0, 1, 0), .0095, .0028), None, 'root') for a in (.8, 1.4, 2.0)], .0040, 520, .001, None, lambda c: metal(c, '#b98a4a', .3)); return C
+def fishline():
+    """one metre, straight down; the game stretches it"""
+    C = Cast('fishline', 128); C.bone('root', (0, 0, 0)); C.part('line', [S(cap((0, 0, 0), (0, -1, 0), .0045), None, 'root')], .0040, 60, .0, None, lambda c: dict(alb=np.tile(rgb('#f3efe4'), (len(c.p), 1)), rough=.5), None, ao=0); return C
+def bobber():
+    C = Cast('bobber', 256); C.bone('root', (0, 0, 0)); C.part('float', [S(ell((0, .01, 0), (.055, .065, .055)), None, 'root'), S(cap((0, .06, 0), (0, .115, 0), .008), None, 'root', .004)], .0044, 320, .001, None, lambda c: dict(alb=np.where((c.p[:, 1] > .012)[:, None], rgb('#d8321f'), rgb('#f6efe0')) * (1 + .08 * fbm(c.p, .02, 3))[:, None], rough=.22), coat=.8); return C
+def bucket():
+    """what he caught so far: two, and one of them is looking at you"""
+    C = Cast('bucket', 512); C.bone('root', (0, 0, 0)); f = lambda P: np.maximum(np.maximum(np.hypot(P[..., 0], P[..., 2]) - .135 - .16 * P[..., 1], -P[..., 1]), P[..., 1] - .30) * .95; g = lambda P: np.maximum(np.hypot(P[..., 0], P[..., 2]) - .123 - .16 * P[..., 1], .018 - P[..., 1]) * .95
+    C.part('tub', [S((lambda P: np.maximum(f(P), -g(P)), V(-.21, -.01, -.21), V(.21, .32, .21)), None, 'root'), S(torus((0, .30, 0), (0, 1, 0), .184, .009), None, 'root', .002), S(torus((0, .10, 0), (0, 1, 0), .152, .005), None, 'root', .002)], .0066, 900, .0, None, lambda c: (lambda m, k: dict(alb=m['alb'] * (1 - k) + rgb('#4f8fa8') * (1 + .1 * fbm(c.p, .05, 3))[:, None] * k, rough=np.clip(m['rough'] + .1 * k[:, 0], .2, .9), metal=m['metal'] * (1 - k[:, 0])))(metal(c, '#9aa0a4', .4), smooth(.9, .3, fbm(c.p, .04, 4, 3.))[:, None]))
+    C.part('handle', [S(torus((0, .255, .0), (0, .35, 1), .190, .0055), None, 'root'), S(half((0, .28, 0), (0, -1, 0)), None, None, .001, '-')], .0046, 200, .0, None, lambda c: metal(c, '#8a8f94', .35))
+    fi = lambda x, a, h: [S(ell((x, h, .02), (.036, .110, .060), (0, a, 8)), None, 'root'), S(ell((x, h + .125, .035), (.012, .045, .062), (18, a, 0)), None, 'root', .012)]; C.part('fish', fi(-.050, 20, .255) + fi(.055, -35, .275), .0056, 520, .002, None, lambda c: dict(alb=mixc('#6d93a8', '#dfe6e2', np.clip(.5 + 9 * c.p[:, 2] + .25 * fbm(c.p, .02, 3), 0, 1)) * (1 - .25 * smooth(.3, .1, cells(c.p, .012, 2)[0]))[:, None], rough=.2), lambda p, n: .0006 * smooth(.35, .1, cells(p, .010, 2)[0]), coat=.9); return C
 def shaped(name, k=1., stoop=0., wide=1., out='out'):
     """the whole person larger or wider, and bent forward from the hips by so many metres"""
     f = f'{out}/{name}.npz'; z = dict(np.load(f)); B = json.loads(str(z['bones'])); h = B[[b[0] for b in B].index('hips')][3]; top = B[[b[0] for b in B].index('head')][3]
@@ -254,7 +271,7 @@ def larger(name, k, out='out'):
     for i in hs: B[i][2:] = [round(float(x), 5) for x in O + (V(*B[i][2:]) - O) * k]
     z['bones'] = json.dumps(B); np.savez(f, **z)
 HEADS = dict(keeper=1.06, baker=1.12, fisher=1.30, elder=1.14, local=1.24, child=1.06, sailor=1.16, singer=1.22, clerk=1.12)
-FOLK = ('keeper', 'baker', 'fisher', 'elder', 'local', 'child', 'sailor', 'singer', 'clerk', 'broom', 'box_carried')
+FOLK = ('keeper', 'baker', 'fisher', 'elder', 'local', 'child', 'sailor', 'singer', 'clerk', 'broom', 'box_carried', 'rod', 'fishline', 'bobber', 'bucket')
 if __name__ == '__main__':
     a = sys.argv[1:]
     for n in [x for x in a if x in FOLK] or FOLK: C = globals()[n](); build(C, 'out', C.size // 2 if 'quick' in a else C.size * 3 // 4 if C.size > 512 else 512, procs=2); n in HEADS and (larger(n, HEADS[n]), shaped(n, *SHAPE[n]))

@@ -34,7 +34,7 @@ def van():
     C.part('screen', [S(bx((0, 1.51, 1.285), (.76, .27, .02), .02, (-24, 0, 0)), None, r)], .0065, 160, .001, None, glass, None, coat=1., soft=.05); C.part('pane', [S(bx((.884, 1.50, .66), (.028, .26, .36), .01), None, r)], .0055, 120, .001, None, glass, None, both=True, coat=1., soft=.05); C.part('rearpane', [S(bx((.44, 1.50, -1.990), (.33, .25, .028), .01), None, r)], .0055, 90, .001, None, glass, None, both=True, coat=1., soft=.05)
     def frame(c, h, ro, axis, w=.028):
         x, y = ('zy' if axis == 'x' else 'xy'); f = lambda u, v: (c[0], c[1] + v, c[2] + u) if axis == 'x' else (c[0] + u, c[1] + v * math.cos(math.radians(ro)), c[2] - v * math.sin(math.radians(-ro))); q = [(-1, -.8), (-.8, -1), (.8, -1), (1, -.8), (1, .8), (.8, 1), (-.8, 1), (-1, .8), (-1, -.8)]; return [S(cp(f(a[0] * h[0], a[1] * h[1]), f(b[0] * h[0], b[1] * h[1]), w), None, r, .001) for a, b in zip(q[:-1], q[1:])]
-    C.part('gasket', frame((0, 1.51, 1.375), (.735, .250), -24, 'z', .026), .0050, 420, .001, None, **rubber()); C.part('gasket2', frame((.925, 1.50, .66), (.335, .240), 0, 'x', .024) + frame((.44, 1.50, -2.035), (.300, .225), 0, 'z', .022), .0048, 420, .001, None, both=True, **rubber())
+    C.part('gasket', frame((0, 1.51, 1.375), (.735, .250), -24, 'z', .026), .0050, 420, .001, None, **rubber()); C.part('gasket2', frame((.925, 1.50, .66), (.322, .227), 0, 'x', .036) + frame((.44, 1.50, -2.035), (.292, .217), 0, 'z', .032), .0048, 420, .001, None, both=True, **rubber())
     C.part('wiper', [S(cp((-.05, 1.255, 1.53), (.25, 1.52, 1.415), .012), None, r)] + [S(cp((x + .10, 1.36, 1.50), (x + .33, 1.66, 1.365), .015), None, r, .0005) for x in (-.05, -.62)] + [S(cp((-.62, 1.255, 1.53), (-.32, 1.52, 1.415), .012), None, r, .0005), S(cy((-.05, 1.25, 1.49), (-.05, 1.27, 1.56), .028), None, r, .0005), S(cy((-.62, 1.25, 1.49), (-.62, 1.27, 1.56), .028), None, r, .0005)], .0032, 320, .0005, None, **iron('#232427', .5, 4., .3))
     # ---- the face: lamps that have seen things, one mended with tape
     lm = m_(.62, .93, 2.02); C.part('bowl', [S(torus(lm, (0, 0, 1), .150 * K, .030 * K), None, r), S(cy((.62, .93, 1.90), (.62, .93, 2.02), .150, .150), None, r, .002), S(cy((.62, .93, 1.99), (.62, .93, 2.10), .125, .135), None, None, .001, '-')], .0044, 620, .001, None, both=True, **iron('#cfd1d0', .16, 5., .22))
@@ -76,4 +76,8 @@ def van():
     rope = lambda p, n: .0010 * np.sin((p[:, 0] + p[:, 1] + p[:, 2]) * 900); C.part('rope', [tb([(-.76, 2.08, z), (-.66, 2.27 + .05 * (z < 0), z), (-.30, 2.33 + .05 * (z > -1), z + .02), (.25, 2.24, z), (.64, 2.23, z), (.76, 2.08, z)], .015, r) for z in (-.20, -1.35)] + [tb([(x, 2.09, -.75), (x, 2.30, -.88), (x, 2.375, -.75), (x, 2.30, -.62), (x, 2.09, -.75)], .013, r) for x in (-.20, .04)] + [tb([(.76, 2.08, -1.35), (.90, 1.93, -1.40), (.95, 1.70, -1.38)], .013, r)], .0040, 700, .0006, None, lambda k: dict(alb=mixc('#c9ab74', '#7c5f36', np.clip(.5 + .4 * fbm(k.p, .008, 3), 0, 1)), rough=.9), rope, sheen=.3)
     foes2.SZ = 1.; return C
 NAMES = dict(van=dict(wFL='w0', wFR='w1', wBL='w2', wBR='w3'))
-if __name__ == '__main__': C = van(); build(C, 'out', C.size // 2 if 'quick' in sys.argv else C.size); enlarged('van', 1 / K, NAMES['van'])
+if __name__ == '__main__':
+    C = van(); build(C, 'out', C.size // 2 if 'quick' in sys.argv else C.size); enlarged('van', 1 / K, NAMES['van'])
+    z = dict(np.load('out/van.npz')); B = json.loads(str(z['bones'])); z['v'][:, 1] -= .07      # heavy: the tyres are pressed flat where they stand
+    for b in B[1:]: b[3] = round(b[3] - .07, 4)
+    z['bones'] = json.dumps(B); np.savez('out/van.npz', **z)
