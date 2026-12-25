@@ -44,6 +44,8 @@ vec2 screenShade(){if(uScreenOn<.5)return vec2(1.);float z=1./gl_FragCoord.w;vec
  for(int k=0;k<4;k++){ivec2 o=ivec2(k&1,k>>1);vec3 t=texelFetch(uScreen,clamp(i+o,ivec2(0),m),0).rgb;float g=(o.x==1?f.x:1.-f.x)*(o.y==1?f.y:1.-f.y)+.02;g*=exp(-abs(t.b-z)/(.012*z+.01));a+=t.rg*g;w+=g;}return (a+vec2(1e-5))/w;}
 vec3 ambient(vec3 n){float t=n.y*.5+.5;float s=dot(n,normalize(vec3(uSun.x,.25,uSun.z)))*.5+.5;return mix(uGnd,mix(uHor,uZen,.62)*1.0+uHaze*.12,t)+uHazeSun*.10*s*s;}
 vec3 mirror(vec3 r,float rough){vec3 s=mix(skyBase(normalize(vec3(r.x,abs(r.y)*.9+.05,r.z))),ambient(r),rough)*mix(uGnd*1.3,vec3(1.),smoothstep(-.35,.15,r.y));return uEnvOn>.5?mix(textureLod(uEnv,r,sqrt(rough)*6.).rgb,ambient(r),rough*rough*.6):s;}
+// a bright edge for people and things that move, so that they stand out: warm towards the sun, sky on the other side
+vec3 edge(vec3 alb,vec3 n,vec3 v,float sh,float ao){float f=pow(1.-max(dot(n,v),0.),3.);float s=smoothstep(-.35,.6,dot(n,uSun));float up=n.y*.35+.65;return (alb*.75+.10)*f*(uSunCol*(.25+.75*sh)*.50*s+ambient(n)*1.3*up*(1.-s*.5))*ao;}
 // sky: how much of the sky gets here, bounce: light that came off other things
 vec3 lit(vec3 alb,vec3 n,vec3 p,vec3 v,float rough,float metal,float sh,float sky,vec3 bounce,float ao){
  vec2 sc=screenShade();sh*=sc.y;ao*=sc.x;vec3 dn=dFdx(n),dm=dFdy(n);float vr=min((dot(dn,dn)+dot(dm,dm))*.35,.16);

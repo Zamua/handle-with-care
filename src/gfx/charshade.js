@@ -90,7 +90,7 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
  if(cloth>.01){float f=pow(1.-nv,2.6);vec3 fc=mix(alb,vec3(luma(alb)),.25)+.035;c+=fc*cloth*f*(uSunCol*sl*(.35*smoothstep(-.3,.8,nl))+amb*.9)*ao;}
  // a wet or varnished skin on top. Eyes keep the smooth form for it, whatever is painted below
  if(wet>.01){vec3 W=normalize(mix(N,G,smoothstep(.75,.95,wet)*.92+.08));float r2=mix(.24,.07,wet),w=max(dot(W,V),.02),F=.04+.96*pow(1.-w,5.);vec3 h=normalize(V+uSun);float nh=max(dot(W,h),0.),a2=sq(r2*r2),D=a2/(3.1416*sq(nh*nh*(a2-1.)+1.));vec3 r=reflect(-V,W);vec3 e=mix(skyBase(normalize(vec3(r.x,abs(r.y)+.03,r.z))),uGnd*1.2,smoothstep(.10,-.12,r.y))*sky+bnc*.6;c=c*(1.-F*wet*.6)+wet*ao*(uSunCol*sl*min(D*.25,9.)*(.04+.96*pow(1.-max(dot(V,h),0.),5.))*max(dot(W,uSun),0.)+e*F);}
- float rim=pow(1.-nv,3.5);c+=(alb*.7+.10)*rim*(uSunCol*sh*.16*smoothstep(-.6,.5,nl)+ambient(N)*.45)*ao;
+ c+=edge(alb,N,V,sh,ao);
 #if TEX > 0
  c+=alb*glow*glow*7.*uGlowCol;
 #else

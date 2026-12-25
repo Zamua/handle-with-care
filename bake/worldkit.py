@@ -179,10 +179,10 @@ def bake_light(D, T, L, E, light, rays):
     base = {0: .62, 1: .6, 2: .5, 3: .42, 4: .5, 5: .45, 6: .55, 7: .0, 8: .38, 9: .62, 10: .5, 11: .5, 12: .0, 13: .42, 14: .7, 15: .62}; alb = np.array([base[int(l)] for l in range(16)])[L][:, None] * D[:, 8:11] ** 2; g = L == 7; alb[g] = np.array([.13, .20, .05]) * (D[g, 8:11] ** 2 * 1.2); g = L == 12; alb[g] = np.array([.10, .20, .04]) * D[g, 8:11] ** 2
     n = len(D); ix = np.array_split(np.arange(n), max(1, n // 6000)); fork = mp.get_context('fork'); nw = os.cpu_count()
     with fork.Pool(nw) as p: sv = np.concatenate(p.map(_sun, ix)).astype(float)
-    nl = np.maximum(S['N'] @ S['sun'], 0); suncol = np.array(light['sun']) * light['sunI']; skyc = np.array(light['sky']); S['R'] = alb * (suncol * (sv * nl)[:, None] * .7 + skyc * .45) + (E ** 2)[:, None] * 2.2 * D[:, 8:11] ** 2 * (~np.isin(L, (12, 14)))[:, None]; out = None
+    nl = np.maximum(S['N'] @ S['sun'], 0); suncol = np.array(light['sun']) * light['sunI']; skyc = np.array(light['sky']); S['R'] = alb * (suncol * (sv * nl)[:, None] * .7 + skyc * .45) + (E ** 2)[:, None] * light.get('glow', 2.2) * D[:, 8:11] ** 2 * (~np.isin(L, (12, 14)))[:, None]; out = None
     for k in range(2):
         with fork.Pool(nw) as p: out = fill(np.concatenate(p.map(_gather, [(i, rays if k else rays // 2, 17 + j) for j, i in enumerate(ix)])), T)
-        S['R'] = alb * (suncol * (sv * nl)[:, None] * .7 + skyc * out[:, 3:] + out[:, :3]) + (E ** 2)[:, None] * 2.2 * D[:, 8:11] ** 2 * (~np.isin(L, (12, 14)))[:, None]; print('light', k + 1, flush=True)
+        S['R'] = alb * (suncol * (sv * nl)[:, None] * .7 + skyc * out[:, 3:] + out[:, :3]) + (E ** 2)[:, None] * light.get('glow', 2.2) * D[:, 8:11] ** 2 * (~np.isin(L, (12, 14)))[:, None]; print('light', k + 1, flush=True)
     return np.c_[np.sqrt(np.clip(out[:, :3], 0, 2) / 2), out[:, 3]], sv
 def fill(o, T):
     """corners that sit inside something get the light of their neighbours"""

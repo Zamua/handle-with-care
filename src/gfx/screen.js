@@ -11,9 +11,9 @@ void main(){vec3 P=at(v);float z=-P.z;if(z>140.){o=vec4(1.,1.,z,1.);return;}
  vec3 l=P-at(v-vec2(px.x,0.)),r=at(v+vec2(px.x,0.))-P,b=P-at(v-vec2(0.,px.y)),u=at(v+vec2(0.,px.y))-P;vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(b.z)<abs(u.z)?b:u));
  float g=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),R=reach*(1.+z*.03);vec2 s=min(R/(ta*z)*.5,vec2(.16));float sum=0.;
  for(int i=0;i<N;i++){float k=(float(i)+g*.9+.1)/float(N),a=float(i)*2.39996+g*6.2832;vec3 w=at(v+vec2(cos(a),sin(a))*s*k*sqrt(k))-P;float q=dot(w,w);sum+=max(0.,1.-q/(R*R))*max(0.,dot(w,n)-.004-z*.0012)/sqrt(q+1e-4);}
- float ao=max(0.,1.-sum/float(N)*2.6);float sh=1.;float L=.10+z*.022;vec3 q=P+n*(.004+z*.0011),st=sun*L/float(K);
+ float ao=max(0.,1.-sum/float(N)*4.6);ao*=mix(ao,1.,.45);float sh=1.;float L=.10+z*.022;vec3 q=P+n*(.004+z*.0011),st=sun*L/float(K);
  if(dot(n,sun)>.02&&z<45.){q+=st*g;for(int i=0;i<K;i++){vec2 c=q.xy/(-q.z*ta)*.5+.5;float e=-q.z-lin(texture(d,c).r);if(e>.002+z*.0008&&e<.06+z*.02){sh=mix(.12,1.,float(i)/float(K)*.8);break;}q+=st;}sh=mix(sh,1.,smoothstep(28.,45.,z));}
- o=vec4(ao,sh,z,1.);}`, { d: t(), px: v2(), nf: v2(), ta: v2(), sun: n(new THREE.Vector3()), reach: n(.75), N: n(12), K: n(8) }),
+ o=vec4(ao,sh,z,1.);}`, { d: t(), px: v2(), nf: v2(), ta: v2(), sun: n(new THREE.Vector3()), reach: n(1.15), N: n(12), K: n(8) }),
   soft: M(`uniform sampler2D t; uniform vec2 px; void main(){vec4 c=texture(t,v);vec2 a=c.rg*.3;float w=.3;for(int i=-3;i<=3;i++){if(i==0)continue;vec4 q=texture(t,v+px*float(i));float k=.18*exp(-abs(q.b-c.b)/(.02*c.b+.02)*1.6);a+=q.rg*k;w+=k;}o=vec4(a/w,c.b,1.);}`, { t: t(), px: v2() }),
   // sunlight on the haze between here and what is seen
   haze: M(/* glsl */`uniform sampler2D d; uniform mat4 iVP; uniform int N; uniform float thick;

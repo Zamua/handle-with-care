@@ -1,6 +1,6 @@
 // The picture: scene in high range, one shadow map that follows the hero, glow, sun rays, tone.
 import * as THREE from 'three';
-import { U, COMMON, SOFT, LAMPS } from './shaders.js';
+import { U, COMMON, SHADOW, SOFT, LAMPS } from './shaders.js';
 import { makeScreen } from './screen.js';
 const G3 = THREE.GLSL3, V3 = THREE.Vector3;
 // a see-through material is tested against the depth of the solid picture and fades out where it meets it. soft: over how many metres, own: true if the shader does all that itself
@@ -21,7 +21,7 @@ export class Render {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(60, 1, .1, 4000); this.casters = []; this.fade = 0; this.white = 0; this.exposure = 1; this.sat = 1; this.bloom = 1; this.rays = .2; this.hurt = 0; this.shocks = [];
-    this.shCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 300); this.shCam.layers.set(1); this.eyeCam = new THREE.CubeCamera(.3, 900, new THREE.WebGLCubeRenderTarget(2)); this.eyeCam.children.forEach(c => c.layers.set(3)); this.scr = makeScreen(); this.hots = []; this.blur = 0; this.haze = 1; this.tick = 0; this.initPost(); this.quality(q);
+    this.shCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 300); this.shCam.layers.set(1); this.eyeCam = new THREE.CubeCamera(.3, 900, new THREE.WebGLCubeRenderTarget(2)); this.eyeCam.children.forEach(c => c.layers.set(3)); this.scr = makeScreen(); this.hots = []; this.blur = 0; this.haze = 1; this.tick = 0; this.motes = makeMotes(this); this.initPost(); this.quality(q);
   }
   quality(name) {
     this.qn = name; const q = this.q = QUALITY[name]; for (const s of this.sun || []) s.rt.dispose(); this.cube?.forEach(c => c.dispose());
@@ -103,9 +103,15 @@ void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normaliz
     let up = this.mips[5][0]; for (let i = 4; i >= 0; i--) { P.t.value = up.texture; P.b.value = this.mips[i][0].texture; P.px.value.set(1 / up.width, 1 / up.height); this.pass(this.pUp, this.mips[i][1]); up = this.mips[i][1]; }
     const sp = U.uSun.value.clone().multiplyScalar(1000).add(cam.position).project(cam), fw = cam.getWorldDirection(new V3()).dot(U.uSun.value), rk = Math.max(0, fw - .1) / .9 * this.rays;
     if (rk > .01) { Y.s.value.set(sp.x * .5 + .5, sp.y * .5 + .5); Y.t.value = this.mid.texture; Y.first.value = 1; Y.len.value = .16; this.pass(this.pRay, this.ray[0]); Y.first.value = 0; Y.t.value = this.ray[0].texture; Y.len.value = .75; this.pass(this.pRay, this.ray[1]); }
-    set(this.pOut, { t: this.mid.texture, bl: up.texture, ry: this.ray[1].texture, d: deep, rk: rk > .01 ? rk : 0, ex: this.exposure, bk: .085 * this.bloom, time: U.uTime.value, fade: this.fade, white: this.white, sat: this.sat, hurt: this.hurt, grey: this.grey || 0, asp: cam.aspect, blur: this.was ? this.blur : 0 }); O.nf.value.set(cam.near, cam.far); O.res.value.set(this.W, this.H); O.cam.value.copy(cam.position); O.iVP.value.copy(iVP); O.was.value.copy(this.was || vp); O.focus.value = at.distanceTo(cam.position);
+    set(this.pOut, { t: (this.look ? this[this.look][1] || this[this.look] : this.mid).texture, bl: up.texture, ry: this.ray[1].texture, d: deep, rk: rk > .01 ? rk : 0, ex: this.exposure, bk: .085 * this.bloom, time: U.uTime.value, fade: this.fade, white: this.white, sat: this.sat, hurt: this.hurt, grey: this.grey || 0, asp: cam.aspect, blur: this.was ? this.blur : 0 }); O.nf.value.set(cam.near, cam.far); O.res.value.set(this.W, this.H); O.cam.value.copy(cam.position); O.iVP.value.copy(iVP); O.was.value.copy(this.was || vp); O.focus.value = at.distanceTo(cam.position);
     for (let i = 0; i < 3; i++) { const s = this.shocks[i]; O.shK.value[i] = s ? s.power * (1 - s.t / .45) ** 2 : 0; if (s) O.shock.value[i].set(s.p.x, s.p.y, s.p.z, .3 + s.size * (1 - (1 - s.t / .45) ** 2)); } this.pass(this.pOut, null); (this.was ??= new THREE.Matrix4()).copy(vp);
   }
+}
+// dust in the air round the camera, seen where the sun gets to it
+export function makeMotes(R, n = 260) {
+  const p = new Float32Array(n * 3).map(() => Math.random()), G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const m = new THREE.Points(G, mat(COMMON + SHADOW + `out vec4 c;void main(){vec3 b=vec3(16.,9.,16.),q=position*b+vec3(sin(uTime*.13+position.y*40.)*.8,sin(uTime*.21+position.x*30.)*.5-uTime*.04,cos(uTime*.11+position.z*50.)*.8);vec3 w=mod(q-uCam,b)-b*.5+uCam;float d=length(w-uCam);float s=max(dot(normalize(w-uCam),uSun),0.);c=vec4(uSunCol*(.10+.55*pow(s,4.)),shadowAt(w,vec3(0.),1.)*smoothstep(.6,2.,d)*smoothstep(8.,5.,d)*(.35+.65*fract(position.x*91.7))*(.6+.4*sin(uTime*(1.+position.z*2.)+position.x*90.)));vec4 g=projectionMatrix*viewMatrix*vec4(w,1.);gl_PointSize=max(1.,uRes.y*.0065*(.5+fract(position.y*57.3))/d*2.);if(c.a<.02)g=vec4(2.,2.,2.,1.);gl_Position=g;}`,
+    `in vec4 c;out vec4 o;void main(){float d=length(gl_PointCoord*2.-1.);o=vec4(c.rgb,c.a*exp(-d*d*3.)*smoothstep(1.,.6,d));}`, { transparent: true, extra: ADD })); m.frustumCulled = false; m.renderOrder = 7; R.scene.add(m); return m;
 }
 // ---- the sky with clouds and, if the place has them, worlds hanging in it
 export function makeSky(place) {
@@ -114,9 +120,9 @@ export function makeSky(place) {
 float dens(vec2 p){vec4 a=texture(uNoise,p*.06+uTime*.0005),b=texture(uNoise,p*.21+uTime*.0009);return smoothstep(1.-uCloud,1.35-uCloud*.6,a.r*.66+b.g*.34+texture(uNoise,p*.7).b*.12);}
 // at: where, r: angular size, a and b: colours, ax: axis, ring: how wide
 vec3 planet(vec3 c,vec3 n,vec3 at,float r,vec3 a,vec3 b,vec3 ax,float ring,float hz,float id){ax=normalize(ax);float cs=dot(n,at);if(cs<.2)return c;vec3 q=n/cs-at;float d=length(q)/r;float front=0.;vec3 rc=vec3(0.);float ra=0.;
- if(ring>0.){float den=dot(n,ax);float t=dot(at,ax)/den;vec3 h=n*t-at;float R=length(h)/r;if(t>0.&&R>1.25&&R<1.25+ring){float k=(R-1.25)/ring;float s=texture(uNoise,vec2(k*.9+id*.3,.37)).r;s=smoothstep(.35,.62,s+.12*sin(k*60.));ra=s*smoothstep(0.,.06,k)*smoothstep(1.,.85,k)*.85;rc=mix(a,b,texture(uNoise,vec2(k*2.,.7)).g)*1.15;front=t<1.?1.:0.;vec3 back=h+uSun*2.;float sh=dot(h,uSun);if(sh<0.&&length(h-uSun*sh)<r)rc*=.18;}}
+ if(ring>0.){float den=dot(n,ax);float t=dot(at,ax)/den;vec3 h=n*t-at;float R=length(h)/r;if(t>0.&&R>1.25&&R<1.25+ring){float k=(R-1.25)/ring;float s=texture(uNoise,vec2(k*.9+id*.3,.37)).r;s=smoothstep(.35,.62,s+.12*sin(k*60.));ra=s*smoothstep(0.,.06,k)*smoothstep(1.,.85,k)*.85;rc=mix(a,b,texture(uNoise,vec2(k*2.,.7)).g)*1.15;front=t<1.?1.:0.;vec3 back=h+uSun*2.;float sh=dot(h,uSun);if(sh<0.&&length(h-uSun*sh)<r)rc*=.55;}}
  vec3 air=c;if(ra>0.&&front<.5)c=mix(c,rc*uSunCol*.13+air*.75,ra);
- if(d<1.){vec3 N=normalize(q/r-at*sqrt(1.-d*d));float lat=dot(N,ax);vec3 sd=normalize(cross(ax,vec3(.3,.1,.9)));float lon=atan(dot(N,sd),dot(N,cross(ax,sd)));vec4 w=texture(uNoise,vec2(lon*.16,lat*.5)+id*.37);float band=texture(uNoise,vec2(.13+id*.2,lat*.55+w.g*.07)).r+.25*(w.b-.5);vec3 s=mix(a,b,smoothstep(.38,.62,band));s*=.85+.3*w.g;float l=smoothstep(-.12,.7,dot(N,uSun));vec3 pc=s*uSunCol*.24*l;pc+=air*(.80+.35*pow(1.-sqrt(1.-d*d),2.));c=mix(c,pc,smoothstep(1.,.992,d));}
+ if(d<1.){vec3 N=normalize(q/r-at*sqrt(1.-d*d));float lat=dot(N,ax);vec3 sd=normalize(cross(ax,vec3(.3,.1,.9)));float lon=atan(dot(N,sd),dot(N,cross(ax,sd)));vec4 w=texture(uNoise,vec2(lon*.16,lat*.5)+id*.37);float band=texture(uNoise,vec2(.13+id*.2,lat*.55+w.g*.07)).r+.25*(w.b-.5);vec3 s=mix(a,b,smoothstep(.38,.62,band));s*=.85+.3*w.g;float l=smoothstep(-.12,.7,dot(N,uSun));vec3 pc=s*uSunCol*.26*(l+.12);pc+=air*(.80+.35*pow(1.-sqrt(1.-d*d),2.));c=mix(c,pc,smoothstep(1.,.992,d));}
  if(ra>0.&&front>.5)c=mix(c,rc*uSunCol*.13+air*.75,ra);return c;}
 void main(){vec3 n=normalize(d);vec3 c=skyBase(n);float s=max(dot(n,uSun),0.);
  if(uStars>.01){vec3 q=n*220.;vec3 id=floor(q),fr=fract(q)-.5;float h=hash(id.xy+id.z*17.3);float st=smoothstep(.986,1.,h)*smoothstep(.42,0.,length(fr))*(.6+.4*sin(uTime*(1.+h*3.)+h*600.));vec4 mn=texture(uNoise,n.xy*.7+n.z*.4),m2=texture(uNoise,n.zy*1.7+n.x*.3);c+=uStars*(st*vec3(1.6,1.7,2.)+smoothstep(.45,.85,mn.r)*mix(uHaze,uHazeSun,m2.g)*.8);}
