@@ -13,7 +13,7 @@ export const MIX = { ...B, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMi
 export const PRE = { ...B, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor };
 // near, far: the two sun maps and how far they reach. veil: size of the see-through picture. ao, haze: how many steps
 export const QUALITY = {
-  high: { shadow: 2048, near: 13, far: 62, msaa: 4, pr: 2, aniso: 8, max: 2.4e6, veil: 1, ao: 11, haze: 12, env: 128, lamps: 8 }, mid: { shadow: 1536, near: 12, far: 52, msaa: 4, pr: 1.5, aniso: 4, max: 1.3e6, veil: 1, ao: 9, haze: 10, env: 96, lamps: 8 },
+  high: { shadow: 2048, near: 13, far: 62, msaa: 4, pr: 2, aniso: 8, max: 1.9e6, veil: 1, ao: 11, haze: 12, env: 128, lamps: 8 }, mid: { shadow: 1536, near: 12, far: 52, msaa: 2, pr: 1.5, aniso: 4, max: 1.05e6, veil: 1, ao: 9, haze: 10, env: 96, lamps: 8 },
   low: { shadow: 1024, near: 10, far: 42, msaa: 2, pr: 1.15, aniso: 2, max: .75e6, veil: .5, ao: 7, haze: 8, env: 64, lamps: 4 }, least: { shadow: 1024, near: 9, far: 34, msaa: 0, pr: 1, aniso: 1, max: .5e6, veil: .5, ao: 0, haze: 0, env: 64, lamps: 4 },
 };
 export class Render {

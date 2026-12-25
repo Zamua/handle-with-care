@@ -306,7 +306,7 @@ def through(pts, k=12):
         t0 = 0.; t1 = t0 + np.linalg.norm(b - a) ** .5; t2 = t1 + np.linalg.norm(c - b) ** .5; t3 = t2 + np.linalg.norm(d - c) ** .5
         for t in np.linspace(t1, t2, k, endpoint=False): A1 = (t1 - t) / (t1 - t0) * a + (t - t0) / (t1 - t0) * b; A2 = (t2 - t) / (t2 - t1) * b + (t - t1) / (t2 - t1) * c; A3 = (t3 - t) / (t3 - t2) * c + (t - t2) / (t3 - t2) * d; B1 = (t2 - t) / (t2 - t0) * A1 + (t - t0) / (t2 - t0) * A2; B2 = (t3 - t) / (t3 - t1) * A2 + (t - t1) / (t3 - t1) * A3; o.append((t2 - t) / (t2 - t1) * B1 + (t - t1) / (t2 - t1) * B2)
     return np.array(o + [p[-2]])
-RAILM = M('steel', '#f4b23c', 1.)
+RAILM = M('panel', '#ffc93f', 1.)
 def track(pts, posts, r=.13):
     c = through(pts); W.pipe(c - np.array([0, r, 0]), r, RAILM, 10, solid=False); W.pipe(c - np.array([0, .78, 0]), .07, REDP, 8, solid=False)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
