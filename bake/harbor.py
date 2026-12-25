@@ -176,7 +176,7 @@ def lattice(a, b, w, h, n, m, t=.11, up=None):
     [W.beam(P(c, 0), P(c, 1), t, t, m, bevel=.012) for c in C]
     for i in range(n):
         for k in range(4): c0, c1 = C[k], C[(k + 1) % 4]; W.beam(P(c0 if i % 2 else c1, i / n), P(c1 if i % 2 else c0, (i + 1) / n), t * .55, t * .55, m, bevel=0); W.beam(P(c0, i / n), P(c1, i / n), t * .6, t * .6, m, bevel=0)
-def gantry2(x, z, a, h=15., reach=17.):
+def gantry2(x, z, a, h=15., reach=17., tip=None):
     q = np.random.RandomState(int(abs(x + z))); O, D_, Y_ = CRANE, CRANED, CRANEY
     with W.at(x, 3., z, a):
         for X in (-4.4, 4.4):
@@ -203,7 +203,7 @@ def gantry2(x, z, a, h=15., reach=17.):
             W.light(0, 1.4, 1.6, '#ffd59a', .8); [W.beam((s * .7, 2.2, 0), (s * .7 + .3, 2.75, 0), .12, .12, D_) for s in (-1, 1)]
         # mast, stays, the trolley with its hook
         lattice((0, h + 1.5, 0), (0, h + 6.4, 0), .7, .7, 6, O, .09, (0, 0, 1)); W.cyl((-.35, h + 6.35, 0), .42, .7, STEEL, 18, R=rot(0, 0, -90)); [W.pipe([(X, h + 6.4, 0), (X, h + 1.6, Zz)], .035, IRN, 6) for Zz in (9 + reach * .85, 9 + reach * .4, -6.4) for X in (-.3, .3)]
-        Zt = 9 + reach * .55; W.box((0, h - .30, Zt), (2.2, .34, 1.5), M('panel', '#33393c', 1.6, wear=.6), bevel=.04); [W.cyl((s * .95 - .08, h - .02, Zt + u), .20, .16, STEEL, 14, R=rot(0, 0, -90)) for s in (-1, 1) for u in (-.5, .5)]; [W.pipe([(sx * .5, h - .3, Zt + sz * .4), (sx * .3, h - 4.2, Zt + sz * .25)], .025, IRN, 5) for sx in (-1, 1) for sz in (-1, 1)]; W.box((0, h - 4.7, Zt), (.9, .55, .7), Y_, bevel=.05); W.lathe((0, h - 5.0, Zt), [(.09, 0), (.09, .3)], IRN, 10); W.pipe([(0, h - 5.0, Zt), (.20, h - 5.2, Zt), (.24, h - 5.45, Zt), (.05, h - 5.62, Zt), (-.18, h - 5.5, Zt)], [.08, .08, .09, .07, .03], IRN, 9)
+        Zt = 9 + reach * .55 if tip is None else tip[0]; h9 = h; W.box((0, h - .30, Zt), (2.2, .34, 1.5), M('panel', '#33393c', 1.6, wear=.6), bevel=.04); [W.cyl((s * .95 - .08, h - .02, Zt + u), .20, .16, STEEL, 14, R=rot(0, 0, -90)) for s in (-1, 1) for u in (-.5, .5)]; k_ = 0 if tip is None else tip[1] - (3. + h - 5.62); [W.pipe([(sx * .5, h - .3, Zt + sz * .4), (sx * .3, h + k_ - 4.2, Zt + sz * .25)], .025, IRN, 5) for sx in (-1, 1) for sz in (-1, 1)]; W.box((0, h + k_ - 4.7, Zt), (.9, .55, .7), Y_, bevel=.05); W.lathe((0, h + k_ - 5.0, Zt), [(.09, 0), (.09, .3)], IRN, 10); W.pipe([(0, h + k_ - 5.0, Zt), (.20, h + k_ - 5.2, Zt), (.24, h + k_ - 5.45, Zt), (.05, h + k_ - 5.62, Zt), (-.18, h + k_ - 5.5, Zt)], [.08, .08, .09, .07, .03], IRN, 9)
         # a ladder in its cage up one leg
         P = lambda t: V(-4.4 + .88 * t, .9 + (h - .9) * t, -3.42); [W.beam(tuple(P(0) + V(s * .22, 0, 0)), tuple(P(1) + V(s * .22, 1.4, 0)), .045, .045, Y_, bevel=0) for s in (-1, 1)]; [W.beam(tuple(P(t) - V(.22, 0, 0)), tuple(P(t) + V(.22, 0, 0)), .03, .03, Y_, bevel=0) for t in np.linspace(0, 1, int(h / .34))]; [W.pipe([tuple(P(t) + V(math.cos(b) * .36, 0, -.30 + math.sin(b) * .42)) for b in np.linspace(.35, -3.5, 9)], .018, Y_, 4) for t in np.linspace(.2, 1, 11)]; [W.pipe([tuple(P(.2) + V(dx, 0, dz)), tuple(P(1) + V(dx, 0, dz))], .015, Y_, 4) for dx, dz in ((-.33, -.42), (0, -.72), (.33, -.42))]
 def hut():
@@ -221,7 +221,7 @@ def piers():
     y = 3.; pier2(50, 80, -76, -36, y, [(1, -46.2), (1, -40.2)], [(66, -52, 1.6), (71, -61, 1.5), (59.5, -61.5, 1.4), (56.6, -49.4, 1.3), (74.6, -48.6, 1.3), (64, -68, 1.4)], 1); pier2(52, 86, -23, 5, y, [], [(66, -6, 1.6), (72, -11.6, 1.5), (60.2, -9, 1.3), (77, -3.2, 1.4), (69, .6, 1.4)], 2)
     [paint_box(*b, y + .008) for b in ((58, -74.2, 71.4, -70.9), (75.7, -69.2, 79.1, -56.4), (54.4, -47.3, 57.6, -40.6), (66.6, -20.6, 80, -17.4), (81.4, -19.4, 84.6, -6.3), (53.4, -12.4, 56.6, .9), (62, -58, 70, -53))]
     with W.at(66, y + .009, -55.5, R=yaw(0) @ rot(-90)): [plate([(sx * .28 + a * .8, b * .8) for a, b in ((-.12, -1), (.12, -1), (.12, .2), (.4, .2), (0, .9), (-.4, .2), (-.12, .2))], 0, 1, WHT.but(wear=1.), 9) for sx in (-3, 3)]
-    hut(); gantry2(63, -43.2, 0, 14., 14.); gantry2(78, -30.5, 0, 16., 15.)
+    hut(); gantry2(63, -43.2, 0, 14., 14., (13.6, 12.4)); gantry2(78, -30.5, 0, 16., 15.)
     mast(51.2, y, -37.4, 130, 10.); mast(79, y, -75, -40, 10.); mast(53.2, y, 3.8, 140, 10.); mast(84.9, y, -21.9, -50, 10.)
     for x, z, sx, sz, h in ((51.2, -37.4, .9, .9, 3), (79, -75, .9, .9, 3), (53.2, 3.8, .9, .9, 3), (84.9, -21.9, .9, .9, 3)): solid(x, z, sx, sz, h, y)
     # what lies about at the edges
@@ -264,6 +264,7 @@ def station():
     solid(-36.7, -66.4, 1.5, 1.4, 2.2, y); W.put('bench', -46.9, y, -61.2, 90, 1.); W.put('bench', -41.6, y, -67.3, 0, 1.); W.put('shrubB', -36.1, y, -50.0, 0, 1.5); W.put('agave', -47.0, y, -50.0, 0, 1.3); W.put('shrubA', -46.9, y, -57.0, 40, 1.4) if False else None
     with W.at(-47.1, y, -64.6, 90): [W.box((s * .5, 0, 0), (.07, 2.1, .07), nv, bevel=.01) for s in (-1, 1)]; W.box((0, .95, 0), (1.2, 1.0, .06), M('paintwood', '#efe6d2', 1.2), bevel=.01); W.box((0, 1.95, .0), (1.36, .08, .22), OAKD, bevel=.01); pic('regatta', -.29, 1.45, .5, .67, z=.035); pic('dance', .29, 1.45, .5, .67, z=.035)
     [W.put('sack', x, y, z, a, .9) for x, z, a in ((-37.3, -65.0, 0),)]; W.box((-37.6, y, -64.2), (.62, .42, .30), M('wicker', '#b98a5c', .4), a=20, bevel=.03); W.box((-37.5, y + .42, -64.2), (.40, .30, .22), M('canvas', '#8a4a36', .5), a=-10, bevel=.03)
+W.kind('wildA', lambda w: crown('branch', (0, .30, 0), (.46, .36, .46), 24, .42, 11, .2, ((1, 1, 1), (.86, 1, .8))), 90, 15, thin=True); W.kind('wildC', lambda w: crown('olive', (0, .28, 0), (.44, .34, .44), 28, .36, 13, .2), 90, 15, thin=True)
 def hills():
     """what grows and lies on the slopes: ledges, cracks full of leaves, boulders, a stair and pipes up the rock behind the square"""
     q = np.random.RandomState(41); n = 9000; X, Z_ = q.uniform(-128, 30, n), q.uniform(-126, 78, n); g = lambda x, z: float(ground(np.array([x]), np.array([z]))[0]); Yy = ground(X, Z_); S_ = steep(X, Z_); e = .6; nx, nz = ground(X - e, Z_) - ground(X + e, Z_), ground(X, Z_ - e) - ground(X, Z_ + e); d = near(np.c_[X, Yy * 0 + 10, Z_]); cnt = collections.Counter(); clump = noise(np.c_[X, 0 * X, Z_], .16)
@@ -273,13 +274,13 @@ def hills():
         N_ = V(nx[i], 2 * e, nz[i]); N_ /= np.linalg.norm(N_); hit = any(abs(x - a) < c * .62 and abs(z - b) < c * .62 for a, b, c in taken[6:] if c > 5); u = q.rand(); k = 'rock' if s > .85 else 'slope'; out = V(N_[0], 0, N_[2]); out /= np.linalg.norm(out) + 1e-9; side = V(-out[2], 0, out[0])
         if hit: continue
         if k == 'rock':
-            if u < .24 and cnt['ledge'] < 230: cnt['ledge'] += 1; r_ = q.uniform(.8, 2.4) * (1 + d[i] / 60); W.blob((x, y - .1 * r_, z), (r_ * 1.25, r_ * .55, r_), M('cliff', q.choice(['#fff4e2', '#e8dcc8', '#f6e6cc']), 5.5), i, .42, 1.5, 12); W.put(q.choice(['weed', 'grassA', 'shrubA', 'agave']), x, y + r_ * .36, z, q.uniform(0, 360), q.uniform(.8, 1.4)) if d[i] < 30 else None
-            elif u < .52 and cnt['bush'] < 330: cnt['bush'] += 1; W.put(q.choice(['bush', 'shrubA', 'shrubC', 'bush', 'bushB' if q.rand() < .4 else 'shrubA']), x, y - .15, z, q.uniform(0, 360), q.uniform(.6, 1.3))
+            if u < .24 and cnt['ledge'] < 230: cnt['ledge'] += 1; r_ = q.uniform(.8, 2.4) * (1 + d[i] / 60); W.blob((x, y - .1 * r_, z), (r_ * 1.25, r_ * .55, r_), M('cliff', q.choice(['#fff4e2', '#e8dcc8', '#f6e6cc']), 5.5), i, .42, 1.5, 12); W.put(q.choice(['weed', 'grassA', 'wildA', 'bush']), x, y + r_ * .36, z, q.uniform(0, 360), q.uniform(.8, 1.4)) if d[i] < 30 else None
+            elif u < .52 and cnt['bush'] < 330: cnt['bush'] += 1; W.put(q.choice(['bush', 'wildA', 'wildC', 'bush', 'bushB' if q.rand() < .4 else 'wildA']), x, y - .15, z, q.uniform(0, 360), q.uniform(.6, 1.3))
             elif u < .95 and cnt['ivy'] < 420 and s > 1.05:
                 cnt['ivy'] += 1; c0 = V(x, y + .5, z) + N_ * .25; dn = V(out[0] * .35, -1, out[2] * .35); dn /= np.linalg.norm(dn)
                 for j in range(3): card(['ivy', 'ivy', 'bougain'][0 if q.rand() < .86 else 2], tuple(c0 + side * q.uniform(-1.1, 1.1) + V(0, q.uniform(-.4, .5), 0)), tuple(dn), tuple(side), q.uniform(1.5, 3.2), q.uniform(1., 1.9), tuple(N_ + V(0, .5, 0)), .18, (.95, 1., .85), .9, -.10)
         else:
-            if clump[i] > .12 and u < .30 and cnt['b2'] < 420: cnt['b2'] += 1; W.put(q.choice(['bush', 'shrubA', 'shrubC', 'agave', 'bush']), x, y - .1, z, q.uniform(0, 360), q.uniform(.6, 1.5))
+            if clump[i] > .12 and u < .30 and cnt['b2'] < 420: cnt['b2'] += 1; W.put(q.choice(['bush', 'wildA', 'wildC', 'wildA', 'bush']), x, y - .1, z, q.uniform(0, 360), q.uniform(.6, 1.5))
             elif u < .36 and cnt['stone'] < 170: cnt['stone'] += 1; r_ = q.uniform(.25, 1.2); W.blob((x, y, z), (r_ * 1.2, r_ * .7, r_), M('cliff', '#efe2cc', 5.5), i, .35, 1.6, 10)
             elif d[i] < 34 and cnt['t'] < 1500: cnt['t'] += 1; W.put(q.choice(['grassA', 'grassA', 'grassB', 'weed']), x, y - .02, z, q.uniform(0, 360), q.uniform(1.0, 1.9))
     # a stair from the gate in the wall up to the houses, with a rail and lamps

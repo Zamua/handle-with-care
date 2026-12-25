@@ -64,7 +64,7 @@ export const worldF = SURFACE => /* glsl */`${COMMON}${SHADOW}${LIGHT}${SURFACE}
 void main(){
  vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;
 #ifdef FADE
- {vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<9.&&vN.y<.75)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<9.&&vN.y<.75)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
  Surf s=surface(V,dist,Ng);
  float sh=shadowAt(vP,Ng,vT.a)*smoothstep(0.,.1,dot(Ng,uSun)+.03),ao=s.ao;

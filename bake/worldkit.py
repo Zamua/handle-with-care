@@ -2,10 +2,10 @@
 Metres, y up. A material is (surface, tint, metres per tile, glow)."""
 import json, math, struct, os, multiprocessing as mp
 import numpy as np
-LAYERS = ['plaster', 'panel', 'concrete', 'paving', 'tiles', 'planks', 'corrugated', 'grass', 'rock', 'sand', 'cardboard', 'steel', 'leaves', 'brick', 'cloth', 'plain', 'setts', 'slabs', 'ashlar', 'paintwood', 'rusty', 'cliff', 'soil', 'quay', 'bark', 'wicker', 'canvas', 'sprigs', 'stains', 'signs', 'goods', 'mosaic', 'trunk', 'shingle'] + [''] * 6 + ['room', 'pool']
+LAYERS = ['plaster', 'panel', 'concrete', 'paving', 'tiles', 'planks', 'corrugated', 'grass', 'rock', 'sand', 'cardboard', 'steel', 'leaves', 'brick', 'cloth', 'plain', 'setts', 'slabs', 'ashlar', 'paintwood', 'rusty', 'cliff', 'soil', 'quay', 'bark', 'wicker', 'canvas', 'sprigs', 'stains', 'signs', 'goods', 'mosaic', 'trunk', 'shingle', 'endgrain', 'earth'] + [''] * 4 + ['room', 'pool']
 SOFT, CUT, STAIN = (12, 14, 26, 27), (12, 27, 29), 28      # moves in the wind; seen from both sides and cut out; blended into what lies under it
 # which of the first sixteen each one is to the light that bounces
-KIN = {16: 3, 17: 2, 18: 3, 19: 5, 20: 5, 21: 8, 22: 3, 23: 2, 24: 5, 25: 5, 26: 14, 27: 12, 28: 15, 29: 15, 30: 5, 31: 15, 32: 10, 33: 4, 40: 3, 41: 15}
+KIN = {16: 3, 17: 2, 18: 3, 19: 5, 20: 5, 21: 8, 22: 3, 23: 2, 24: 5, 25: 5, 26: 14, 27: 12, 28: 15, 29: 15, 30: 5, 31: 15, 32: 10, 33: 4, 34: 5, 35: 3, 40: 3, 41: 15}
 V = lambda *a: np.array(a, float)
 rgb = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 class M:
@@ -160,7 +160,7 @@ class World:
             while len(B) % 4: B.append(0)
             o = len(B); B.extend(a.tobytes()); return [o, int(a.size)]
         chunk = lambda *a, **k: pack(add, *a, **k)
-        side = np.where(np.isin(L, CUT), 1, np.where(L == STAIN, 2, 0)); C = D[T][:, :, :3].mean(1); key = np.floor(C / [36, 60, 36]).astype(int); key = np.c_[key, side[T[:, 0]], Gp]; key[Gp == 1, :3] = 0; key[Gp == 1, 3] = np.minimum(key[Gp == 1, 3], 1); key[Gp == 2] = [0, 0, 0, 0, 2]; uq, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
+        side = np.where(np.isin(L, CUT), 1, np.where(L == STAIN, 2, 0)); C = D[T][:, :, :3].mean(1); key = np.floor(C / [36, 60, 36]).astype(int); key = np.c_[key, side[T[:, 0]], Gp]; key[Gp == 1, :3] = 0; key[Gp == 1, 3] = np.minimum(key[Gp == 1, 3], 1); key[Gp == 2, :3] = 0; uq, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
         for k in range(len(uq)): t = T[inv == k]; u, q = np.unique(t, return_inverse=True); J['chunks'].append(chunk(D[u], L[u], E[u], q.reshape(-1, 3), sunv[u], gi[u], leaf=int(uq[k][3]), far=int(uq[k][4] == 1), tower=int(uq[k][4] == 2), small=int(uq[k][4] == 3)))
         # ---- scattered things, sorted into squares of eight metres
         J['kinds'] = []
@@ -181,20 +181,27 @@ class World:
 # ---- small enough to send: a corner is told as the step from the one before it, high and low bytes apart (undone in readWorld, src/gfx/world.js)
 def thin(a, s):
     w = a.dtype.itemsize; u = {1: np.uint8, 2: np.uint16, 4: np.uint32}[w]; x = np.frombuffer(a.tobytes(), u).reshape(-1, s); d = np.diff(x, axis=0, prepend=np.zeros((1, s), u)); d = (d << np.array(1, u)) ^ (np.zeros_like(d) - (d >> np.array(8 * w - 1, u))); return d.astype(u).T.copy().reshape(-1).view(np.uint8).reshape(-1, w).T.tobytes()
+def coarse(a, k, e):
+    """what no eye can tell apart: places to 1.4 mm, directions in steps of 3, light in 64 steps"""
+    a = a.copy()
+    if k == 'g': return np.minimum((a.astype(int) + 2) // 4 * 4, 255).astype(np.uint8)
+    if k == 'p': n = max(1, round(.0014 * 65535 / e)); a[:, :3] = np.minimum((a[:, :3].astype(int) + n // 2) // n * n, 65535)
+    if k == 'nn': a[:, :3] = (np.round(a[:, :3].astype(np.int8) / 3.) * 3).astype(np.int8).astype(np.uint8)
+    return a
 def write(path, J, B):
     """J names arrays in B as [from, how many]; those of the shapes become [from, how many, numbers a corner]"""
     O = bytearray(); size = dict(p=2, nn=1, uv=2, c=1, g=1); cols = dict(p=4, nn=4, uv=2, c=4, g=4); get = lambda r, t: np.frombuffer(bytes(B[r[0]:r[0] + r[1] * np.dtype(t).itemsize]), t)
     def put(b):
         while len(O) % 4: O.append(0)
         o = len(O); O.extend(b); return o
-    def shape(c):
+    def shape(c, far=1.):
         I = get(c['i'], np.uint32 if c['big'] else np.uint16); u, f = np.unique(I, return_index=True); o = u[np.argsort(f)]; inv = np.zeros(c['n'], I.dtype); inv[o] = np.arange(len(o), dtype=I.dtype)       # corners in the order they are used
-        for k in cols: a = get(c[k], {2: np.uint16, 1: np.uint8}[size[k]]).reshape(-1, cols[k])[o]; a = np.minimum((a.astype(int) + 2) // 4 * 4, 255).astype(np.uint8) if k == 'g' else a; c[k] = [put(thin(a, cols[k])), int(a.size), cols[k]]
+        for k in cols: a = get(c[k], {2: np.uint16, 1: np.uint8}[size[k]]).reshape(-1, cols[k])[o]; a = coarse(a, k, c['e'] if far else 1e9); c[k] = [put(thin(a, cols[k])), int(a.size), cols[k]]
         c['n'] = len(o); c['i'] = [put(thin(inv[I], 1)), int(I.size), 1]
     raw = lambda r, t: [put(bytes(B[r[0]:r[0] + r[1] * np.dtype(t).itemsize])), r[1]]
     for c in J.get('chunks', []): shape(c)
     for k in J.get('kinds', []): [shape(c) for c in k['lods']]; k['m'] = raw(k['m'], np.float32); k['t'] = raw(k['t'], np.uint8); k['g'] = raw(k['g'], np.uint8)
-    for k in J.get('things', {}).values(): [shape(c) for c in k['lods']]
+    for k in J.get('things', {}).values(): [shape(c, 0) for c in k['lods']]
     if 'col' in J: J['col'] = dict(p=raw(J['col']['p'], np.float32), l=raw(J['col']['l'], np.uint8))
     if 'probe' in J: d = J['probe']['d']; J['probe']['d'] = [put(thin(get(d, np.uint8), 4)), d[1], 4]
     h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<I', len(h)) + h + bytes(O)); print(path, round((len(O) + len(h)) / 1e6, 2), 'MB', flush=True)

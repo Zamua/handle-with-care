@@ -1,0 +1,3 @@
+yard(); { const G = game.G; G.quiet = true; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; for (const c of G.crates) c.m && (c.m.on = false); G.crates.length = 0; for (const [f, g] of [...game.foes]) { g.dispose?.(); game.foes.delete(f); } }
+const G=game.G,H=G.hero; game.go.boss(); step(.1); const f=game.act.boss; f.to('move'); f.phase=0; H.hpMax=H.hp=9e5; f.plan=['hook','sweep','stamp']; f.hp=f.max*.9;
+return{t:5.5,each:t=>{H.inv=9;if(H.pos.y<5)H.put(78,6.3,43,0);for(const q of [.6,2.2])if(Math.abs(t-q)<.01)f.hit(260,H.pos.clone(),{push:4});if(Math.abs(t-3.5)<.01){f.hp=f.max*.28;f.phase=2;console.log('weak',f.hp/f.max,f.st)}},cam:()=>[[70,9.5,43],[78.5,9.6,52],52]};

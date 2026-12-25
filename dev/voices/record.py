@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""python3 dev/voices/record.py outdir [who.voice ...]: speaks the lines of cast.json, one take per voice, and keeps what the service answers.
+"""python3 dev/voices/record.py outdir [who.voice ...] or lines: speaks the lines of cast.json, one take per voice (or, with `lines`, the groups of lines.json), and keeps what the service answers.
 The key comes from the environment variable OPENROUTER_API_KEY and is never written anywhere. Takes that are there already are skipped. The credit that is left is printed first."""
 import base64, concurrent.futures as cf, json, os, sys, time, urllib.error, urllib.request
+if os.path.exists('/etc/ssl/cert.pem'): os.environ.setdefault('SSL_CERT_FILE', '/etc/ssl/cert.pem')  # the Mac's own Python knows no certificates
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; ONLY = set(sys.argv[2:]); KEY = os.environ['OPENROUTER_API_KEY'].strip(); API = 'https://openrouter.ai/api/v1'; os.makedirs(OUT, exist_ok=True)
 def call(path, body=None):
     q = urllib.request.Request(API + path, json.dumps(body).encode() if body else None, {'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json'})
@@ -20,7 +21,7 @@ def take(j):
         if m[:3] in ('400', '401', '402', '403', '404'): break
     return f'{who}.{v}: FAILED {m}'
 d = json.loads(call('/key')[1])['data']; print('credit:', {k: d.get(k) for k in ('limit', 'limit_remaining', 'usage')})
-C = json.load(open(HERE + '/cast.json')); L = [(w, v, i, ' '.join(l[0] for l in c['lines'])) for w, c in C.items() for v, i in c['voices'].items() if not ONLY or f'{w}.{v}' in ONLY]
+C = json.load(open(HERE + '/cast.json')); L = [(*g['id'].rsplit('.', 1), g['vid'], g['text']) for g in json.load(open(HERE + '/lines.json'))] if ONLY == {'lines'} else [(w, v, i, ' '.join(l[0] for l in c['lines'])) for w, c in C.items() for v, i in c.get('voices', {}).items() if not ONLY or f'{w}.{v}' in ONLY]
 print(take(L[0]), flush=True)
 with cf.ThreadPoolExecutor(3) as p:
     for m in p.map(take, L[1:]): print(m, flush=True)

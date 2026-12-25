@@ -1,6 +1,6 @@
 // What the town is made of: where a corner goes (WORLD_V) and what a point of it is (surface()). The light is in shaders.js.
 import { COMMON } from './shaders.js';
-export const NAMES = ['plaster', 'panel', 'concrete', 'paving', 'tiles', 'planks', 'corrugated', 'grass', 'rock', 'sand', 'cardboard', 'steel', 'leaves', 'brick', 'cloth', 'plain', 'setts', 'slabs', 'ashlar', 'paintwood', 'rusty', 'cliff', 'soil', 'quay', 'bark', 'wicker', 'canvas', 'sprigs', 'stains', 'signs', 'goods', 'mosaic', 'trunk', 'shingle'];
+export const NAMES = ['plaster', 'panel', 'concrete', 'paving', 'tiles', 'planks', 'corrugated', 'grass', 'rock', 'sand', 'cardboard', 'steel', 'leaves', 'brick', 'cloth', 'plain', 'setts', 'slabs', 'ashlar', 'paintwood', 'rusty', 'cliff', 'soil', 'quay', 'bark', 'wicker', 'canvas', 'sprigs', 'stains', 'signs', 'goods', 'mosaic', 'trunk', 'shingle', 'endgrain', 'earth'];
 export const SLOTS = 36;
 // The fourth number of a corner: surface (0..63) + 64 * worn edge (0..7) + 512 * wet (0..7) + 4096 * dirt (0..7). 40 is a window with a room behind it, 41 is water in a basin
 export const WORLD_V = /* glsl */`${COMMON}

@@ -229,4 +229,60 @@ def ship(w):
     for i in range(3): w.pipe([(-1.5 + i * 1.5, 5.8, -16 + i), (-1.5 + i * 1.5, 8.6 + i * .7, -16 + i)], [.07, .02], ST, 6)
     w.dome((3, 5.9, -16.4), 1.0, .7, CR, 20, 6); w.lathe((-3, 5.9, -12), [(.5, 0), (.5, 1.2), (.7, 1.3), (.7, 1.6), (.4, 1.6)], DK, 16)
 W.kind('skyhouse', whole(skyhouse), near=85); W.kind('ship', whole(ship), near=230); GEAR['skyhouse'], GEAR['ship'] = W.kinds['skyhouse'], W.kinds['ship']
+# ---- the shop machine: old enamel, chrome, a knitted cosy on its head
+pi = math.pi
+def _shop(w):
+    q = np.random.RandomState(21); EN, DE, CR, CH, DK = M('plain', '#d67a90', 1.6, wet=.45, dirt=.20), M('plain', '#8a4a5e', 1.4, wet=.3, dirt=.35), M('plain', '#efe2c6', 1.6, wet=.35, dirt=.22), M('steel', '#dfe2e4', 1., dirt=.05), M('plain', '#14181a', 1); LO = w.low; H0, H1, X, Z = 2.12, 2.52, .85, .47
+    # the body: a slab with round shoulders, seen from the front
+    a = np.linspace(0, pi / 2, 4 if LO else 9); R = H1 - H0; O = [(X, .16), (X, H0)] + [(X - R + math.cos(t) * R, H0 + math.sin(t) * R) for t in a[1:]] + [(-X + R - math.cos(t) * R, H0 + math.sin(t) * R) for t in a[::-1]] + [(-X, .16)]; c = [(0, 1.2, Z)] + [(x, y, Z) for x, y in O]
+    w.mesh(c, [[0, i, i % len(O) + 1] for i in range(1, len(O) + 1)], [(p[0], p[1]) for p in c], EN, n=np.tile(V(0, 0, 1), (len(c), 1))); b = [(x, y, -Z) for x, y, _ in c]; w.mesh(b, [[0, i % len(O) + 1, i] for i in range(1, len(O) + 1)], [(p[0], p[1]) for p in b], DE, n=np.tile(V(0, 0, -1), (len(b), 1)))
+    for (x0, y0), (x1, y1) in zip(O, O[1:]):
+        n = lambda x, y: V(1, 0, 0) * np.sign(x) if y <= H0 + 1e-6 else (lambda v: v / np.linalg.norm(v))(V(x - np.sign(x) * (X - R), y - H0, 0)) if abs(x) > X - R + 1e-6 else V(0, 1, 0)
+        L = math.hypot(x1 - x0, y1 - y0); w.mesh([(x0, y0, Z), (x0, y0, -Z), (x1, y1, -Z), (x1, y1, Z)], [[0, 1, 2], [0, 2, 3]], [(0, y0), (2 * Z, y0), (2 * Z, y0 + L), (0, y0 + L)], EN, n=np.array([n(x0, y0), n(x0, y0), n(x1, y1), n(x1, y1)]))
+    [w.pipe([(x * 1.004, y * 1.002, z) for x, y in O], .026, CH, 5 if LO else 9) for z in (Z, -Z)]
+    w.box((0, .05, 0), (1.80, .13, 1.06), DE, bevel=.03); [w.lathe((x, 0, z), [(.09, 0), (.09, .04), (.05, .06)], DK, 8 if LO else 14) for x in (-.72, .72) for z in (-.38, .38)]
+    # the lower front: cream, ribbed, with chrome lines
+    w.box((0, .24, Z + .02), (1.56, .80, .05), CR, bevel=.02); [w.box((0, y, Z + .05), (1.60, .028, .03), CH, bevel=.008) for y in (.22, 1.03, 1.245)]
+    # the picture tube: a deep chrome frame, rounded, bolts at its corners
+    F = [(math.copysign(.60, sx) + math.cos(t) * .10, 1.72 + math.copysign(.39, sy) + math.sin(t) * .10) for sx, sy, t0 in ((1, 1, 0), (-1, 1, pi / 2), (-1, -1, pi), (1, -1, 1.5 * pi)) for t in np.linspace(t0, t0 + pi / 2, 3 if LO else 6)]; w.pipe([(x, y, Z + .07) for x, y in F + F[:1]], .052, CH, 6 if LO else 12, ends=False); w.box((0, 1.30, Z + .03), (1.30, .84, .07), DK, bevel=.02)
+    if not LO:
+        [w.lathe((x, 1.72 + y, Z + .115), [(.024, 0), (.020, .010), (0, .012)], M('steel', '#8f969a', .6), 8, R=rot(90)) for x in (-.665, .665) for y in (-.455, .455)]
+        for x0, y0, x1, y1 in ((-.42, 1.98, -.20, 1.84), (-.38, 1.99, -.26, 1.91), (.30, 1.50, .47, 1.42), (.34, 1.47, .44, 1.425), (.10, 2.03, .16, 1.93)): w.mesh([(x0, y0, Z + .112), (x1, y1, Z + .112), (x1 + .004, y1 + .004, Z + .112), (x0 + .004, y0 + .004, Z + .112)], [[0, 1, 2], [0, 2, 3]], [(0, 0)] * 4, M('plain', '#bfe8e4', 1, .18), n=np.tile(V(0, 0, 1), (4, 1)))
+    # buttons with chrome rims, the coin slot, the crank
+    for i in range(6):
+        x, y = .34 + (i % 3) * .15, .92 - (i // 3) * .15; w.lathe((x, y, Z + .045), [(.062, 0), (.062, .014), (.048, .022)], CH, 8 if LO else 18, R=rot(90)); w.lathe((x, y, Z + .06), [(.046, 0), (.044, .018), (.03, .026), (0, .028)], M('plain', ['#f4b52a', '#35a59a', '#f6f3ea'][i % 3], 1, .42), 8 if LO else 16, R=rot(90))
+    w.box((-.44, .74, Z + .05), (.34, .24, .03), CH, bevel=.012); w.box((-.44, .90, Z + .075), (.15, .018, .012), DK, bevel=0); w.lathe((-.52, .80, Z + .08), [(.03, 0), (.028, .02), (0, .024)], CH, 8 if LO else 14, R=rot(90)); w.box((-.37, .775, Z + .075), (.07, .055, .012), DK, bevel=.004)
+    w.lathe((X, 1.05, .10), [(.11, 0), (.11, .02), (.06, .05), (.05, .10), (0, .10)], CH, 8 if LO else 18, R=rot(0, 0, -90)); w.pipe([(X + .07, 1.05, .10), (X + .10, 1.22, .16), (X + .12, 1.42, .22)], .020, CH, 5 if LO else 9); w.lathe((X + .12, 1.40, .22), [(0, 0), (.05, .02), (.062, .06), (.05, .10), (0, .12)], M('plain', '#c9304a', 1), 8 if LO else 16)
+    w.box((0, .34, Z + .03), (1.10, .34, .05), DK, bevel=.02); w.pipe([(-.56, .33, Z + .06), (.56, .33, Z + .06), (.56, .69, Z + .06), (-.56, .69, Z + .06), (-.56, .33, Z + .06)], .018, CH, 4 if LO else 7)
+    # the sign: a lit box with lamps round it, lace below
+    SG = M('plain', '#fff0d2', 1, .34); w.box((0, 2.30, .50), (1.52, .42, .16), CH, bevel=.05); w.box((0, 2.345, .575), (1.36, .33, .03), SG, bevel=.012); text2("NAN'S", (0, 2.51, .592), .27, M('plain', '#e0304f', 1, .50), 0, .014)
+    for i in range(10 if LO else 26):
+        n_ = 10 if LO else 26; u = i / n_ * 3.74; x, y = (-.72 + u, 2.325) if u < 1.44 else (.72, 2.325 + u - 1.44) if u < 1.80 else (.72 - (u - 1.80), 2.695) if u < 3.24 else (-.72, 2.695 - (u - 3.24)); w.lathe((x, y, .585), [(.022, 0), (.024, .012), (.014, .028), (0, .032)], M('plain', '#ffd98a', 1, .85), 5 if LO else 8, R=rot(90))
+    if not LO:
+        LC = M('canvas', '#f2e8d6', .3)
+        for i in range(13): x = -.72 + i * .12; t = np.linspace(pi, 2 * pi, 7); vs = [(x, 2.285, .575)] + [(x + math.cos(k) * .062, 2.285 + math.sin(k) * .075, .578) for k in t]; w.mesh(vs, [[0, k, k + 1] for k in range(1, 7)], [(p[0], p[1]) for p in vs], LC, n=np.tile(V(0, 0, 1), (8, 1)))
+    # the cosy: ribs of thick wool in three colours, a ball on top
+    n = 20 if LO else 96; rows = 5 if LO else 12; A = np.linspace(0, 2 * pi, n + 1); cols = ['#d9607c', '#f0e4cc', '#3f9f98', '#f0e4cc']; G_ = lambda v, u: (lambda r: V(math.sin(u) * .74 * r, 2.50 + .40 * v ** 1.0 + .0, math.cos(u) * .40 * r - .02))((1 - v ** 2.4) ** .5 * (1 + .035 * abs(math.sin(u * 12))) + .02)
+    for k in range(rows):
+        v0, v1 = k / rows, (k + 1) / rows; vs = [G_(min(v, .995), u) * 1. for v in (v0, (v0 + v1) / 2, v1) for u in A]; [vs.__setitem__(n + 1 + i, vs[n + 1 + i] * V(1.02, 1., 1.03) + V(0, .008, 0)) for i in range(n + 1)]; T = [t for j in (0, 1) for i in range(n) for o in (j * (n + 1) + i,) for t in ([o, o + 1, o + n + 2], [o, o + n + 2, o + n + 1])]; vv = np.array(vs); N_ = np.zeros_like(vv); f = np.cross(vv[np.array(T)[:, 1]] - vv[np.array(T)[:, 0]], vv[np.array(T)[:, 2]] - vv[np.array(T)[:, 0]]); [np.add.at(N_, np.array(T)[:, e], f) for e in range(3)]; N_ /= np.linalg.norm(N_, axis=1, keepdims=True) + 1e-9; w.mesh(vv, T, [(math.fmod(i, n + 1) / n * 3.6, vv[i][1]) for i in range(len(vv))], M('cloth', cols[(k // 2) % 4], .16), n=N_)
+    [w.blob((q.normal(0, .035), 2.96 + q.normal(0, .03), -.02 + q.normal(0, .035)), (.085, .085, .085), M('cloth', '#f0e4cc', .2), i, .35, 6., 6 if LO else 9) for i in range(2 if LO else 9)]
+    if LO: return
+    _sidechips(w, X)
+    # what years have left: stickers, vents, a plug, scratches down to the metal
+    for s, k, x, y, W_, H_, t in ((1, 'regatta', -.12, 1.50, .30, .40, 5), (1, 'dance', -.24, .92, .26, .36, -7), (-1, 'lost', .05, 1.42, .30, .40, -4), (-1, 'cable', -.10, .95, .44, .11, 8)):
+        with w.at(s * X, y, x, s * 90), w.at(0, 0, 0, R=rot(0, 0, t)): pic(k, 0, 0, W_, H_, z=.006)
+    with w.at(-.66, .52, Z + .048, R=rot(0, 0, 9)): pic('hazard', 0, 0, .20, .05, z=.004)
+    for x, y, r, c_, t in ((.66, .52, .065, '#f4b52a', 0), (-.68, .40, .05, '#3f9f98', 0)): w.lathe((x, y, Z + .046), [(r, 0), (r, .003), (0, .003)], M('plain', c_, 1), 16, R=rot(90)); w.lathe((x, y, Z + .050), [(r * .45, 0), (0, .001)], M('plain', '#fff6e2', 1), 12, R=rot(90))
+    for s in (-1, 1): [w.box((s * (X + .002), .42 + i * .055, -.18), (.012, .022, .34), DK, bevel=0) for i in range(7)]
+    w.box((.2, .30, -Z - .04), (.30, .24, .08), M('steel', '#8f969a', .8), bevel=.02); w.pipe([(.2, .34, -Z - .06), (.24, .10, -Z - .16), (.50, .02, -Z - .12), (.80, .02, -Z - .02)], .018, DK, 6)
+    for i in range(80):         # chips along the edges
+        s = q.choice([-1, 1]); y = q.uniform(.2, 2.1); r = q.uniform(.006, .022) * (1 + (i % 9 == 0)); k = 6; tt = np.linspace(0, 6.28, k + 1)[:-1]; vs = [(s * (X - .03 - q.uniform(0, .05)) + math.cos(e) * r, y + math.sin(e) * r * q.uniform(.7, 1.8), Z + .0025) for e in tt]; w.mesh(vs, [[0, e, e + 1] for e in range(1, k - 1)], [(0, 0)] * k, M('rusty', '#6b4a3a', .8), n=np.tile(V(0, 0, 1), (k, 1)))
+def _sidechips(w, X):
+    q = np.random.RandomState(5)
+    for i in range(70):
+        s = q.choice([-1, 1]); e_ = q.choice([-1, 1]); z, y, r = e_ * (.44 - abs(q.normal(0, .03))), q.uniform(.17, 2.1) ** 1. if q.rand() < .7 else q.uniform(.17, .34), q.uniform(.006, .024); k = 6; t = np.linspace(0, 6.28, 7)[:-1]; vs = [(s * (X + .0025), y + math.sin(a) * r * q.uniform(.7, 1.8), z + math.cos(a) * r) for a in t]; T = [[0, a, a + 1] for a in range(1, 5)]; w.mesh(vs, np.array(T)[:, ::-1] if s > 0 else T, [(0, 0)] * 6, M('rusty', '#6b4a3a', .8), n=np.tile(V(s, 0, 0), (6, 1)))
+def _flap(w):
+    """hinge at its upper edge"""
+    CH = M('steel', '#cfd3d5', .9, wear=.4, dirt=.2); w.box((0, -.30, .0), (1.02, .29, .022), CH, bevel=.008); w.box((0, -.05, .02), (.40, .022, .03), CH, bevel=.008); text2('PUSH', (0, -.17, .012), .085, M('plain', '#3a4042', 1), 0, .004) if not w.low else None
+W.kind('nanshop', whole(_shop), near=26); W.kind('nanflap', whole(_flap), near=20); GEAR['nanshop'], GEAR['nanflap'] = W.kinds['nanshop'], W.kinds['nanflap']
 things(GEAR, 'public/gear.bin')

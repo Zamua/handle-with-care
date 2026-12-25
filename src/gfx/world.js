@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { U, worldF, COMMON, SHADOW } from './shaders.js';
 import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F, NAMES, SLOTS } from './surface.js';
 import { Scatter } from './scatter.js';
-import { mat } from './render.js';
+import { mat } from './render.js'; import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier';
 const img = (b, o) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...o });
 let CV; const pixels = (im, keep) => { const c = keep ? CV ??= document.createElement('canvas') : document.createElement('canvas'); if (c.width !== im.width || c.height !== im.height || !keep) { c.width = im.width; c.height = im.height; } const x = c.getContext('2d', { willReadFrequently: true }); x.globalCompositeOperation = 'copy'; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; im.close(); if (!keep) c.width = c.height = 1; return d; };
 // surf.bin holds every surface there is (bake/surf.py). A place names those it uses; swap puts one in the stead of another
@@ -39,6 +39,14 @@ export function sortKinds(G) {
   const used = [0, 1, 2].filter(k => N[k]), at = [0, N[0], N[0] + N[1]]; used.forEach((k, j) => G.addGroup(at[k], N[k], j)); if (used.length > 1) { const S = I.slice(); for (let i = 0; i < n; i += 3) { const l = P[S[i] * 4 + 3] & 63, k = l === 7 || l === 8 || l === 21 ? 1 : l === 40 || l === 41 ? 2 : 0; I[at[k]++] = S[i]; I[at[k]++] = S[i + 1]; I[at[k]++] = S[i + 2]; } }
   return used;
 }
+// the same chunk with far fewer triangles, never more than 7 cm off, for when it is far away. Light and tint count too, so that nothing changes color; the edges stay, so that no gap opens to its neighbor
+export const farReady = MS.ready;
+function farther(G, c) {
+  const Q = G.attributes.position.data.array, g = G.attributes.gi.array, t = G.attributes.tint.array, n = Q.length / 4, I = new Uint32Array(G.index.array), P = new Float32Array(n * 3), A = new Float32Array(n * 6), k = .4 / 255; if (I.length < 1200) return null;
+  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { P[i * 3 + j] = Q[i * 4 + j] / 65535 * c.e; A[i * 6 + j] = g[i * 4 + j] * k; A[i * 6 + 3 + j] = t[i * 4 + j] * k / 2; }
+  const L = G.groups.map(q => [MS.simplifyWithAttributes(I.slice(q.start, q.start + q.count), P, 3, A, 6, [1, 1, 1, 1, 1, 1], null, Math.floor(q.count * .2 / 3) * 3, .07, ['LockBorder', 'ErrorAbsolute'])[0], q.materialIndex]), all = L.reduce((a, l) => a + l[0].length, 0); if (all > I.length * .8) return null;
+  const F = new THREE.BufferGeometry(), X = new G.index.array.constructor(all); let o = 0; for (const [a, m] of L) { X.set(a, o); F.addGroup(o, a.length, m); o += a.length; } for (const k in G.attributes) F.setAttribute(k, G.attributes[k]); F.setIndex(new THREE.BufferAttribute(X, 1)); F.boundingSphere = G.boundingSphere; return F;
+}
 export class WorldGfx {
   constructor(R, W) {
     this.R = R; const { J, arr } = W, F = worldF(SURFACE), two = { side: THREE.DoubleSide }, D = [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, two), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, two)]; this.chunks = []; this.small = [];
@@ -48,14 +56,16 @@ export class WorldGfx {
     // plain, hills, glass; and the same three for what is close to the camera, where points drop out that hide him
     const K = [{}, { ROCK: 1 }, { GLASS: 1 }], by = [this.mats[0], ...K.slice(1).map(d => mat(WORLD_V, F, { defines: d }))], fade = K.map(d => mat(WORLD_V, F, { defines: { ...d, FADE: 1 } })); this.mats.push(...by.slice(1), ...fade); this.by = by; this.fade = fade;
     for (const c of J.chunks) {
-      const G = shape(arr, c), kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]); m.userData.kinds = kinds; m.userData.box = new THREE.Box3(new THREE.Vector3(...c.lo), new THREE.Vector3(...c.hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); m.userData.mid = new THREE.Vector3(...c.lo).add(new THREE.Vector3(...c.hi)).multiplyScalar(.5); m.userData.tower = c.tower; m.userData.still = true; this.chunks.push(m);
+      const G = shape(arr, c), kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]); m.userData.kinds = kinds; const Z = kinds && farther(G, c); if (Z) { m.userData.lod = [G, Z]; m.L = [G, G]; } m.userData.box = new THREE.Box3(new THREE.Vector3(...c.lo), new THREE.Vector3(...c.hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); m.userData.mid = new THREE.Vector3(...c.lo).add(new THREE.Vector3(...c.hi)).multiplyScalar(.5); m.userData.tower = c.tower; m.userData.back = !!c.far; m.userData.still = true; this.chunks.push(m);
     }
     this.scatter = J.kinds ? new Scatter(R, W, this) : null;
     const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = t; U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
   }
   // once a picture, before it is drawn
-  step(focus) { { const p = this.R.cam.position; for (const m of this.chunks) { const u = m.userData, k = u.kinds; if (!k) continue; const n = u.box.distanceToPoint(p) < 9; if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); } } } U.uFine.value = this.R.qn === 'high' || this.R.qn === 'mid' ? 1 : 0; const p = this.R.cam.position, far = { high: 62, mid: 50, low: 34, least: 26 }[this.R.qn] || 50; for (const m of this.small) m.visible = m.userData.mid.distanceTo(p) < far; this.scatter?.step(this.R.cam, focus); }
-  dispose() { for (const m of this.chunks) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); } this.scatter?.dispose(); this.mats.forEach(m => m.dispose()); this.probe.dispose(); }
+  step(focus) { const edge = { high: 75, mid: 34, low: 24, least: 18 }[this.R.qn] || 42; { const p = this.R.cam.position; for (const m of this.chunks) { const u = m.userData, k = u.kinds; if (!k) continue; const e = u.box.distanceToPoint(p), n = e < 9; if (u.lod) { const f = +(u.back || e > edge * (u.away ? .92 : 1)); if (f !== u.away) { u.away = f; m.geometry = m.L[0] = u.lod[f]; } m.L[1] = u.lod[+(u.back || e > 9)]; } if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); } } } U.uFine.value = this.R.qn === 'high' || this.R.qn === 'mid' ? 1 : 0; const p = this.R.cam.position, far = { high: 62, mid: 42, low: 32, least: 24 }[this.R.qn] || 50; for (const m of this.small) m.visible = m.userData.mid.distanceTo(p) < far; this.scatter?.step(this.R.cam, focus); }
+  // the mirror of the surroundings is a small picture: far shapes for everything, and no small things
+  rough(on) { for (const m of this.chunks) { const u = m.userData; if (u.lod) m.geometry = on ? u.lod[1] : m.L[0]; } if (on) { this.lit = this.small.filter(m => m.visible); for (const m of this.lit) m.visible = false; } else for (const m of this.lit) m.visible = true; }
+  dispose() { for (const m of this.chunks) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); m.userData.lod?.forEach(g => g.dispose()); } this.scatter?.dispose(); this.mats.forEach(m => m.dispose()); this.probe.dispose(); }
 }
 // the sea: small waves, sky in it, foam where it is shallow
 export async function makeSea(R, depth, box, o = {}) {

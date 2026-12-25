@@ -6,7 +6,7 @@ os.environ.setdefault('TEXN', '1024')
 from textures import *
 from textures import N, xx, yy
 LAYERS = ['plaster', 'panel', 'concrete', 'paving', 'tiles', 'planks', 'corrugated', 'grass', 'rock', 'sand', 'cardboard', 'steel', 'leaves', 'brick', 'cloth', 'plain',
-          'setts', 'slabs', 'ashlar', 'paintwood', 'rusty', 'cliff', 'soil', 'quay', 'bark', 'wicker', 'canvas', 'sprigs', 'stains', 'signs', 'goods', 'mosaic', 'trunk', 'shingle']
+          'setts', 'slabs', 'ashlar', 'paintwood', 'rusty', 'cliff', 'soil', 'quay', 'bark', 'wicker', 'canvas', 'sprigs', 'stains', 'signs', 'goods', 'mosaic', 'trunk', 'shingle', 'endgrain', 'earth']
 ART = ('sprigs', 'stains', 'signs', 'goods')
 rs = np.random.default_rng
 col = lambda r, g, b: np.stack([r + 0 * xx, g + 0 * xx, b + 0 * xx], -1)
@@ -79,7 +79,7 @@ def lay(n):
     if n == 'wicker': k = 14; X, Y = xx * k, yy * k * 2; o = (np.floor(X).astype(int) + np.floor(Y).astype(int)) % 2; u, v = X % 1 - .5, Y % 1 - .5; a_ = np.sqrt(np.maximum(0, 1 - (v / .5) ** 2)) * (.55 + .45 * np.cos(u * np.pi)) * (o == 0); b_ = np.sqrt(np.maximum(0, 1 - (u / .30) ** 2)) * .8 * (o == 1); h = np.maximum(a_, b_); f = fbm(90, 3, 572, fy=20); rr = rs(573).uniform(0, 1, (k * 2, k))[np.floor(Y).astype(int) % (2 * k), np.floor(X).astype(int) % k]; c = grey((.45 + .45 * h) * (.88 + .24 * rr) + f * .08, (1., .80, .55)); return h * 1.4, c, .78 + 0 * xx, 12, metal, None
     if n == 'mosaic':
         d, i, r = cells(30, 581, .42); q = i[..., 0]; e = d[..., 1] - d[..., 0]; g = sm(.16, .08, e); a = fbm(40, 4, 582); h = sm(.05, .35, e) * .7 + (r[q] - .5) * .3 - g * .4 + a * .05; c = grey(.80 + (r[q] - .5) * .34 + a * .05); c = lerp(c, col(.52, .47, .40), g); return h, c, .34 + (r[q] * .2) + g * .5, 11, metal, None
-    if n in ('trunk', 'shingle'): import wood_tex; h, c, rough, s = wood_tex.bark() if n == 'trunk' else wood_tex.shingle(); return h, c, rough, s, metal, None
+    if n in ('trunk', 'shingle', 'endgrain', 'earth'): import wood_tex; h, c, rough, s = dict(trunk=wood_tex.bark, shingle=wood_tex.shingle, endgrain=wood_tex.endgrain, earth=wood_tex.earth)[n](); return h, c, rough, s, metal, None
     import surf_art; return surf_art.draw(n)
 def tiles():                # half-round roof tiles for roofs far away; near ones are built
     m, k = 9, 7; best = np.full((N, N), -9., np.float32); idv = np.zeros((N, N)); rr = rs(5).uniform(0, 1, (k, m, 2)); X = xx * m; Y = yy * k
@@ -109,12 +109,14 @@ def finish(n):
 def one(n):
     o = []; D = os.environ.get('SURF', '/tmp/surf'); os.makedirs(D, exist_ok=True)
     fine = n in ('grass', 'sand', 'leaves', 'soil', 'cloth', 'canvas')
-    for k, (im, q) in enumerate(zip(finish(n), (74, 66, 70) if fine else (80, 80, 80))): im = Image.fromarray(im); (im if k < 2 or n in ART else im.resize((N // 2, N // 2), Image.BOX)).save(f'{D}/{n}_{"abc"[k]}.webp', quality=q, method=5)
+    for k, (im, q) in enumerate(zip(finish(n), (74, 66, 70) if fine else (76, 60, 74) if n in SOFT else (80, 80, 80))): im = Image.fromarray(im); (im if k < 2 or n in ART else im.resize((N // 2, N // 2), Image.BOX)).save(f'{D}/{n}_{"abc"[k]}.webp', quality=q, method=5)
     return n
+SOFT = {'grass', 'sand', 'mosaic', 'cliff', 'rock', 'endgrain', 'canvas', 'earth', 'soil', 'plaster', 'trunk', 'cloth', 'bark'}        # noisy ones, where a smaller picture looks the same
 def pack():
     D = os.environ.get('SURF', '/tmp/surf'); J, B = {}, b''
     for n in LAYERS:
         J[n] = []
+        if n in ('paving', 'leaves'): continue        # no place shows them any more
         for k in 'abc': b = open(f'{D}/{n}_{k}.webp', 'rb').read(); J[n].append([len(B), len(b)]); B += b
     h = json.dumps(dict(names=LAYERS, at=J)).encode(); h += b' ' * (-len(h) % 4); open('public/surf.bin', 'wb').write(struct.pack('<I', len(h)) + h + B); print('surf.bin', round(len(B) / 1e6, 2), 'MB')
 def sheet(names, out, k='a', w=512): cols = min(4, len(names)); o = Image.new('RGB', (cols * w, -(-len(names) // cols) * w)); D = os.environ.get('SURF', '/tmp/surf'); [o.paste(Image.open(f'{D}/{n}_{k}.webp').convert('RGB').resize((w, w)), (i % cols * w, i // cols * w)) for i, n in enumerate(names)]; o.save(out, quality=88)

@@ -34,12 +34,13 @@ export function pieces(M) {
   const A = new THREE.BufferAttribute(I, 4, false), B = new THREE.BufferAttribute(W, 4, true); return M.cut = M.L.map(G => { const g = new THREE.BufferGeometry(), q = G.index.array, o = []; for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setAttribute('bi', A); g.setAttribute('bw', B); for (let i = 0; i < q.length; i += 3) { const a = I[q[i] * 4]; if (a === I[q[i + 1] * 4] && a === I[q[i + 2] * 4]) o.push(q[i], q[i + 1], q[i + 2]); } g.setIndex(new THREE.BufferAttribute(new Uint16Array(o), 1)); g.boundingSphere = G.boundingSphere; return g; });
 }
 // one body with bones. Poses are set as turns relative to the bone above; flush() works out the rest
+const none = M => M.none ??= (() => { const G = new THREE.BufferGeometry(), L = M.L.at(-1); for (const k in L.attributes) G.setAttribute(k, L.attributes[k]); G.setIndex(L.index); G.setDrawRange(0, 0); return G; })();
 export class Body {
   constructor(R, name) {
     const M = this.M = models[name], n = M.bones.length; this.R = R; this.u = { ...own(), uBones: { value: Array.from({ length: n * 3 }, () => new THREE.Vector4()) } };
     this.mat = mat(SKIN_V(n), SKIN_F, look(R, M, this.u)); this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
     this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush();
-    if (M.L.length > 1) { this.mesh.updateMatrixWorld = () => { const i = this.far(); const L = this.L ?? M.L; this.mesh.L = [L[i], L[Math.max(i, 1)]]; }; this.mesh.updateMatrixWorld(); }   // called once a frame when the camera stands where it will be for the picture
+    if (M.L.length > 1) { this.mesh.updateMatrixWorld = () => { const i = this.far(), L = this.L ?? M.L; this.mesh.L = [this.seen() ? L[i] : none(M), L[Math.max(i, 1)]]; }; this.mesh.updateMatrixWorld(); }   // called once a frame when the camera stands where it will be for the picture
   }
   // from here on it is in pieces
   split() { this.L = pieces(this.M); this.mesh.geometry = this.L[0]; if (this.mesh.L) this.mesh.updateMatrixWorld(); }
@@ -49,7 +50,9 @@ export class Body {
     this.mat.uniformsNeedUpdate = this.dmat.uniformsNeedUpdate = true;
   }
   // which mesh for this distance: metres count for a body of 1.4 m, bigger ones keep their detail for longer. Phones start with the second
-  far() { const e = this.root.elements, c = U.uCam.value, d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * 1.4 / (this.M.e * (Math.hypot(e[4], e[5], e[6]) || 1)), small = this.R.qn === 'low' || this.R.qn === 'least'; return Math.min(d < (small ? 1.6 : 3.4) ? 0 : d < (small ? 9 : 20) ? 1 : 2, this.M.L.length - 1); }
+  far() { const e = this.root.elements, c = U.uCam.value, z = 1.4 / (this.M.e * (Math.hypot(e[4], e[5], e[6]) || 1)), d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * (z < 1 ? z ** .6 : z), small = this.R.qn === 'low' || this.R.qn === 'least'; return Math.min(d < (small ? 1.6 : 3.4) ? 0 : d < (small ? 7 : 16) ? 1 : d < (small ? 14 : 34) ? 2 : 3, this.M.L.length - 1); }
+  // is any of him in the picture? In pieces he always counts as seen
+  seen() { if (this.L || this.R.whole || !this.R.fr) return true; const e = this.root.elements, s = Math.hypot(e[4], e[5], e[6]), b = Body.ball ??= new THREE.Sphere(); b.center.set(e[12] + e[4] * this.M.e * .5, e[13] + e[5] * this.M.e * .5, e[14] + e[6] * this.M.e * .5); b.radius = this.M.e * s * 1.6 + .6; return this.R.fr.intersectsSphere(b); }
   at(n, out = new V3(), off) { const b = this.b[n]; if (off) return out.copy(off).applyMatrix4(b.w); return out.setFromMatrixPosition(b.w); }
   dispose() { this.R.scene.remove(this.mesh); this.R.dropCaster(this.mesh); this.mat.dispose(); this.dmat.dispose(); }
 }

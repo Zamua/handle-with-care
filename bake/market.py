@@ -39,7 +39,13 @@ def market_ground():
     tone = lambda x, z: 1 + .10 * noise(np.c_[x, 0 * x + 9, z], .11)
     floor(sq, [(f(4.55), DARKS, 0), (f(6.1), STONE.but(scale=1.7), 20), (f(6.45), DARKS.but(scale=1.), 0), (gut, DARKS.but(scale=1.1, tint='#7d7468'), 0), (bord, FLAG, 0), (rings, STONE.but(scale=1.3, tint='#c9b99a'), 0), (ways, SLAB.but(tint='#d3c3a4'), 8), (spokes, STONE.but(scale=1.3, tint='#cdbd9e'), 22), (f(9.), SLAB.but(tint='#cdbb9a', scale=2.6), 30), (f(15.2), SLAB, 45), (sq, SETT.but(tint='#e8dcc8'), 0)], Y, 1.1, wet, dirt, tone)
     if W.low: return
-    cir = lambda r: [(FX + math.cos(t) * r, FZ + math.sin(t) * r) for t in np.linspace(0, 2 * math.pi, 73)]; stones(cir(6.62), .26, .16, Y, STONE.but(dirt=.3), .62, .03, seed=1); stones(cir(4.78), .30, .2, Y, STONE.but(dirt=.3), .7, .05, seed=2)
+    inner = sg.box(-91.5, -69.5, -56.5, -36.5)       # a row of single stones wherever slabs end and cobbles begin
+    for l in (unary_union([ways, spokes]).boundary.intersection(inner).difference(f(15.75))).geoms if hasattr(unary_union([ways, spokes]).boundary.intersection(inner).difference(f(15.75)), 'geoms') else []:
+        if l.length > .8: stones(list(l.simplify(.05).coords), .22, .14, Y, STONE.but(tint='#a99a80', dirt=.35), .52, .028, seed=int(l.length * 10))
+    ed = np.random.RandomState(31)
+    for l in [*ways.boundary.intersection(inner).difference(f(15.75)).geoms, f(15.72).boundary]:
+        for u in np.arange(.4, l.length, .9): p_ = l.interpolate(u); flat('moss', p_.x, Y + .016, p_.y, ed.uniform(.4, .9), ed.uniform(.3, .5), ed.uniform(0, 360), tint=(.55, .58, .42)) if ed.rand() < .4 else None; W.put('weed', p_.x + ed.normal(0, .08), Y, p_.y + ed.normal(0, .08), ed.uniform(0, 360), ed.uniform(.25, .55)) if ed.rand() < .45 else None
+    cir = lambda r: [(FX + math.cos(t) * r, FZ + math.sin(t) * r) for t in np.linspace(0, 2 * math.pi, 73)]; stones(cir(6.62), .26, .16, Y, STONE.but(dirt=.3), .62, .03, seed=1); stones(cir(15.50), .36, .16, Y, STONE.but(tint='#a99a80', dirt=.35), .72, .034, seed=4); stones(cir(4.78), .30, .2, Y, STONE.but(dirt=.3), .7, .05, seed=2)
     b = 1.96; stones([(-94 + b, -34 - b), (-94 + b, -72 + b), (-54 - b, -72 + b), (-54 - b, -34 - b), (-94 + b, -34 - b)], .22, .14, Y, STONE.but(dirt=.25), .95, .022, seed=3)
     for x, z, a in ((-91.7, -45, 90), (-91.7, -56, 90), (-91.7, -66, 90), (-83, -69.7, 0), (-72, -69.7, 0), (-61, -69.7, 0), (-56.3, -48, 90), (-88, -36.3, 0), (-70, -36.3, 0), (-62, -36.3, 0)): flat('grate', x, Y + .012, z, .95, .42, a)
     for x, z, a in ((-81.2, -51.2, 20), (-67.5, -46.6, 70), (-63.4, -61.4, 0)): flat('cover', x, Y + .004, z, .95, .95, a)
@@ -60,7 +66,7 @@ def fountain():
                 if i % 2 == 0: W.lathe((.82, .40, 4.20), [(.16, 0), (.16, .02), (.12, .035), (.06, .03), (0, .06)], VERD, 18, R=rot(90))
         for i in range(16): stain(['drip1', 'drip2'][i % 2], 0, 0, .001, .001) if 0 else None
     W.lathe((FX, Y + .3, FZ), [(1.10, 0), (1.10, .18), (1.0, .26), (.80, .34), (.74, .44), (.60, .52), (.44, .66), (.36, .86), (.33, 1.05), (.40, 1.16), (.50, 1.22), (.42, 1.30), (.40, 1.42), (.80, 1.62), (1.30, 1.82), (1.62, 2.02), (1.74, 2.14), (1.76, 2.22), (1.70, 2.26), (1.60, 2.22), (1.40, 2.10), (.9, 1.95), (.40, 1.90)], S_, 48)
-    W.lathe((FX, Y + 2.40, FZ), [(1.52, 0), (0, .001)], M('pool', '#ffffff', 1.), 32) if 0 else W.lathe((FX, Y + 2.44, FZ), [(1.56, 0), (0, .001)], M('plain', '#9fd0cc', 1), 32)
+    p = [(math.cos(t) * r_, math.sin(t) * r_) for r_ in (0, .55, 1.1, 1.57) for t in np.linspace(0, 2 * math.pi, 33)]; v = np.array([(FX + a, Y + 2.44, FZ + b) for a, b in p]); tr = [q_ for j in range(3) for i in range(32) for o in (j * 33 + i,) for q_ in ([o, o + 1, o + 34], [o, o + 34, o + 33])]; W.mesh(v, tr, np.array(p), M('pool', '#ffffff', 1.), n=np.tile(V(0, 1, 0), (len(v), 1)))
     W.lathe((FX, Y + 2.2, FZ), [(.40, 0), (.34, .2), (.24, .32), (.20, .52), (.26, .60), (.30, .64), (.24, .70), (.24, .76), (.50, .88), (.78, 1.02), (.88, 1.12), (.88, 1.17), (.82, 1.18), (.5, 1.06), (.2, 1.02), (.2, 1.2), (.14, 1.3), (.20, 1.4), (.0, 1.46)], S_, 32)
     if W.low: return
     for i in range(8):      # leaves under the big bowl, spouts on its lip

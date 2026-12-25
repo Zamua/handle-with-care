@@ -53,7 +53,7 @@ def hob():
     zc = lambda P: smooth(-.012, .03, P[..., 2]); slit = lambda P: np.maximum(np.abs(mouth(P)) - .0022, -(P[..., 2] - .005))
     cav = lambda P: np.maximum(ell((0, 1.062, .110), (.168, .075, .145))[0](P), np.abs(mouth(P) - .004) - .034 * np.sqrt(np.clip(1 - (P[..., 0] / .172) ** 2 - np.clip((P[..., 2] - .10) / .150, -9, 9) ** 2, 0, 1)) - .001)
     skull += [S((slit, V(-.4, .8, -.1), V(.4, 1.3, .5)), None, None, .003, '-'), S((cav, V(-.4, .8, -.1), V(.4, 1.3, .5)), None, None, .006, '-')]
-    inside = lambda P: smooth(.004, .013, -ell((0, 1.070, .118), (.198, .096, .168))[0](P)) * smooth(.045, .030, np.abs(mouth(P))) * smooth(-.03, .03, P[..., 2])
+    inside = lambda P: smooth(.004, .013, -np.minimum(ell((0, 1.070, .118), (.198, .096, .168))[0](P), ell((0, 1.075, .03), (.185, .10, .165))[0](P))) * smooth(.052, .042, np.abs(mouth(P))) * smooth(-.060, -.045, P[..., 2]) * smooth(.008, .003, np.abs(cav(P)))      # the walls of the hollow, all the way back
     def headD(P):
         x, y, z = ax(P), P[..., 1], P[..., 2]; m = mouth(P); f = smooth(-.02, .06, z); Q = np.stack([x, y, z], -1); e = np.linalg.norm(Q - E - V(0, 0, .006), axis=-1)
         o = f * (.0048 * bell(m - .0105, .0075) + .0052 * bell(m + .0110, .0080)) * smooth(.215, .16, x)                                  # lips
@@ -66,7 +66,7 @@ def hob():
     def warts(P): a, _, r = cells(P, .021, 3, .8); return smooth(.36, .10, a) * smooth(.45, .75, r), smooth(.36, .30, a) * smooth(.24, .30, a) * smooth(.45, .75, r)
     def skinH(back):
         def h(p, n):
-            t = back(p); w, _ = warts(p); a, b_, _ = cells(p, .0052, 1); fine = .00036 * smooth(.0, .32, b_ - a); i = inside(p); return ((.0021 * w * t + fine * (1.25 - .5 * t) + .00025 * fbm(p, .004, 2)) * (1 - i) - .0009 * crease(p, [.018, .018, .018], 8., 3, 5) * (1 - i) * (.4 + .6 * (1 - t)))
+            t = back(p); w, _ = warts(p); a, b_, _ = cells(p, .0052, 1); fine = .00036 * smooth(.0, .32, b_ - a); i = inside(p); return ((.0021 * w * t + fine * (1.25 - .5 * t) + .00025 * fbm(p, .004, 2)) * (1 - i) - .0009 * crease(p, [.018, .018, .018], 8., 3, 5) * (1 - i) * (.4 + .6 * (1 - t)) + i * (.0016 * np.sin(p[:, 2] * 420 + 6 * ax(p)) * (mouth(p) > 0) * smooth(.02, .06, p[:, 2]) + .0006 * fbm(p, .006, 3)) - (.0016 * crease(p, [.045, .009, .045], 3., 3, 3) + .0006 * crease(p, .008, 6., 2, 4)) * smooth(1.035, 1.0, p[:, 1]) * smooth(.80, .86, p[:, 1]) * (np.hypot(p[:, 0], p[:, 2]) < .19))
         return h
     def skinC(c, belly, back, blush=None):
         """newt: deep green over teal, dark blots with a pale rim, a warm belly, redder where it is thin"""
@@ -81,7 +81,8 @@ def hob():
     def headM(c):
         p = c.p; x = ax(p); m = mouth(p); f = smooth(-.02, .06, p[:, 2]); belly = smooth(.012, -.022, m + .03 * smooth(.05, -.04, p[:, 2])) * smooth(-.10, .0, p[:, 2]); e = np.linalg.norm(np.stack([x, p[:, 1], p[:, 2]], -1) - E, axis=1)
         bl = .42 * bell(np.linalg.norm(np.stack([x, p[:, 1], p[:, 2]], -1) - V(.200, 1.078, .150), axis=1), .036) + .55 * smooth(.094, .084, e) + .30 * f * bell(m, .011) + .35 * bell(np.linalg.norm(np.stack([x, p[:, 1], p[:, 2]], -1) - V(.036, 1.132, .283), axis=1), .012)
-        a, r = skinC(c, belly, hb(p), np.clip(bl, 0, .8)); i = inside(p)[:, None]; meat = rgb('#8f2f35') * (1 + .15 * fbm(p, .01, 3))[:, None] * (1 - .55 * smooth(.20, .02, p[:, 2]))[:, None]; return dict(alb=a * (1 - i) + meat * i, rough=r * (1 - i[:, 0]) + .28 * i[:, 0])
+        a, r = skinC(c, belly, hb(p), np.clip(bl, 0, .8)); i = inside(p)[:, None]; dp = smooth(.172, .05, np.hypot(x / 1.12, p[:, 2] - .035)); meat = mixc('#c4525a', '#3a0d16', np.clip(dp ** .8 + .14 * fbm(p, .012, 3), 0, 1)); ve = np.clip(crease(p, .022, 5., 3, 7) - .15, 0, 1)[:, None] * .5; meat = meat * (1 - ve) + rgb('#6a1424') * ve
+        rim = smooth(.030, .016, np.abs(m)) * smooth(-.12, -.08, p[:, 2]) * smooth(-.004, .004, -(np.abs(m) - .0072)) ; a = a * (1 - .62 * rim[:, None]) + mixc('#c9665c', '#e39a7c', np.clip(.5 + .5 * fbm(p, .01, 3), 0, 1)) * .62 * rim[:, None]; gum = (smooth(.150, .185, np.hypot(x / 1.12, p[:, 2] - .035)) * smooth(.034, .012, np.abs(m)))[:, None] * .55; meat = meat * (1 - gum) + rgb('#e08a84') * gum; return dict(alb=a * (1 - i) + meat * i, rough=r * (1 - i[:, 0]) + (.10 + .06 * dp) * i[:, 0], ao=np.clip((1 - .55 * dp * i[:, 0]) * (1 + rim * (np.clip(.72 / np.maximum(c.ao, .06), 1, 12) - 1)), 0, 1 / np.maximum(c.ao, .06)))
     def headW(v, at, W):
         x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]; m = mouth(v); s = .0006 + .055 * smooth(.055, -.05, z); jaw = smooth(s, -s, m) * smooth(-.11, -.03, z) * smooth(.955, 1.0, y); L = v[:, 0] >= 0; q = np.stack([x, y, z], -1); g = lambda n, p, r: np.exp(-(np.linalg.norm(q - V(*p), axis=1) / r) ** 2)
         ne = smooth(1.005, .93, y); ch = smooth(.93, .86, y); W[:, at['head']] = 1; f = {'brow': g(0, (.128, 1.285, .165), .042) * .95, 'cheek': g(0, (.190, 1.060, .110), .040) * .8, 'lip': g(0, (.205, 1.095, .135), .034) * .9}; lu = g(0, (0, 1.066, .285), .060) * (m > 0); ld = g(0, (0, 1.036, .275), .060) * (m <= 0)
@@ -92,14 +93,14 @@ def hob():
     def closed(P): m = mouth(P); q = P.copy(); q[..., 1] -= np.sign(m) * np.minimum(np.abs(m), .0085 * smooth(.055, .010, np.abs(m)) * smooth(-.004, .030, P[..., 2])); return q      # he is cut with his lips a finger apart, then shut
     C.part('head', skull, .0036, 7600, .05, headD, headM, skinH(hb), uv=1.45, sss=.75, coat=.42, weigh=headW, micro=.0009, warp=closed)
     # a tongue, and small teeth nobody ever sees properly
-    C.part('tongue', [S(ell((0, 1.024, .120), (.090, .017, .112)), None, 'tongue')], .006, 260, .02, lambda P: -.0018 * bell(P[..., 0], .008), lambda c: dict(alb=mixc('#c8485a', '#a83248', np.clip(.5 + .4 * fbm(c.p, .01, 3), 0, 1)), rough=.35), lambda p, n: .0005 * smooth(.1, .4, cells(p, .003)[0]), uv=.6, sss=.6, coat=.5, solid=False)
+    C.part('tongue', [S(ell((0, 1.024, .120), (.090, .019, .112)), None, 'tongue')], .005, 420, .02, lambda P: -.0050 * bell(P[..., 0], .012) * smooth(.235, .19, P[..., 2]) + .0015 * fbm(P, .03, 2), lambda c: dict(alb=mixc('#d85a68', '#7a1f34', np.clip(.25 + .14 * fbm(c.p, .014, 3) + .55 * smooth(.14, .03, c.p[:, 2]), 0, 1)) * (1 - .35 * bell(c.p[:, 0], .008))[:, None], rough=np.clip(.20 + .10 * fbm(c.p, .008, 2), .1, .4)), lambda p, n: .0009 * smooth(.45, .1, cells(p, .0042)[0]), uv=1.1, sss=.7, coat=1., solid=False)
     # ---- the crest: a frilled membrane with rays in it
     cz = np.linspace(-.200, .135, 7); 
     def crestF(P):
-        z = P[..., 2]; y = P[..., 1]; a = np.arctan2(y - 1.115, z - .010); r = np.hypot((y - 1.115) / .160, (z - .010) / .180); top = np.interp(a, [.35, .75, 1.2, 1.7, 2.3, 2.9, 3.3], [.0, .10, .28, .40, .36, .20, .0]) * (1 + .13 * np.sin(a * 34) + .06 * np.sin(a * 77)); wob = .0045 * np.sin(a * 17 + 1) * np.clip(r - 1, 0, 1) * 3
-        return np.maximum(np.maximum(np.abs(P[..., 0] - wob) - np.interp(r, [.9, 1.05, 1.4], [.016, .0065, .0030]), (r - 1 - top) * .15), (.86 - r) * .15)       # hollow inside the head, or it shows in his mouth 
+        z = P[..., 2]; y = P[..., 1]; a = np.arctan2(y - 1.115, z - .010); r = np.hypot((y - 1.115) / .160, (z - .010) / .180); top = np.interp(a, [.35, .75, 1.2, 1.7, 2.3, 2.9, 3.3], [.0, .10, .28, .40, .36, .20, .0]) * (1 + .13 * np.sin(a * 34) + .06 * np.sin(a * 77)); wob = .030 * np.sin(a * 11 + 1) * np.clip(r - 1, 0, .5) + .010 * np.sin(a * 34) * np.clip(r - 1.05, 0, .5)
+        return np.maximum(np.maximum(np.abs(P[..., 0] - wob) - np.interp(r, [.9, 1.05, 1.4], [.017, .0075, .0036]), (r - 1 - top) * .15), (.86 - r) * .15)       # hollow inside the head, or it shows in his mouth 
     mem = lambda p, rays: dict(alb=mixc(mixc(GILL, '#8e1f2a', np.clip(.35 + .4 * fbm(p, .02, 3), 0, 1)), TIP, rays), rough=.42)
-    C.part('crest', [S((lambda P: np.maximum(crestF(P), 1.150 - P[..., 1] - 9 * np.maximum(0, -.02 - P[..., 2])), V(-.03, 1.02, -.26), V(.03, 1.38, .17)), None, 'head'), S(ell((0, 1.115, .008), (.198, .148, .170)), None, None, .006, '-')], .0032, 1500, .006, None, lambda c: mem(c.p, .75 * smooth(1.12, 1.42, np.hypot((c.p[:, 1] - 1.115) / .16, (c.p[:, 2] - .01) / .18) + .06 * noise(c.p, .02))), lambda p, n: .0011 * np.abs(np.sin(np.arctan2(p[:, 1] - 1.115, p[:, 2] - .010) * 34)) ** .6 - .0006 * crease(p, .014, 3., 3, 4), sss=1., coat=.4, soft=.05, solid=False)
+    C.part('crest', [S((lambda P: np.maximum(crestF(P), 1.150 - P[..., 1] - 9 * np.maximum(0, -.02 - P[..., 2])), V(-.045, 1.02, -.26), V(.045, 1.38, .17)), None, 'head'), S(ell((0, 1.115, .008), (.198, .148, .170)), None, None, .006, '-')], .0030, 2100, .006, None, lambda c: mem(c.p, .75 * smooth(1.12, 1.42, np.hypot((c.p[:, 1] - 1.115) / .16, (c.p[:, 2] - .01) / .18) + .06 * noise(c.p, .02))), lambda p, n: .0011 * np.abs(np.sin(np.arctan2(p[:, 1] - 1.115, p[:, 2] - .010) * 34)) ** .6 - .0006 * crease(p, .014, 3., 3, 4), sss=1., coat=.4, soft=.05, solid=False)
     # ---- eyes: an amber dish behind a clear, wet front
     look = V(.17, .01, 1.); look /= np.linalg.norm(look)
     def eyeQ(p): q = p - E; q = q / np.linalg.norm(q, axis=1, keepdims=True); a = np.arccos(np.clip(q @ look, -1, 1)); u = np.cross(look, V(0, 1, 0)); u /= np.linalg.norm(u); w = np.cross(u, look); return a, np.arctan2(q @ w, q @ u), q
@@ -120,12 +121,12 @@ def hob():
     for i, (p, q, L) in enumerate(G):
         p, q = V(*p), V(*q); q /= np.linalg.norm(q); side = np.cross(q, V(0, 0, 1)); side /= np.linalg.norm(side); fw = np.cross(side, q); bend = lambda t, L=L, q=q, side=side, fw=fw: q * L * t + fw * L * .16 * t * t * (1 if fw[2] < 0 else -1) + V(0, -.02 * t * t, 0)
         at_ = lambda t, p=p, bend=bend: p + bend(t); ts = np.linspace(-.10, 1, 9); Q = [S(cap(at_(a), at_(c_), .0245 * (1 - .74 * max(a, 0)), .0245 * (1 - .74 * c_)), None, f'gill{i}L' if a < .45 else f'gilt{i}L', .006) for a, c_ in zip(ts[:-1], ts[1:])]
-        for j in range(10):
-            t = .17 + .080 * j; l = L * .33 * math.sin(math.pi * (.22 + .72 * t)) ** .8
-            for sg in (1, -1): a0 = at_(t + (.02 if sg > 0 else 0)); dr = q * .62 + side * sg * .78 + V(0, 0, -.10 - .10 * (j % 2)); a1 = a0 + dr * l * .55; a2 = a1 + (dr * .8 + q * .35 + V(0, -.16, 0)) * l * .5; bn = f'gill{i}L' if t < .5 else f'gilt{i}L'; Q += [S(cap(a0, a1, .0088, .0066), None, bn, .007), S(cap(a1, a2, .0066, .0034), None, bn, .003)]
+        for j in range(17):
+            t = .13 + .0500 * j; l = L * (.37 + .05 * math.sin(j * 2.4)) * math.sin(math.pi * (.20 + .72 * t)) ** .8
+            for sg in (1, -1): a0 = at_(t + (.02 if sg > 0 else 0)); dr = q * .62 + side * sg * .78 + V(0, 0, (-.34, .02, .30)[j % 3]); a1 = a0 + dr * l * .55; a2 = a1 + (dr * .8 + q * .35 + V(0, -.30, 0)) * l * .5; bn = f'gill{i}L' if t < .5 else f'gilt{i}L'; Q += [S(cap(a0, a1, .0068, .0050), None, bn, .005), S(cap(a1, a2, .0050, .0024), None, bn, .002)]
         axis = Path([at_(t) for t in np.linspace(-.1, 1, 8)], n=8)
         def gm(c, axis=axis, L=L): dd, l = axis.near(c.p); k = np.clip(smooth(.010, .055, dd) * .85 + .25 * smooth(.5, 1., l / L), 0, 1); a = mixc(mixc(GILL, '#9c2230', np.clip(.40 + .35 * fbm(c.p, .025, 3), 0, 1)), TIP, k); v = crease(c.p, [.012, .012, .012], 4., 2, 7) * (1 - k); a = a * (1 - .5 * v[:, None]) + rgb('#5e0f1e') * .5 * v[:, None]; g = smooth(.35, -.02, l / L)[:, None] * .75; return dict(alb=a * (1 - g) + rgb(SKIN2) * g, rough=np.clip(.40 + .08 * fbm(c.p, .01, 2), .25, .7))
-        C.part(f'gill{i}', Q, .0036, 1250, .006, None, gm, lambda p, n: .00045 * fbm(p, .006, 3), both=True, soft=.05, sss=1., coat=.4, agg=3, uv=.8, ao=.8, solid=False, thick=lambda v, axis=axis: .7 + .3 * smooth(.01, .04, axis.near(v)[0]))
+        C.part(f'gill{i}', Q, .0028, 2600, .004, None, gm, lambda p, n: .00045 * fbm(p, .006, 3), both=True, soft=.05, sss=1., coat=.4, agg=3, uv=.8, ao=.8, solid=False, thick=lambda v, axis=axis: .7 + .3 * smooth(.01, .04, axis.near(v)[0]))
     C.k = 1; clothes(C, A, B, H, d); hands(C, H, d, o, J, X, Z, skinC, skinH); tail(C, T, skinC, skinH, mem); from dennis import dennis; dennis(C)
     return C
 
@@ -206,17 +207,17 @@ def hands(C, H, d, o, J, X, Z, skinC, skinH):
     for k, (a, m, e) in J.items(): R = r[k]; q += [S(cap(a - (m - a) * .3, m, R * 1.04, R * .94), None, k + '0L', .008), S(cap(m, e, R * .94, R * .90), None, k + '1L', .004), S(ell(e + (e - m) * .10, R * 1.17), None, k + '1L', .007)]
     knk = [J[k][1] for k in J]; palm = lambda c: np.clip(smooth(.012, -.018, (c.p - H) @ X - .10 * ((c.p - H) @ d)) + .0, 0, 1)
     def hd(P): return sum(.0016 * np.sin(np.clip((P - m) @ d, -.012, .012) * 900) * bell(np.linalg.norm(P - m, axis=-1), .017) for m in knk) + .0008 * fbm(P, .03, 2)
-    def hm(c): tip = sum(bell(np.linalg.norm(c.p - e, axis=1), .022) for _, _, e in J.values()); a, r_ = skinC(c, palm(c), back(c.p), np.clip(.30 * tip + .10, 0, .5)); return dict(alb=a, rough=r_)
+    def hm(c): tip = sum(bell(np.linalg.norm(c.p - e, axis=1), .022) for _, _, e in J.values()); a, r_ = skinC(c, palm(c), back(c.p), np.clip(.30 * tip + .10, 0, .5)); g_ = smooth(.7, .3, c.ao)[:, None]; return dict(alb=a * (1 - .45 * g_), rough=r_)
     def w(v, at, W):
         for s in q:
             D = np.maximum(s.f(v), 0); W[:, at[s.bone]] = np.maximum(W[:, at[s.bone]], np.exp(-D / (.012 if s.bone[-2] in '01' else .02)))
         t = np.clip((v - (H - d * .15)) @ d / .15, 0, 1); f = W[:, at['foreL']].copy(); W[:, at['twistL']] = f * smooth(.2, .8, t); W[:, at['foreL']] = f * (1 - smooth(.2, .8, t)); return W
-    C.part('hand', q, .0034, 2300, .010, hd, hm, skinH(back), both=True, uv=1.15, sss=.75, coat=.35, micro=.0009); C.parts[-1]['weigh'] = w
+    C.part('hand', q, .0034, 2300, .010, hd, hm, skinH(back), both=True, uv=1.5, sss=.75, coat=.35, micro=.0009); C.parts[-1]['weigh'] = w
     # a worn glove without fingers
     cut = [S(half(J[k][0] + d * (.012 if k != 'thumb' else 0) + (J['thumb'][1] - J['thumb'][0]) * (.55 if k == 'thumb' else 0), (J[k][1] - J[k][0])), None, None, .003, '-') for k in ()]
     gl = [S(ell(o(.002, .034, .0), (.0445, .050, .0495)), None, 'handL'), S(cap(H - d * .020, H + d * .012, .0385, .0400), None, 'handL', .016), *[S(cap(J[k][0] - d * .008, J[k][0] + (J[k][1] - J[k][0]) * .38, r[k] + .0052, r[k] + .0040), None, 'handL' if k != 'thumb' else 'thumb0L', .007) for k in J], *[S(cap(J[k][0] + (J[k][1] - J[k][0]) * .40, J[k][1] + (J[k][1] - J[k][0]) * .4, r[k] + .0012), None, None, .002, '-') for k in J], S(torus(H - d * .020, d, .0350, .0070, 1.5), None, 'handL', .003)]
     def gH(p, n): l = (p - H) @ d; bk = smooth(.0, .02, (p - H) @ X); z = (p - H) @ Z; return grain(p, .0040, .0003, 4) + stitches(np.abs(l + .0085), z) + bk * sum(stitches(np.abs(z - z0 - .1 * (l - .04)), l, .008) * smooth(.012, .02, l) * smooth(.062, .055, l) for z0 in (-.018, .017))
-    C.part('glove', gl, .0036, 1300, .008, lambda P: .0030 * folds(P, [.03, .014, .03], 4.), lambda c: leather(c, '#8a5832', '#cf9c66', 6.), gH, both=True, soft=.018)
+    C.part('glove', gl, .0036, 1300, .008, lambda P: .0030 * folds(P, [.03, .014, .03], 4.), lambda c: leather(c, '#8a5832', '#cf9c66', 6.), gH, both=True, soft=.018, uv=1.4)
     C.part('strapw', [S(torus(H - d * .020, d, .0405, .0050, 2.2), None, 'handL'), S(box(H - d * .020 + X * .0455, (.004, .010, .010), .002, (0, 0, math.degrees(math.atan2(X[1], X[0])))), None, 'handL', .002)], .0030, 260, .002, None, lambda c: leather(c, '#2e2018', '#6e4c30', 2.), lambda p, n: grain(p), both=True)
 
 def tail(C, T, skinC, skinH, mem):

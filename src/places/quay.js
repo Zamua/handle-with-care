@@ -1,3 +1,4 @@
+import films from './quay_film.js';
 // Pell Quay: late morning, low haze over the sea, a big ringed neighbour in the sky
 // crates off the path (dev/more.mjs finds the spots), and what is not in the baked file: x, y, z, the lowest two and the one on top
 const HEAPS = [[-101, 17.48, -37, 'wmw'], [-96, 17.48, -43, 'wws'], [-93, 8, 30, 'wwa'], [-93, 11, -53, 'wwb'], [-93, 8, 50, 'wm'], [-90, 11, -36, 'www'], [-87, 11, -58, 'wsw'], [-86, 8, 28, 'ww'], [-81, 10.2, -14, 'wwa'], [-81, 11, -71, 'wwm'], [-78, 11, -57, 'aw'], [-75, 10.2, -21, 'wws'], [-75, 8, 50, 'www'], [-72, 17.88, -9, 'mwm'], [-70, 11, -57, 'sa'], [-68, 8, 49, 'wwm'], [-68, 8, 28, 'wbw'], [-62, 11, -71, 'wwa'], [-60, 11, -36, 'www'], [53, 3, -11, 'wwm'], [53, 3, -1, 'wwa'], [55, 3, -40, 'wws'], [58, 3, -6, 'ww'], [63, 6.2, 62, 'aww'], [66, 3, -70, 'awa'], [68, 6.2, 67, 'ws'], [74, 3, -39, 'wmw'], [75, 6.2, 68, 'wwm'], [76, 3, -75, 'wwb'], [80, 3, -11, 'asw'], [81, 3, -18, 'wwm'], [83, 6.2, 67, 'aws'], [84, 3, -75, 'mw'], [91, 6.2, 39, 'aws'], [96, 6.2, 49, 'wwm']];
@@ -10,14 +11,17 @@ const less = e => e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.z
 // the people of the town (src/gfx/folk.js). Who has no model yet is left out
 const folk = (who, x, y, z, a, act, ...to) => more.push({ k: 'folk', who, p: [x, y, z], a, act, to: to.length ? to : undefined });
 folk('keeper', -90.0, 11.05, -46, 90, 'lean'); folk('baker', -88.7, 11.05, -56.4, 200, 'chat'); folk('fisher', -82.6, 11.05, -69.4, 0, 'lean'); folk('keeper', -60.5, 11.05, -37.3, 200, 'chat');
-folk('elder', -86.6, 11.05, -57.2, 250, 'chat'); folk('local', -86.4, 11.05, -45.4, 265, 'chat'); folk('child', -86.6, 11.05, -44.2, 250, 'chat');
+folk('elder', -86.5, 11.05, -55.8, 253, 'chat'); folk('local', -86.4, 11.05, -45.4, 265, 'chat'); folk('child', -86.6, 11.05, -44.2, 250, 'chat');
 folk('singer', -70.4, 11.05, -66.6, 210, 'chat'); folk('sailor', -71.6, 11.05, -68.2, 40, 'chat'); folk('baker', -76.2, 11.05, -71.6, 0, 'sweep');
 folk('fisher', -57.6, 11.05, -44, 180, 'carry', [-57.6, 11.05, -52], [-64, 11.05, -44]); folk('clerk', -84, 11.05, -63, 90, 'stroll', [-68, 11.05, -64], [-60, 11.05, -56], [-62, 11.05, -44], [-84, 11.05, -41]); folk('child', -83, 11.05, -52, 0, 'stroll', [-74, 11.05, -61.6], [-83, 11.05, -56]);
+// round the fountain and under the palms, where everybody walks past
+folk('elder', -68.2, 11.05, -60.6, 320, 'chat'); folk('sailor', -69.6, 11.05, -59.4, 130, 'chat'); folk('child', -75.4, 11.05, -47.6, 200, 'chat'); folk('singer', -76.4, 11.05, -46.2, 150, 'chat'); folk('local', -66.6, 11.05, -47.4, 270, 'stroll', [-73, 11.05, -44.6], [-79.5, 11.05, -45.6], [-72, 11.05, -56.5]);
 folk('fisher', -35.95, 15.05, -52.9, 90, 'lean'); folk('fisher', -78, 11.05, -8, 180, 'lean'); folk('elder', -76.6, 8.05, 26, 200, 'sit');
 // the door of the shop opens only in scenes: something solid stands in it
 more.push({ k: 'walls', id: 'shopdoor', p: [-82.2, 8, 41.66], w: [[-82.85, 41.66, -81.55, 41.66, 8, 2.3]] });
 const { sin, cos } = Math;
 export default {
+  films, shopdoor: [-81.6, 8, 41.72, Math.PI, 1.42],
   more, less, doors: [[-94.6, 11.05, -50.6], [-77.6, 11.05, -72.8], [-94.2, 11.05, -61], [-68, 11.05, -72.6], [-54.6, 11.05, -47], [-66, 11.05, -34]],
   id: 'quay', name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5, arena: [78, 52, 17.9], gate: [[69.2, 34.75], [78.5, 33.3]],
   env: { az: 272, el: 30, amb: [1.42, 1.85, 2.6], sun: [1, .73, .43], sunI: 7.8, zen: [.055, .20, .60], hor: [.52, .74, 1.10], haze: [.52, .64, .86], hazeSun: [1.05, .56, .26], gi: [3.4, 3.2, 3.5], gnd: [.19, .18, .27], fog: [.0014, .05, 0, .0009], air: .36, cloud: .44, exposure: .74, sat: 1.18, bloom: 1.25, rays: .30 },

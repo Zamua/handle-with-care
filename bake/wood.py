@@ -129,7 +129,7 @@ def bloom(x, y, z, s=1., seed=0):
     q = np.random.RandomState(seed); m = M('plain', ['#ff8f6a', '#ffd35a', '#f6e8ff', '#c98aff'][seed % 4])
     with W.set(solid=False, flex=.2):
         for i in range(6): X, Z, h = q.normal(0, .3 * s), q.normal(0, .3 * s), q.uniform(.3, .75) * s; W.beam((x + X, y - .05, z + Z), (x + X * 1.2, y + h, z + Z * 1.2), .025, .025, LEAF, bevel=0); W.dome((x + X * 1.2, y + h - .02, z + Z * 1.2), .10 * s, .07 * s, m, 7, 2)
-exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wood_look.py')).read(), 'wood_look.py', 'exec'))        # the same things again, as they are seen from near
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wood_look.py')).read(), 'wood_look.py', 'exec')); exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wood_ground.py')).read(), 'wood_ground.py', 'exec'))        # the same things again, as they are seen from near
 
 # ================================================================ the ground: a few islands, the rest is water
 ISLES = [(0, 67, 13.5, 11, 2.6), (3, 32, 10., 9, 3.), (0, 10, 8.6, 8.6, 3.2), (*CP, 25.5, 22.5, YC - .06), (152, -78, 8, 4, .6), (131, -114, 9, 9, .4)]
@@ -137,7 +137,8 @@ def ground(x, z):
     p = np.stack([x, np.zeros_like(x), z], -1); h = np.full(np.shape(x), -7.); w = noise(p, .16) * 1.5 + noise(p, .45) * .5
     for a, b, rx, rz, y in ISLES: d = (np.hypot((x - a) / rx, (z - b) / rz) - 1) * min(rx, rz) + w; k = np.clip(d / 5.5, 0, 1); h = np.maximum(h, y - (y + 7) * k * k * (3 - 2 * k) + noise(p, .3) * .10 * (d > -2))
     return h
-MOSS = lambda p: np.clip(np.array([.90, .92, .70]) + noise(p, .09)[:, None] * np.array([.12, .05, .06]), 0, 1)
+GRASS = M('grass', '#a4d68c', 2.6)
+MOSS = lambda p: np.clip(np.array([.50, .86, .42]) + noise(p, .09)[:, None] * np.array([.12, .05, .06]), 0, 1)
 for g_ in ((-22, 26, -2, 86), (134, 204, -34, 28), (116, 166, -130, -68)): W.grid(*g_, 2.2, lambda x, z: ground(x, z) - .5, M('sand', '#4a4a30'), hole=lambda x, z, y: y < -3.5, solid=False)
 W.grid(-22, 26, -2, 86, 1.1, ground, GRASS, MOSS, hole=lambda x, z, y: y < -4.5); W.grid(134, 204, -34, 28, 1.4, ground, GRASS, MOSS, hole=lambda x, z, y: y < -4.5); W.grid(116, 166, -130, -68, 2., ground, GRASS, MOSS, hole=lambda x, z, y: y < -4.5)
 
@@ -238,7 +239,7 @@ for s_, tx, tz, r_ in ((62, 112.5, -33, 4.), (84, 112.5, -33, 4.), (108, 112.5, 
 
 # ================================================================ D the camp: Stowe's people pack the wood
 Y = YC; cx, cz = CP
-slab([(cx - 9, cz + 13), (cx + 14, cz + 13), (cx + 14, cz - 13), (cx - 9, cz - 13)], 2, Y, M('concrete', '#c9c0ae', 3.), CONCD); slab([(cx - 21, cz + 9), (cx - 9.6, cz + 9), (cx - 9.6, cz - 3), (cx - 21, cz - 3)], 2, Y, DECK, DECKD); slab([(cx - 4, cz - 13.4), (cx + 4, cz - 13.4), (cx + 4, cz - 22), (cx - 4, cz - 22)], 2, Y, DECK, DECKD)
+W.show = False; slab([(cx - 9, cz + 13), (cx + 14, cz + 13), (cx + 14, cz - 13), (cx - 9, cz - 13)], 2, Y, M('concrete', '#c9c0ae', 3.), CONCD); W.show = True; yard_floor(); W.show = False; slab([(cx - 21, cz + 9), (cx - 9.6, cz + 9), (cx - 9.6, cz - 3), (cx - 21, cz - 3)], 2, Y, DECK, DECKD); W.show = True; W.box((cx - 15.3, Y - 1.1, cz + 3), (11.4, .98, 12), DECKD, bevel=0, solid=False); yard_deck(); slab([(cx - 4, cz - 13.4), (cx + 4, cz - 13.4), (cx + 4, cz - 22), (cx - 4, cz - 22)], 2, Y, DECK, DECKD)
 E_('check', cx - 17, Y, cz + 5, 90, id='camp', r=5); E_('say', cx - 16, Y, cz + 5, id='w_camp', r=6); E_('vendor', cx - 14.5, Y, cz - 4.4, 30, id='camp'); E_('npc', cx - 18.6, Y, cz + 8, 130, id='a2'); E_('zone', cx + 3, Y, cz, id='camp', size=[13.5, 9, 13.5], door='bar2', music='fight')
 for x, z, a, c, y, l in ((12, -10, 0, '#3b6fd6', 0, 1), (12.4, -10.2, 3, '#ef8a3a', 2.5, 0), (15.6, -3, 90, '#4f9f94', 0, 0), (15.6, 4, 90, '#3b6fd6', 0, 1), (15.8, .6, 91, '#d94a35', 2.5, 0), (-6.6, 11.8, 2, '#d94a35', 0, 0), (-8.2, -10.6, 88, '#3b6fd6', 0, 1)): container(cx + x, Y + y, cz + z, a, c, logo=bool(l))
 filmlog(cx + 4, Y, cz + 14.6, 4, 1.3, 11); filmlog(cx + 5, Y + 2.3, cz + 15.2, -3, 1.1, 10); filmlog(cx + 13.4, Y, cz + 10.4, 96, 1.1, 8); filmlog(cx - 13, Y, cz + 13, -14, 1., 7)
@@ -288,7 +289,7 @@ x, z = G(160, 20.4); E_('check', x, 20, z, 200, id='up', r=4); E_('say', x, 20, 
 
 # ================================================================ G the top
 W.group = 'tower'; Y = YT
-rings(GT, YT, 17.0, 34, 5, 72); W.lathe((GT[0], YT - .02, GT[1]), [(17.55, 0), (16.9, 0)], M('planks', '#8a6038', 2), 90)
+W.show = False; rings(GT, YT, 17.0, 34, 5, 72); W.show = True; disc_top(GT, YT, 17.0); W.lathe((GT[0], YT - .02, GT[1]), [(17.55, 0), (16.9, 0)], M('planks', '#8a6038', 2), 90)
 q = np.random.RandomState(8)
 for k in range(66):      # splinters and bark left standing round the edge
     t = k * 360 / 66 + q.uniform(-2, 2)
@@ -307,7 +308,12 @@ W.low = True; n = 0
 for k in range(3000):
     x, z = q.uniform(-110, 290), q.uniform(-235, 190)
     if any(math.hypot(x - a, z - b) < c for a, b, c in keep) or n > 88: continue
-    d = min(math.hypot(x - a, z - b) for a, b, c in keep[:9]); r_ = q.uniform(2., 4.6) * (1 + .3 * (d > 70)); n += 1; W.group = 'far' if d > 58 else 'main'; keep.append((x, z, 13 + r_)); h_ = q.uniform(50, 72); bole(x, z, r_, h_, seed=200 + k, m=q.choice([BARK, BARKD])); canopy(x, h_ - 6, z, q.uniform(13, 20), 200 + k, 6); [shelf((x, z), q.uniform(0, 360), r_ + .4, q.uniform(4, 26), q.uniform(.9, 2.)) for _ in range(3)]
+    d = min(math.hypot(x - a, z - b) for a, b, c in keep[:9]); r_ = q.uniform(2., 4.6) * (1 + .3 * (d > 70)); n += 1; W.group = 'far' if d > 58 else 'main'; keep.append((x, z, 13 + r_)); h_ = q.uniform(50, 72); m_ = q.choice([BARK, BARKD]); close = d < 26 + r_ * 2 or math.hypot(x, z - 67) < 75; W.show = not close; bole(x, z, r_, h_, seed=200 + k, m=m_); W.show = True
+    if close:
+        W.low = False
+        with W.set(solid=False): bole(x, z, r_, h_, seed=200 + k, m=m_, solid=False)
+        W.low = True
+    canopy(x, h_ - 6, z, q.uniform(13, 20), 200 + k, 6); [shelf((x, z), q.uniform(0, 360), r_ + .4, q.uniform(4, 26), q.uniform(.9, 2.)) for _ in range(3)]
     if d < 60: [root(x, z, t + q.uniform(-30, 30), r_, 7, int(t) + k, .8, .8) for t in (0, 120, 240)]
 W.low = False; W.group = 'main'
 for k in range(120):      # lily pads
@@ -359,12 +365,12 @@ def near(c):
 def scatter():
     """what grows on the islands, thick at the edges and round the trunks, thin where one walks"""
     q = np.random.RandomState(77); cnt = 0
-    for k in range(5200):
+    for k in range(17000):
         i = q.randint(0, 5); a, b, rx_, rz_, y = ISLES[i]; t, f = q.uniform(0, 6.28), q.uniform(0, 1.25) ** .6; x, z = a + cos(t) * rx_ * f, b + sin(t) * rz_ * f; y = float(ground(np.array([x]), np.array([z]))[0])
         if y < .15 or (i == 3 and abs(z - CP[1]) < 13.6 and -21.5 < x - CP[0] < 14.5) or (i == 3 and abs(x - CP[0]) < 4.5 and z < CP[1]) or math.hypot(x - T1[0], z - T1[1]) < 6: continue
-        way = any(math.hypot(x - u, z - v) < w for u, v, w in WAY); u = q.rand(); cnt += 1
-        if way and u > .5: continue
-        W.put('grassA' if u < .42 else 'weed' if u < .62 else 'grassB' if u < .78 else 'fern' if u < .92 else 'toad' if u < .96 else 'daisy_', x, y - .03, z, q.uniform(0, 360), q.uniform(.7, 1.5) * (.8 if way else 1.), (np.array([.72, .95, .42]) if u < .62 else np.array([.85, 1., .62]) if u < .92 else np.ones(3)) * q.uniform(.8, 1.12))
+        clump = float(n2(np.array([x]), np.array([z]), .42, 5.)[0]) + .5 * float(n2(np.array([x]), np.array([z]), 1.3, 2.)[0]); way = any(math.hypot(x - u, z - v) < w for u, v, w in WAY); u = q.rand(); cnt += 1
+        if (way and u > .5) or clump < q.uniform(-.55, .25): continue
+        W.put('grassA' if u < .42 else 'weed' if u < .62 else 'grassB' if u < .78 else 'fern' if u < .92 else 'toad' if u < .96 else 'daisy_', x, y - .03, z, q.uniform(0, 360), q.uniform(.55, 1.15) * (1 + 1.1 * max(0., clump)) * (.7 if way else 1.), (np.array([.72, .95, .42]) if u < .62 else np.array([.85, 1., .62]) if u < .92 else np.ones(3)) * q.uniform(.8, 1.12))
 with W.set(solid=False): scatter()
 if __name__ == '__main__':
     quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=247, el=27, sun=[1., .72, .42], sunI=4.2, sky=[1.05, 1.12, 1.2])

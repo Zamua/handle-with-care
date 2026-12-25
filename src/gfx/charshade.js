@@ -58,9 +58,10 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
 #ifdef INST
  fade*=vX.a;
 #endif
- fade*=smoothstep(.35,.9,dist);
+ // in a film (uHero.w -1) nothing makes way for the camera
+ if(uHero.w>-.5)fade*=smoothstep(.22,.55,dist);
 #ifdef INST
- {vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L;if(t<L-.6&&L<12.)fade*=mix(.25,1.,smoothstep(.45,.95,length(q-b*(t/L))));fade*=smoothstep(.5,1.5,dist);}
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L;if(t<L-.6&&L<12.)fade*=mix(.25,1.,smoothstep(.45,.95,length(q-b*(t/L))));fade*=smoothstep(.5,1.5,dist);}
 #endif
  if(fade<.99&&fade<.01+.98*dither())discard;
  float rough,metal,ao,glow,skin=0.,cloth=0.,wet=0.;vec3 alb;
@@ -94,7 +95,7 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
  if(cloth>.01){float f=pow(1.-nv,2.6);vec3 fc=mix(alb,vec3(luma(alb)),.25)+.035;c+=fc*cloth*f*(uSunCol*sl*(.35*smoothstep(-.3,.8,nl))+amb*.9)*ao;}
  // a wet or varnished skin on top. Eyes keep the smooth form for it, whatever is painted below
  if(wet>.01){vec3 W=normalize(mix(N,G,smoothstep(.75,.95,wet)*.92+.08));float r2=mix(.24,.07,wet),w=max(dot(W,V),.02),F=.04+.96*pow(1.-w,5.);vec3 h=normalize(V+uSun);float nh=max(dot(W,h),0.),a2=sq(r2*r2),D=a2/(3.1416*sq(nh*nh*(a2-1.)+1.));vec3 r=reflect(-V,W);vec3 e=mix(skyBase(normalize(vec3(r.x,abs(r.y)+.03,r.z))),uGnd*1.2,smoothstep(.10,-.12,r.y))*sky+bnc*.6;c=c*(1.-F*wet*.6)+wet*ao*(uSunCol*sl*min(D*.25,9.)*(.04+.96*pow(1.-max(dot(V,h),0.),5.))*max(dot(W,uSun),0.)+e*F);if(wet>.97){vec3 r1=normalize(cross(vec3(0.,1.,0.),V)),u1=cross(V,r1);float g=dot(W,normalize(V-r1*.20+u1*.34)),g2=dot(W,normalize(V+r1*.26-u1*.30));c+=(smoothstep(.9945,.9965,g)*2.4+smoothstep(.975,.995,g2)*.10)*(.3+.7*sky)*vec3(1.,.97,.92);}}
- c+=edge(alb,normalize(N*.4+G*.6),V,sh,ao)*mix(1.0,1.05,sh)*mix(.45,1.,smoothstep(.0,.35,sky));
+ c+=edge(alb,normalize(N*.4+G*.6),V,sh,ao)*mix(mix(.75,.38,smoothstep(5.,16.,1./gl_FragCoord.w)),1.05,sh)*mix(.45,1.,smoothstep(.0,.35,sky));
 #if TEX > 0
  c+=alb*glow*glow*7.*uGlowCol;
 #else
