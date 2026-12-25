@@ -325,4 +325,27 @@ def _railblade(w):
     e = [(x, y, z) for z in (-.008, .008) for x, y in P]; w.mesh(e, [f for j in range(m) for f in ([j, m + (j + 1) % m, (j + 1) % m], [j, m + j, m + (j + 1) % m])], [(0, 0)] * len(e), ST, n=np.array([V(x, y, 0) / math.hypot(x, y) for x, y, _ in e]))
 import shapely.geometry as sg_
 for k_, f_, n_ in (('railzap', _railzap, 30), ('railsaw', _railsaw, 30), ('railblade', _railblade, 34)): W.kind(k_, whole(f_), near=n_); GEAR[k_] = W.kinds[k_]
+# ---- only in scenes: Mrs Oakley's hoover (the head points to +z, the handle leans back), and Hob's slippers
+def _hoover(w):
+    LO = w.low; RD, CR, TL = M('panel', '#c8402c', .8, wear=.35, dirt=.1), M('panel', '#efe3c8', .8, wear=.3), M('canvas', '#c9782c', .6, dirt=.25); n = 12 if LO else 26; lean = rot(-17)
+    w.box((0, .025, .10), (.36, .075, .24), RD, bevel=.028); w.box((0, .085, .06), (.24, .065, .20), CR, bevel=.028); w.box((0, .012, .10), (.375, .028, .255), BLK, bevel=.010); w.lathe((0, .118, .160), [(.040, 0), (.040, .012), (.030, .016), (0, .018)], M('plain', '#ffe9b0', 1, .8), n, R=rot(90)); w.lathe((0, .118, .150), [(.052, 0), (.052, .014), (.041, .020)], STEEL, n, R=rot(90))
+    for s_ in (-1, 1): w.lathe((s_ * .165, .045, -.035), [(0, 0), (.045, 0), (.045, .03), (0, .03)], BLK, n, R=np.array([[0, s_, 0], [0, 0, 1], [s_, 0, 0]], float) if s_ > 0 else np.array([[0, -1, 0], [0, 0, -1], [1, 0, 0]], float))
+    with w.at(0, .10, .02, R=lean):
+        w.lathe((0, 0, 0), [(.0, 0), (.085, .0), (.095, .03), (.095, .10), (.070, .14), (.035, .16)], CR, n); w.lathe((0, .045, 0), [(.0965, 0), (.0965, .022)], RD, n)
+        # the bag: full, a seam down its front, gathered at the top
+        with w.at(0, .14, .045, R=np.diag([1., 1., .82])): w.lathe((0, 0, 0), [(.035, 0), (.075, .03), (.115, .10), (.130, .20), (.128, .32), (.108, .43), (.075, .52), (.034, .575), (.040, .60), (0, .605)], TL, n + 6)
+        w.box((0, .22, .1475), (.020, .33, .008), CR, bevel=.003); w.lathe((0, .705, .045), [(.040, 0), (.044, .012), (.040, .024)], STEEL, n)
+        w.pipe([(0, .10, -.055), (0, .86, -.055), (0, .98, -.045), (0, 1.09, -.10)], .0145, STEEL, 7 if LO else 12); w.pipe([(0, .985, -.047), (0, 1.09, -.10), (0, 1.13, -.13)], .021, BLK, 7 if LO else 12); w.pipe([(0, .73, .045), (0, .76, -.01), (0, .77, -.05)], .008, STEEL, 6)
+        # the cord on its two hooks
+        for y in (.36, .80): w.box((0, y, -.080), (.055, .016, .045), BLK, bevel=.004)
+        for k_ in range(2 if LO else 5): a_ = np.linspace(0, 2 * pi, 9 if LO else 17); w.pipe([(math.sin(t) * (.030 + k_ * .004), .588 + math.cos(t) * (.215 + k_ * .004), -.082 - k_ * .005) for t in a_], .0048, BLK, 5)
+def _slippers(w):
+    PL, FU = M('canvas', '#a5432f', .35, dirt=.2), M('canvas', '#ecdcb8', .25, dirt=.15); n = 12 if w.low else 24
+    for x, z, a_ in ((-.075, .0, 7), (.085, .035, -16)):
+        with w.at(x, 0, z, R=yaw(a_)):
+            with w.at(0, 0, 0, R=np.diag([.62, 1., 1.52])): w.lathe((0, 0, 0), [(.082, 0), (.088, .006), (.088, .016), (.080, .020), (0, .020)], M('canvas', '#6a4a34', .4), n)
+            with w.at(0, .018, .045, R=np.diag([.72, .85, 1.18])): w.dome((0, 0, 0), .073, .062, PL, n, 6)
+            with w.at(0, .020, -.040, R=np.diag([.62, 1., 1.])): w.lathe((0, 0, 0), [(.072, 0), (.080, .010), (.080, .030), (.071, .036), (.062, .030), (.060, .006), (0, .004)], FU, n)
+            w.dome((0, .066, .040), .020, .018, FU, 10, 4)
+for k_, f_ in (('hoover', _hoover), ('slippers', _slippers)): W.kind(k_, whole(f_), near=14); GEAR[k_] = W.kinds[k_]
 things(GEAR, 'public/gear.bin')
