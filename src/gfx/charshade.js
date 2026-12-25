@@ -85,11 +85,11 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
  float sh=shadowAt(vP,G,smoothstep(.25,.6,vPr.a)),ng=dot(G,uSun),nl=dot(N,uSun),nv=max(dot(N,V),0.);float sky=vPr.a*vPr.a*.5+vPr.a*.5;vec3 bnc=vPr.rgb*vPr.rgb*2.*uGi,amb=ambient(N)*sky+bnc;
  float sl=sh*smoothstep(-.02,.12,ng);vec3 c=lit(alb,N,vP,V,max(rough,.05),metal,sl,sky,bnc,ao);
  // skin: light creeps round the edge of a shadow, red goes furthest, and thin parts glow when the sun is behind them
- if(skin>.01){vec3 k=vec3(.42,.20,.12)*skin;vec3 wr=max((vec3(nl)+k)/(1.+k),0.)-max(nl,0.);c+=alb*uSunCol*sh*wr*.8*mix(vec3(1.),vec3(1.35,.8,.6),skin);float tr=pow(max(dot(V,-normalize(uSun+N*.45)),0.),2.5)*1.1+max(-nl,0.)*.32;c+=alb*sqrt(alb+.002)*uSunCol*tr*max(skin-.35,0.)*1.5*mix(.35,1.,sh)*vec3(1.25,.75,.55);c+=alb*amb*.12*skin;}
+ if(skin>.01){vec3 k=vec3(.42,.20,.12)*skin;vec3 wr=max((vec3(nl)+k)/(1.+k),0.)-max(nl,0.);c+=alb*uSunCol*sh*wr*.8*mix(vec3(1.),vec3(1.35,.8,.6),skin);float tr=pow(max(dot(V,-normalize(uSun+N*.45)),0.),2.5)*1.1+max(-nl,0.)*.32;c+=alb*sqrt(alb+.002)*uSunCol*tr*(max(skin-.82,0.)*3.6+skin*.05)*mix(.18,1.,sh)*vec3(1.15,.8,.62);c+=alb*amb*.12*skin;}
  // cloth: a soft bright fringe of fibres
  if(cloth>.01){float f=pow(1.-nv,2.6);vec3 fc=mix(alb,vec3(luma(alb)),.25)+.035;c+=fc*cloth*f*(uSunCol*sl*(.35*smoothstep(-.3,.8,nl))+amb*.9)*ao;}
  // a wet or varnished skin on top. Eyes keep the smooth form for it, whatever is painted below
- if(wet>.01){vec3 W=normalize(mix(N,G,smoothstep(.75,.95,wet)*.92+.08));float r2=mix(.24,.07,wet),w=max(dot(W,V),.02),F=.04+.96*pow(1.-w,5.);vec3 h=normalize(V+uSun);float nh=max(dot(W,h),0.),a2=sq(r2*r2),D=a2/(3.1416*sq(nh*nh*(a2-1.)+1.));vec3 r=reflect(-V,W);vec3 e=mix(skyBase(normalize(vec3(r.x,abs(r.y)+.03,r.z))),uGnd*1.2,smoothstep(.10,-.12,r.y))*sky+bnc*.6;c=c*(1.-F*wet*.6)+wet*ao*(uSunCol*sl*min(D*.25,9.)*(.04+.96*pow(1.-max(dot(V,h),0.),5.))*max(dot(W,uSun),0.)+e*F);}
+ if(wet>.01){vec3 W=normalize(mix(N,G,smoothstep(.75,.95,wet)*.92+.08));float r2=mix(.24,.07,wet),w=max(dot(W,V),.02),F=.04+.96*pow(1.-w,5.);vec3 h=normalize(V+uSun);float nh=max(dot(W,h),0.),a2=sq(r2*r2),D=a2/(3.1416*sq(nh*nh*(a2-1.)+1.));vec3 r=reflect(-V,W);vec3 e=mix(skyBase(normalize(vec3(r.x,abs(r.y)+.03,r.z))),uGnd*1.2,smoothstep(.10,-.12,r.y))*sky+bnc*.6;c=c*(1.-F*wet*.6)+wet*ao*(uSunCol*sl*min(D*.25,9.)*(.04+.96*pow(1.-max(dot(V,h),0.),5.))*max(dot(W,uSun),0.)+e*F);if(wet>.97){vec3 r1=normalize(cross(vec3(0.,1.,0.),V)),u1=cross(V,r1);float g=dot(W,normalize(V-r1*.20+u1*.34)),g2=dot(W,normalize(V+r1*.26-u1*.30));c+=(smoothstep(.9945,.9965,g)*2.4+smoothstep(.975,.995,g2)*.10)*(.3+.7*sky)*vec3(1.,.97,.92);}}
  c+=edge(alb,N,V,sh,ao);
 #if TEX > 0
  c+=alb*glow*glow*7.*uGlowCol;

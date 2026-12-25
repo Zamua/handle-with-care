@@ -98,6 +98,7 @@ def _mesh(a):
         for p in q['parts']:
             if p.bone is None: continue
             d = np.abs(p.f(v)) if p.op == '-' else np.maximum(p.f(v), 0); W[:, C.at[p.bone]] = np.maximum(W[:, C.at[p.bone]], np.exp(-d / (p.soft or q['soft'])))
+    W = W / np.maximum(W.max(1, keepdims=True), 1e-30); far = ~(W.max(1) > .5); W[far] = 0; W[far, C.at[next(p.bone for p in q['parts'] if p.bone)]] = 1
     W = np.where(W < .02 * W.max(1, keepdims=True), 0, W) ** 1.6; W /= W.sum(1, keepdims=True) + 1e-12
     if (W.max(1) < .999).any():
         E = np.r_[t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]; A = sparse.coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (len(v),) * 2); A = ((A + A.T) > 0).astype(float); A = sparse.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
@@ -128,7 +129,7 @@ def _paint(a):
     e = max(tx * .8, .0007); _, g, _ = _grad(F, p, e); N = g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9); N = np.where((N * n).sum(1, keepdims=True) < .1, n, N)
     c = Point(); c.p, c.n = p, N; c.cv = _grad(F, p, .004)[2]; look = lambda x: map_coordinates(AO, ((x - alo) / ar).T, order=1, mode='nearest')
     ao = np.ones(len(p))
-    for d, w in ((.010, .26), (.022, .28), (.05, .26), (.11, .20)): ao -= w * np.clip((d - look(p + N * d)) / d - .12, 0, 1) * 1.1
+    for d, w in ((.008, .30), (.018, .30), (.04, .22)): ao -= w * np.clip((d - look(p + N * d)) / d - .12, 0, 1) * 1.1
     c.ao = np.clip(ao, .06, 1) ** q['ao'] if q['ao'] else np.ones(len(p))
     M = N
     if q['hgt']:

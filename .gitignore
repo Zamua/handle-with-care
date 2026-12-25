@@ -6,5 +6,7 @@ xfer
 __pycache__
 public/quay.bin
 public/models.bin
+public/people.bin
 public/wood.bin
 public/wood_models.bin
+public/_*
