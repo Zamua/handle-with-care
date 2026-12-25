@@ -81,6 +81,9 @@ export class Audio {
       case 'no': { const b = S.bus(.5, null, .05); S.tone(b, 190, .12, .5, { type: 'square' }); S.tone(b, 150, .16, .5, { type: 'square', at: .11 }); break; }
       case 'talk': { const b = S.bus(.11 * k, null, .04); S.tone(b, p * rnd(.92, 1.1), .045, .6, { type: 'triangle', f1: p * rnd(.85, 1.2) }); break; }
       case 'splash': { const b = S.bus(1, p, .4); S.hiss(b, 900, .7, 1, { f1: 300, a: .02, q: .5 }); S.tone(b, 200, .25, .6, { f1: 60 }); break; }
+      case 'whipcast': { const b = S.bus(.8, p, .15); S.hiss(b, 900, .16, .7, { f1: 5200, a: .01, q: 1.6 }); S.tone(b, 240, .16, .35, { f1: 1500, type: 'sawtooth' }); break; }
+      case 'whiplatch': { const b = S.bus(.9, p, .3); S.ping(b, 820 * r, .4, .4); S.ping(b, 1230 * r, .25, .2); S.tone(b, 130, .5, .5, { f1: 62, type: 'sawtooth' }); S.hiss(b, 3200, .08, .6); break; }
+      case 'whipback': { const b = S.bus(.7, p, .15); S.hiss(b, 4200, .18, .6, { f1: 700, q: 1.4 }); S.tone(b, 1300, .14, .25, { f1: 210, type: 'sawtooth' }); break; }
       case 'hook': { const b = S.bus(.7, p, .2); S.ping(b, 820, .4, .35); S.hiss(b, 1400, .1, .5); break; }
       case 'clack': { const b = S.bus(.6, p, .1); S.ping(b, 500 * r, .4, .16); S.hiss(b, 2500, .05, .6); break; }
       case 'door': { const b = S.bus(1, p, .4); for (let i = 0; i < 16; i++) S.hiss(b, 500 + i * 25, .08, .6, { at: i * .09, q: 3 }); S.tone(b, 55, 1.5, .7, { type: 'sawtooth', f1: 85 }); S.tone(b, 90, .3, 1, { at: 1.45, f1: 40 }); break; }

@@ -19,7 +19,7 @@ const SOLID_F = SKIN_F.replace('void main(){', 'uniform float uMelt,uLine,uLen; 
  o=`).replace('void main(){', 'float sat1(float x){return clamp(x,0.,1.);} void main(){');
 class Whole {
   constructor(R, S, name) {
-    const M = this.M = models[name], C = this.C = cut(M), v4 = () => Array.from({ length: MAX }, () => new THREE.Vector4(0, 0, 0, 1)); this.S = S; const u = this.u = { uTint: { value: new THREE.Vector4() }, uFlash: { value: 0 }, uFade: { value: 1 }, uSplat: { value: new THREE.Vector4() }, uGlowCol: { value: new V3(1, 1, 1) }, uGilt: { value: 0 }, uPq: { value: v4() }, uPo: { value: v4() }, uPc: { value: v4() }, uMelt: { value: 1 }, uLine: { value: -9 }, uLen: { value: M.e }, uTone: { value: new V3() } }; C.c.forEach((c, i) => u.uPc.value[i].set(c.x, c.y, c.z, 1));
+    const M = this.M = models[name], C = this.C = cut(M), v4 = () => Array.from({ length: MAX }, () => new THREE.Vector4(0, 0, 0, 1)); this.S = S; const u = this.u = { uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlash: { value: 0 }, uFade: { value: 1 }, uSplat: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlowCol: { value: new V3(1, 1, 1) }, uGilt: { value: 0 }, uPq: { value: v4() }, uPo: { value: v4() }, uPc: { value: v4() }, uMelt: { value: 1 }, uLine: { value: -9 }, uLen: { value: M.e }, uTone: { value: new V3() } }; C.c.forEach((c, i) => u.uPc.value[i].set(c.x, c.y, c.z, 1));
     this.mat = mat(SOLID_V, SOLID_F, look(R, M, u)); this.deep = mat(DEEP_V, DEPTH_F, { uniforms: u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(C.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.layers.enable(1); S.add(this.mesh);
     this.P = C.c.map((c, i) => ({ c, d: new V3(), q: new Q4(), ax: new V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(), w: rnd(-3.2, 3.2), k: 0, t0: 0, in: 9 }));
   }
@@ -31,9 +31,9 @@ void main(){vec2 p=(v*2.-1.)*vec2(asp,1.),q=p-mid;float d=length(q),n=cloud(p),n
  vec3 w=texture(kept,mix(v,v+q*.02,dark)).rgb;w=mix(w,vec3(luma(w))*vec3(.62,.74,1.1),dark*.75)*mix(1.,.055,dark);
  float an=atan(q.y,q.x)/6.2832,ray=texture(uNoise,vec2(an*2.,age*.010+.2)).r*.6+texture(uNoise,vec2(an*5.,.7-age*.014)).g*.4;ray=pow(smoothstep(.36,.80,ray),1.6);
  float R=max(open,1e-3),f=smoothstep(.98,.12,d/(R*1.55)+(.5-n)*1.9),core=exp(-d*d/(R*R)*3.4),lit=smoothstep(.30,.72,n+(n2-.5)*.5);
- vec3 c=mix(tone*.05,tone*.62,lit)*f*(.35+1.1*exp(-d*1.1));c+=mix(tone,vec3(1.,.72,.34),.55)*core*(1.1+1.5*lit);c+=vec3(1.,.90,.68)*exp(-d*d/(R*R)*9.)*(1.7+lit);c+=mix(tone,vec3(1.,.8,.5),.4)*ray*exp(-d*1.25)*1.25*open*smoothstep(.05,.5,d);
+ vec3 c=mix(tone*.05,tone*.62,lit)*f*(.35+1.1*exp(-d*1.1));c+=mix(tone,vec3(1.,.72,.34),.55)*core*(.55+1.0*lit);c+=vec3(1.,.86,.60)*exp(-d*d/(R*R)*9.)*(.55+.5*lit);c+=mix(tone,vec3(1.,.8,.5),.4)*ray*exp(-d*1.25)*1.25*open*smoothstep(.05,.5,d);
  vec2 g=p*24.+age*vec2(.10,.22),id=floor(g);float s=hash(id);vec2 at=g-id-.5-(vec2(hash(id+7.),hash(id+13.))-.5)*.7;c+=mix(tone,vec3(1.),.6)*smoothstep(.10,.0,length(at))*step(.93,s)*(.5+.5*sin(uTime*3.+s*90.))*open*2.2;
- float a=sat1(f*1.05+core)*sat1(open*3.);c=mix(w,w*.35+c,a);c+=vec3(1.,.93,.80)*hot*(3.4*exp(-d*d*.8)+.8);o=vec4(c*(1.-.35*dot(v-.5,v-.5)*dark),1.);}`.replace('void main(){', 'float sat1(float x){return clamp(x,0.,1.);} void main(){');
+ float a=sat1(f*1.05+core)*sat1(open*3.);c=mix(w,w*.35+c,a);c+=vec3(1.,.93,.80)*hot*(3.2*exp(-d*d*1.1)+.22);o=vec4(c*(1.-.35*dot(v-.5,v-.5)*dark),1.);}`.replace('void main(){', 'float sat1(float x){return clamp(x,0.,1.);} void main(){');
 const LEN = 4, ONE = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 export class Upgrade {
   constructor(R) {
@@ -41,7 +41,7 @@ export class Upgrade {
     this.back = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...U, kept: { value: null }, tone: { value: new V3() }, mid: { value: new THREE.Vector2() }, open: { value: 0 }, asp: { value: 1 }, hot: { value: 0 }, age: { value: 0 }, dark: { value: 0 } }, vertexShader: 'out vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: BACK, depthTest: false, depthWrite: false });
     this.bits = new Heap({ scene: this.scene }, 700, true); const t = new THREE.Data3DTexture(new Uint8Array([120, 120, 120, 215]), 1, 1, 1); t.format = THREE.RGBAFormat; t.needsUpdate = true;
     // its own light: a lamp from over the shoulder, two behind
-    this.light = { uSun: new V3(-.52, .62, .72).normalize(), uSunCol: new V3(5.2, 4.7, 4.0), uZen: new V3(.34, .40, .52), uHor: new V3(.62, .52, .44), uHaze: new V3(.2, .16, .12), uHazeSun: new V3(.5, .3, .12), uGnd: new V3(.30, .19, .12), uGi: new V3(1, 1, 1), uAmb: new V3(1.2, 1.2, 1.2), uFog: new THREE.Vector4(0, .05, 0, 0), uProbe: t, uProbeLo: new V3(-9, -9, -9), uProbeSz: new V3(18, 18, 18), uHero: new THREE.Vector4(0, -99, 0, 0), uLampN: 3 };
+    this.light = { uSun: new V3(-.42, .50, .86).normalize(), uSunCol: new V3(7.5, 6.7, 5.7), uZen: new V3(.5, .58, .72), uHor: new V3(.85, .74, .62), uHaze: new V3(.2, .16, .12), uHazeSun: new V3(.5, .3, .12), uGnd: new V3(.30, .19, .12), uGi: new V3(1, 1, 1), uAmb: new V3(1.2, 1.2, 1.2), uFog: new THREE.Vector4(0, .05, 0, 0), uProbe: t, uProbeLo: new V3(-9, -9, -9), uProbeSz: new V3(18, 18, 18), uHero: new THREE.Vector4(0, -99, 0, 0), uLampN: 3 };
     this.L = Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 1)); this.LC = Array.from({ length: 8 }, () => new V3()); this.light.uLampP = this.L; this.light.uLampC = this.LC;
   }
   // everything drawn once while the game loads, and one that stays, so that nothing has to be built in a fight
@@ -77,11 +77,11 @@ export class Upgrade {
     // embers that go round
     if (dt > 0) { this.due = (this.due || 0) + dt * (this.done ? 26 : 80) * (1 - lastGo); for (; this.due > 1; this.due--) { const a = rnd(0, 6.28), r = rnd(.5, 2.1) * fit; this.p({ x: x + cos(a) * r, y: y + sin(a) * r * .8, z: rnd(-1.2, 1.4), vx: -sin(a) * rnd(.2, 1.2), vy: cos(a) * rnd(.2, 1) + .3, vz: rnd(-.3, .3), drag: .6, sway: 1.5, life: rnd(.5, 1.4), s0: rnd(.008, .022), s1: .003, c: [1, .45, .10], k: 9, kind: 0, in: .2 }); } }
     const B = this.back.uniforms; B.tone.value.copy(this.tone); B.mid.value.set(x / H, y / H).multiplyScalar(1); B.open.value = this.open * (1 + .08 * this.hot); B.asp.value = asp; B.hot.value = this.hot; B.age.value = this.age; B.dark.value = this.last && t > this.tO ? 1 - go : sm(this.T / .22);
-    const T = this.tone; this.L[0].set(x - 1.9, y + 1.0, -1.5, 6); this.LC[0].set(T.x + .5, T.y * .8 + .3, T.z * .6 + .12).multiplyScalar(15); this.L[1].set(x + 2.0, y - .5, -1.3, 6); this.LC[1].set(1, .55, .22).multiplyScalar(13); this.L[2].set(x + .6, y + .4, 3.4, 9); this.LC[2].set(1, .9, .75).multiplyScalar(3 + this.hot * 9);
+    const T = this.tone; this.L[0].set(x - 1.9, y + 1.0, -1.5, 6); this.LC[0].set(T.x + .5, T.y * .8 + .3, T.z * .6 + .12).multiplyScalar(9); this.L[1].set(x + 2.0, y - .5, -1.3, 6); this.LC[1].set(1, .55, .22).multiplyScalar(8); this.L[2].set(x + .6, y + .4, 3.4, 9); this.LC[2].set(1, .9, .75).multiplyScalar(4 + this.hot * 9);
     this.bits.step(dt, C.position);
   }
   // a part comes home
   knock(p, m, w) { const a = p.c.clone().applyMatrix4(m), big = w !== this.W[0]; this.say('knock', this.e, big); this.hot = max(this.hot, big ? .22 : .05); for (let i = 0; i < (big ? 14 : 6); i++) { const b = rnd(0, 6.28), k = rnd(1.5, 5); this.p({ x: a.x, y: a.y, z: a.z + .2, vx: cos(b) * k, vy: sin(b) * k, vz: rnd(0, 2), g: 5, drag: 2.5, life: rnd(.15, .4), s0: .014, s1: .004, c: [1, .6, .2], k: 13, kind: 1, long: rnd(5, 10) }); } }
-  burst(n) { const x = this.x, y = this.y; this.p({ x, y, z: .6, life: .3, s0: 1.2, s1: 3.4, c: [1, .84, .6], k: 2.2, kind: 4, ease: 1, pow: 1.5 }); for (let i = 0; i < n; i++) { const b = rnd(0, 6.28), k = rnd(2, 9), z = rnd(-1, 2.5); this.p({ x: x + cos(b) * .5, y: y + sin(b) * .4, z, vx: cos(b) * k, vy: sin(b) * k, vz: z, g: 3.4, drag: 1.9, life: rnd(.4, 1.3), s0: rnd(.010, .026), s1: .004, c: [1, rnd(.4, .75), .16], k: 12, kind: random() < .7 ? 1 : 0, long: rnd(4, 9), pow: .8 }); } }
+  burst(n) { const x = this.x, y = this.y; this.p({ x, y, z: .6, life: .3, s0: 1.2, s1: 3.4, c: [1, .70, .36], k: 1.1, kind: 4, ease: 1, pow: 1.5 }); for (let i = 0; i < n; i++) { const b = rnd(0, 6.28), k = rnd(2, 9), z = rnd(-1, 2.5); this.p({ x: x + cos(b) * .5, y: y + sin(b) * .4, z, vx: cos(b) * k, vy: sin(b) * k, vz: z, g: 3.4, drag: 1.9, life: rnd(.4, 1.3), s0: rnd(.010, .026), s1: .004, c: [1, rnd(.4, .75), .16], k: 12, kind: random() < .7 ? 1 : 0, long: rnd(4, 9), pow: .8 }); } }
   draw(again) { const R = this.R; if (!R.kept) { again(); R.keep(); } this.back.uniforms.kept.value = R.kept.texture; R.still(this.scene, this.cam, this.back, this.light, this.W); }
 }
