@@ -22,7 +22,7 @@ void main(){int b=int(iS.x+.5);int n=b==0?${Z[0].length}:${Z[1].length};float f=
  vec2 d=q.xy+position.xy*q.z;uA=(d-a.xy)/a.z;uB=(d-c.xy)/c.z;vU=d;kF=vec4(float(i),m,float(b),0.);kC=iC;kH=iH;
  vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]),z=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);float cs=cos(iS.y),sn=sin(iS.y);vec3 X=(r*cs+u*sn)*mir,Y=u*cs-r*sn;
  vec3 o=iP.xyz,P=o+(X*d.x+Y*d.y)*iP.w,O=o+(X*q.x+Y*q.y)*iP.w;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
- float sh=shadowAt(O+uSun*iP.w*.3,uSun,1.);vec3 S=uSunCol*sh*.62;vec3 e[6];e[0]=X;e[1]=-X;e[2]=Y;e[3]=-Y;e[4]=z;e[5]=-z;vec3 l[6];for(int j=0;j<6;j++){float k=max(dot(e[j],uSun),0.);l[j]=S*k*k+mix(uGnd*1.5,mix(uHor,uZen,.5),e[j].y*.5+.5)*.32;}
+ float sh=shadowAt(O+uSun*iP.w*.3,uSun,1.);vec3 S=uSunCol*sh*.42;vec3 e[6];e[0]=X;e[1]=-X;e[2]=Y;e[3]=-Y;e[4]=z;e[5]=-z;vec3 l[6];for(int j=0;j<6;j++){float k=max(dot(e[j],uSun),0.);l[j]=S*k*k+mix(uGnd*1.5,mix(uHor,uZen,.5),e[j].y*.5+.5)*.32;}
  for(int j=0;j<LAMPS;j++){if(j>=uLampN)break;vec4 L=uLampP[j];vec3 v=L.xyz-O;float d2=dot(v,v),R2=L.w*L.w;if(d2<R2){v/=sqrt(d2)+iP.w*.4;vec3 g=uLampC[j]*sq(1.-d2/R2)/(1.+d2*.35)*.8;for(int s=0;s<6;s++){float k=max(dot(e[s],v),0.);l[s]+=g*(k*k+.04);}}}
  l0=l[0];l1=l[1];l2=l[2];l3=l[3];l4=l[4];l5=l[5];vHz=air(vec3(0.),O);vTr=air(vec3(1.),O)-vHz;}`;
 const Fr = `${COMMON}
