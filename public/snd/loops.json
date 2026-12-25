@@ -39,6 +39,30 @@
   "length": 75.0,
   "bpm": 153.6
  },
+ "wood_calm": {
+  "file": "wood_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 85.964286,
+  "length": 85.714286,
+  "bpm": 112.0
+ },
+ "wood_fight": {
+  "file": "wood_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 85.964286,
+  "length": 85.714286,
+  "bpm": 112.0
+ },
+ "wood_boss": {
+  "file": "wood_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 75.25,
+  "length": 75.0,
+  "bpm": 153.6
+ },
  "shop": {
   "file": "shop.mp3",
   "loop": true,

@@ -7,10 +7,14 @@ more.push({ k: 'pickup', what: 'horn', p: [-66.3, 17.88, -1.4] });
 const post = (wave, x, y, z, a) => ({ k: 'foe', zone: 'pier1', wave, t: 'mover', p: [x, y, z], a, post: 1 });
 more.push({ k: 'box', zone: 'market', wave: 1, p: [-65, 11, -58], a: -75, foes: ['packer', 'packer', 'packer', 'mover', 'packer'] }, post(2, 77, 5.4, -58, -90), post(2, 77, 7.9, -63, -90), post(2, 57, 5.45, -44, 90), { k: 'box', zone: 'pier2', wave: 2, p: [62, 3, -3], a: 100, foes: ['lifter', 'packer', 'packer'] }, { k: 'box', zone: 'pier2', wave: 2, wait: 7, p: [77, 3, -7], a: -90, foes: ['lifter', 'packer', 'packer'] });
 const less = e => e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
+const { sin, cos } = Math;
 export default {
   more, less,
   id: 'quay', name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5,
   env: { az: 300, el: 42, sun: [1, .90, .74], sunI: 3.6, zen: [.10, .30, .66], hor: [.42, .66, .82], haze: [.60, .72, .78], hazeSun: [1., .78, .48], gnd: [.26, .23, .18], fog: [.0011, .05, 0, .0007], cloud: .42, exposure: .92, sat: 1.08, bloom: 1, rays: .16 },
   night: { az: 40, el: 48, sun: [.52, .68, 1], sunI: 1.0, zen: [.008, .020, .060], hor: [.030, .062, .115], haze: [.030, .058, .10], hazeSun: [.05, .08, .14], gnd: [.012, .016, .026], gi: [.20, .27, .42], fog: [.0022, .05, 0, .0012], cloud: .30, stars: 1, exposure: 1.7, sat: 1.0, bloom: 1.5, rays: .05 },
+  next: 'wood', first: 'yard', houses: true, barge: [-58, 92, -190], wild: p => Math.hypot(p.x - 78, p.z - 52) > 20,
+  end: { h: 'They follow the lighthouse', back: 'Back to the quay' },
+  title: { hob: [-80.4, 8.02, 37.8, 2.4], fill: [-79.4, 10.2, 35.2], cam: (t, tall) => [[-77.4 + sin(t) * 1.4, 9.35, 34.4 + cos(t * .8) * .5], [tall ? -81.4 : -83.6 + sin(t * .7) * .4, tall ? 8.6 : 9.3, 39.6], tall ? 52 : 42] },
   planets: [{ at: [.62, .34, -.72], r: .30, a: [.95, .62, .42], b: [.98, .86, .66], ax: [.35, 1, .25], ring: 1.1, haze: .42 }, { at: [-.35, .42, -.84], r: .055, a: [.75, .82, .88], b: [.92, .92, .9], haze: .4 }, { at: [.9, .52, .28], r: .035, a: [.9, .7, .6], b: [.95, .85, .75], haze: .45 }],
 };

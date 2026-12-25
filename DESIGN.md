@@ -50,6 +50,14 @@ Storyboard:
 8. The lighthouse: arena, then the Foreman (a dock crane that walks).
 9. The van flies. The lighthouse goes up after all. They follow it.
 
+## Place 2: Tall Acre, on Muchelm (evening, very big trees, mist over dark water)
+Files: `bake/wood.py`, `bake/wood_tex.py`, `bake/wood_things.py`, `src/places/wood.js` (light, crates, containers, what happens in scenes), `src/places/wood_story.js` (every line). Jump straight there: `?place=wood`, or `?place=wood&at=<check>` (land, ring, deck, post, camp, hooks, base, up, top); a visitor's game keeps nothing.
+- Way: landing, stump jumps, the isle, fungus steps up the first tree, lift, bridges, fight on the market deck (a container full of men comes down), the post line (rail through the trees), fight in the felling camp (men on the stacks all round), two hook swings where the bridge was, up round the great tree by caps and lifts, the top. 12 lost things.
+- Mrs Ambrose, a snail, delivers the post. She is slow, never in a hurry, and always already there.
+- The Night Foreman has the late shift. Half way through the fight the whole tree is lifted into the sky and the fight goes on up there.
+- End: the tree lands in the storage hall next to the lighthouse and Hob's ladder. The letters are Stowe's own unpaid reminders. Stowe comes in person, small, on a wheeled chair, admires Mrs Ambrose's shell, tries nothing on, and shuts the door. Dennis makes a light. Never say what Stowe is looking for.
+- Tests: `dev/walk-wood.mjs [part]`, `dev/esc-wood.mjs`, `dev/travel.mjs "" a|b`. Bake about 10 to 30 minutes, `quick` for tests.
+
 ## Dialogue rules
 Read each line aloud. If nobody at a counter would say it, it goes.
 Never:

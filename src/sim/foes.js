@@ -6,7 +6,7 @@ export const KIND = {
   foreman: { hp: 5200, r: 1.9, h: 7, mid: 4.4, speed: 2.2, wash: 700, xp: 700, dmg: 13, heavy: 2, solder: 3, boss: 1 },
 };
 export class Foe {
-  constructor(G, t, x, y, z, yaw, zone) { const k = this.k = KIND[t]; this.G = G; this.t = t; this.hp = this.max = k.hp; this.pos = new V3(x, y, z); this.home = this.pos.clone(); this.vel = new V3(); this.yaw = yaw; this.zone = zone; this.st = 'sleep'; this.s = 0; this.age = 0; this.flash = 0; this.splat = null; this.dead = false; this.gnd = true; this.wait = 0; this.stag = 0; this.side = random() < .5 ? -1 : 1; this.seed = random() * 9; this.fold = 0; this.slow = 0; this.air = 0; this.moveV = 0; this.anim = {}; if (k.fly) this.pos.y += 2.6; }
+  constructor(G, t, x, y, z, yaw, zone) { const k = this.k = KIND[t]; this.G = G; this.t = t; this.hp = this.max = Math.round(k.hp * (G.tough || 1)); this.pos = new V3(x, y, z); this.home = this.pos.clone(); this.vel = new V3(); this.yaw = yaw; this.zone = zone; this.st = 'sleep'; this.s = 0; this.age = 0; this.flash = 0; this.splat = null; this.dead = false; this.gnd = true; this.wait = 0; this.stag = 0; this.side = random() < .5 ? -1 : 1; this.seed = random() * 9; this.fold = 0; this.slow = 0; this.air = 0; this.moveV = 0; this.anim = {}; if (k.fly) this.pos.y += 2.6; }
   get mid() { return b.set(this.pos.x, this.pos.y + this.k.mid, this.pos.z); }
   to(st) { this.st = st; this.s = 0; this.did = 0; }
   wake() { if (this.st !== 'sleep') return; this.to('alert'); this.G.emit('alert', { f: this }); }
