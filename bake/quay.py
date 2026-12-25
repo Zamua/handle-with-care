@@ -368,7 +368,7 @@ def near(c):
     d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] + 74, c[:, 2] + 53) - 20)); return np.maximum(d - 8, 0) + np.maximum(0, c[:, 1] - 24) * .5
 if __name__ == '__main__':
     import collections
-    quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=236, el=24, sun=[1., .70, .40], sunI=4.3, sky=[.20, .30, .50], glow=7.)   # half of what the game has (gi 2 there), so that it fits into a byte
+    quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=240, el=27, sun=[1., .73, .43], sunI=4.4, sky=[.20, .30, .50], glow=7.)   # half of what the game has (gi 2 there), so that it fits into a byte
     # how deep the sea is, for foam along the shore
     from PIL import Image
     gx, gz = np.meshgrid(np.linspace(-210, 130, 512), np.linspace(-175, 130, 512)); h = ground(gx, gz)
