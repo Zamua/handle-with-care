@@ -193,7 +193,7 @@ def _paint_i(a):
     if k not in _A: _A[k] = np.load('/tmp/_ao_%s.npy' % k)
     return ix, _paint((_JOB, j, p, n, tx, _A[k], lo, ar))
 
-def write(names, src, path, q8=(80, 80, 74)):
+def write(names, src, path, q8=(80, 80, 74), thin={}):
     """the finished ones in one file, pictures included"""
     J, B = {}, bytearray()
     def add(a):
@@ -212,7 +212,7 @@ def write(names, src, path, q8=(80, 80, 74)):
         """small for the way over the net. Shade, roughness and metal at half size"""
         a = Image.open(io.BytesIO(b.tobytes())).convert('RGB'); a = a.resize((a.width // 2, a.height // 2), Image.BOX) if x == 'm' else a; o = io.BytesIO(); a.save(o, 'WEBP', quality=q8['cnm'.index(x)], method=6); return np.frombuffer(o.getvalue(), np.uint8)
     for k in names:
-        z = dict(np.load(f'{src}/{k}.npz')); n = len(z['v']); I = [order(q, n) for q in (z['t'].astype(np.uint32).ravel(), fewer(z, .42), fewer(z, .15))]; mp_ = np.zeros(n, np.uint32); mo.optimize_vertex_fetch_remap(mp_, I[0], vertex_count=n); u = mp_ < n; assert u.all() or True; mp_[~u] = np.arange(u.sum(), n); inv = np.argsort(mp_); I = [mp_[q].astype(np.uint32) for q in I]
+        z = dict(np.load(f'{src}/{k}.npz')); n = len(z['v']); th = thin.get(k, 1); I = [order(q, n) for q in (fewer(z, th) if th < 1 else z['t'].astype(np.uint32).ravel(), fewer(z, .42 * th ** .7), fewer(z, .15))]; mp_ = np.zeros(n, np.uint32); mo.optimize_vertex_fetch_remap(mp_, I[0], vertex_count=n); u = mp_ < n; u[np.concatenate(I)] = True; k0 = int((mp_ < n).sum()); mp_[(mp_ >= n) & u] = np.arange(k0, int(u.sum())); mp_[~u] = np.arange(int(u.sum()), n); inv = np.argsort(mp_)[:int(u.sum())]; n = len(inv); I = [mp_[q].astype(np.uint32) for q in I]      # corners nobody uses stay behind
         for q in ('v', 'N', 'uv', 'm', 'ix', 'w'): z[q] = z[q][inv]
         v = z['v']; lo = v.min(0); e = float((v.max(0) - lo).max()); W = c8(z['w']); W[:, 0] += (255 - W.sum(1, dtype=int)).astype(np.uint8); assert n < 65536
         J[k] = dict(n=n, lo=[round(float(x), 5) for x in lo], e=round(e, 6), bones=json.loads(str(z['bones'])), p=vtx(np.c_[(np.round((v - lo) / e * 16383) * 4).astype(np.uint16), np.zeros(n, np.uint16)]), nn=vtx(np.c_[np.round(z['N'] * 127), z['uv'][:, 2] * 127].astype(np.int8)), uv=vtx((np.round(np.clip(z['uv'][:, :2], 0, 1) * 8191) * 8).astype(np.uint16)), m=vtx(c8(z['m'])), bi=vtx(z['ix'].astype(np.uint8)), bw=vtx(W), i=tri(I[0], n), lod=[tri(q, n) for q in I[1:]], tex={x.upper(): add(pic(z['t' + x], x)) for x in 'cnm'}, rest=1, **json.loads(str(z['extra'])))
