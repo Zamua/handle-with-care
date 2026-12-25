@@ -162,7 +162,7 @@ def bole(x, z, r, h, y0=-5., seed=0, *a, **k):
                 for _ in range(3): lean = q.uniform(-.5, .5); t = a0 + q.uniform(-.24, .24) * 4 / r; o = V(sin(t), 0, cos(t)); u = f(t, yy) + .16; card('ivy', (x + o[0] * u, yy + q.uniform(.4, 1.6), z + o[2] * u), (o[0] * .08 + cos(t) * lean, -1, o[2] * .08 - sin(t) * lean), (cos(t), lean, -sin(t)), q.uniform(.7, 1.8), q.uniform(.4, .9), tuple(o + V(0, .5, 0)), .12, (.95, 1., .78), .85, .06)
                 yy += .9; a0 += q.uniform(-.12, .12)
         if (x, z) == MK:         # its roots go through the deck
-            for i in range(11): t = i * .571 + q.uniform(-.15, .15); L = q.uniform(1.2, 2.1); s = q.uniform(-.25, .25); g = lambda u, v, d=0.: (x + sin(t + d) * u, YD + v, z + cos(t + d) * u); r1 = float(rad(t, YD)); limb([g(r1 - .1, 1.7), g(r1 + .22, .8), g(r1 + L * .55, .22, s * .4), g(r1 + L, -.12, s)], .34, .10, BARK, 9, solid=False)
+            for i in range(12): t = math.radians(90 - (44 + i // 2 * 60 + (i % 2 * 2 - 1) * q.uniform(8, 12))); L = q.uniform(1.2, 2.1); s = (1 - i % 2 * 2) * q.uniform(-.05, .12); g = lambda u, v, d=0.: (x + sin(t + d) * u, YD + v, z + cos(t + d) * u); r1 = float(rad(t, YD)); limb([g(r1 - .75, 2.9), g(r1 - .22, 1.6), g(r1 + .12, .62), g(r1 + L * .5, .14, s * .4), g(r1 + L, -.14, s)], .42, .10, BARK, 11, solid=False)   # between the benches
     return rad
 def yard_deck():
     """the planks before the yard, each its own, and the mud that boots carry over them"""
