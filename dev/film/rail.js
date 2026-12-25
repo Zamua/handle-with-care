@@ -1,0 +1,3 @@
+yard(); { const G = game.G; G.quiet = true; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; for (const c of G.crates) c.m && (c.m.on = false); G.crates.length = 0; for (const [f, g] of [...game.foes]) { g.dispose?.(); game.foes.delete(f); } }
+const rel=(P,L,f)=>(t,H)=>{const s=Math.sin(H.yaw),c=Math.cos(H.yaw),q=([a,b,d])=>[H.pos.x+a*c+d*s,H.pos.y+b,H.pos.z-a*s+d*c];return[q(P),q(L),f]};
+put(-36,16.4,-60,Math.PI/2);game.G.hero.ride(game.G.rails[0],6);step(1.2);return{t:2.4,keys:t=>({held:t>1&&t<1.3,x:t<.8?.0:0}),at:[[1,{jump:1}]],cam:rel([-2.6,1.0,1.2],[0,.6,0],40)};

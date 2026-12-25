@@ -1,0 +1,3 @@
+yard(); { const G = game.G; G.quiet = true; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; for (const c of G.crates) c.m && (c.m.on = false); G.crates.length = 0; for (const [f, g] of [...game.foes]) { g.dispose?.(); game.foes.delete(f); } }
+const side = (t, h) => [[h.pos.x + .3, h.pos.y + .95, h.pos.z + 2.7], [h.pos.x, h.pos.y + .62, h.pos.z], 38], front = (t, h) => [[h.pos.x - 2.3, h.pos.y + 1.1, h.pos.z + 1.7], [h.pos.x, h.pos.y + .66, h.pos.z], 38], back = (t, h) => [[h.pos.x + 2.6, h.pos.y + 1.4, h.pos.z + 1.0], [h.pos.x, h.pos.y + .70, h.pos.z], 38], W = -Math.PI / 2;
+put(-62, 11.1, -52, W); step(.6); return { t: 1.6, keys: t => ({ y: t < 1.2 ? 1 : 0 }), at: [[.4, { dodge: 1 }]], cam: side };

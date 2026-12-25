@@ -1,0 +1,3 @@
+yard(); { const G = game.G; G.quiet = true; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; for (const c of G.crates) c.m && (c.m.on = false); G.crates.length = 0; for (const [f, g] of [...game.foes]) { g.dispose?.(); game.foes.delete(f); } }
+const Y=-Math.PI*.6, S0=Math.sin(Y), C0=Math.cos(Y), at=(P,L,f)=>{const s=game.G.hero.pos.clone();return(t,H)=>{s.x+=(H.pos.x-s.x)*.6;s.z+=(H.pos.z-s.z)*.6;s.y+=(H.pos.y-s.y)*.35;const q=([a,b,d])=>[s.x+a*C0+d*S0,s.y+b,s.z-a*S0+d*C0];return[q(P),q(L),f]}};
+put(-64,11.05,-46,Y);step(.5);return{t:2.6,at:[[.2,{melee:1}],[.42,{melee:1}],[.68,{melee:1}]],cam:at([1.5,1.15,2.9],[0,.72,.35],40)};
