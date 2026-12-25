@@ -39,13 +39,25 @@ export function sortKinds(G) {
   const used = [0, 1, 2].filter(k => N[k]), at = [0, N[0], N[0] + N[1]]; used.forEach((k, j) => G.addGroup(at[k], N[k], j)); if (used.length > 1) { const S = I.slice(); for (let i = 0; i < n; i += 3) { const l = P[S[i] * 4 + 3] & 63, k = l === 7 || l === 8 || l === 21 ? 1 : l === 40 || l === 41 ? 2 : 0; I[at[k]++] = S[i]; I[at[k]++] = S[i + 1]; I[at[k]++] = S[i + 2]; } }
   return used;
 }
-// the same chunk with far fewer triangles, never more than 7 cm off (30 cm behind the edge of the place), for when it is far away. Light and tint count too, so that nothing changes color; the edges stay, so that no gap opens to its neighbor
+// the same chunk with far fewer triangles, never more than 7 cm off, for when it is far away. Light and tint count too, so that nothing changes color; the edges stay, so that no gap opens to its neighbor
 export const farReady = MS.ready;
-function farther(G, c) {
-  const Q = G.attributes.position.data.array, g = G.attributes.gi.array, t = G.attributes.tint.array, n = Q.length / 4, I = new Uint32Array(G.index.array), P = new Float32Array(n * 3), A = new Float32Array(n * 6), k = .4 / 255; if (I.length < 1200) return null;
-  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { P[i * 3 + j] = Q[i * 4 + j] / 65535 * c.e; A[i * 6 + j] = g[i * 4 + j] * k; A[i * 6 + 3 + j] = t[i * 4 + j] * k / 2; }
-  const L = G.groups.map(q => [MS.simplifyWithAttributes(I.slice(q.start, q.start + q.count), P, 3, A, 6, [1, 1, 1, 1, 1, 1], null, Math.floor(q.count * (c.far ? .06 : .2) / 3) * 3, c.far ? .3 : .07, ['LockBorder', 'ErrorAbsolute'])[0], q.materialIndex]), all = L.reduce((a, l) => a + l[0].length, 0); if (all > I.length * .8) return null;
+const corners = new WeakMap(); function cornersOf(G, c) {
+  const key = G.attributes.position; if (corners.has(key)) return corners.get(key); const Q = key.data.array, g = G.attributes.gi.array, t = G.attributes.tint.array, N = G.attributes.normal.data.array, uv = G.attributes.uv.array, n = Q.length / 4, P = new Float32Array(n * 3), A = new Float32Array(n * 11), k = .4 / 255;
+  for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) { P[i * 3 + j] = Q[i * 4 + j] / 65535 * c.e; A[i * 11 + j] = g[i * 4 + j] * k; A[i * 11 + 3 + j] = t[i * 4 + j] * k / 2; A[i * 11 + 6 + j] = N[i * 4 + j] / 127; } A[i * 11 + 9] = uv[i * 2] / 1023.97; A[i * 11 + 10] = uv[i * 2 + 1] / 1023.97; } const o = { P, A }; corners.set(key, o); return o;
+}
+const FAR = [.2, .07, [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0]], MID = [.25, .022, [1, 1, 1, 1, 1, 1, .055, .055, .055, .3, .3]];       // how many stay at least, how far off they may be, what a change of light, tint, direction and picture counts for
+function farther(G, c, [part, off, W]) {
+  const I = new Uint32Array(G.index.array); if (I.length < 1200) return null; const { P, A } = cornersOf(G, c);
+  const L = G.groups.map(q => [MS.simplifyWithAttributes(I.slice(q.start, q.start + q.count), P, 3, A, 11, W, null, Math.floor(q.count * part / 3) * 3, off, ['LockBorder', 'ErrorAbsolute', 'Sparse'])[0], q.materialIndex]), all = L.reduce((a, l) => a + l[0].length, 0); if (all > I.length * .85) return null;
   const F = new THREE.BufferGeometry(), X = new G.index.array.constructor(all); let o = 0; for (const [a, m] of L) { X.set(a, o); F.addGroup(o, a.length, m); o += a.length; } for (const k in G.attributes) F.setAttribute(k, G.attributes[k]); F.setIndex(new THREE.BufferAttribute(X, 1)); F.boundingSphere = G.boundingSphere; return F;
+}
+// a full piece is cut into squares of 18 m, high and low apart, so that only what stands near is drawn in full. All of them use the same corners
+function quarter(G, c) {
+  const I = G.index.array, n = I.length / 3, Q = G.attributes.position.data.array, k = c.e / 65535; if (c.leaf || c.far || c.tower || n < 14000) return [[G, c.lo, c.hi]]; const by = new Map();
+  for (let t = 0; t < n; t++) { const f = j => (Q[I[t * 3] * 4 + j] + Q[I[t * 3 + 1] * 4 + j] + Q[I[t * 3 + 2] * 4 + j]) / 3 * k + c.lo[j], id = Math.floor(f(0) / 18) + ',' + Math.floor(f(2) / 18) + ',' + +(f(1) - c.lo[1] > 26); let l = by.get(id); if (!l) by.set(id, l = []); l.push(t); }
+  let L = [...by.values()].sort((a, b) => b.length - a.length); const few = L.filter(l => l.length < 1500); L = L.filter(l => l.length >= 1500); if (few.length) L.push(few.flat()); if (L.length < 2) return [[G, c.lo, c.hi]];
+  return L.map(l => { const X = new I.constructor(l.length * 3), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; l.forEach((t, i) => { for (let a = 0; a < 3; a++) { const v = X[i * 3 + a] = I[t * 3 + a]; for (let j = 0; j < 3; j++) { const p = Q[v * 4 + j]; if (p < lo[j]) lo[j] = p; if (p > hi[j]) hi[j] = p; } } });
+    const F = new THREE.BufferGeometry(); for (const a in G.attributes) F.setAttribute(a, G.attributes[a]); F.setIndex(new THREE.BufferAttribute(X, 1)); const m = new THREE.Vector3(...lo.map((v, j) => (v + hi[j]) / 131070)); F.boundingSphere = new THREE.Sphere(m, Math.hypot(...lo.map((v, j) => (hi[j] - v) / 131070))); return [F, lo.map((v, j) => v * k + c.lo[j]), hi.map((v, j) => v * k + c.lo[j])]; });
 }
 export class WorldGfx {
   constructor(R, W) {
@@ -55,16 +67,25 @@ export class WorldGfx {
     this.mats = [mat(WORLD_V, F, {}), mat(WORLD_V, F, { ...two, defines: { FADE: 1, CUT: 1 } }), stain, ...D];
     // plain, hills, glass; and the same three for what is close to the camera, where points drop out that hide him
     const K = [{}, { ROCK: 1 }, { GLASS: 1 }], by = [this.mats[0], ...K.slice(1).map(d => mat(WORLD_V, F, { defines: d }))], fade = K.map(d => mat(WORLD_V, F, { defines: { ...d, FADE: 1 } })); this.mats.push(...by.slice(1), ...fade); this.by = by; this.fade = fade;
-    for (const c of J.chunks) {
-      const G = shape(arr, c), kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]); m.userData.kinds = kinds; const Z = kinds && farther(G, c); if (Z) { m.userData.lod = [G, Z]; m.L = [G, G]; } m.userData.box = new THREE.Box3(new THREE.Vector3(...c.lo), new THREE.Vector3(...c.hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); m.userData.mid = new THREE.Vector3(...c.lo).add(new THREE.Vector3(...c.hi)).multiplyScalar(.5); m.userData.tower = c.tower; m.userData.back = !!c.far; m.userData.still = true; this.chunks.push(m);
+    const mid = R.qn === 'high' || R.qn === 'mid';
+    for (const c of J.chunks) for (const [G, lo, hi] of quarter(shape(arr, c), c)) {
+      const kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]), u = m.userData; u.kinds = kinds; const N = kinds && mid && !c.far && farther(G, c, MID), Z = kinds && farther(N || G, c, FAR); if (N || Z) { u.lod = [G, N || G, Z || N]; m.L = [G, G]; } u.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); u.tower = c.tower; u.back = !!c.far; u.still = true; this.chunks.push(m);
     }
     this.scatter = J.kinds ? new Scatter(R, W, this) : null;
     const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = t; U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
   }
   // once a picture, before it is drawn
-  step(focus) { const edge = { high: 75, mid: 34, low: 24, least: 18 }[this.R.qn] || 42; { const p = this.R.cam.position; for (const m of this.chunks) { const u = m.userData, k = u.kinds; if (!k) continue; const e = u.box.distanceToPoint(p), n = e < 9; if (u.lod) { const f = +(u.back || e > edge * (u.away ? .92 : 1)); if (f !== u.away) { u.away = f; m.geometry = m.L[0] = u.lod[f]; } m.L[1] = u.lod[+(u.back || e > 9)]; } if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); } } } U.uFine.value = this.R.qn === 'high' || this.R.qn === 'mid' ? 1 : 0; const p = this.R.cam.position, far = { high: 62, mid: 42, low: 32, least: 24 }[this.R.qn] || 50; for (const m of this.small) m.visible = m.userData.mid.distanceTo(p) < far; this.scatter?.step(this.R.cam, focus); }
+  step(focus) {
+    const qn = this.R.qn, p = this.R.cam.position, edge = { high: 60, mid: 34, low: 24, least: 18 }[qn] || 42, full = { high: 14, mid: 9 }[qn] || 12, far = { high: 48, mid: 32, low: 24, least: 18 }[qn] || 38;
+    for (const m of this.chunks) {
+      const u = m.userData, k = u.kinds; if (!k) continue; const e = u.box.distanceToPoint(p), n = e < 9;
+      if (u.lod) { const w = u.away || 0, f = u.back || e > edge * (w > 1 ? .92 : 1) ? 2 : e > full * (w > 0 ? .85 : 1) ? 1 : 0; if (f !== u.away) { u.away = f; m.geometry = m.L[0] = u.lod[f]; } m.L[1] = u.lod[u.back || e > 9 ? 2 : 1]; }
+      if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); }
+    }
+    U.uFine.value = qn === 'high' || qn === 'mid' ? 1 : 0; for (const m of this.small) m.visible = m.userData.box.distanceToPoint(p) < far; this.scatter?.step(this.R.cam, focus);
+  }
   // the mirror of the surroundings is a small picture: far shapes for everything, and no small things
-  rough(on) { for (const m of this.chunks) { const u = m.userData; if (u.lod) m.geometry = on ? u.lod[1] : m.L[0]; } if (on) { this.lit = this.small.filter(m => m.visible); for (const m of this.lit) m.visible = false; } else for (const m of this.lit) m.visible = true; }
+  rough(on) { for (const m of this.chunks) { const u = m.userData; if (u.lod) m.geometry = on ? u.lod[2] : m.L[0]; } if (on) { this.lit = this.small.filter(m => m.visible); for (const m of this.lit) m.visible = false; } else for (const m of this.lit) m.visible = true; }
   dispose() { for (const m of this.chunks) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); m.userData.lod?.forEach(g => g.dispose()); } this.scatter?.dispose(); this.mats.forEach(m => m.dispose()); this.probe.dispose(); }
 }
 // the sea: small waves, sky in it, foam where it is shallow

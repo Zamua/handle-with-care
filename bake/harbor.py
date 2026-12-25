@@ -62,6 +62,10 @@ def yard():
     bay = rect(-82.2, 41.6, -72.6, 26); bays = unary_union([rect(-95 + i * 4.8, 26 + j * 5.2, -95 + i * 4.8 + .09, 31.2 + j * 5.2) for i in range(7) for j in range(5)] + [rect(-95, 26 + j * 5.2, -66, 26.09 + j * 5.2) for j in range(5)])
     floor(A, [(A.difference(rect(-94.2, 26.8, -66.8, 50.2)), FLAG, 0), (path([(-78, 26), (-78, 34), (-79.6, 41.6)], 4.2), SETT.but(tint='#cdbca2'), 0), (path([(-78, 26), (-78, 34), (-79.6, 41.6)], 4.8), STONE.but(scale=1.3, tint='#c2b08e'), 0), (rect(-80.6, 41.4, -74.2, 37.4), M('concrete', '#a59d90', 3.4, dirt=.4), 0), (bays, DARKS, 0), (A, QY, 0)], y, 1.2, pools([(-85.4, 33.5, 1.4), (-74.2, 36.2, 1.2), (-90, 39.6, 1.2), (-70.4, 29.6, 1.3)]), rim(-95, 26, -66, 51), lambda x, z: 1 + .10 * noise(np.c_[x, 0 * x + 9, z], .13))
     [flat('oil', x, y + .008 + i * .0006, z, s, s, q.uniform(0, 360)) for i, (x, z, s) in enumerate(((-77.3, 39.4, 2.6), (-78.8, 40.6, 1.5), (-75.2, 40.8, 1.2), (-72.4, 43.8, 2.4), (-89.6, 33.6, 1.4), (-86, 41., 1.2)))]; [flat('litter', q.uniform(-94, -67), y + .006 + i * .0003, q.uniform(27, 41), 1.7, 1.7, q.uniform(0, 360), tint=(.9, .88, .8)) for i in range(12)]; flat('grate', -78, y + .013, 35.6, 1.4, .55, 0); flat('cover', -84.6, y + .012, 36.4, .95, .95, 15)
+    for l in path([(-78, 26), (-78, 34), (-79.6, 41.6)], 4.72).boundary.intersection(rect(-94, 26.2, -67, 41.0)).difference(rect(-80.6, 41.4, -74.2, 37.4)).geoms:         # single stones along the cobbles
+        if l.length < .6: continue
+        stones(list(l.simplify(.03).coords), .27, .16, y, STONE.but(tint='#a99a80', dirt=.35), .58, .026, seed=int(l.length * 9))
+        for u in np.arange(.3, l.length, .8): p_ = l.interpolate(u); flat('moss', p_.x + q.normal(0, .1), y + .016, p_.y, q.uniform(.35, .8), q.uniform(.25, .45), q.uniform(0, 360), tint=(.55, .58, .42)) if q.rand() < .35 else None; W.put('weed', p_.x + q.choice([-.17, .17]), y, p_.y, q.uniform(0, 360), q.uniform(.25, .5)) if q.rand() < .4 else None
     lowwall(-94.75, 50.9, -94.75, 26.2, y, seed=1); lowwall(-66.2, 40, -66.2, 50.9, y, seed=2); lowwall(-94.8, 26.2, -82.8, 26.2, y, seed=3); lowwall(-73.2, 26.2, -66.2, 26.2, y, seed=4); lowwall(-66.2, 26.2, -66.2, 29.5, y, seed=5) if False else None
     shop(); P = PAINT
     # the bench along the west wall: vice, tools, an engine being opened
@@ -366,8 +370,6 @@ def terrace():
         [lobster(-36.2, z, y + k, a) for z, a, k in ((-55.1, 92, 0), (-54.9, 86, .42))]; coil(-36.4, y, -53.9, .30, 5); coil(-37.6, y, -50.3, .26, 4, '#5f8f9a'); [buoy(-35.75, y, -54.2 + i * .34, c) for i, c in enumerate(('#c9482f', '#d9a02c'))]
         with W.at(-35.05, y, -51.6, -90): net(0, .12, .05, 1.7, .95)
         W.put('bench', -38.6, y, -55.4, 90, 1.)
-        # a rod against the rail, a bucket, a stool: somebody fishes here
-        W.pipe([(-35.75, y + .45, -52.9), (-34.9, y + 1.15, -52.85), (-33.6, y + 2.0, -52.8), (-32.2, y + 2.45, -52.75)], [.022, .016, .010, .005], M('wood', '#a8743e', .4) if 'wood' in LAYERS else OAK, 6); W.pipe([(-32.2, y + 2.45, -52.75), (-31.9, y - 3, -52.7), (-31.7, y - 11.5, -52.7)], .004, M('plain', '#f3efe4', 1), 3); W.lathe((-36.3, y, -52.2), [(0, .02), (.13, .02), (.13, 0), (.18, .30), (.19, .30), (.165, .27), (0, .24)], M('panel', '#4f8fa8', .8, wear=.6), 16)
     solid(-39.7, -50.1, 3.2, 1.2, 1.1, y); solid(-44.4, -50.95, 2.0, 1.1, 1.0, y); solid(-42.1, -50.2, 1.3, .8, .9, y); solid(-36.2, -55, .6, .9, .8, y)
 def roofs():
     """the first roof: somebody lives up here"""

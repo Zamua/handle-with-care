@@ -285,4 +285,44 @@ def _flap(w):
     """hinge at its upper edge"""
     CH = M('steel', '#cfd3d5', .9, wear=.4, dirt=.2); w.box((0, -.30, .0), (1.02, .29, .022), CH, bevel=.008); w.box((0, -.05, .02), (.40, .022, .03), CH, bevel=.008); text2('PUSH', (0, -.17, .012), .085, M('plain', '#3a4042', 1), 0, .004) if not w.low else None
 W.kind('nanshop', whole(_shop), near=26); W.kind('nanflap', whole(_flap), near=20); GEAR['nanshop'], GEAR['nanflap'] = W.kinds['nanshop'], W.kinds['nanflap']
+# ---- what stands in the way on the rails. The rail's top runs through 0 along z; both look the same from either side
+YEL, BLK = M('panel', '#f6b21c', 1.2, wear=.35, dirt=.15), M('plain', '#17181a', 1)
+def _grip(w):
+    """a trolley that holds on to the rail: wheels above, jaws below"""
+    LO = w.low; ST = M('steel', '#8f979b', .7, dirt=.2)
+    for z in (-.30, .30): w.lathe((-.07, .10, z), [(.13, 0), (.13, .03), (.085, .045), (.085, .095), (.13, .11), (.13, .14)], ST, 10 if LO else 20, R=rot(0, 0, -90)); w.lathe((-.12, .10, z), [(.04, 0), (.04, .24), (0, .25)], BLK, 8, R=rot(0, 0, -90))
+    for s_ in (-1, 1): w.box((s_ * .17, -.30, 0), (.06, .52, .84), YEL, bevel=.02); w.box((s_ * .12, -.32, 0), (.10, .10, .60), ST, bevel=.02)
+    if not LO: [w.lathe((s_ * .20, y, z), [(.028, 0), (.026, .02), (0, .026)], ST, 6, R=rot(0, 0, -90 * s_)) for s_ in (-1, 1) for y in (-.18, .10) for z in (-.34, 0, .34)]
+def _bars(w, X, Y0, Y1, z, n=6):
+    """yellow and black slanting stripes, on both faces"""
+    H = Y1 - Y0; W_ = 2 * X; k = W_ / n
+    for s_ in (-1, 1):
+        for i in range(-2, n + 1, 2):
+            P = [(-X + i * k, Y0), (-X + (i + 1) * k, Y0), (-X + (i + 1) * k + H, Y1), (-X + i * k + H, Y1)]; P = [(x, y) for x, y in (lambda g: list(g.exterior.coords)[:-1] if g.geom_type == 'Polygon' and g.area > 1e-4 else [])(sg_.Polygon(P).intersection(sg_.box(-X, Y0, X, Y1)))]
+            if len(P) < 3: continue
+            a = sum(P[j][0] * P[(j + 1) % len(P)][1] - P[(j + 1) % len(P)][0] * P[j][1] for j in range(len(P))); P = P if a * s_ > 0 else P[::-1]; w.mesh([(x, y, s_ * z) for x, y in P], [[0, j, j + 1] for j in range(1, len(P) - 1)], P, BLK, n=np.tile(V(0, 0, s_), (len(P), 1)))
+def _railzap(w):
+    """a live clamp: striped shield, two coils with a spark between them, red lamps"""
+    LO = w.low; _grip(w); w.box((0, .14, 0), (1.80, .38, .20), YEL, bevel=.03); _bars(w, .88, .16, .50, .1025, 10); CO = M('steel', '#c98146', .5, dirt=.1); IN = M('plain', '#e9e2d2', 1, wet=.4); RED = M('plain', '#ff2a18', 1, 1.)
+    for s_ in (-1, 1):
+        w.lathe((s_ * .33, .50, 0), [(.085, 0), (.085, .03), (.05, .04), (.075, .07), (.05, .10), (.075, .13), (.05, .16), (.075, .19), (.045, .22)], IN, 10 if LO else 18); w.lathe((s_ * .33, .72, 0), [(.03, 0), (.03, .05), (.075, .09), (.085, .14), (.06, .20), (0, .22)], CO, 10 if LO else 18)
+        w.lathe((s_ * 1.04, .22, 0), [(.0, 0), (.13, .0), (.13, .04), (.105, .05)], BLK, 10 if LO else 18); w.lathe((s_ * 1.04, .27, 0), [(.105, 0), (.105, .15), (.075, .21), (0, .235)], RED, 10 if LO else 18); w.box((s_ * .96, .21, 0), (.22, .05, .12), YEL, bevel=.01)
+        w.pipe([(s_ * .20, .02, .15), (s_ * .40, -.16, .20), (s_ * .42, .16, .13)], .022, M('plain', '#b8281c', 1), 5 if LO else 8)
+    for z in (-1, 1): w.lathe((0, .33, z * .115), [(.10, 0), (.10, .02), (.085, .03)], BLK, 12 if LO else 22, R=rot(90 if z > 0 else -90)); w.lathe((0, .33, z * .125), [(.085, 0), (.06, .03), (0, .04)], RED, 12 if LO else 22, R=rot(90 if z > 0 else -90))
+def _railsaw(w):
+    """what carries the saw: an arm to one side, a motor, a guard, red lamps"""
+    LO = w.low; _grip(w); RED = M('plain', '#ff2a18', 1, 1.); ST = M('steel', '#8f979b', .7, dirt=.2)
+    for z in (-1, 1): w.pipe([(-.19, -.10, z * .20), (-.52, .06, z * .20), (-.66, .36, z * .14), (-.54, .46, z * .10)], .045, YEL, 6 if LO else 10)
+    w.lathe((0, .50, -.30), [(.0, 0), (.15, 0), (.17, .03), (.17, .20), (.13, .23)], M('panel', '#c8301f', .9, wear=.4, dirt=.2), 12 if LO else 24, R=rot(90)); [w.box((math.sin(a) * .172, .50 + math.cos(a) * .172 - .008, -.19), (.02, .016, .16), BLK, bevel=0) for a in np.linspace(0, 6.28, 13)[:-1]] if not LO else None
+    t = np.linspace(-1.9, 1.9, 9 if LO else 21); w.pipe([(math.sin(a) * .61, .50 + math.cos(a) * .61, 0) for a in t], .040, YEL, 6 if LO else 10); [w.pipe([(math.sin(a) * .61, .50 + math.cos(a) * .61, 0) for a in np.linspace(b, b + .22, 4)], .043, BLK, 6 if LO else 10) for b in np.arange(-1.8, 1.7, .5)]
+    for s_ in (-1, 1): w.pipe([(s_ * .58, .30, 0), (s_ * .38, .08, -.14), (s_ * .17, 0, -.16)], .035, YEL, 6 if LO else 9); w.box((s_ * .74, .20, -.05), (.62, .16, .07), YEL, bevel=.02); [w.box((s_ * (.52 + k * .18), .20, -.05), (.08, .162, .074), BLK, bevel=0) for k in range(3)]; w.lathe((s_ * 1.04, .22, -.05), [(0, 0), (.13, 0), (.13, .05), (.105, .06), (.105, .20), (.075, .26), (0, .285)], RED, 10 if LO else 18)
+def _railblade(w):
+    """round its own middle, both faces"""
+    LO = w.low; n = 18; r0, r1 = .435, .53; ST = M('steel', '#dfe4e6', .6, dirt=.02); k = np.arange(n * 2); a = k * pi / n; P = []
+    for i in range(n): b = i * 2 * pi / n; P += [(math.sin(b) * r0, math.cos(b) * r0), (math.sin(b + .06) * r1, math.cos(b + .06) * r1), (math.sin(b + .20) * (r0 + .02), math.cos(b + .20) * (r0 + .02))]
+    m = len(P)
+    for s_ in (-1, 1): v = [(0, 0, s_ * .012)] + [(x, y, s_ * .008) for x, y in P]; T = [[0, 1 + j, 1 + (j + 1) % m] for j in range(m)]; w.mesh(v, T if s_ < 0 else np.array(T)[:, ::-1], [(x, y) for x, y, _ in v], ST, n=np.tile(V(0, 0, s_), (len(v), 1))); [w.lathe((0, 0, s_ * .010), [(r, 0), (r - .012, .004), (r - .03, .004), (r - .04, 0)], M('plain', '#e2341f', 1), 16 if LO else 36, R=rot(90 * s_)) for r in (.37,)]; w.lathe((0, 0, s_ * .01), [(.15, 0), (.15, .02), (.06, .03), (.05, .06), (0, .065)], M('plain', '#e2341f', 1), 12 if LO else 24, R=rot(90 * s_)); [w.lathe((math.sin(c) * .235, math.cos(c) * .235, s_ * .0125), [(.036, 0), (0, .001)], BLK, 10, R=rot(90 * s_)) for c in np.arange(5) * 2 * pi / 5]
+    e = [(x, y, z) for z in (-.008, .008) for x, y in P]; w.mesh(e, [f for j in range(m) for f in ([j, m + (j + 1) % m, (j + 1) % m], [j, m + j, m + (j + 1) % m])], [(0, 0)] * len(e), ST, n=np.array([V(x, y, 0) / math.hypot(x, y) for x, y, _ in e]))
+import shapely.geometry as sg_
+for k_, f_, n_ in (('railzap', _railzap, 30), ('railsaw', _railsaw, 30), ('railblade', _railblade, 34)): W.kind(k_, whole(f_), near=n_); GEAR[k_] = W.kinds[k_]
 things(GEAR, 'public/gear.bin')

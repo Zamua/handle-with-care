@@ -155,13 +155,21 @@ class World:
                     if p['layer'] in (27, STAIN, 29): continue
                     for Q, o, T_ in q['at']: d = np.zeros((len(p['v']), 11)); d[:, :3] = p['v'] @ Q.T + o; x = p['n'] @ np.linalg.inv(Q); d[:, 3:6] = x / (np.linalg.norm(x, axis=1, keepdims=True) + 1e-9); d[:, 8:11] = p['tint'] * T_; bD.append(d); bT.append(p['t'] + m); bL.append(np.full(len(d), p['layer'])); bE.append(np.zeros(len(d))); m += len(d)
         bD, bT, bL, bE = np.concatenate(bD), np.concatenate(bT), np.concatenate(bL), np.concatenate(bE); kin = np.arange(64); kin[list(KIN)] = list(KIN.values()); print('light for', len(bD), 'corners', flush=True); gi, sunv = bake_light(bD, bT, kin[bL], np.where(np.isin(bL, SOFT + (40,)), 0, bE), light, rays); gi = lamplight(bD, gi, s.lights)
+        pr_ = None
+        if probe is not None: lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); pr_ = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=c8(bake_probes(g, light)))
+        S = dict(ents=s.ents, life=s.life, D=D, T=T, L=L, E=E, Gp=Gp, gi=gi, sunv=sunv, many=many, ask=ask, col=col, cl=cl, always=always, probe=pr_, far=near(D[T][:, :, :3].mean(1)) if near else np.zeros(len(T)))
+        import pickle; pickle.dump(S, open(f'/tmp/lit-{name}.pkl', 'wb')); cut(name, S)       # what took long is kept: `python3 bake/worldkit.py <name>` cuts it up again
+def cut(name, S):
+        """the lit place into what the game loads: fewer triangles where nobody sees them, pieces neither too large nor too many"""
+        s = type('', (), S); D, T, L, E, Gp, gi, sunv, many, ask, col, cl, always = [S[k] for k in ('D', 'T', 'L', 'E', 'Gp', 'gi', 'sunv', 'many', 'ask', 'col', 'cl', 'always')]; rnd = np.random.RandomState(5)
+        T, Gp = lighter(D, T, L, E, Gp, gi[:len(D)], sunv[:len(D)], S['far'])
         J = dict(ents=s.ents, life=s.life, chunks=[], layers=sorted({LAYERS[l] for l in set(L.tolist()) | {p['layer'] for q in many.values() for l in q['L'] for p in l} if l < 40} | set(always) | ({'grass', 'cliff', 'soil', 'sand'} if 7 in L or 8 in L else set()) | ({'goods'} if 40 in L else set()) | ({'mosaic'} if 41 in L else set()))); B = bytearray()
         def add(a):
             while len(B) % 4: B.append(0)
             o = len(B); B.extend(a.tobytes()); return [o, int(a.size)]
         chunk = lambda *a, **k: pack(add, *a, **k)
-        side = np.where(np.isin(L, CUT), 1, np.where(L == STAIN, 2, 0)); C = D[T][:, :, :3].mean(1); key = np.floor(C / [36, 60, 36]).astype(int); key = np.c_[key, side[T[:, 0]], Gp]; key[Gp == 1, :3] = 0; key[Gp == 1, 3] = np.minimum(key[Gp == 1, 3], 1); key[Gp == 2, :3] = 0; uq, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel()
-        for k in range(len(uq)): t = T[inv == k]; u, q = np.unique(t, return_inverse=True); J['chunks'].append(chunk(D[u], L[u], E[u], q.reshape(-1, 3), sunv[u], gi[u], leaf=int(uq[k][3]), far=int(uq[k][4] == 1), tower=int(uq[k][4] == 2), small=int(uq[k][4] == 3)))
+        side = np.where(np.isin(L, CUT), 1, np.where(L == STAIN, 2, 0)); uq, inv = pieces(D[T][:, :, :3].mean(1), side[T[:, 0]], Gp)
+        for k in range(len(uq)): t = T[inv == k]; u, q = np.unique(t, return_inverse=True); J['chunks'].append(chunk(D[u], L[u], E[u], q.reshape(-1, 3), sunv[u], gi[u], least=91.75, leaf=int(uq[k][0]), far=int(uq[k][1] == 1), tower=int(uq[k][1] == 2), small=int(uq[k][1] == 3)))
         # ---- scattered things, sorted into squares of eight metres
         J['kinds'] = []
         for k, q in many.items():
@@ -174,10 +182,37 @@ class World:
             for L_ in lods: L_['at'] = [L_['e'], *L_['lo']]
             c8 = C8; J['kinds'].append(dict(name=k, n=n, far=q['far'], near=q['near'], cast=int(q['cast']), big=int(q['big']), thin=int(q['thin']), leaf=leaf, lods=lods, cells=cells, m=add(np.concatenate([Qs[o], os_[o][:, :, None]], 2).astype(np.float32).ravel()), t=add(np.c_[c8(np.clip(Ts[o], 0, 1)), c8(sv[o])]), g=add(c8(g[o]))))
         c8 = C8; J['col'] = dict(p=add(col.reshape(-1).astype(np.float32)), l=add(cl))
-        if probe is not None:
-            lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); pr = bake_probes(g, light); J['probe'] = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=add(c8(pr)))
+        if s.probe: J['probe'] = dict(s.probe, d=add(s.probe['d']))
         write(f'public/{name}.bin', J, B); print(len(J['chunks']), 'chunks,', len(col), 'solid triangles', flush=True)
 
+def lighter(D, T, L, E, Gp, gi, sunv, far):
+    """fewer triangles, the more so the further from where people walk. A corner only goes if place, direction, picture, tint and light stay as good as they were"""
+    import ctypes as ct, meshoptimizer as mo; from meshoptimizer import simplifier; z, vp = ct.c_size_t, ct.c_void_p; simplifier.lib.meshopt_simplifyWithAttributes.argtypes = [vp, vp, z, vp, z, z, vp, z, vp, z, vp, z, ct.c_float, ct.c_uint, vp]; simplifier.lib.meshopt_simplifyWithAttributes.restype = z        # pip install meshoptimizer
+    side = np.isin(L, CUT) | (L == STAIN); lot = np.where(side[T[:, 0]], -1, np.where(Gp == 1, 4, np.digitize(far, (9, 28, 60)))); P = np.round(D[:, :3], 3).astype(np.float32); A = np.c_[D[:, 3:6], D[:, 6:8], D[:, 8:11], D[:, 11:14], gi, sunv, E].astype(np.float32); out, gp = [T[lot < 0]], [Gp[lot < 0]]
+    # a corner two lots share stays where it is
+    _, pid = np.unique(P, axis=0, return_inverse=True); pid = pid.ravel(); seen = np.zeros((pid.max() + 1, 5), bool); [seen.__setitem__((pid[T[lot == k]].ravel(), k), True) for k in range(5)]; lock = (seen.sum(1) > 1)[pid]
+    for k, (tol, n_, uv, tint, l_) in enumerate(((.006, .14, .015, .07, .036), (.02, .25, .035, .12, .06), (.05, .36, .08, .20, .10), (.14, .55, .15, .3, .16), (.9, 1.6, 1.2, .9, .5))):
+        if k < 2: out.append(T[lot == k]); gp.append(Gp[lot == k]); continue        # left as it is: triangles in even rows pack better, and the game makes its own simpler shapes for far away (farther() in world.js)
+        for g in np.unique(Gp[lot == k]):
+            t = T[(lot == k) & (Gp == g)]; u, q = np.unique(t, return_inverse=True); q = q.ravel().astype(np.uint32); w = tol / np.array([n_] * 3 + [uv] * 2 + [tint] * 3 + [.2] * 3 + [l_] * gi.shape[1] + [l_ * 1.5, .1], np.float32); d = np.zeros(len(q), np.uint32); part = np.ascontiguousarray(P[u]); m = mo.simplify_with_attributes(d, q, part, np.ascontiguousarray(A[u]), w.astype(np.float32), vertex_lock=lock[u].astype(np.uint8), target_index_count=int(len(q) * .2) // 3 * 3 if k == 4 else 0, target_error=tol, options=mo.SIMPLIFY_ERROR_ABSOLUTE | (mo.SIMPLIFY_PRUNE if k > 2 else 0)); d = u[d[:m]].reshape(-1, 3); print('lighter', k, int(g), len(t), '->', len(d), flush=True); out.append(d); gp.append(np.full(len(d), g))
+    T_, gp = np.concatenate(out), np.concatenate(gp); u, f = np.unique(T, return_index=True); at = np.zeros(len(D), int); at[u] = f; key = at[T_].min(1) // 3; kept = [np.where(lot == k)[0] for k in (-1, 0, 1)]; key[:sum(map(len, kept))] = np.concatenate(kept); o = np.argsort(key, kind='stable'); return T_[o], gp[o]        # back in the order they were built, which packs best
+def pieces(C, side, Gp, most=22000, least=2500):
+    """which piece a triangle belongs to: squares of 36 m (the game cuts full ones up again, world.js); crumbs join the nearest piece of their sort"""
+    inv = np.zeros(len(C), int); uq = []
+    for sd in np.unique(side):
+        for g in np.unique(Gp[side == sd]):
+            all_ = np.where((side == sd) & (Gp == g))[0]
+            if g in (1, 2): inv[all_] = len(uq); uq.append((sd, g)); continue
+            box = 36. if sd == 0 else 60.; _, k = np.unique(np.floor(C[all_] / [box, 60, box]).astype(int), axis=0, return_inverse=True); k = k.ravel(); done = [all_[k == j] for j in range(k.max() + 1)]
+            mid = lambda q: np.r_[(C[q].min(0) + C[q].max(0)) / 2]; few = least if sd == 0 else 1200
+            while len(done) > 1:
+                n = np.array([len(q) for q in done]); a = int(n.argmin())
+                if n[a] >= few: break
+                M_ = np.array([mid(q) for q in done]); d = np.linalg.norm((M_ - M_[a]) * [1, .6, 1], axis=1) + (n + n[a] > most) * 1e3; d[a] = 1e9; b = int(d.argmin())
+                if d[b] > (45 if sd == 0 else 70): inv[done[a]] = len(uq); uq.append((sd, g)); done.pop(a); continue        # stands alone
+                done[b] = np.r_[done[b], done[a]]; done.pop(a)
+            for q in done: q.sort(); inv[q] = len(uq); uq.append((sd, g))
+    print('pieces to draw', len(uq), flush=True); return uq, inv
 # ---- small enough to send: a corner is told as the step from the one before it, high and low bytes apart (undone in readWorld, src/gfx/world.js)
 def thin(a, s):
     w = a.dtype.itemsize; u = {1: np.uint8, 2: np.uint16, 4: np.uint32}[w]; x = np.frombuffer(a.tobytes(), u).reshape(-1, s); d = np.diff(x, axis=0, prepend=np.zeros((1, s), u)); d = (d << np.array(1, u)) ^ (np.zeros_like(d) - (d >> np.array(8 * w - 1, u))); return d.astype(u).T.copy().reshape(-1).view(np.uint8).reshape(-1, w).T.tobytes()
@@ -212,8 +247,8 @@ def join(P):
     return d, l, e_, t
 C8 = c8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8)
 LW = lambda d, l: (l + 64 * np.round(d[:, 11]) + 512 * np.round(d[:, 12]) + 4096 * np.round(d[:, 13])).astype(np.uint16)
-def pack(add, d, l, e_, t, sun, g, **k):
-    lo, hi = d[:, :3].min(0), d[:, :3].max(0); e = float((hi - lo).max()) or 1.; uv = d[:, 6:8].copy()
+def pack(add, d, l, e_, t, sun, g, least=0., **k):
+    lo, hi = d[:, :3].min(0), d[:, :3].max(0); e = max(float((hi - lo).max()) or 1., least); uv = d[:, 6:8].copy()
     # texture coordinates: move every piece back by whole tiles
     for q_ in np.unique(l): uv[l == q_] -= np.floor(np.median(uv[l == q_], 0)) if q_ not in (40, 41) else 0
     uv = np.where((np.abs(uv) > 31.9) & ~np.isin(l, (41,))[:, None], np.mod(uv, 1), uv)
@@ -300,3 +335,5 @@ def fill(o, T):
 def bake_probes(g, light, rays=48):
     with mp.get_context('fork').Pool(os.cpu_count()) as p: o = np.concatenate(p.map(_probe, [(q, rays, i) for i, q in enumerate(np.array_split(g, max(1, len(g) // 8000)))]))
     print('probes', len(g), flush=True); return np.c_[np.sqrt(np.clip(o[:, :3] * 1., 0, 2) / 2), np.clip(o[:, 3] * 1.45, 0, 1)]
+if __name__ == '__main__':
+    import sys, pickle; cut(sys.argv[1], pickle.load(open(f'/tmp/lit-{sys.argv[1]}.pkl', 'rb')))

@@ -147,7 +147,7 @@ def _chair(w):
     m = PAINT('#ffffff', .6); [w.pipe([(x, 0, z * 1.15), (x * .92, .45, z)] + ([(x * .95, .92, z * 1.25)] if z < 0 else []), .017, IRN, 6) for x in (-.19, .19) for z in (-.18, .18)]; [w.box((0, .45, -.16 + i * .08), (.44, .02, .066), m, bevel=0) for i in range(5)]; [w.box((0, y, -.215), (.42, .07, .018), m, R=rot(-8), bevel=0) for y in (.62, .76, .88)]
 def _table(w): w.lathe((0, 0, 0), [(.24, 0), (.22, .03), (.05, .08), (.03, .14), (.03, .66), (.09, .71)], IRN, 12); w.lathe((0, .71, 0), [(0, 0), (.40, 0), (.42, .015), (.40, .035), (0, .036)], M('mosaic', '#7fa8a4', .5, wear=.3), 10 if w.low else 26); w.lathe((.13, .746, .08), [(.028, 0), (.036, .06), (.03, .06), (.0, .02)], M('plain', '#eee6d2', 1), 10); w.lathe((.13, .746, .08), [(0, .002), (.065, .002), (.07, .01)], M('plain', '#eee6d2', 1), 10)
 def _bench(w):
-    m = PAINT('#4f8a86', .7); [w.box((0, .44, -.17 + i * .085), (1.9, .035, .07), m, bevel=.008) for i in range(5)]; [w.box((0, .58 + i * .105, -.235 - i * .022), (1.9, .075, .03), m, bevel=.008) for i in range(4)]
+    m = M('panel', '#4f8a86', .9, wear=.6); [w.box((0, .44, -.17 + i * .085), (1.9, .035, .07), m, bevel=.008) for i in range(5)]; [w.box((0, .58 + i * .105, -.235 - i * .022), (1.9, .075, .03), m, bevel=.008) for i in range(4)]
     for x in (-.78, .78): w.pipe([(x, 0, .24), (x, .20, .15), (x, .42, .20), (x, .43, -.2), (x, .66, -.27), (x, 1.0, -.34)], .026, IRN, 6); w.pipe([(x, 0, -.32), (x, .20, -.14), (x, .43, -.2)], .026, IRN, 6); w.pipe([(x, .64, -.27), (x, .70, .02), (x, .66, .22), (x, .56, .24), (x, .43, .18)], .022, IRN, 6)
 def _bulb(w): w.lathe((0, -.16, 0), [(0, -.06), (.05, -.05), (.075, .0), (.06, .06), (.03, .09)], M('plain', '#ffd9a0', 1, .62), 7 if w.low else 12); w.lathe((0, -.08, 0), [(.032, 0), (.032, .06), (0, .08)], BRZ, 8)
 def _flag(w): w.mesh([(-.16, 0, 0), (.16, 0, 0), (0, -.36, .03), (0, -.15, .05)], [[0, 3, 1], [0, 2, 3], [3, 2, 1]], [(0, 0), (.3, 0), (.15, .36), (.15, .15)], M('canvas', '#ffffff', .8)); w.mesh([(-.16, 0, -.004), (.16, 0, -.004), (0, -.36, .026), (0, -.15, .046)], [[0, 1, 3], [0, 3, 2], [3, 1, 2]], [(0, 0), (.3, 0), (.15, .36), (.15, .15)], M('canvas', '#ffffff', .8))
@@ -268,8 +268,20 @@ def balcony(x, y, w=2.6, d=1.0, m=None, seed=0):
         for i in range(n + 1):      # bars with a belly
             t = i / n; px, pz = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t; o = V(-(z1 - z0), 0, x1 - x0) / L * -1; o = o if o @ V(px - x, 0, pz - .1) > 0 else -o; W.pipe([(px, y + .08, pz)] + ([tuple(V(px, y + h_, pz) + o * b) for h_, b in ((.24, .10), (.42, .11), (.64, .02))] if not W.low else []) + [(px, y + .94, pz)], .010, I_, 4, ends=False)
     for i in range(q.randint(1, 4)): W.put(q.choice(['shrubB', 'shrubC', 'agave', 'shrubA']), x + q.uniform(-w * .38, w * .38), y, d * .68, q.uniform(0, 360), q.uniform(.75, 1.05))
+def ivy(x, y0, y1, w, seed=0, dens=1.):
+    """hangs down from its top in strands, dark leaves behind bright ones, thin at the tips"""
+    q = np.random.RandomState(seed); H = y1 - y0; n = max(3, int(w * 2.3 * dens)); n = max(2, n // 2) if W.low else n; big = 1.5 if W.low else 1.
+    for i in range(n):
+        u = (i + q.uniform(.2, .8)) / n * 2 - 1; X = x + u * w * .62; L = H * np.clip(q.uniform(.45, 1.05) * (1 - .45 * abs(u) ** 2), .25, 1); y = y1 + q.uniform(-.04, .06); end = y1 - L; line = []; lean = q.uniform(-.25, .25)
+        while y > end:
+            f = (y1 - y) / max(L, .1); s = (.66 - .30 * f) * q.uniform(.85, 1.2) * big; X += lean * s * .5 + q.normal(0, .05); lean = np.clip(lean + q.normal(0, .15), -.4, .4); line.append((X, y, .05))
+            for back in ((1, 0) if f < .7 and not W.low else (0,)):
+                a = q.uniform(-.35, .35); c = np.array([.50, .56, .46]) * q.uniform(.85, 1.1) if back else np.array([1, 1, 1]) * q.uniform(.72, 1.05); S = s * (1.25 if back else 1); card('ivy', (X + q.normal(0, .06), y - S * .42, (.07 if back else .15) + q.uniform(0, .05)), (math.sin(a) * .5, 1, -.10), (1, -math.sin(a) * .5, 0), S, S * .55, (q.uniform(-.5, .5), .5, 1), .05, c, 1., 0)
+            y -= s * .52
+        if len(line) > 1 and not W.low: W.pipe(line + [(X, end - .05, .06)], .010, M('trunk', '#6f5a40', .6), 4, ends=False)
 def vine(x, y0, y1, w, k='ivy', seed=0, dens=1.):
     """grows on a wall, at z 0"""
+    if k == 'ivy': return ivy(x, y0, y1, w, seed, dens)
     q = np.random.RandomState(seed); n = int(w * (y1 - y0) * 5.5 * dens); n = n // 3 if W.low else n; sz = .55 if not W.low else .95
     for i in range(n):
         t = q.uniform() ** .8; y = y0 + (y1 - y0) * t; X = x + q.normal(0, w * .26 * (.55 + .8 * t)); s = sz * q.uniform(.7, 1.2); a = q.uniform(-.5, .5)
