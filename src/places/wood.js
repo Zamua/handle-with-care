@@ -21,7 +21,7 @@ const mix = (a, b, k) => { const o = {}; for (const n in a) o[n] = Array.isArray
 export default {
   more, less,
   id: 'wood', name: 'Tall Acre', sub: 'Muchelm', first: 'land', sea: [-60, -160, 230, 130], water: { shallow: [.20, .19, .07], deep: [.022, .034, .026], calm: .35, mirror: [.66, .74, .56] }, models: 'wood_models.bin', shutter: 'shutter2', swap: { cardboard: 'trunk', tiles: 'shingle' },
-  env: evening, tough: 1.6, arena: 16.1, plan: [['hook', 'log'], ['log', 'sweep', 'hook'], ['stamp', 'log', 'load', 'hook']], boss: 'wood_boss', bossName: 'The Night Foreman', barge: [140, 118, -190], who: WHO, names: NAMES, talk: TALK, films,
+  env: evening, tough: 1.6, arena: 16.1, plan: [['hook', 'log'], ['log', 'charge', 'sweep', 'hook'], ['stamp', 'log', 'charge', 'load', 'hook']], boss: 'wood_boss', bossName: 'The Night Foreman', barge: [140, 118, -190], who: WHO, names: NAMES, talk: TALK, films,
   dark, end: { h: 'They are in storage', back: 'Back to Tall Acre' },
   title: { hob: [-1.4, 2.65, 66.4, 2.5], fill: [-.4, 4.8, 63.8], cam: (t, tall) => [[1.6 + sin(t) * 1.2, 4.0, 63.0 + cos(t * .8) * .5], [tall ? -2.2 : -4.4 + sin(t * .7) * .4, tall ? 3.3 : 4.0, 68.4], tall ? 52 : 42] },
   // what a visitor from a link has with him, as if he had come here the long way

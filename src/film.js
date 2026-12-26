@@ -31,7 +31,7 @@ export class Film {
   press() { const F = this.F.shots; if (this.t < .25) return; do this.next(); while (!this.done && F[this.i].on); }
   step(dt) {
     const s = this.now, { ui, hob } = this.K; if (!s) return; this.t += dt; this.T += dt; this.F.step?.(dt); while (this.wait.length && this.wait[0][0] <= this.t) this.wait.shift()[1](); s.each?.(this.t, dt);
-    const l = this.line; if (l) { const o = l.t; l.t += dt; { const h = l.own && o > 0 ? this.K.said?.() : null, d = h - l.t; if (h != null && d > 0) { l.t += d; this.t += d; } } if (o < 0 && l.t >= 0 || o === 0) { l.P = pages(l.text); l.p = -1; ui.who = l.w; ui.sp = { text: l.text, n: 0, f: this.K.pitch(l.w), k: l.k, t: 0, ...l.own }; if (l.own) this.K.speak?.(l.w, l.text); }
+    const l = this.line; if (l) { const o = l.t; l.t += dt; { const h = l.own && o > 0 ? this.K.said?.() : null, d = h - l.t; if (h != null && d > 0) { l.t += d; this.t += d; } } if (o < 0 ? l.t > 0 : o === 0 && dt > 0) { l.P = pages(l.text); l.p = -1; ui.who = l.w; ui.sp = { text: l.text, n: 0, f: this.K.pitch(l.w), k: l.k, t: 0, ...l.own }; if (l.own) this.K.speak?.(l.w, l.text); }
       if (l.t >= 0 && ui.sp) { const q = ui.sp, was = q.n; q.t = l.t; while (q.n < l.L.length && l.L[q.n] <= l.t) q.n++; if (l.t >= l.end) q.n = l.text.length; const pg = l.P.findIndex(p => q.n < p[1]); if (pg >= 0 && pg !== l.p) { l.p = pg; ui.sub(l.P[pg][0], l.off ? l.w : ''); } if (!l.own) for (let i = was; i < q.n; i++) if (i % 3 === 0 && /\w/.test(l.text[i])) { this.K.snd('talk', q.f); break; } this.talks = l.t < l.end ? l.w : ''; } if (l.t > l.end + .9 && ui.sp) { ui.sub(); } } else this.talks = '';
     if (this.t >= this.len) { this.next(); if (this.done) return; } this.shoot(dt);
   }

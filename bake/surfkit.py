@@ -158,8 +158,11 @@ def build(C, out, size=None, cut=1., procs=4, q8=(96, 97, 96)):
     # room round every point, for the shade: distances on a grid
     ar = .007 * C.scale; S_ = [q for q in C.parts if q['solid']]; lo = np.min([p.lo for q in S_ for p in q['parts'] if p.op == '+'], 0) - .06; hi = np.max([p.hi for q in S_ for p in q['parts'] if p.op == '+'], 0) + .06; lo[0] = min(lo[0], -hi[0]); hi[0] = -lo[0]; n = np.ceil((hi - lo) / ar).astype(int) + 1; G = np.full(n, 1., np.float32)
     with ctx.Pool(procs) as P:
-        for j, a0, g in P.imap_unordered(_room, [(i, lo, ar, n) for i, q in enumerate(C.parts) if q['solid']]): sl = tuple(slice(a, a + m) for a, m in zip(a0, g.shape)); G[sl] = np.minimum(G[sl], g)
-        for q in [0]: G = np.minimum(G, G[::-1]) if any(q['both'] for q in C.parts) else G
+        M = np.full(n, 1., np.float32) if any(q['both'] for q in C.parts) else None      # parts made once and shown on both sides also shade the other side
+        for j, a0, g in P.imap_unordered(_room, [(i, lo, ar, n) for i, q in enumerate(C.parts) if q['solid']]):
+            sl = tuple(slice(a, a + m) for a, m in zip(a0, g.shape)); G[sl] = np.minimum(G[sl], g)
+            if C.parts[j]['both']: M[sl] = np.minimum(M[sl], g)
+        if M is not None: G = np.minimum(G, M[::-1])
         yy, xx = np.nonzero(T >= 0); tt = T[yy, xx]; w = B[yy, xx]; p = np.einsum('ij,ijk->ik', w, allp[allt[tt]]); nn = np.einsum('ij,ijk->ik', w, alln[allt[tt]]); nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9; pj = who[tt]
         print('  texels', len(yy), round(time.time() - t0, 1), 's'); global _AO; jobs = []
         area = np.linalg.norm(np.cross(allp[allt[:, 1]] - allp[allt[:, 0]], allp[allt[:, 2]] - allp[allt[:, 0]]), axis=1); a_, b_ = alluv[allt[:, 1]] - alluv[allt[:, 0]], alluv[allt[:, 2]] - alluv[allt[:, 0]]; au = np.abs(a_[:, 0] * b_[:, 1] - a_[:, 1] * b_[:, 0])
