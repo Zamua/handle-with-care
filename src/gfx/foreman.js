@@ -58,6 +58,8 @@ export class Foreman {
   }
   // he is done for: the last house slides off and lands on its feet, and only then he comes apart
   last() { const f = this.g.f; if (this.own) this.shed('houseA', v(f.home.x + 6.5, f.home.y, f.home.z - 9.5), 1.7, 2.6, 0); }
+  // he yells as the mouth opens: at second `at` of the move
+  cry(at, s, dt, G, k) { if (s >= at && s - dt < at) G?.emit('yell', { f: this.g.f, k }); }
   // a fist or a foot comes down
   land(q, k, fx) { this.dip.kick(-(q.hand ? 1.1 : .7) * k); this.nod.kick((q.hand ? .55 : -.30) * k); fx.puff(a.copy(q.p).setY(this.g.f.pos.y + .1), (q.hand ? 5 : 3) + (k > 1.5 ? 9 : 0), '#b8ab98', .6 + k * .22, 1.4 + k * .9, .8); this.thud(q.p, k); }
   // ---- the steps. The stride runs on while he moves; a limb that is due swings to where it will be needed, half a stance ahead
@@ -101,8 +103,8 @@ export class Foreman {
     const hold = (from, len) => 1 - sm(from, from + len, s);      // moves that stay in their last pose until the rules let go
     if (st === 'load') { const e = hold(.7 + (f.n0 || 9) * .36 - .1, .5), q = (s - .7) / .36, k = sm(.35, .7, s) * e; for (let i = 0; i < 11; i++) M[i] *= e; add(6, (sin(q * 2 * PI + .9) * .30 + .1) * k); add(5, cos(q * 2 * PI + .5) * .10 * k); add(3, sin(q * 2 * PI + 1.4) * .12 * k); add(0, cos(q * 2 * PI + .9) * -.10 * k); add(7, sin(q * 2 * PI + 1.2) * .06 * k); add(10, (.3 + .4 * cos(q * 2 * PI)) * k); }
     if (st === 'sweep') { const e = hold(.9 + 3.1 * fast - .25, .4), k = sm(.7, 1.1, u) * e, d = f.dir || 1; for (let i = 0; i < 11; i++) M[i] *= e; add(7, d * .12 * k); add(4, d * .06 * k); add(6, -d * .22 * k); add(9, d * .35 * k); add(0, sin(s * 9) * .06 * k); op = sm(.3, .7, u) * e; }
-    if (st === 'roar') { const k = sm(.50, .62, s) * (1 - sm(1.38, 1.5, s)), q = s * BEAT * 2 * PI, r = sm(1.75, 1.9, s) * (1 - sm(2.2, 2.45, s)); add(6, sin(q) * .10 * k); add(7, sin(q + .5) * .05 * k); add(9, sin(s * 44) * .05 * (k + r)); add(8, sin(s * 37) * .03 * r); const n = Math.floor(s * BEAT * 2 - .5); if (k > .5 && n !== this.beat) { this.beat = n; this.nod.kick(-.5); const p = g.B.at('hull', b0, a.set((n & 1 ? 1 : -1) * 1.3, -.4, 1.9)); fx.sparks(p, 5, '#ffd27a', 4); this.thud(p, .7); } op = .2; }
-    if (st === 'log') op = .4; if (st === 'hook') op = sm(.4, .9, u) * (1 - sm(1.12, 1.2, u)); if (st === 'stamp') op = .3 * sm(.4, .7, u) * (1 - sm(.85, .95, u));
+    if (st === 'roar') { const k = sm(.50, .62, s) * (1 - sm(1.38, 1.5, s)), q = s * BEAT * 2 * PI, r = sm(1.75, 1.9, s) * (1 - sm(2.2, 2.45, s)); add(6, sin(q) * .10 * k); add(7, sin(q + .5) * .05 * k); add(9, sin(s * 44) * .05 * (k + r)); add(8, sin(s * 37) * .03 * r); const n = Math.floor(s * BEAT * 2); if (k > .5 && n !== this.beat) { this.beat = n; this.nod.kick(-.5); const p = g.B.at('hull', b0, a.set((n & 1 ? -1 : 1) * 1.3, -.4, 1.9)); fx.sparks(p, 5, '#ffd27a', 4); G?.emit('chest', { p, k: n & 1 ? -1 : 1 }); } this.cry(1.70, s, dt, G, 1); op = .2; }
+    if (st === 'log') { op = .4; this.cry(.20, u, dt, G, .7); } if (st === 'hook') op = sm(.4, .9, u) * (1 - sm(1.12, 1.2, u)); if (st === 'stamp') op = .3 * sm(.4, .7, u) * (1 - sm(.85, .95, u));
     // run hot: he sits back on his haunches and gasps, his mouth falls open and one sees the fire
     if (st === 'hot') { const k = sm(0, .6, s), p = s * 2 * PI * 1.15, h = sin(p) * .5 + sin(p * 2 + .6) * .14; add(0, (-.62 + h * .10) * k); add(1, -.45 * k); add(2, -.16 * k); add(5, (.34 - h * .11) * k); add(8, (-.12 - h * .10) * k); add(4, sin(s * 1.3) * .035 * k); add(7, sin(s * 1.3 + 1) * .05 * k); add(9, sin(s * .9) * .16 * k); add(10, (.85 + h * .35) * k); brow = -1; if (random() < dt * 26) for (const n of [-1.6, -1.2]) fx.puff(g.B.at('hull', a, b0.set(n, 3.3, .2)), 1, '#f2f4f6', .7, .8, 1.1, 5); if (random() < dt * 14) fx.sparks(g.B.at('cab', a, b0.set(0, -.8, 1.6)), 2, '#ff8a3a', 3); }
     if (enter) { add(10, f.talk ?? 0); add(9, sin(t * .8) * .06); add(8, sin(t * .53) * .04); }

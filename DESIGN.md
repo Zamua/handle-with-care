@@ -64,6 +64,7 @@ Part of the game in every place, about three to a place, well apart. A bolt on a
 - In the open, on the way he goes anyway, in front of what it moves. A line of light leads there.
 - Flush while there is a fight, up when it is won (`after`, or on a lift when nobody is left round it). Never while somebody shoots at him: he can't fight back.
 - Two turns, about 4 s. Lifts three or four. Letting go stops it and loses nothing. No text beyond "Turn" and "Push".
+- The wrench button is held, never tapped (the user, 2026-12-26). On a bolt he stays for as long as it is held, also when it is done; a swing point takes him only from the air and lets him go with the button. On the ground, away from bolts, the button is always a blow.
 - To add one, in `more` of the place, no bake: `{ k: 'valve', id, p, a, turns }` and one of `opens: <door>`, `hook: <hook>`, `lift: <lift>`; `a` is the way the camera looks, `to` where the line of light ends. Needs 3 m of flat floor. Rules `bolt`, `boltStep`, `wind` in `src/sim/game.js`, drawing `src/gfx/bolt.js`, test `dev/bolt.mjs`. Add it to the place's walk test with `screw(id)`.
 
 ## Dialogue rules

@@ -1,4 +1,5 @@
 // Every sound effect is made here from oscillators and noise. The music comes as loops from public/snd.
+import { yell, tank } from './roar.js';
 const { min, max, random, sin, PI } = Math, clamp = (x, a, b) => max(a, min(b, x)), rnd = (a, b) => a + random() * (b - a), midi = m => 440 * 2 ** ((m - 69) / 12);
 export class Audio {
   constructor(get, loops) { this.get = get; this.loops = loops; this.music = .75; this.sound = .9; this.voice = 1; this.buf = {}; this.play_ = {}; this.last = {}; this.cam = null; this.tick = 0; this.tickT = 0; }
@@ -6,7 +7,7 @@ export class Audio {
     if (this.c) { this.c.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.c = new C({ latencyHint: 'interactive' }); try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { }
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 8; lim.attack.value = .003; lim.release.value = .18; lim.connect(c.destination); this.mus = c.createGain(); this.duck = c.createGain(); this.sfx = c.createGain(); this.vox = c.createGain(); this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 20000; this.mus.connect(this.duck).connect(this.low).connect(lim); this.sfx.connect(lim); this.vox.connect(lim);
     const n = c.sampleRate * 1.3 | 0, ir = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lo = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate; lo += ((random() * 2 - 1) - lo) * (.15 + .6 * Math.exp(-t * 5)); d[i] = lo * Math.exp(-t * 5) * .4; } } this.rev = c.createConvolver(); this.rev.normalize = false; this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .22; this.rev.connect(rg).connect(this.sfx);
-    const nb = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; this.vol(this.music, this.sound, this.voice); this.ready = true; c.resume?.(); this.sea = this.bed(420, .5); this.jet = this.bed(900, .7); this.grind = this.bed(2600, 3); if (this.want) this.score(...this.want);
+    const nb = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; this.vol(this.music, this.sound, this.voice); this.ready = true; c.resume?.(); this.sea = this.bed(420, .5); this.jet = this.bed(900, .7); this.grind = this.bed(2600, 3); this.bossVoice(); if (this.want) this.score(...this.want);
   }
   vol(m, s, v = 1) { this.music = m; this.sound = s; this.voice = v; if (this.c) { this.mus.gain.setTargetAtTime(m * m * 1.0, this.c.currentTime, .05); this.sfx.gain.setTargetAtTime(s * s * .8, this.c.currentTime, .05); this.vox.gain.setTargetAtTime(v * v * 1.25, this.c.currentTime, .05); } }
   hidden(h) { if (this.c) h ? this.c.suspend() : this.c.resume(); }
@@ -26,6 +27,10 @@ export class Audio {
   tone(to, f, T, v, o = {}) { const c = this.c, t = c.currentTime + (o.at || 0), s = c.createOscillator(), g = c.createGain(); s.type = o.type || 'sine'; s.frequency.setValueAtTime(f, t); if (o.f1) s.frequency.exponentialRampToValueAtTime(o.f1, t + (o.ft || T)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? .003)); g.gain.exponentialRampToValueAtTime(1e-4, t + T); s.connect(g).connect(to); s.start(t); s.stop(t + T + .02); }
   hiss(to, f, T, v, o = {}) { const c = this.c, t = c.currentTime + (o.at || 0), s = c.createBufferSource(); s.buffer = this.nb; s.loop = true; s.playbackRate.value = o.rate || 1; const l = c.createBiquadFilter(); l.type = o.type || 'bandpass'; l.frequency.setValueAtTime(f, t); if (o.f1) l.frequency.exponentialRampToValueAtTime(o.f1, t + T); l.Q.value = o.q ?? .8; const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a ?? .002)); g.gain.exponentialRampToValueAtTime(1e-4, t + T); s.connect(l).connect(g).connect(to); s.start(t, random() * 1.8); s.stop(t + T + .02); }
   ping(to, f, v, T = .4, o = {}) { for (const [k, a, d] of [[1, 1, 1], [2.76, .5, .6], [5.4, .25, .35]]) this.tone(to, f * k, T * d, v * a, o); }
+  // a sound worked out beforehand (roar.js), once
+  bossVoice() { for (const f of [yell, tank]) this.track(f); }
+  track(f) { let b = (this.tracks ??= new Map()).get(f); if (!b) { const sr = this.c.sampleRate, X = f(sr); b = this.c.createBuffer(1, X.length, sr); b.getChannelData(0).set(X); this.tracks.set(f, b); } return b; }
+  made(to, f, rate = 1) { const s = this.c.createBufferSource(); s.buffer = this.track(f); s.playbackRate.value = rate; s.connect(to); s.start(); }
   // too many of the same at once is noise, not sound
   rare(n, gap) { const t = this.c.currentTime; if (t - (this.last[n] ?? -9) < gap) return true; this.last[n] = t; return false; }
   fx(n, p, k = 1) {
@@ -71,7 +76,10 @@ export class Audio {
       case 'foeshot': { const b = S.bus(.5, p, .12); S.tone(b, 900, .16, .5, { type: 'triangle', f1: 260 }); S.hiss(b, 1800, .05, .4); break; }
       case 'siren': { const b = S.bus(.7, p, .25); for (let i = 0; i < 4; i++) S.tone(b, i % 2 ? 620 : 470, .2, .35, { type: 'square', at: i * .22, a: .01 }); break; }
       case 'charge': { const b = S.bus(.8, p, .15); S.tone(b, 60, 1.2, .8, { type: 'sawtooth', f1: 130 }); S.hiss(b, 500, 1.1, .5, { f1: 1200, a: .1 }); break; }
-      case 'roar': { const b = S.bus(1.1, p, .6); for (const f of [70, 105, 141]) S.tone(b, f, 1.5, .5, { type: 'sawtooth', a: .12, f1: f * .8 }); S.hiss(b, 700, 1.3, .5, { a: .2, f1: 300 }); break; }
+// the Foreman: he fills his bellows, beats his tank, yells
+      case 'roar': { const b = S.bus(1, p, .4); S.hiss(b, 380, .55, .9, { f1: 1500, a: .4, q: 1.2 }); S.tone(b, 62, .5, .5, { type: 'sawtooth', a: .25, f1: 118 }); S.hiss(b, 3000, .4, .25, { a: .3, q: 2 }); break; }
+      case 'chest': { S.made(S.bus(1.1, p, .5), tank, (k < 0 ? .90 : 1.12) * rnd(.97, 1.03)); break; }
+      case 'yell': { S.made(S.bus(1.7 * k, p, .6), yell, (k < 1 ? 1.14 : 1) * rnd(.98, 1.02)); const t = S.c.currentTime; S.duck.gain.cancelScheduledValues(t); S.duck.gain.setTargetAtTime(.45, t, .05); S.duck.gain.setTargetAtTime(1, t + 1.3, .3); break; }
       case 'steam': { const b = S.bus(.8, p, .3); S.hiss(b, 4200, 1.4, .8, { type: 'highpass', a: .05 }); S.tone(b, 1300, .5, .15, { f1: 1900 }); break; }
       case 'foot': { const b = S.bus(.9, p, .3); S.tone(b, 80, .3, 1, { f1: 34 }); S.hiss(b, 500, .15, .5, { type: 'lowpass' }); break; }
       case 'hurt': { const b = S.bus(.9, null, .1); S.tone(b, 330, .2, .5, { type: 'square', f1: 130 }); S.hiss(b, 900, .1, .7); S.tone(b, 110, .2, .8, { f1: 50 }); break; }
@@ -105,4 +113,4 @@ export class Audio {
     }
   }
 }
-const GAP = { coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };
+const GAP = { chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };

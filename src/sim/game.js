@@ -38,8 +38,10 @@ export class Game {
     if (o.st === 'rise') { const q = min(1, o.t / .55), s = 1.9; o.up = 1 + (s + 1) * (q - 1) ** 3 + s * (q - 1) ** 2; if (q >= 1) { o.up = 1; o.st = 'ready'; } } else if (o.st === 'sink') { const q = min(1, o.t / .34); o.up = 1 - q * q; if (q >= 1) { o.st = 'done'; this.emit('boltin', o); } } else if (o.st === 'done') o.up = 0;
     else if (o.st === 'back') { const q = max(0, o.k - dt / 3); o.rot -= (o.k - q) * o.turns * 2 * PI; o.k = q; if (!q) { o.st = o.up ? 'ready' : 'rise'; o.t = 0; } }
     const top = BOLT.up - o.k * BOLT.turns * BOLT.pitch; o.y = BOLT.down + (top - BOLT.down) * o.up; o.m.on = o.up > .3; o.m.pos.set(o.p.x, o.p.y + o.y + .46, o.p.z); o.m.yaw = o.rot;
-    if (D && !D.open) { D.k += (o.k * .72 - D.k) * min(1, dt * 14); if (o.k >= 1 && o.st === 'ready') { o.st = 'sink'; o.t = 0; this.later.push([.30, () => this.open(o.opens)]); } }
-    else if (!D && o.k >= 1 && o.st === 'ready') { o.st = 'sink'; o.t = 0; if (o.hook) this.done.add('b:' + o.hook); }
+    if (D && !D.open) { D.k += (o.k * .72 - D.k) * min(1, dt * 14); if (o.k >= 1 && o.st === 'ready' && !o.fin) { o.fin = true; this.later.push([.30, () => this.open(o.opens)]); } }
+    else if (!D && o.k >= 1 && o.st === 'ready' && o.hook) this.done.add('b:' + o.hook);
+    // it sinks once he has let go of it
+    if (o.k >= 1 && o.st === 'ready' && H.turn?.o !== o) { o.st = 'sink'; o.t = 0; }
     if (o.hook) { const h = o.h ??= this.hooks.find(h => h.id === o.hook), y = h.p.y; h.top ??= y; h.low = o.k < 1; h.p.y = h.top - (1 - o.k) * (h.top + 1.2); if (y < .2 && h.p.y >= .2) this.emit('hookout', { h }); }
   }
   // a lift with a bolt on it goes as far as the bolt is turned. It comes back down when he is left standing under it
@@ -151,15 +153,16 @@ export class Game {
     for (const l of this.lifts) { const o = this.valves.find(o => o.lift === l.id); if (o) { this.wind(l, o, dt); continue; } const t = this.time, w = 2 * PI / l.T, m = l.m, k = (1 - cos(t * w)) / 2, x = l.p0.x + l.to[0] * k + l.sway[0] * sin(t * w), y = l.p0.y + l.to[1] * k + l.bob * sin(t * w * 1.7), z = l.p0.z + l.to[2] * k + l.sway[2] * sin(t * w); if (dt > 0) m.vel.set((x - m.pos.x) / dt, (y - m.pos.y) / dt, (z - m.pos.z) / dt); m.pos.set(x, y, z); if (m.vel.lengthSq() > 400) m.vel.set(0, 0, 0); }
     for (const d of Object.values(this.doors)) { if (d.open && d.k < 1) d.k = min(1, d.k + dt / 1.5); d.m.on = d.k < .9; const y = d.id.startsWith('bar') ? d.y0 - d.k * d.h * 1.02 : d.y0 + d.k * d.h; d.m.pos.y = y; }
     this.near = null; if (!H.dead && !H.lock) for (const v of [...this.vendors.map(v => ({ k: 'shop', v })), ...this.valves.filter(v => v.st === 'ready' && v.k < 1 && !H.turn).map(v => ({ k: 'valve', v }))]) if (v.v.p.distanceTo(H.pos) < (v.k === 'valve' ? BOLT.near : 2.7)) this.near = v;
-    // swing points: the one he is heading for wins, never the one he hangs from or has just let go. In the air his reach is longer
-    if (H.st === 'ground') this.off = null; if (H.hook) this.off = H.hook.h;
+    // swing points: only from the air. The one he is heading for wins, never the one he hangs from or has just let go
+    if (H.st === 'ground') this.off = null; if (H.hook) this.off = H.hook.h; const press = I.grip && !this.grip0; this.grip0 = !!I.grip; this.under = false;
     if (!H.dead && !H.rail && !H.lock && !H.turn) { const go = hypot(I.x, I.z) > .2, sp = hypot(H.vel.x, H.vel.z), x = go ? I.x : sp > 2 && !H.hook ? H.vel.x : sin(H.yaw), z = go ? I.z : sp > 2 && !H.hook ? H.vel.z : cos(H.yaw), l = hypot(x, z) || 1, far = 10; let bs = 1e9;
-      for (const h of this.hooks) { if (h === this.off || h.low) continue; const dx = h.p.x - H.pos.x, dz = h.p.z - H.pos.z; if (dx * x + dz * z < -1.5 * l) continue; const d = hypot(dx, h.p.y - H.pos.y - 1, dz), s = d - 9 * (dx * x + dz * z) / (l * (hypot(dx, dz) + 1.5)); if (d < h.len + far && s < bs) { bs = s; this.near = this.near?.k && this.near.k !== 'hook' ? this.near : { k: 'hook', v: h }; } } }
-    // asked a moment too early: he still catches it
-    if (I.act && !this.near && H.st !== 'ground') this.wish = .45; else if (this.wish > 0) { this.wish -= dt; if (this.near?.k === 'hook') { I.act = true; this.wish = 0; } }
+      for (const h of this.hooks) { if (h === this.off || h.low) continue; const dx = h.p.x - H.pos.x, dz = h.p.z - H.pos.z; if (dx * x + dz * z < -1.5 * l) continue; const d = hypot(dx, h.p.y - H.pos.y - 1, dz), s = d - 9 * (dx * x + dz * z) / (l * (hypot(dx, dz) + 1.5)); if (d < h.len + far && s < bs) { if (H.st === 'ground') { this.under = true; continue; } bs = s; if (this.near?.k !== 'shop') this.near = { k: 'hook', v: h }; } } }
+    // held a moment too early: he still catches it
+    const was = H.hook; if (press && H.st !== 'ground' && !H.dead && !H.lock && this.hooks.some(h => !h.low && h.p.distanceTo(H.pos) < 30)) this.wish = .45; if (!I.grip) this.wish = 0; if (this.wish > 0) { if (this.near?.k === 'hook' && !H.rail) { this.wish = 0; if (was) H.emit('unhook', {}); H.grapple(this.near.v); } else { this.wish -= dt; if (I.throw) { this.late = true; I.throw = false; } } } else if (this.late) { this.late = false; if (I.grip && !H.hook) I.throw = true; }
+    if (was || H.hook) I.melee = I.throw = this.late = false; if (I.blow && !this.near && H.st === 'ground' && !H.turn) I.melee = true;
     // a blow at the bolt is as good as asking for it
-    if (I.melee && (this.near?.k === 'valve' && !H.m || H.turn?.t > .6)) I.act = true; if (H.turn) I.fire = I.aim = false;
-    if (I.act && this.near) { const q = this.near; if (q.k === 'hook') { this.wish = 0; H.grapple(q.v); } else if (q.k === 'valve') { if (H.st === 'ground' && !H.thrown && !H.cling) { H.crank(q.v); I.act = false; } } else this.emit('shop', q.v); I.melee = false; }
+    if ((I.melee || press) && this.near?.k === 'valve' && !H.m) I.act = true; if (H.turn) I.fire = I.aim = I.melee = I.throw = false;
+    if (I.act && this.near) { const q = this.near; if (q.k === 'hook') { } else if (q.k === 'valve') { if (H.st === 'ground' && !H.thrown && !H.cling) { H.crank(q.v); I.act = false; } } else this.emit('shop', q.v); if (q.k !== 'hook') I.melee = false; }
     for (const v of this.valves) this.boltStep(v, dt);
     if (!H.dead) for (const r of this.rails) if (!H.rail && H.st === 'air' && H.vel.y < 4 && !(r.off > this.time)) { const q = r.near(H.pos); if (q.d < 1.0 && q.s < r.len - 6) { H.ride(r, q.s); } }
     const wasRail = H.rail; H.step(dt, I); if (this.fight?.boss && !H.lock) { const z = this.fight, A = Array.isArray(this.arena) ? this.arena : [z.p.x, z.p.z, this.arena || z.size[0] - .9], x = H.pos.x - A[0], y = H.pos.z - A[1], l = hypot(x, y), R = A[2]; if (l > R) { H.pos.x = A[0] + x / l * R; H.pos.z = A[1] + y / l * R; const o = (H.vel.x * x + H.vel.z * y) / l; if (o > 0) { H.vel.x -= o * x / l; H.vel.z -= o * y / l; } } } if (wasRail && !H.rail) wasRail.r.off = this.time + .6;
