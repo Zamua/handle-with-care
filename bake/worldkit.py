@@ -186,6 +186,7 @@ def cut(name, S):
         c8 = C8; J['col'] = dict(p=add(col.reshape(-1).astype(np.float32)), l=add(cl))
         if s.probe: J['probe'] = dict(s.probe, d=add(s.probe['d']))
         write(f'public/{name}.bin', J, B); print(len(J['chunks']), 'chunks,', len(col), 'solid triangles', flush=True)
+        import subprocess; subprocess.run(['node', '--max-old-space-size=6000', 'bake/apart.mjs', name], check=True)        # faces that lie on each other would flicker
 
 def lighter(D, T, L, E, Gp, gi, sunv, far):
     """fewer triangles, the more so the further from where people walk. A corner only goes if place, direction, picture, tint and light stay as good as they were"""
