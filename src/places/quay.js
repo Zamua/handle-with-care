@@ -1,9 +1,8 @@
 import films from './quay_film.js';
 // Pell Quay: late morning, low haze over the sea, a big ringed neighbour in the sky
 // crates off the path (dev/more.mjs finds the spots), and what is not in the baked file: x, y, z, the lowest two and the one on top
-const HEAPS = [[-101, 17.48, -37, 'wmw'], [-96, 17.48, -43, 'wws'], [-93, 8, 30, 'wwa'], [-93, 11, -53, 'wwb'], [-93, 8, 50, 'wm'], [-90, 11, -36, 'www'], [-87, 11, -58, 'wsw'], [-86, 8, 28, 'ww'], [-81, 10.2, -14, 'wwa'], [-81, 11, -71, 'wwm'], [-78, 11, -57, 'aw'], [-75, 10.2, -21, 'wws'], [-75, 8, 50, 'www'], [-72, 17.88, -9, 'mwm'], [-70, 11, -57, 'sa'], [-68, 8, 49, 'wwm'], [-68, 8, 28, 'wbw'], [-62, 11, -71, 'wwa'], [-60, 11, -36, 'www'], [53, 3, -11, 'wwm'], [53, 3, -1, 'wwa'], [55, 3, -40, 'wws'], [58, 3, -6, 'ww'], [63, 6.2, 62, 'aww'], [66, 3, -70, 'awa'], [68, 6.2, 67, 'ws'], [74, 3, -39, 'wmw'], [75, 6.2, 68, 'wwm'], [76, 3, -75, 'wwb'], [80, 3, -11, 'asw'], [81, 3, -18, 'wwm'], [83, 6.2, 67, 'aws'], [84, 3, -75, 'mw'], [91, 6.2, 39, 'aws'], [96, 6.2, 49, 'wwm']];
+const HEAPS = [[-101, 17.48, -37, 'wmw'], [-96, 17.48, -43, 'wws'], [-93, 8, 30, 'wwa'], [-93, 11, -53, 'wwb'], [-93, 8, 50, 'wm'], [-90, 11, -36, 'www'], [-87, 11, -58, 'wsw'], [-86, 8, 28, 'ww'], [-81, 10.2, -14, 'wwa'], [-81, 11, -71, 'wwm'], [-78, 11, -57, 'aw'], [-75, 10.2, -21, 'wws'], [-75, 8, 50, 'www'], [-72, 17.88, -9, 'mwm'], [-66.3, 17.88, -1.4, 'mms'], [-70, 11, -57, 'sa'], [-68, 8, 49, 'wwm'], [-68, 8, 28, 'wbw'], [-62, 11, -71, 'wwa'], [-60, 11, -36, 'www'], [53, 3, -11, 'wwm'], [53, 3, -1, 'wwa'], [55, 3, -40, 'wws'], [58, 3, -6, 'ww'], [63, 6.2, 62, 'aww'], [66, 3, -70, 'awa'], [68, 6.2, 67, 'ws'], [74, 3, -39, 'wmw'], [75, 6.2, 68, 'wwm'], [76, 3, -75, 'wwb'], [80, 3, -11, 'asw'], [81, 3, -18, 'wwm'], [83, 6.2, 67, 'aws'], [84, 3, -75, 'mw'], [91, 6.2, 39, 'aws'], [96, 6.2, 49, 'wwm']];
 const more = HEAPS.flatMap(([x, y, z, t], i) => { const a = i * 1.3, c = Math.cos(a) * .47, d = Math.sin(a) * .47; return [...t].map((t, j) => ({ k: 'crate', t, a: -a * 57.3 + j * 5, p: j === 2 ? [x, y + .92, z] : [x + (j ? c : -c), y, z + (j ? d : -d)] })); });
-more.push({ k: 'pickup', what: 'horn', p: [-66.3, 17.88, -1.4] });
 // what a wave brings besides what is baked in: men on top of the containers, and containers let down full of them
 const post = (wave, x, y, z, a) => ({ k: 'foe', zone: 'pier1', wave, t: 'mover', p: [x, y, z], a, post: 1 });
 more.push({ k: 'box', zone: 'market', wave: 1, p: [-65, 11, -58], a: -75, foes: ['packer', 'packer', 'packer', 'mover', 'packer'] }, post(2, 77, 5.4, -58, -90), post(2, 77, 7.9, -63, -90), post(2, 57, 5.45, -44, 90), { k: 'box', zone: 'pier2', wave: 2, p: [62, 3, -3], a: 100, foes: ['lifter', 'packer', 'packer'] }, { k: 'box', zone: 'pier2', wave: 2, wait: 7, p: [77, 3, -7], a: -90, foes: ['lifter', 'packer', 'packer'] });
@@ -27,6 +26,7 @@ more.push({ k: 'walls', id: 'shopdoor', p: [-82.2, 8, 41.66], w: [[-82.85, 41.66
 const { sin, cos } = Math;
 export default {
   films, shopdoor: [-81.6, 8, 41.72, Math.PI, 1.42],
+  gifts: { found: 'tacker', market: 'paint', pier1: 'horn', light: 'toast' },   // the weapon that comes with a won fight (by zone); found: lies in the open
   vanAt: [-71.9, 8, 43.2, 180],   // the bake has it 0.9 m deep in the wall of the shop (which is at x -73.5)
   staged: ['market'],   // these words are a scene, played as soon as the fight of the same name is on (and before it moves)
   more, less, doors: [[-94.6, 11.05, -50.6], [-77.6, 11.05, -72.8], [-94.2, 11.05, -61], [-68, 11.05, -72.6], [-54.6, 11.05, -47], [-66, 11.05, -34]],

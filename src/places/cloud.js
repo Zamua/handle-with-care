@@ -24,7 +24,8 @@ export default {
   end: { sky: true, h: 'Everybody is going home', back: 'Back to Fairweather' },
   title: { hob: [-1.4, 20.05, 60.4, 2.6], fill: [-.4, 22.2, 57.8], cam: (t, tall) => [[1.8 + sin(t) * 1.0, 21.4, 56.8 + cos(t * .8) * .5], [tall ? -2.2 : -4.4 + sin(t * .7) * .4, tall ? 20.9 : 21.7, 63], tall ? 52 : 42] },
   // what a visitor from a link has with him, as if he had come here the long way
-  guest: { money: 5200, solder: 9, lvl: 8, cur: 'tacker', open: ['quay', 'wood', 'cloud'], at: { quay: { check: 'light', done: ['end'], said: [], gone: [] } }, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 4, ammo: 110 }, paint: { lvl: 3, ammo: 18 }, horn: { lvl: 3, ammo: 14 }, toast: { lvl: 2, ammo: 6 }, phone: { lvl: 2, ammo: 4 }, cables: { lvl: 3, ammo: 100 } } },
+  gifts: { stage: 'piano' },
+  guest: { money: 5200, solder: 9, lvl: 8, cur: 'tacker', open: ['quay', 'wood', 'cloud'], at: { quay: { check: 'light', done: ['end'], said: [], gone: [] } }, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 4, ammo: 110 }, paint: { lvl: 3, ammo: 18 }, horn: { lvl: 3, ammo: 14 }, toast: { lvl: 2, ammo: 6 }, phone: { lvl: 2, ammo: 4 }, cables: { lvl: 3, ammo: 100 }, flat: { lvl: 2, ammo: 48 } } },
   planets: [{ at: [.62, .40, -.62], r: .17, a: [.80, .56, .62], b: [.98, .80, .70], ax: [.2, 1, .4], haze: .55 }, { at: [-.52, .46, -.72], r: .05, a: [.62, .70, .84], b: [.90, .92, .96], ax: [.35, 1, .25], ring: 1.1, haze: .45 }],
   make(X) {
     const { R, act, snd, say, v, rnd, sm, damp, wrap } = X, a = v(), sea = new CloudSea(R), lean = new Lean(X), winds = new Winds(X), things = new Things(X), buyers = new Buyers(X, 36), plum = new Person(X, 'singer', 'plum', v(0, 0, 0), 0, [.62, .16, .42, .30]), finch = new Person(X, 'elder', 'finch', v(0, 0, 0), 0), post = new Snail(X), S = { k: -1, falls: new Map(), post: false }; X.water().visible = false;

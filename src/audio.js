@@ -93,6 +93,8 @@ export class Audio {
       case 'fuse': { const b = S.bus(.6, p, .1); for (let i = 0; i < 5; i++) S.tone(b, 1150 + i * 90, .06, .5, { type: 'square', at: i * .15 }); break; }
       case 'forge': { const b = S.bus(.8, null, .3); S.hiss(b, 260, .75, .6, { f1: 3200, a: .5, q: 1.1 }); S.tone(b, 70, .8, .5, { f1: 210 }); [55, 62, 67].forEach((m, i) => S.ping(b, midi(m), .5, .12, { at: .1 + i * .09 })); break; }
       case 'fit': { const b = S.bus(k ? .9 : .5, null, .12); S.ping(b, (k ? 330 : 620) * r, k ? .4 : .22, .3); S.hiss(b, k ? 900 : 2400, k ? .12 : .05, .6); if (k) S.tone(b, 150, .16, .7, { f1: 60 }); break; }
+      // time nearly stops: a drop, a long breath, a low chord that opens
+      case 'reveal': { const b = S.bus(.42, null, .5); S.tone(b, 190, 1.1, 1, { f1: 38 }); S.hiss(b, 2600, .10, .9); S.hiss(b, 5200, 1.7, .5, { f1: 260, q: 1.1, a: .02 }); for (const [m, v] of [[45, .30], [52, .24], [57, .20], [61, .16], [64, .14]]) S.tone(b, midi(m), 2.3, v, { type: 'sawtooth', a: .05, f1: midi(m) * 1.004 }); [81, 85, 88, 93].forEach((m, i) => S.ping(b, midi(m), .10, 1.2, { at: .10 + i * .07 })); break; }
       case 'levelup': { const b = S.bus(.6, null, .5); [67, 72, 76, 79, 84].forEach((m, i) => S.ping(b, midi(m), .24, .5, { at: i * .06 })); break; }
       case 'switch': { const b = S.bus(.45, null, .05); S.hiss(b, 2100, .03, .6); S.tone(b, 700, .05, .3, { type: 'square', at: .03 }); break; }
       case 'dry': { const b = S.bus(.6, null, .05); S.hiss(b, 2800, .03, .7); S.tone(b, 200, .05, .4, { type: 'square' }); break; }

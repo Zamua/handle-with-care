@@ -22,7 +22,7 @@ export const TALK = {
   s_side: [['dennis', 'There\'s another train next to us, and more robots are jumping over!']],
   s_front: [['dennis', 'The engine is right in front of us, and we\'re nearly at the top.']],
   master2: [['master', 'You caught it! I have never seen anybody do that before.'], ['master', 'The engine is over there on the turntable. Stowe told it not to stop for anyone.'], ['hob', 'We only want our houses back. I\'ll talk to it.']],
-  s_top: [['nan', 'That\'s a big engine, love. Buy something heavy before you go out there.']],
+  s_top: [['nan', 'That\'s a big engine, love. Fill up on ammo before you go out there.']],
   phase1: [['plough', 'Mind the doors! This train does not stop here!']],
   phase2: [['plough', 'Everybody hold on! We are going round and round!']],
   hot: [['dennis', 'It\'s stuck in the snow! Hit it now!']],

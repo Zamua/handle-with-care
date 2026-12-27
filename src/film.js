@@ -15,6 +15,8 @@ export const pages = s => { const P = []; let n = 0; for (const q of s.match(/[^
 // a cut inside a line falls between two sentences if one is near, or else between two words
 const gap = (l, t) => { let at = t, d = 9; for (const m of l.text.matchAll(/([.,!?]?)\s+(?=\S)/g)) { const x = l.L[m.index + m[0].length] - .06, q = Math.abs(x - t) - (m[1] ? .55 : 0); if (q < d) { d = q; at = x; } } return at; };
 export const lens = mm => atan(12 / mm) * 360 / PI;
+// lenses are chosen for a wide picture. On a narrower one the sides must stay in
+export const angle = (mm, as) => { const f = lens(mm); return as < 1.7 ? min(100, atan(tan(f * PI / 360) * min(2.3, (1.7 / as) ** .85)) * 360 / PI) : f; };
 export class Film {
   // K: what the game lends. who: name -> where he is
   constructor(K, id, F) { this.K = K; this.id = id; this.F = F; this.i = -1; this.t = 0; this.T = 0; this.line = null; this.pos = v(); this.eye = v(); this.sub = v(); this.now = null; this.done = false; F.start?.(); this.next(); }
@@ -40,8 +42,7 @@ export class Film {
     // the man behind the camera is a little late
     const g = q.lag ? 1 - exp(-dt * q.lag) : 1; if (this.fresh) { this.pos.copy(A); this.eye.copy(L); this.zf = null; } else { this.pos.lerp(A, g); this.eye.lerp(L, g); }
     C.position.copy(this.pos); C.up.set(0, 1, 0); C.lookAt(this.eye); const h = (q.hand ?? .25) * 35 / max(24, mm) * 1.1, t = this.T; C.rotateX((noise(t * .9) * .008 + noise(t * 2.3 + 9) * .003) * h); C.rotateY((noise(t * .8 + 40) * .009 + noise(t * 2.1 + 70) * .003) * h); C.rotateZ(noise(t * .6 + 90) * .005 * h + (q.roll || 0)); C.position.y += noise(t * .7 + 20) * .012 * h; const k = this.K.cam.shake; if (k > 0) { const z = k * k; C.rotateX(noise(t * 17) * .028 * z); C.rotateY(noise(t * 15 + 30) * .024 * z); C.rotateZ(noise(t * 13 + 60) * .02 * z); }
-    // lenses are chosen for a wide picture. On a narrower one the sides must stay in
-    const as = C.aspect; let fov = lens(mm); if (as < 1.7) fov = min(100, atan(tan(fov * PI / 360) * min(2.3, (1.7 / as) ** .85)) * 360 / PI); if (q.play) this.blend(e, fov); else this.fov(fov);
+    const fov = angle(mm, C.aspect); if (q.play) this.blend(e, fov); else this.fov(fov);
     // focus
     let P = this.at(q.focus || q.look, this.sub), zf = P.distanceTo(C.position); if (q.rack) { const r = q.rack, z2 = this.at(r[2]).distanceTo(C.position), u = min(1, max(0, (this.t - r[0]) / (r[1] - r[0]))); zf = zf * (z2 / zf) ** EASE.io(u); } this.zf = this.fresh || !this.zf ? zf : this.zf + (zf - this.zf) * (1 - exp(-dt * 9)); const f = q.f ?? (mm > 60 ? 2.4 : 2.8); this.K.R.lens = { z: this.zf, n: f * (q.play ? 1 + e * 30 : 1), mm: min(mm, 100) };
     for (const [i, l] of (s.light || this.F.light || []).slice(0, 3).entries()) if (l) this.K.fx.fill(i, this.at(l.at), l.col || '#ffe2b8', l.r || 5, typeof l.k === 'function' ? l.k(this.t) : l.k ?? 1); this.fresh = false;

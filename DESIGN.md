@@ -18,13 +18,13 @@ Third-person shooter / platformer / light RPG in the browser, modelled on how Ra
 ## People
 - **Hob**: newt, 1.4 m, runs the repair counter at Pell Quay. Practical, a bit short with people, worries about rent. Gills on his head show his mood. Fights with the crank handle of a dead delivery van.
 - **Dennis**: a demolition bomb who did not go off. Red with a cream nose. Hangs slantwise on Hob's back from one strap, like a mail bag, and swings upright only when his motor is wanted. Rocket motor (double jump, glide, high jump), fins, a clock for a face, stuck at 0:07. Polite, literal, reads his own manual.
-- **Nan**: runs Nan's, the shop in a vending machine, on a screen. Everybody's gran. Sells weapons. Checks whether you have eaten. Health is soup.
+- **Nan**: runs Nan's, the shop in a vending machine, on a screen. Everybody's gran. Sells health, ammo and weapon upgrades, never weapons. Checks whether you have eaten. Health is soup.
 - **Gordon Stowe**: a hermit crab in a very good suit. Stowe Self Storage. Sends worlds into storage for unpaid fees nobody has heard of.
 - **The Movers**: robots in blue overalls. Not evil. On the clock.
 - **Twist (never tell):** Stowe has outgrown every shell he ever had and none of them felt right. He is not after fees, land or a new world. He is looking for his first one: a small teapot he lost when he was little. He can't remember where, so he takes everywhere he has ever been and means to go through it later. The teapot without a lid that Hob finds on his own roof in the first five minutes is it. (Changed after the review: nobody may take planets because he needs a new home, that is another game's villain.)
 
 ## Money and things
-Washers (currency), solder (weapon upgrades), soup (health), Lost Property (12 per place: something somebody misses).
+Washers (currency: health, ammo, upgrades at Nan's), solder (each upgrade also costs one or more), soup (health), Lost Property (12 per place: something somebody misses).
 
 ## Arsenal
 | | V1 | V5 | does |
@@ -38,13 +38,16 @@ Washers (currency), solder (weapon upgrades), soup (health), Lost Property (12 p
 |7|Flatpacker|Some Assembly|folds an enemy into a small box; smash it for double washers; V5 the box fights for you|
 |8|The Upright|Concert Grand|drops a piano. V5 a grand|
 
+Weapons are never sold (the user, 2026-12-26): they are won. `gifts` in each place file says what comes from where: `found` lies in the open, any other key is the zone whose fight gives it, the last one is the boss. The boss's weapon comes after he falls and before the ending. A game saved in the days of the shop keeps every weapon and gets what the places behind it owe (`owed` in `src/main.js`). All eight are given out by the end of place 5.
+The reveal: `src/award.js` (a film made for wherever Hob stands: it flies up, he leaps, catches it, time runs at a sixth) and `src/gfx/banner.js` (the name across the finished picture, Hob drawn in front of it through a mask). The market scene has its own film and uses the same banner. Test: `dev/award.mjs`.
+
 ## Place 1: Pell Quay, on Low Tilly (late morning, sea, ringed planet, Stowe's ship over everything)
 Storyboard:
 1. The opening, about 95 seconds. Stowe's ship slides in at dusk; on its deck Dennis, a bomb, stands too near the edge and is knocked off. At Hob's counter Mrs Oakley waves her storage bill, cut off by a whistle. He comes through the roof into Hob's living room (behind the shop, `home()` in `bake/harbor.py`, only seen in scenes), sticks at seven, sees that somebody lives here, and would rather not. "Well, have a seat."
 2. Morning. The beam takes Mrs Oakley's house while she holds her hoover. Hob says he'll get it back; Dennis knows the Foreman works the beam, at the lighthouse. Nobody has missed Dennis. Hob picks up the wrench.
 3. Repair yard: crates, jumping, the crank, first Packers.
 4. The lane: up over the roofs; first Movers; the Tacker.
-5. Market square: fight. Nan's machine. Emulsion for sale.
+5. Market square: fight. Nan's machine. Nan fires the Emulsion out of it.
 6. Tram cable: a rail over the bay, dodging parcels.
 7. Harbour: containers on cranes, swinging on the hook, Lifters, Tape Drones.
 8. The lighthouse: arena, then the Foreman: a huge crane that walks on its fists like a gorilla, stolen houses chained to its back, Mrs Oakley's on top with the lights on. The fight knocks them loose, hers at the very end, so Hob keeps his word. Model `bake/thief.py`, then `bake/swap.py`; how he moves: `src/gfx/foreman.js`; rules: `src/sim/foes.js`. The design and the motion have the user's yes (2026-12-26).
