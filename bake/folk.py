@@ -265,9 +265,9 @@ def shaped(name, k=1., stoop=0., wide=1., out='out'):
     for b in B: b[2:] = [round(float(x), 5) for x in g(b[2:])]
     z['bones'] = json.dumps(B); np.savez(f, **z)
 SHAPE = dict(keeper=(.96, 0., 1.08), baker=(1.12, 0., 1.), fisher=(1.06, .05, 1.), elder=(.94, .17, 1.), local=(.97, 0., 1.), child=(.92, 0., 1.), sailor=(1.02, 0., 1.04), singer=(1.0, 0., 1.), clerk=(.84, .02, 1.02))
-def larger(name, k, out='out'):
-    """the head k times as large, bones and all"""
-    f = f'{out}/{name}.npz'; z = dict(np.load(f)); B = json.loads(str(z['bones'])); at = [b[0] for b in B]; hs = [i for i, b in enumerate(at) if b in ('head', 'jaw', 'eyeL', 'eyeR', 'lidL', 'lidR')]; O = V(*B[at.index('head')][2:]); w = (z['w'] * np.isin(z['ix'], hs)).sum(1, keepdims=True); z['v'] = z['v'] + (z['v'] - O) * (k - 1) * w
+def larger(name, k, out='out', also=()):
+    """the head k times as large, bones and all. also: more bones that belong to the head"""
+    f = f'{out}/{name}.npz'; z = dict(np.load(f)); B = json.loads(str(z['bones'])); at = [b[0] for b in B]; hs = [i for i, b in enumerate(at) if b in ('head', 'jaw', 'eyeL', 'eyeR', 'lidL', 'lidR', *also)]; O = V(*B[at.index('head')][2:]); w = (z['w'] * np.isin(z['ix'], hs)).sum(1, keepdims=True); z['v'] = z['v'] + (z['v'] - O) * (k - 1) * w
     for i in hs: B[i][2:] = [round(float(x), 5) for x in O + (V(*B[i][2:]) - O) * k]
     z['bones'] = json.dumps(B); np.savez(f, **z)
 HEADS = dict(keeper=1.06, baker=1.12, fisher=1.30, elder=1.14, local=1.24, child=1.06, sailor=1.16, singer=1.22, clerk=1.12)

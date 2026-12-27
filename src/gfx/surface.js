@@ -33,6 +33,7 @@ vN=normalize(vec3(dot(iA.xyz,normal),dot(iB.xyz,normal),dot(iC.xyz,normal)));vec
 #endif
  if(vL==12.||vL==27.){float k=glow*2.;float t=uTime*1.7,g=.6+.4*sin(uTime*.37+w.x*.05+w.z*.04);w.xyz+=k*g*vec3(sin(t+w.x*.7+w.z*.3)+.4*sin(t*3.1+w.y*2.+w.x*2.),sin(t*1.3+w.z)*.35+.2*sin(t*3.7+w.x*3.),cos(t*.8+w.z*.6)+.4*sin(t*2.7+w.y*2.3))*.055;vE=0.;}
  if(vL==14.||vL==26.){float k=glow*2.;float t=uTime*2.6;w.xyz+=vN*k*(sin(t+w.x*1.7+w.z*1.3)*.05+sin(t*1.7+w.x*3.1)*.025);vE=0.;}
+ {float k=dusk(w.xz);vG.rgb=max(vG.rgb*k,uNight);if(vE>0.){vE*=k;if(vL<40.)vT.rgb*=mix(.25,1.,k);}}
  vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const DEPTH_WORLD_V = /* glsl */`precision highp float; precision highp int;
 in float layer; in vec4 tint; in float glow; out vec2 vUv; flat out float vL; uniform float uTime;

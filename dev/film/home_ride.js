@@ -1,0 +1,5 @@
+// The house on the crane: somebody knocks, goes in, rides along and falls into the lane. For dev/film.mjs with Q='?place=home'. FROM: seconds that run before the first picture
+const g = window.game, D = ['lit:harbour', 'lit:market', 'lit:front', 'lit:hill']; g.newGame({ ...g.place.guest, place: 'home', check: 'street', done: D, said: g.place.guest.said }); g.ui.page(); g.begin(); const G = g.G, H = G.hero, L = H.pos.clone(); H.put(-97.2, 18.2, 1.5, 1.57); g.cam().snap(H, 1.57); const h = G.home.house; window.SECS = 46; let w = 0;
+const at = (i, t) => { H.hp = H.hpMax; const c = g.cam(), to = (x, z, m = 1) => { const q = Math.atan2(x, z) - c.yaw; return { x: -Math.sin(q) * m, y: -Math.cos(q) * m }; }; if (h.st === 'calm' && !h.knock) { if (t < 1.4) return {}; return H.pos.x < -95.6 ? to(1, 0, .5) : { act: true }; } if (h.st === 'calm') return h.open >= 1 ? to(-89 - H.pos.x, 1.5 - H.pos.z, .6) : {};
+  if (h.st === 'ride') { if (t % 2.1 < .04) w = Math.random() * 6.28; return t % 2.1 < 1.1 ? to(Math.sin(w), Math.cos(w), .7) : {}; } return {}; };
+return { n: Math.round(window.SECS * 30), at };

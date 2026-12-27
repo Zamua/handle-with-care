@@ -9,6 +9,7 @@ export const U = {
   // what the renderer knows of the picture so far: shade from the depth, the surroundings as a mirror, the depth of the solid things
   uScreen: { value: null }, uScreenOn: { value: 0 }, uRes: { value: new THREE.Vector4(1, 1, 1, 1) }, uEnv: { value: null }, uEnvOn: { value: 0 }, uDepth: { value: null }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
+  uDusk: { value: Object.assign(new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat), { needsUpdate: true }) }, uDuskBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uNight: v3(0, 0, 0),   // how much of the lamps is on (dusk.js); everywhere else all of it
   uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
   // lamps that go on over a whole city: the middle (x, z), how far they are on, how bright the others still are (1: nothing of the kind)
   uWave: { value: new THREE.Vector4(0, 0, 0, 1) },
@@ -20,7 +21,10 @@ float softZ(float fade){float w=1./gl_FragCoord.w,z=texture(uDepth,gl_FragCoord.
 `;
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;
-uniform float uTime, uCloud, uStars; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWave; uniform sampler2D uNoise;
+uniform float uTime, uCloud, uStars; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWave; uniform sampler2D uNoise; uniform sampler2D uDusk; uniform vec4 uDuskBox;
+// what comes from the night itself in a place whose lamps are out, so that shade is never black
+uniform vec3 uNight;
+float dusk(vec2 p){return textureLod(uDusk,(p-uDuskBox.xy)*uDuskBox.zw,0.).r;}
 #define LAMPS ${LAMPS}
 uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS]; uniform int uLampN; uniform vec4 uRes; uniform vec2 uNearFar; uniform sampler2D uDepth;
 // for see-through things: 0 behind what is solid, 1 when it is fade metres in front

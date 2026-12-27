@@ -3,13 +3,13 @@
 import { HEARD, HAIL, HOORAY } from './quay_talk.js';
 const { sin, cos, hypot, atan2, PI } = Math, DEG = 180 / PI;
 // the middle of the streets: x, height, z. The second and the third are ROUND in bake/quay.py
-const FIRST = [[-101, 17, -26], [-101, 17, 56]], SECOND = [[-80, 112], [-108, 84], [-121, 50], [-121, -40], [-116, -78], [-98, -100], [-70, -110], [-42, -106], [-18, -96]].map(([x, z]) => [x, 23.5, z]), THIRD = [[-100, 136], [-128, 104], [-142.8, 60], [-142.8, -40], [-138, -88], [-110, -121], [-72, -132], [-36, -127], [-8, -116]].map(([x, z]) => [x, 30, z]);
+export const FIRST = [[-101, 17, -26], [-101, 17, 56]], SECOND = [[-80, 112], [-108, 84], [-121, 50], [-121, -40], [-116, -78], [-98, -100], [-70, -110], [-42, -106], [-18, -96]].map(([x, z]) => [x, 23.5, z]), THIRD = [[-100, 136], [-128, 104], [-142.8, 60], [-142.8, -40], [-138, -88], [-110, -121], [-72, -132], [-36, -127], [-8, -116]].map(([x, z]) => [x, 30, z]);
 // a spot u metres along a street and out metres to the right of its middle (the bay is on the right). turn: which way he looks, 0 is the bay
-const on = (P, u, out, turn = 0) => { for (let i = 0; i + 1 < P.length; i++) { const [x, y, z] = P[i], [X, , Z] = P[i + 1], l = hypot(X - x, Z - z); if (u > l && i + 2 < P.length) { u -= l; continue; } const a = (X - x) / l, b = (Z - z) / l; return { p: [x + a * u - b * out, y, z + b * u + a * out], a: atan2(-b, a) * DEG + turn }; } };
+export const on = (P, u, out, turn = 0) => { for (let i = 0; i + 1 < P.length; i++) { const [x, y, z] = P[i], [X, , Z] = P[i + 1], l = hypot(X - x, Z - z); if (u > l && i + 2 < P.length) { u -= l; continue; } const a = (X - x) / l, b = (Z - z) / l; return { p: [x + a * u - b * out, y, z + b * u + a * out], a: atan2(-b, a) * DEG + turn }; } };
 const SHIP = [-58, -190], to = (p, q) => atan2(q[0] - p[0], q[1] - p[2]) * DEG, stay = [], add = (o, ...e) => stay.push(...e.map(e => ({ ...e, ...o })));
 const at = (x, y, z, a = 0) => ({ p: [x, y, z], a }), ship = (o, ...L) => add(o, ...L.map(e => ({ ...e, a: to(e.p, SHIP) })));
 // ---- the talks: a pair for each, in the part of town where it belongs
-const PAIRS = {
+export const PAIRS = {
   lane: [at(-70.4, 8, 29.5)],
   front: [at(-24.5, 3.2, 14), at(-41, 3.2, 8.6), at(-21.5, 3.2, 31), at(-40, 3.2, 22), at(-24, 3.2, 41), at(-21, 3.2, 55), at(-40, 3.2, -5), at(-37, 3.2, 53)],
   first: [at(-98.6, 17, 28), at(-103.4, 17, 1), at(-98.4, 17, 9), at(-103.6, 17, 17), at(-103.8, 17, 44), at(-98.8, 17, -18)],

@@ -219,11 +219,12 @@ def pieces(C, side, Gp, most=22000, least=2500, most_=36.):
 # ---- small enough to send: a corner is told as the step from the one before it, high and low bytes apart (undone in readWorld, src/gfx/world.js)
 def thin(a, s):
     w = a.dtype.itemsize; u = {1: np.uint8, 2: np.uint16, 4: np.uint32}[w]; x = np.frombuffer(a.tobytes(), u).reshape(-1, s); d = np.diff(x, axis=0, prepend=np.zeros((1, s), u)); d = (d << np.array(1, u)) ^ (np.zeros_like(d) - (d >> np.array(8 * w - 1, u))); return d.astype(u).T.copy().reshape(-1).view(np.uint8).reshape(-1, w).T.tobytes()
+ROUGH = dict(p=.0014, g=4, col=0)        # a very large place may be a little coarser: worldkit.ROUGH.update(...) in its bake
 def coarse(a, k, e):
     """what no eye can tell apart: places to 1.4 mm, directions in steps of 3, light in 64 steps"""
     a = a.copy()
-    if k == 'g': return np.minimum((a.astype(int) + 2) // 4 * 4, 255).astype(np.uint8)
-    if k == 'p': n = max(1, round(.0014 * 65535 / e)); a[:, :3] = np.minimum((a[:, :3].astype(int) + n // 2) // n * n, 65535)
+    if k == 'g': s = ROUGH['g']; return np.minimum((a.astype(int) + s // 2) // s * s, 255).astype(np.uint8)
+    if k == 'p': n = max(1, round(ROUGH['p'] * 65535 / e)); a[:, :3] = np.minimum((a[:, :3].astype(int) + n // 2) // n * n, 65535)
     if k == 'nn': a[:, :3] = (np.round(a[:, :3].astype(np.int8) / 3.) * 3).astype(np.int8).astype(np.uint8)
     return a
 def write(path, J, B):
@@ -240,6 +241,7 @@ def write(path, J, B):
     for c in J.get('chunks', []): shape(c)
     for k in J.get('kinds', []): [shape(c) for c in k['lods']]; k['m'] = raw(k['m'], np.float32); k['t'] = raw(k['t'], np.uint8); k['g'] = raw(k['g'], np.uint8)
     for k in J.get('things', {}).values(): [shape(c, 0) for c in k['lods']]
+    if 'col' in J and ROUGH['col']: q = np.round(get(J['col']['p'], np.float32) * ROUGH['col']) / ROUGH['col']; at, n = J['col']['p']; B[at:at + n * 4] = q.astype(np.float32).tobytes()
     if 'col' in J: J['col'] = dict(p=raw(J['col']['p'], np.float32), l=raw(J['col']['l'], np.uint8))
     if 'probe' in J: d = J['probe']['d']; J['probe']['d'] = [put(thin(get(d, np.uint8), 4)), d[1], 4]
     h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<I', len(h)) + h + bytes(O)); print(path, round((len(O) + len(h)) / 1e6, 2), 'MB', flush=True)

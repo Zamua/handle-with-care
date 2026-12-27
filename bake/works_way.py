@@ -95,7 +95,7 @@ W.group = 'own:turn'; W.solid = False
 with W.at(QX, QY, QZ): room_()
 W.group = 'main'; W.solid = True; [W.light(QX + dx, QY + dy, QZ + dz, '#ffe2b0', 26., 44.) for dx, dy, dz in ((-6, 5, -6), (6, 5, 6), (0, -5, 0), (0, 5, 0))]
 with W.set(solid=False): [W.lathe((QX, QY, z), [(QH * 1.46, -.7), (QH * 1.56, -.7), (QH * 1.56, .7), (QH * 1.46, .7), (QH * 1.46, -.7)], BRA_, 64, R=rot(x=90)) for z in (QZ - 11, QZ + 11)]
-train(QX, QY - QH * 1.56 - 4, QZ - 11, 8., ['cog24g', 'cog36'], [70], (0, 0, 1), .2); way(QX, QY, QZ); [way(QX + dx, QY + dy, QZ + dz) for dx in (-10, 10) for dy in (-12, 12) for dz in (-10, 10)]
+train(QX, QY - QH * 1.56 - 7.9, QZ - 11, 8., ['cog24g', 'cog36'], [84], (0, 0, 1), .2); way(QX, QY, QZ); [way(QX + dx, QY + dy, QZ + dz) for dx in (-10, 10) for dy in (-12, 12) for dz in (-10, 10)]
 # ================ 6 the school
 SZ = QZ + QH + .6; deck(6, 40, SZ, 396, LY, his=False); E_('check', 23, LY, SZ + 5, 0, id='school', r=5); rail3([(6, SZ), (6, 366)], LY); rail3([(6, 378), (6, 396)], LY)
 box((40.4, LY, (SZ + 396) / 2), (.8, 9, 396 - SZ), M('plaster', '#e6d5ae', 3., dirt=.15), bevel=.05); box((23, LY, 396.6), (34, 11, .8), M('plaster', '#e6d5ae', 3., dirt=.15), bevel=.05)

@@ -18,7 +18,7 @@ export const make = X => {
     if (!G.done.has('hillbell')) { G.done.add('hillbell'); G.pay(at.clone().setY(BELL[1] - 1), 240, 'nut'); }
   };
   return {
-    on: { 'h:swing'() { const p = X.G.hero.pos; if (Math.hypot(p.x - BELL[0], p.z - BELL[2]) < 2.9 && p.y > BELL[1] - 5 && p.y < BELL[1]) ring(); } },
+    ring, on: { 'h:swing'() { const p = X.G.hero.pos; if (Math.hypot(p.x - BELL[0], p.z - BELL[2]) < 2.9 && p.y > BELL[1] - 5 && p.y < BELL[1]) ring(); } },
     reset() { S.a = S.v = 0; },
     tick(dt) {
       S.T += dt; S.v += (-S.a * 9 - S.v * .5) * dt; S.a += S.v * dt; turn('bell', BELL, 0, 0, 1, S.a * .45);

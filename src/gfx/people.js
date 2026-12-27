@@ -37,14 +37,19 @@ export const MORE = {
 const PROPS = { box_carried: 26, broom: 6, rod: 8, bobber: 8, fishline: 8, bucket: 8 }, MOVES = { walk: 1.35, run: 3.3, carry: 1.15, flee: 4.6, skate: 3 }, CALM = new Set(['walk', 'stand', 'talk', 'sit', 'gaze', 'lean', 'lookout', 'point', 'clap']);
 const cache = new WeakMap();        // what the crowd has learnt stays when a game is begun again
 
+// a place that must stay free, { x, y, z, r }: who would walk through it goes around, in a bow that begins well before it
+const off = (p, o) => abs(p[1] - o.y) < 3 ? hypot(p[0] - o.x, p[2] - o.z) : 1e9;
+function aside(p, o) { const d = off(p, o); if (d < o.r * 2 && d > .01) { const k = (o.r + d / 2) / d; p[0] = o.x + (p[0] - o.x) * k; p[2] = o.z + (p[2] - o.z) * k; } }
+
 // ---------------------------------------------------------------- a way through town: up one side and back on the other, on the ground as it really is
 class Loop {
-  constructor(w, out) {
+  constructor(w, out, round = []) {
     this.w = w; const P0 = w.P.map(p => new V3(...p)), A = []; let L = P0; for (let k = 0; k < 2 && !w.sharp; k++) { const q = [L[0]]; for (let i = 0; i + 1 < L.length; i++) { q.push(L[i].clone().lerp(L[i + 1], .25), L[i].clone().lerp(L[i + 1], .75)); } q.push(L.at(-1)); L = q; }
     for (let i = 0; i + 1 < L.length; i++) { const n = max(1, Math.round(hypot(L[i + 1].x - L[i].x, L[i + 1].z - L[i].z))); for (let j = 0; j < n; j++) A.push(L[i].clone().lerp(L[i + 1], j / n)); } A.push(L.at(-1).clone());
     const at = (i, o) => { const a = A[max(0, i - 1)], b = A[min(A.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, l = hypot(dx, dz) || 1; return [A[i].x - dz / l * o, A[i].y, A[i].z + dx / l * o]; }, S = [];
     for (let i = 0; i < A.length; i++) S.push(at(i, out)); const turn = (i, s) => { const c = A[i], a = at(i, out * s), dx = a[0] - c.x, dz = a[2] - c.z, n = max(2, Math.round(out * PI)); for (let j = 1; j < n; j++) { const t = j / n * PI; S.push([c.x + dx * cos(t) + dz * sin(t), c.y, c.z + dz * cos(t) - dx * sin(t)]); } };   // round the end, back on the other side
     turn(A.length - 1, 1); for (let i = A.length - 1; i >= 0; i--) S.push(at(i, -out)); turn(0, -1);
+    for (const p of S) for (const o of round) aside(p, o);
     this.S = S; this.n = S.length; this.i = 0; this.x = new Float32Array(this.n); this.y = new Float32Array(this.n); this.z = new Float32Array(this.n); this.ok = new Float32Array(this.n); this.s = new Float32Array(this.n + 1); let x = 0, z = 0; for (const p of S) { x += p[0]; z += p[2]; } this.cx = x / this.n; this.cz = z / this.n; this.r = max(...S.map(p => hypot(p[0] - this.cx, p[2] - this.cz)));
   }
   // looks at the ground under so many steps of it. True when all is known
@@ -92,18 +97,18 @@ class Near {
 
 // ---------------------------------------------------------------- all of them
 export class People {
-  // D: src/places/quay_people.js. ear: { voices, audio, busy() } from main.js
+  // D: src/places/quay_people.js; D.awake(p), if there is one: how much of him is there, 0 is at home in bed. D.free(G): places where nobody stands or walks, [{ x, y, z, r }]. ear: { voices, audio, busy() } from main.js
   constructor(R, G, D, ear) {
     this.R = R; this.D = D; this.ear = ear; const q = this.q = dice(D.seed || 5), pick = L => L[floor(q() * L.length)]; this.t = 0; this.loops = []; this.walk = []; this.stay = []; this.fear = 0; this.joy = 0;
     this.crowd = cache.get(R) || new Crowd(R, KINDS, 64, MORE); cache.set(R, this.crowd); this.kit = Object.fromEntries(Object.entries(PROPS).filter(([k]) => models[k]).map(([k, n]) => [k, new Many(R, k, n, k === 'box_carried')])); this.spots = new Spots(R, 200);
     const one = (who, o) => { const a = .86 + q() * .2; return { who, off: q(), ph: q(), size: who === 'child' ? .90 + q() * .12 : .95 + q() * .11, tint: [a + q() * .1, a + q() * .08, a + q() * .1], dice: q(), vis: 1, yaw: 0, x: 0, y: 0, z: 0, v: 0, side: 0, ...o }; }; this.one = one;
-    for (const w of D.ways) w.out.forEach((out, i) => { const L = new Loop(w, out), n = Math.round(w.n[i] ?? w.n); this.loops.push(L); L.W = []; for (let j = 0; j < n; j++) { const clip = w.clip || (q() < (w.carry || 0) ? 'carry' : 'walk'), who = clip === 'carry' ? pick(MORE.carry.who) : pick(w.who || KINDS), v = clip === 'carry' ? .95 + q() * .25 : clip === 'skate' ? 2.4 + q() * 1.4 : who === 'elder' ? .75 + q() * .15 : 1.1 + q() * .45, p = one(who, { L, clip, go: v, s: 0, at0: (j + .7 * q()) / n, clip0: clip }); L.W.push(p); this.walk.push(p); } });
+    const free = this.free = D.free?.(G) || []; for (const w of D.ways) w.out.forEach((out, i) => { const L = new Loop(w, out, free), n = Math.round(w.n[i] ?? w.n); this.loops.push(L); L.W = []; for (let j = 0; j < n; j++) { const clip = w.clip || (q() < (w.carry || 0) ? 'carry' : 'walk'), who = clip === 'carry' ? pick(MORE.carry.who) : pick(w.who || KINDS), v = clip === 'carry' ? .95 + q() * .25 : clip === 'skate' ? 2.4 + q() * 1.4 : who === 'elder' ? .75 + q() * .15 : 1.1 + q() * .45, p = one(who, { L, clip, go: v, s: 0, at0: (j + .7 * q()) / n, clip0: clip }); L.W.push(p); this.walk.push(p); } });
     // children after each other, round and round
     for (const c of D.chase || []) for (let i = 0; i < (c.n || 3); i++) this.walk.push(one('child', { chase: c, clip: 'run', clip0: 'run', go: 3.1, s: -i * 1.7 }));
     // who stays where he is. Whatever stands in a wall or in the air because the town was changed is left out
     const ph = G.ph, set = (p, x, y, z, a, o = {}) => { const g = o.fix ? [x, y, z] : ground(ph, x, y, z); if (!g || abs(g[1] - y) > .9) return false; [p.x, p.y, p.z] = g; p.yaw = p.yaw0 = a; p.home = [...g]; this.stay.push(p); return true; };
     const group = (n, x, y, z, a, o = {}) => { const who = o.who ? [...o.who] : KINDS.slice().sort(() => q() - .5); for (const [dx, dz] of ROUND) { const L = [], X0 = x + dx, Z0 = z + dz; for (let i = 0; i < n; i++) { const w = a + i * TAU / n, r = n > 2 ? .82 : .62; L.push([one(who[i % who.length], { clip: i ? 'stand' : 'talk', area: o.at, n: i }), X0 + sin(w) * r, Z0 + cos(w) * r, w + PI]); } const ok = L.filter(([p, X, Z, w]) => set(p, X, y, Z, w)).map(l => l[0]); if (ok.length < n) { for (const p of ok) this.stay.splice(this.stay.indexOf(p), 1); continue; } ok.forEach((p, i) => { p.group = ok; p.mate = ok[i ? 0 : 1]; }); return; } };
-    for (const e of [...D.stay, ...(G.other || []).filter(e => e.k === 'spot').flatMap(e => D.spot?.(e, q) || [])]) { const [x, y, z] = e.p, a = (e.a || 0) * PI / 180; if (e.group) { group(e.group, x, y, z, a || q() * TAU, e); continue; }
+    for (const e of [...D.stay, ...(G.other || []).filter(e => e.k === 'spot').flatMap(e => D.spot?.(e, q) || [])]) { if (!e.at && free.some(o => off(e.p, o) < o.r)) continue; const [x, y, z] = e.p, a = (e.a || 0) * PI / 180; if (e.group) { group(e.group, x, y, z, a || q() * TAU, e); continue; }
       const who = e.who || pick(MORE[e.do]?.who || KINDS), p = one(who, { clip: e.do || 'stand', area: e.at, hail: e.hail }); if (e.do === 'sit') { const h = ph.ray(G1.set(x, y + 1.3, z), DOWN, 1.9, true); if (!h || h.n.y < .7) continue; if (e.seat && h.p.y < y + .2) { set(p, x, h.p.y, z, a, { fix: 1 }); continue; } const f = ph.ray(G1.set(x + sin(a) * .7, h.p.y + .8, z + cos(a) * .7), DOWN, 2.2, true); if (!e.edge && (!f || h.p.y - f.p.y < .2 || h.p.y - f.p.y > .85)) continue; set(p, x, h.p.y - .47 * p.size, z, a, { fix: 1 }); } else if ((MOVABLE.has(p.clip) ? ROUND.some(([dx, dz]) => set(p, x + dx, y, z + dz, a, e)) : set(p, x, y, z, a, e)) && e.do === 'fish') { p.size = 1; p.sea = D.sea ?? .04; } }
     for (const p of [...this.stay, ...this.walk]) p.clip0 ??= p.clip; const far = l => hypot(l.cx - G.hero.pos.x, l.cz - G.hero.pos.z) - l.r; let k = 900; for (const l of [...this.loops].sort((a, b) => far(a) - far(b))) { l.learn(ph, k); k -= l.i; if (k <= 0) break; }
     this.near = []; for (const k of KINDS) if (models[k]) this.near.push(new Near(R, k)); this.all = [...this.walk, ...this.stay];
@@ -123,8 +128,8 @@ export class People {
     this.speak(dt, G);
     C0.begin(); for (const k in this.kit) this.kit[k].begin(); let seen = 0;
     for (const p of this.all) {
-      if (p.L && !p.L.done) continue; const d = hypot(p.x - cam.x, p.z - cam.z); if (d > reach + 12) { if (p.flee && !this.calm) this.back(p); continue; } this.mind(p, dt, G, town, war);
-      const mv = MOVES[p.clip], len = C0.by[p.who]?.lens[p.clip] || C0.by[p.who]?.lens.stand || 4; p.ph = (p.ph + dt / len * (mv ? p.v / (mv * p.size) : .85 + p.off * .3)) % 1; const there = p.vis * (p.way ?? 1) * (p.body ? 1 - clamp(p.body.k * 2 - 1) : 1); if (there < .02) continue; const s = C0.by[p.who]; if (!s) continue; if (!C0.add(s, p.x, p.y, p.z, p.yaw, p.clip, p.ph, 0, p.size, p.tint, there)) continue; seen++;
+      if (p.L && !p.L.done) continue; const d = hypot(p.x - cam.x, p.z - cam.z); if (d > reach + 12) { if (p.flee && !this.calm) this.back(p); continue; } if (this.D.awake) { p.up = this.D.awake(p); if (p.up < .02 && !p.body) continue; } this.mind(p, dt, G, town, war);
+      const mv = MOVES[p.clip], len = C0.by[p.who]?.lens[p.clip] || C0.by[p.who]?.lens.stand || 4; p.ph = (p.ph + dt / len * (mv ? p.v / (mv * p.size) : .85 + p.off * .3)) % 1; const there = p.vis * (p.up ?? 1) * (p.way ?? 1) * (p.body ? 1 - clamp(p.body.k * 2 - 1) : 1); if (there < .02) continue; const s = C0.by[p.who]; if (!s) continue; if (!C0.add(s, p.x, p.y, p.z, p.yaw, p.clip, p.ph, 0, p.size, p.tint, there)) continue; seen++;
       if (d > (small ? 12 : 22) && d < reach * .7 && p.clip !== 'sit') this.spots.add(p.x, p.y, p.z, there * (1 - sm(reach * .4, reach * .7, d))); const t = s.track[p.clip]; if (t && d < (small ? 48 : 80)) this.hold(p, t);
     }
     C0.end(); for (const k in this.kit) this.kit[k].end(); this.spots.end(); this.seen = seen; this.lend(dt, G, small);
@@ -149,7 +154,7 @@ export class People {
   }
   // whole bodies for the closest. A body stays with him until he is some way off
   lend(dt, G, small) {
-    const R = this.R, H = G.hero.pos, far = small ? 6.5 : 10, most = small ? 4 : 9; if ((this.lt = (this.lt || 0) - dt) < 0) { this.lt = .12; const L = []; for (const p of this.all) { p.want = false; if (p.vis < .9 || p.flee || (p.way ?? 1) < .9 || !CALM.has(p.clip) && !p.heard || !p.x && !p.z) continue; const d = hypot(p.x - H.x, p.z - H.z) + abs(p.y - H.y); if (d < far + (p.body ? 2 : 0) || p.heard) L.push([p.heard ? -1 : d - (p.body ? 2 : 0), p]); } L.sort((a, b) => a[0] - b[0]); let n = 0, fresh = 0; for (const [, p] of L) { if (n >= most) break; if (p.body) { p.want = true; n++; continue; } if (fresh) continue; const b = this.near.find(b => !b.p && b.who === p.who); if (!b && !small && this.near.length < 15 && models[p.who]) { this.near.push(new Near(R, p.who)); } const c = b || this.near.find(b => !b.p && b.who === p.who); if (c) { c.take(p); p.want = true; n++; fresh = 1; } } }
+    const R = this.R, H = G.hero.pos, far = small ? 6.5 : 10, most = small ? 4 : 9; if ((this.lt = (this.lt || 0) - dt) < 0) { this.lt = .12; const L = []; for (const p of this.all) { p.want = false; if (p.vis < .9 || p.up < .9 || p.flee || (p.way ?? 1) < .9 || !CALM.has(p.clip) && !p.heard || !p.x && !p.z) continue; const d = hypot(p.x - H.x, p.z - H.z) + abs(p.y - H.y); if (d < far + (p.body ? 2 : 0) || p.heard) L.push([p.heard ? -1 : d - (p.body ? 2 : 0), p]); } L.sort((a, b) => a[0] - b[0]); let n = 0, fresh = 0; for (const [, p] of L) { if (n >= most) break; if (p.body) { p.want = true; n++; continue; } if (fresh) continue; const b = this.near.find(b => !b.p && b.who === p.who); if (!b && !small && this.near.length < 15 && models[p.who]) { this.near.push(new Near(R, p.who)); } const c = b || this.near.find(b => !b.p && b.who === p.who); if (c) { c.take(p); p.want = true; n++; fresh = 1; } } }
     for (const b of this.near) if (b.p) b.step(dt, G, b.p.want && !b.p.flee && b.p.vis > .5);
   }
 
@@ -161,7 +166,7 @@ export class People {
   hushed() { const s = this.now?.src; if (s) this.ear.audio.unspeak(s); if (this.now) this.now.src = null; }
   quit(rest = 1) { const w = this.now; if (!w) return; this.hushed(); for (const [p] of w.L) if (p !== 'dennis') { p.heard = false; p.on = 0; p.body?.g.line(null, null); } this.now = null; this.hush = rest; this.cloud.style.opacity = 0; }
   // one of these is called out by somebody of that kind who is near and can see him
-  say(L, G, far, mark) { if (this.now || !L) return false; const X = G.hero.pos; let best = null, bd = far; for (const [key, lines] of L) { if (this.heard.has(key)) continue; const [who, text] = lines[0]; for (const p of this.all) if (p.who === who && !p.flee && p.vis > .9 && !p.group && p.clip !== 'sing' && abs(p.y - X.y) < 9) { const d = hypot(p.x - X.x, p.z - X.z); if (d < bd) { bd = d; best = [key, p, lines]; } } } if (!best) return false; const [key, p, lines] = best; this.heard.add(key); p.stop = 2.5; this.begin(lines.map(([w, s], i) => [i ? w === 'dennis' ? 'dennis' : p : p, s]), far + 14); return true; }
+  say(L, G, far, mark) { if (this.now || !L) return false; const X = G.hero.pos; let best = null, bd = far; for (const [key, lines] of L) { if (this.heard.has(key)) continue; const [who, text] = lines[0]; for (const p of this.all) if (p.who === who && !p.flee && p.vis > .9 && !(p.up < .9) && !p.group && p.clip !== 'sing' && abs(p.y - X.y) < 9) { const d = hypot(p.x - X.x, p.z - X.z); if (d < bd) { bd = d; best = [key, p, lines]; } } } if (!best) return false; const [key, p, lines] = best; this.heard.add(key); p.stop = 2.5; this.begin(lines.map(([w, s], i) => [i ? w === 'dennis' ? 'dennis' : p : p, s]), far + 14); return true; }
   speak(dt, G) {
     const w = this.now, X = G.hero.pos, E = this.ear, busy = E.busy?.() || !!this.war; this.hush -= dt; this.hailT -= dt;
     if (w) {
@@ -173,7 +178,7 @@ export class People {
     }
     if (busy || this.hush > 0) return; this.hush = .3; const D = this.D;
     // two who stand together: the first talk of this part of town that these two can have
-    let b = null, bd = 8; for (const p of this.stay) if (p.group && p.n === 0 && !p.told && !p.flee && abs(p.y - X.y) < 2.5) { const d = hypot(p.x - X.x, p.z - X.z); if (d < bd) { bd = d; b = p; } } if (b) { const i = D.heard.findIndex((t, i) => !this.heard.has('t' + i) && t.at === b.area && this.cast(b.group, t.L)); b.told = true; if (i >= 0) { this.heard.add('t' + i); const c = this.cast(b.group, D.heard[i].L); this.begin(D.heard[i].L.map(([k, s]) => [c[k], s]), 17); return; } }
+    let b = null, bd = 8; for (const p of this.stay) if (p.group && p.n === 0 && !p.told && !p.flee && !(p.up < .9) && abs(p.y - X.y) < 2.5) { const d = hypot(p.x - X.x, p.z - X.z); if (d < bd) { bd = d; b = p; } } if (b) { const i = D.heard.findIndex((t, i) => !this.heard.has('t' + i) && t.at === b.area && this.cast(b.group, t.L)); b.told = true; if (i >= 0) { this.heard.add('t' + i); const c = this.cast(b.group, D.heard[i].L); this.begin(D.heard[i].L.map(([k, s]) => [c[k], s]), 17); return; } }
     if (this.hailT < 0) { this.hailT = 1; const at = D.area?.(X.x, X.y, X.z); if (this.say(D.hail.map((h, i) => ['h' + i, h.filter(Array.isArray), h.find(x => typeof x === 'string')]).filter(h => !h[2] || h[2] === at), G, 5)) this.hailT = 28; }
   }
   // who of a group says whose lines, or null if somebody is missing

@@ -246,5 +246,29 @@
   "end": 77.05,
   "length": 76.8,
   "bpm": 150.0
+ },
+ "home_calm": {
+  "file": "home_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 83.008617,
+  "length": 82.758617,
+  "bpm": 116.0
+ },
+ "home_fight": {
+  "file": "home_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 83.008617,
+  "length": 82.758617,
+  "bpm": 116.0
+ },
+ "home_boss": {
+  "file": "home_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 78.087846,
+  "length": 77.837846,
+  "bpm": 148.0
  }
 }

@@ -146,8 +146,19 @@ RT = np.array(ROUTE, float)
 def near(c):
     from scipy.spatial import cKDTree
     return np.maximum(cKDTree(RT).query(c)[0] - 8, 0)
+def cuts(o):
+    """does this wheel go through something one can stand on or bump into? Those of field() are thrown there blindly, and two stood right across the halls"""
+    global SOLID
+    if SOLID is None: SOLID = np.concatenate([p['v'][p['t']] for p in W.P if p['solid']])
+    c, r, (x, y, z, w) = np.array(o['p']), o['s'] * TEETH[o['k']] / 24.6, o['q']; n = np.array([2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)])
+    T = SOLID[(SOLID.min(1) <= c + r).all(1) & (SOLID.max(1) >= c - r).all(1)]; s = (T - c) @ n; m = (s.min(1) < 0) & (s.max(1) > 0)
+    for t, h in zip(T[m] - c, s[m]):
+        a, b = [t[i] + (t[(i + 1) % 3] - t[i]) * h[i] / (h[i] - h[(i + 1) % 3]) for i in range(3) if (h[i] < 0) != (h[(i + 1) % 3] < 0)][:2]; d = b - a
+        if np.linalg.norm(a + d * np.clip(-(a @ d) / max(d @ d, 1e-9), 0, 1)) < r - .25: return True
+    return False
+SOLID = None
 if __name__ == '__main__':
-    quick = 'quick' in sys.argv; E_('cogs', L=COGS); E_('shafts', L=SHAFTS)
+    quick = 'quick' in sys.argv; COGS[:] = [o for o in COGS if not cuts(o)]; E_('cogs', L=COGS); E_('shafts', L=SHAFTS)
     if 'dry' in sys.argv:       # only what is solid, for dev/walk-works.mjs before anything is baked
         S = [p for p in W.P if p['solid']]; json.dump(dict(ents=W.ents, p=np.round(np.concatenate([p['v'][p['t']].reshape(-1) for p in S]), 4).tolist(), l=np.concatenate([np.full(len(p['t']), p['tag'] if p.get('tag') is not None else p['layer']) for p in S]).tolist()), open('/tmp/works_col.json', 'w')); print(len(W.P), 'pieces', sum(len(p['t']) for p in W.P), 'triangles', len(W.ents), 'ents', len(COGS), 'cogs', {k: len(q['at']) for k, q in W.kinds.items() if q['at']}); sys.exit()
     from PIL import Image
