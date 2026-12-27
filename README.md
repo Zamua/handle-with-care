@@ -24,7 +24,3 @@ node dev/escape.mjs   # can he get out of the world, or stuck in it
 ```
 
 More are in `dev/`. The tests with pictures need Playwright with Chromium.
-
-## Versions
-
-`node build.mjs` prints a build number made from the files. Release commits carry that number, and checking one out builds the same number again. Commits before the first release commit don't hold the large files in `public/*.bin`, so they show the code but can't be built.
