@@ -251,6 +251,9 @@ def railing(pts, y, glow=None):
 def block(x, z, w, d):
     """the raised pavement of a block with its kerb"""
     c = 2.2; a, b = w / 2, d / 2; P = [(x + a - c, z + b), (x + a, z + b - c), (x + a, z - b + c), (x + a - c, z - b), (x - a + c, z - b), (x - a, z - b + c), (x - a, z + b - c), (x - a + c, z + b)]; W.slab(P, Y - .2, Y + .16, WALK, side=KERB)
+    # the roads end at the straight sides of the block: where its corners are cut off, the street needs a piece of its own
+    for sx in (-1, 1):
+        for sz in (-1, 1): X, Z = x + sx * a, z + sz * b; T = [(X, Z), (X - sx * c, Z), (X, Z - sz * c)][::-sx * sz]; W.mesh([(p, Y, q_) for p, q_ in T], [[0, 1, 2]], [(p, -q_) for p, q_ in T], WALK if abs(Z - CZ) < AZ[4][1] / 2 + .1 else ROAD, n=np.tile(V(0, 1, 0), (3, 1)))
     q = CR
     for A, L, D in ((0, w, d), (180, w, d), (90, d, w), (270, d, w)):
         with W.at(x, Y + .16, z, A):

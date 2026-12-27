@@ -33,7 +33,7 @@ export default {
   },
   held(G, z) { return z.id === 'tower' && !G.done.has('struck'); },
   before(G, dt, I) {
-    const T = G.tower; if (!T?.o) return; T.step(G, dt); const H = G.hero, p = H.pos;
+    const T = G.tower; if (!T?.o) return; T.step(G, dt); const H = G.hero, p = H.pos; if (p.y - T.o.y > 6 && max(abs(p.x - T.o.x), abs(p.z - T.o.z)) < 15) G.noboard = true;   // up in the tower he climbs on foot
     // a bolt comes up when its part has been brought, and the three have an order: the way up needs the one below
     for (const id of ORDER) { const v = T['v' + id] ??= G.valves.find(v => v.opens === 'clock-' + id); if (!v) continue; if (v.after && G.done.has('part:' + id)) v.after = null; if (v.k >= 1 && !turned(G, id)) { G.done.add('d:clock-' + id); G.emit('clock', { id, p: v.p.clone() }); } }
     if (!H.lock && !H.dead && H.st === 'ground' && near(T, p, 34)) { const y = p.y - T.o.y, x = p.x - T.o.x, z = p.z - T.o.z, say = (id, ok) => { if (ok && !G.said.has(id)) { G.said.add(id); G.emit('say', { id }); } }, all = ORDER.every(i => G.done.has('part:' + i)); if (!G.done.has('struck')) { say('t_front', all && y < 2 && z > 12 && hypot(x, z - 15) < 9); say('t_in', y > 7.5 && y < 10 && hypot(x, z) < 15 && z < 9.6 && G.done.has('part:wheel') && !turned(G, 'wheel')); say('t_pend', abs(y - 48) < 3 && G.done.has('part:pendulum') && !turned(G, 'pendulum')); say('t_face', y > 99 && y < 102 && z > 6); } }

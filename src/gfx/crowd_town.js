@@ -10,7 +10,7 @@ const BONES = `uniform highp sampler2D uClip; in vec4 iF; void rows(int j,out ve
 const LOOP = 'for(int k=0;k<4;k++){int j=int(bi[k]+.5)*3;float w=bw[k];a+=uBones[j]*w;b+=uBones[j+1]*w;c+=uBones[j+2]*w;}', TWO = 'float s_=0.;for(int k=0;k<2;k++){vec4 d,e,f;rows(int(bi[k]+.5)*3,d,e,f);float w=bw[k];s_+=w;a+=d*w;b+=e*w;c+=f*w;}a/=s_;b/=s_;c/=s_;';
 const crowdV = (s, n, time) => { const o = s(n).replace(new RegExp(`uniform vec4 uBones\\[${n * 3}\\];`), (time ? 'uniform float uTime;' : '') + BONES).replace(LOOP, TWO); if (o.includes('uBones')) throw new Error('crowd: the body shader has changed'); return o; };
 // from afar the pieces of its pictures are smaller than a pixel and run into each other, grey and white. So the coarse body asks for its colors at its corners only, and has no relief
-const FAR = s => { const o = s.replace('vC=col;vM=mr;', '{vec3 q=textureLod(uM,uv,1.).rgb;vC=vec4(sqrt(textureLod(uC,uv,1.).rgb),q.g);vM=vec4(q.b,mr.w,q.r,0.);}').replace('void main(){', 'uniform sampler2D uC,uM; void main(){'); if (!o.includes('q.g')) throw new Error('crowd: the body shader has changed'); return o; };
+export const FAR = s => { const o = s.replace('vC=col;vM=mr;', '{vec3 q=textureLod(uM,uv,1.).rgb;vC=vec4(sqrt(textureLod(uC,uv,1.).rgb),q.g);vM=vec4(q.b,mr.w,q.r,0.);}').replace('void main(){', 'uniform sampler2D uC,uM; void main(){'); if (!o.includes('q.g')) throw new Error('crowd: the body shader has changed'); return o; };
 export class Crowd {
   // kinds: names of people; most: how many of one kind may be in the picture; more: what else they do, see record()
   constructor(R, kinds, most = 90, more = {}) {

@@ -8,6 +8,10 @@ export class Hover {
   // a ceiling: his head stops under it, and he comes down again
   roof() { const p = this.pos, h = this.ph.ray(a.set(p.x, p.y + .2, p.z), UP, K.head, 2); if (!h) return; p.y = max(this.ground ?? -9, h.p.y - K.head - .2); this.vel.y = min(0, this.vel.y); this.hop = false; }
   mount(H) { this.rider = H; this.t = 0; H.seat = this; H.m = H.dodge = null; H.gliding = H.crouch = false; this.from = H.pos.clone(); this.y0 = H.yaw; this.way = this.yaw; }
+  // his own board: he has it with him wherever he goes, and it jumps under his feet at the pace he has. In the air it saves his jump, but gives him no new one until he has touched the ground
+  own(H) { if (!this.rider) { this.pos.copy(H.pos); this.vel.set(0, 0, 0); this.yaw = this.way = H.yaw; this.up = false; if (H.st === 'ground') this.spent = false; } }
+  ready(H) { return !H.dead && !H.lock && !H.hook && !H.rail && !H.cling && !H.turn && !H.lost && !H.chute && !H.over && !H.seat && !H.board && !H.tilt && (H.wind ?? null) === null && (H.st === 'ground' || H.st === 'air' && !this.spent); }
+  out(H) { const v = H.vel, air = H.st !== 'ground', w = hypot(v.x, v.z) > 1 ? atan2(v.x, v.z) : H.yaw; this.pos.copy(H.pos); this.yaw = w; this.vel.set(v.x, air ? min(v.y, 2) : 0, v.z); this.v = hypot(v.x, v.z); this.up = this.spent = this.second = air; this.hop = this.power = false; this.air = 0; this.on = this.last = this.inc = null; this.freeT = 0; this.e = this.spin = this.vs = this.flip = this.rolled = this.tail = this.slope = this.lean = this.bob = this.bobV = 0; this.mount(H); }
   // the first free place around the board: to the left, to the right, behind, ahead. None: he stays where he is and the board gives way
   beside(H, s, c) {
     const p = this.pos, y = p.y; for (const r of [.9, 1.3]) for (const [q, w] of [[1, 0], [-1, 0], [0, -1], [.7, -.7], [-.7, -.7], [0, 1]]) {
@@ -15,7 +19,7 @@ export class Hover {
     H.pos.set(p.x, y + .5, p.z);
   }
   // he jumps off, forward and up, and has his second jump left
-  off(jump) { const H = this.rider; if (!H) return; if (this.on) { leave(this, 0); jump = true; } this.rider = null; H.seat = null; H.st = 'air'; H.kind = 'jump'; H.tAir = 0; H.jumps = 1; H.gnd = null; const c = cos(this.yaw), s = sin(this.yaw); if (!jump) this.beside(H, s, c); H.vel.set(this.vel.x * (jump ? .8 : .2), jump ? 9.5 : 3.5, this.vel.z * (jump ? .8 : .2)); H.yaw = this.yaw; this.rest = 1.2; this.spin = this.vs = this.flip = this.rolled = this.tail = 0; }
+  off(jump) { const H = this.rider; if (!H) return; if (this.on) { leave(this, 0); jump = true; } this.rider = null; H.seat = null; H.st = 'air'; H.kind = 'jump'; H.tAir = 0; H.jumps = 1; H.gnd = null; const c = cos(this.yaw), s = sin(this.yaw); const low = this.mine && this.spent, k = jump ? .8 : this.mine ? min(.8, 6 / max(1, this.v)) : .2; if (!jump) this.mine && ![.50, .95].some(y => this.ph.push(b.copy(this.pos).setY(this.pos.y + y), .42)) ? H.pos.copy(this.pos).setY(this.pos.y + .3) : this.beside(H, s, c); H.vel.set(this.vel.x * k, low ? min(this.vel.y, 0) : jump ? 9.5 : 3.5, this.vel.z * k); if (low) H.jumps = 2; if (!jump) H.edgeT = .6; H.yaw = this.yaw; this.rest = 1.2; this.spin = this.vs = this.flip = this.rolled = this.tail = 0; }
   step(dt, I) {
     const H = this.rider; this.t += dt; H.inv = max(0, H.inv - dt); H.landT += dt; H.shootT = 0; const f = I.face ?? this.yaw, cy = cos(f), sy = sin(f), x0 = -I.x * cy + I.z * sy, f0 = I.x * sy + I.z * cy, on = this.t > .3;
     this.steer = clamp(x0 * 1.3, -1, 1); this.f = ease(this.f, abs(f0) > .3 ? f0 * (f0 > 0 ? clamp(this.v / 20 - .35, 0, 1) : 1) : 0, 5, dt); this.tricks(dt, on ? this.steer : 0);

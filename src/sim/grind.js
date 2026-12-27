@@ -1,9 +1,9 @@
 // Sliding along edges with the hoverboard: rails, benches, low walls, the edge of a roof. And ramps: anything flat that slopes up, which throws the board into the air at its upper edge. Nothing is drawn here.
 import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, sign, floor, PI } = Math, a = new V3(), clamp = (x, l, h) => min(h, max(l, x)), wrap = d => atan2(sin(d), cos(d)), ease = (x, to, k, dt) => x + (to - x) * (1 - Math.exp(-k * dt));
-// reach: how far beside a line it is still caught, up and down: how far over and under it, wide: from here on the way down he is drawn towards it, pull: how fast at most, early: seconds he may be too early or too late for a line, turn: how much of his way must go along it for that, g: how he falls, along: how much of his way must go along it (cosine), slow: below this it does not hold, least: the pace it keeps, pop: the jump off, aside: how fast he leaves to the side he steers to, sink: how deep the board sits on it
+// reach: how far beside a line it is still caught, up and down: how far over and under it, wide: from here on the way down he is drawn towards it, pull: how fast at most, early: seconds he may be too early or too late for a line, turn: how much of his way must go along it for that, g: how he falls, drop: how fast at most he is brought down on to a line that would end too soon, along: how much of his way must go along it (cosine), slow: below this it does not hold, least: the pace it keeps, pop: the jump off, aside: how fast he leaves to the side he steers to, sink: how deep the board sits on it
 // hard: how much sideways pull (m/s2) counts as the full force of a bend, most: he brakes by himself before a bend that would pull more
 // lean: what the stick does to his balance, self: how much of a bend he leans into without being told, tip: how far off balance he gets, slip: seconds beyond it until he comes off
-export const GR = { hard: 34, most: 46, lean: .65, self: .7, tip: 1.3, slip: .85, reach: 1.5, up: .6, down: .55, wide: 3.4, early: .40, turn: .84, g: 23, pull: 9, along: .66, slow: 4.5, least: 10, go: 31, pop: 9.8, aside: 4.6, sink: .14, again: .45 };
+export const GR = { hard: 34, most: 46, lean: .65, self: .7, tip: 1.3, slip: .85, reach: 1.5, up: .6, down: .55, wide: 3.4, early: .40, turn: .84, g: 23, drop: 52, pull: 9, along: .66, slow: 4.5, least: 10, go: 31, pop: 9.8, aside: 4.6, sink: .14, again: .45 };
 const CELL = 12;
 // a row of points that bends in small steps becomes a round bend, with the way it goes at every point. Corners and long pieces stay as they are. The same is done to what is drawn (smooth_ in bake/city_parts/grind.py)
 export function round(P) {
@@ -31,16 +31,18 @@ export class Lines {
   }
 }
 const P = new V3(), D = new V3(), U = new V3(), F = new V3();
-// a held jump that would carry him over the whole of a rail he is lined up with ends early, just so that he still comes down on it
-function short(B, not, fall) {
-  const p = B.pos, v = B.vel, sp = hypot(v.x, v.z); if (!B.hop || v.y <= 0 || abs(B.steer) > .35) return; for (const [l, i] of B.lines.C.get(floor((p.x + v.x * .35) / CELL) * 4096 + floor((p.z + v.z * .35) / CELL)) || []) {
+// a jump that would carry him over the whole of a rail he is lined up with ends early, just so that he still comes down on it: first the lift of the held button goes, and if that isn't enough he comes down faster
+function short(B, not) {
+  const p = B.pos, v = B.vel, sp = hypot(v.x, v.z); if (sp < GR.slow || abs(B.steer) > .35) return; for (const [l, i] of B.lines.C.get(floor((p.x + v.x * .35) / CELL) * 4096 + floor((p.z + v.z * .35) / CELL)) || []) {
     if (l === not || l.off || l.loop || l.len < 6) continue; const A = l.P[i - 1], C = l.P[i], dx = C.x - A.x, dz = C.z - A.z, m = hypot(dx, dz); if (m < .05) continue; const c = (v.x * dx + v.z * dz) / m / sp, w = (p.x - A.x) * dz / m - (p.z - A.z) * dx / m; if (abs(c) < .97 || abs(w) > 1.6) continue;
-    const E = l.P[c > 0 ? l.P.length - 1 : 0], left = ((E.x - p.x) * dx + (E.z - p.z) * dz) / m * sign(c), y = E.y - GR.sink, now = fall(y) * sp; if (now > 0 && left > 0 && now > left - 4 && now < left + min(9, sp * GR.early)) { B.hop = false; return; }
+    // left: metres to its far end, h: how high he is over it (it may slope), up: how fast that grows
+    const E = l.P[c > 0 ? l.P.length - 1 : 0], left = ((E.x - p.x) * dx + (E.z - p.z) * dz) / m * sign(c), k = (C.y - A.y) / m, h = p.y + GR.sink - A.y - k * ((p.x - A.x) * dx + (p.z - A.z) * dz) / m, up = v.y - k * sign(c) * sp, q = up * up + 2 * GR.g * h; if (left < 1 || left > l.len + sp * .6 || q < 0 || h < -1.6) continue;
+    const far = (up + Math.sqrt(q)) / GR.g * sp; if (far < left - 4) continue; const T = (left - 1.2) / sp; let g = far > left - .8 ? 2 * (h + up * T) / (T * T) : 0; if (T < .04) continue; if (g > GR.drop) { g = GR.drop; if ((up + Math.sqrt(max(0, up * up + 2 * g * h))) / g * sp * .62 > left) continue; } B.hop = false; if (g > GR.g) v.y -= (g - GR.g) * DT; return;
   }
 }
 // in the air he drifts over to the line he is going to come down beside, and flies a little further or less far to meet a short one, unless he steers away. All of it is worked out from where he will be when he has fallen to its height
 function drawn(B, not) {
-  const p = B.pos, v = B.vel, sp = hypot(v.x, v.z); if (sp < GR.slow) return false; const fall = y => { const q = v.y * v.y + 2 * GR.g * (p.y - y); return q < 0 ? -1 : (v.y + Math.sqrt(q)) / GR.g; }; short(B, not, fall); let best = null, bd = 9;
+  const p = B.pos, v = B.vel, sp = hypot(v.x, v.z); if (sp < GR.slow) return false; const fall = y => { const q = v.y * v.y + 2 * GR.g * (p.y - y); return q < 0 ? -1 : (v.y + Math.sqrt(q)) / GR.g; }; short(B, not); let best = null, bd = 9;
   let t = fall(p.y - .3); for (let n = 0; n < 2; n++) { best = null; bd = 9; const x = p.x + v.x * t, z = p.z + v.z * t; for (const [l, i] of B.lines.C.get(floor(x / CELL) * 4096 + floor(z / CELL)) || []) {
     if (l === not || l.off) continue; const A = l.P[i - 1], C = l.P[i], dx = C.x - A.x, dz = C.z - A.z, m = hypot(dx, dz); if (m < .05) continue; const c = (v.x * dx + v.z * dz) / m / sp; if (abs(c) < GR.turn) continue;
     const k = clamp(((x - A.x) * dx + (z - A.z) * dz) / m, 0, m), u = (x - A.x - dx / m * k) * dx / m + (z - A.z - dz / m * k) * dz / m, w = (x - A.x) * dz / m - (z - A.z) * dx / m, y = A.y + (C.y - A.y) * k / m - GR.sink, h = fall(y); if (h < 0 || p.y < y - .3 && v.y < 0) continue; const e = abs(w) + abs(u) * .4 + abs(h - t) * sp * .1; if (abs(w) > (l.len < 4 ? 2.2 : GR.wide) || abs(u) > min(9, sp * GR.early) || e > bd) continue; bd = e; best = { l, h, u, w, dx: dx / m, dz: dz / m, dir: sign(c) }; } if (!best) return false; t = best.h; }

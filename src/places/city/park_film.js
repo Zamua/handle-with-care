@@ -16,7 +16,7 @@ export default K => {
       { say: 1, pre: .4, post: .4, mood: 'ok', cam: { at: before(-.38, 1.9, .02), look: ['hob', 0, -.12, 0], to: { at: before(-.34, 1.65, .02) }, ease: 'lin', mm: 44, hand: .2, f: 3.2 }, light: [lamp(-.8)], do: [[1.2, () => hob.gesture('open')]] },
       { say: 2, pre: .4, post: .4, light: [onKid], cam: { at: kid(-.5, 3.0, .35), look: ['midge', -.5, .15, 0], to: { at: kid(-.42, 2.7, .3) }, ease: 'lin', mm: 28, hand: .2, f: 7, focus: 'midge' } },
       { say: 3, cut: .5, pre: .3, light: [onKid], cam: { at: kid(.30, 1.8, .06), look: ['midge', 0, -.02, 0], mm: 40, hand: .2, f: 3.4, focus: 'midge' } },
-      { on: 1, say: 3, post: 1.2, light: [], go() { const p = P(); p.s = p.loop.len * .75; p.lift = 1; }, each() { hob.watch(K.who('swan', v())); }, cam: { at: Q(8.5, 1.6, 2.5), look: 'swan', lag: 6, mm: 32, hand: .25, f: 12 } },
+      { on: 1, post: 1.2, light: [], go() { const p = P(); p.s = p.loop.len * .75; p.lift = 1; }, each() { hob.watch(K.who('swan', v())); }, cam: { at: Q(8.5, 1.6, 2.5), look: 'swan', lag: 6, mm: 32, hand: .25, f: 12 } },
       { say: 4, pre: .4, post: .3, ...duo(H, .5, 1.8, { col: '#ffe0b4' }), mood: 'wide', do: [[.1, () => hob.clock.set('panic', .8)]] },
       { say: 5, pre: .25, post: .8, light: [onKid], cam: { at: kid(.24, 1.6, .06), look: ['midge', 0, -.02, 0], to: { at: kid(.22, 1.45, .06) }, ease: 'lin', mm: 42, hand: .2, f: 3.2, focus: 'midge' } },
     ],

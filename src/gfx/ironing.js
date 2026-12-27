@@ -7,8 +7,9 @@ const HANG = { p: v(.33, .20, -.50), turn: .22, lean: .03, s: .70 }, TIME = { ba
 const hang = side => { U.set(sin(HANG.lean) * side, 1, 0).normalize(); N.set(sin(HANG.turn) * side, 0, -1); N.addScaledVector(U, -N.dot(U)).normalize(); X.crossVectors(N, U); return new M4().compose(v(HANG.p.x * side, HANG.p.y, HANG.p.z), new Q4().setFromRotationMatrix(new M4().makeBasis(X, N, U)), ONE.clone().multiplyScalar(HANG.s)); };
 const BACK = { 1: hang(1), [-1]: hang(-1) }, FEET = new M4().makeTranslation(0, -.045, 0), LAP = new M4().compose(v(0, .27, .20), new Q4().setFromAxisAngle(UP, PI / 2), ONE), HANDS = new M4().makeBasis(v(0, .87, .5), v(0, .5, -.87), v(1, 0, 0)).setPosition(0, 1.04, .37), GRIP = { L: v(-.10, .02, .34), R: v(-.10, .02, -.34) };
 export class Ironing {
-  constructor(hob) { this.hob = hob; this.M = new M4(); this.rel = new M4(); this.mode = null; this.k = 1; this.side = 1; this.eye = v(0, 0, 0); this.scene = this.close = false; this.a = [v(0, 0, 0), new Q4(), v(1, 1, 1)]; this.b = [v(0, 0, 0), new Q4(), v(1, 1, 1)]; }
-  target(mode, stand) { const B = this.hob.B; return mode === 'stand' ? T.copy(stand) : mode === 'back' ? T.multiplyMatrices(B.b.chest.w, BACK[this.side]) : T.multiplyMatrices(B.root, mode === 'feet' ? FEET : mode === 'lap' ? LAP : HANDS); }
+  // feet: where the board lies under him
+  constructor(hob, feet = FEET) { this.hob = hob; this.under = feet; this.M = new M4(); this.rel = new M4(); this.mode = null; this.k = 1; this.side = 1; this.eye = v(0, 0, 0); this.scene = this.close = false; this.a = [v(0, 0, 0), new Q4(), v(1, 1, 1)]; this.b = [v(0, 0, 0), new Q4(), v(1, 1, 1)]; }
+  target(mode, stand) { const B = this.hob.B; return mode === 'stand' ? T.copy(stand) : mode === 'back' ? T.multiplyMatrices(B.b.chest.w, BACK[this.side]) : T.multiplyMatrices(B.root, mode === 'feet' ? this.under : mode === 'lap' ? LAP : HANDS); }
   // mode: stand, hands, feet, lap, back or null. Gives back where the board is, or null
   step(dt, mode, stand, scene) {
     const { hob, a, b } = this, root = hob.B.root; if (!mode) { this.mode = null; hob.load = 0; this.free(); return null; }

@@ -1,10 +1,10 @@
 // Everything flat: bars, numbers, the wheel, Nan's shop, menus.
 import { ARMS, ORDER, PERK, at, cap, title, fit, refill } from './sim/arms.js'; import { WRENCH } from './sim/kit.js'; import { WHO } from './story.js';
-const $ = i => document.getElementById(i), { sin, cos, PI, min, max, round, abs, hypot, atan2 } = Math, icon = i => `background-position:${(i % 4) * 33.3333}% ${(i / 4 | 0) * 33.3333}%`, pic = i => icon(i < 8 ? i : i + 4), slot = i => i / ORDER.length * 2 * PI - PI / 2, el = (t, h = '', c = '') => { const e = document.createElement(t); e.innerHTML = h; if (c) e.className = c; return e; };
+const $ = i => document.getElementById(i), { sin, cos, PI, min, max, round, abs, hypot, atan2, exp } = Math, icon = i => `background-position:${(i % 4) * 33.3333}% ${(i / 4 | 0) * 33.3333}%`, pic = i => icon(i < 8 ? i : i + 4), slot = i => i / ORDER.length * 2 * PI - PI / 2, el = (t, h = '', c = '') => { const e = document.createElement(t); e.innerHTML = h; if (c) e.className = c; return e; };
 // the shorter way round
-const turn = (from, to, keep) => { const a = from + atan2(sin(to - from), cos(to - from)); keep(a); return a; };
+const turn = (from, to) => from + atan2(sin(to - from), cos(to - from)); // the same direction as `to`, the short way round
 export class UI {
-  constructor(snd) { this.snd = snd; this.shown = {}; this.money = 0; this.q = []; this.mv = 0; const R = $('ring'); ORDER.forEach((id, i) => { const a = slot(i), b = el('button', `<i class="ic" style="${pic(i)}"></i><span></span>`); b.style.left = `calc(var(--R)*${cos(a)})`; b.style.top = `calc(var(--R)*${sin(a)})`; b.dataset.id = id; b.addEventListener('click', () => { this.at = id; this.onPick?.(id); }); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !document.pointerLockElement) this.point(id); }); R.append(b); }); R.append(el('i')); R.lastChild.id = 'ptr'; $('sX').addEventListener('click', () => this.onLeave?.()); let out = false; const S = $('shop'); S.addEventListener('pointerdown', e => { out = e.target === S; }); S.addEventListener('click', e => { if (out && e.target === S) this.onLeave?.(); out = false; }); }
+  constructor(snd) { this.snd = snd; this.shown = {}; this.money = 0; this.q = []; this.mv = 0; const R = $('ring'); ORDER.forEach((id, i) => { const a = slot(i), b = el('button', `<i class="ic" style="${pic(i)}"></i><span></span>`); b.style.left = `calc(var(--R)*${cos(a)})`; b.style.top = `calc(var(--R)*${sin(a)})`; b.dataset.id = id; b.addEventListener('click', () => { this.at = id; this.onPick?.(id); }); R.append(b); }); R.append(el('i')); R.lastChild.id = 'ptr'; $('sX').addEventListener('click', () => this.onLeave?.()); let out = false; const S = $('shop'); S.addEventListener('pointerdown', e => { out = e.target === S; }); S.addEventListener('click', e => { if (out && e.target === S) this.onLeave?.(); out = false; }); }
   // writes only what has changed: touching the page every frame costs time
   put(k, v, f) { if (this.shown[k] === v) return; this.shown[k] = v; f(v); }
   hud(dt, G) {
@@ -47,10 +47,16 @@ export class UI {
   bars(on) { $('bars').classList.toggle('on', on); } skip(on) { $('sk').classList.toggle('on', on); this.seat(); }
   // ---- the wheel
   wheel(G) { this.at = G.cur; for (const b of $('ring').querySelectorAll('button')) { const w = G.arms[b.dataset.id]; b.classList.toggle('no', !w); b.classList.toggle('cur', b.dataset.id === G.cur); b.querySelector('span').textContent = w ? w.ammo : ''; } this.G = G; this.point(G.cur); $('wheel').classList.add('on'); this.wx = this.wy = 0; }
-  point(id) { if (!this.G?.arms[id]) return; if (this.at !== id) this.snd('ui'); this.at = id; for (const b of $('ring').querySelectorAll('button')) b.classList.toggle('at', b.dataset.id === id); $('ptr').style.setProperty('--a', turn(this.ta ??= 0, slot(ORDER.indexOf(id)), a => this.ta = a) + 'rad'); const w = this.G.arms[id]; $('mid').firstElementChild.textContent = title(id, w); $('mid').lastElementChild.textContent = 'V' + w.lvl; }
-  steer(x, y) { this.wx = this.wx * .9 + x; this.wy = this.wy * .9 + y; const l = hypot(this.wx, this.wy); if (l > 1) { this.wx /= l; this.wy /= l; } if (l < .35) return; let best = null, bd = 9; const a = atan2(this.wy, this.wx); ORDER.forEach((id, i) => { if (!this.G.arms[id]) return; const d = abs(atan2(sin(a - slot(i)), cos(a - slot(i)))); if (d < bd) { bd = d; best = id; } }); if (best) this.point(best); }
-  // a finger on the weapon button works like a stick, wherever it is
-  reach(x, y) { this.wx = this.wy = 0; this.steer(x, y); this.wx = this.wy = 0; }
+  // straight onto one weapon, pointer and all
+  point(id) { if (!this.G?.arms[id]) return; this.ta = this.aim = slot(ORDER.indexOf(id)); $('ptr').style.setProperty('--a', this.ta + 'rad'); this.light(id); }
+  light(id) { if (this.at !== id) this.snd('ui'); this.at = id; for (const b of $('ring').querySelectorAll('button')) b.classList.toggle('at', b.dataset.id === id); const w = this.G.arms[id]; $('mid').firstElementChild.textContent = title(id, w); $('mid').lastElementChild.textContent = 'V' + w.lvl; }
+  steer(x, y) { if (!x && !y) return; this.wx += x; this.wy += y; const l = hypot(this.wx, this.wy); if (l > 1) { this.wx /= l; this.wy /= l; } if (l > .35) this.toward(atan2(this.wy, this.wx)); }
+  // a finger, a stick or a free mouse says a direction outright
+  reach(x, y) { const l = hypot(x, y) || 1; this.wx = x / l; this.wy = y / l; this.toward(atan2(y, x)); }
+  // the pointer goes exactly there; lit is the nearest weapon he has, and the lit one keeps a little more than its share, so that it doesn't flicker on the border
+  toward(a) { this.aim = a; let best = null, bd = 9; ORDER.forEach((id, i) => { if (!this.G.arms[id]) return; const d = abs(turn(slot(i), a) - slot(i)) - (id === this.at ? .05 : 0); if (d < bd) { bd = d; best = id; } }); if (best && best !== this.at) this.light(best); }
+  // every picture: a few hundredths of a second behind the hand, which takes the steps out of mouse and touch
+  swing(dt) { const to = turn(this.ta, this.aim); if (abs(to - this.ta) < 1e-4) return; this.ta += (to - this.ta) * (1 - exp(-dt / .03)); $('ptr').style.setProperty('--a', this.ta + 'rad'); }
   unwheel() { $('wheel').classList.remove('on'); return this.at; }
   page(id) { for (const p of document.querySelectorAll('.pg')) p.classList.toggle('on', p.id === id); this.pg = id || null; }
   // on the pause page: everything that grows. Health and the wrench, then the weapons, each with its level, its three upgrades from the shop and how far the next level is; below, what is found of this place's lost property

@@ -1,7 +1,7 @@
 // Scenes as a film: shots with a lens, focus, light and moves; lines that run on over a cut; people who do things at a given second.
 // A film: { lines: [[who, text], ...], shots: [...], start(), step(dt), end() }.
 // Its length comes from its text, or from its recording: K.voice(who, text) gives { len, at, loud } (speech.js) or nothing, K.speak(who, text) starts it, K.quiet() ends it, K.said() is the second it has got to: the picture follows the sound
-// A shot: cam, and how long: t seconds, or say (number of a line), with pre (silence before it) and post (after it). cut: .6 goes to the next shot when the line is at about 60%, between two words; the next one has on: 1 and hears the rest.
+// A shot: cam, and how long: t seconds, or say (number of a line), with pre (silence before it) and post (after it). cut: .6 goes to the next shot when the line is at about 60%, between two words; the next one has on: 1, without say, and hears the rest.
 //   after(dt), of a whole film: in every picture, once everybody stands where they will be drawn (cloth that hands push against). go(): when it begins. do: [[second, () => {}], ...]. each(t, dt): in every picture. mood: Hob's face. card: [title, below]. light: [{ at, col, r, k }, ...]. off: 1 names the speaker, for one who is not in the picture
 // cam: { at, look, mm, to: { at, look, mm }, d (seconds of the move, else the whole shot), ease: io | in | out | lin, wait, hand (held by hand, 0 to 1), f (f-stop, small is a soft background), focus, rack: [from second, to second, new focus], lag, roll, blur (how much what is behind smears when the camera turns), play (ends as the camera of the game) }. mm, roll and blur may be functions of the second of the shot
 // A place is [x, y, z], a name ('hob': his eyes, 'dennis', ...), or [name, x, y, z]: so far from it.
@@ -31,7 +31,7 @@ export class Film {
   flush() { const s = this.now; if (s) for (const d of this.wait) d[1](); this.wait = []; }
   next() {
     this.flush(); const s = this.now = this.F.shots[++this.i]; if (!s) { this.done = true; return; } this.t = 0; this.fresh = true; this.wait = (s.do || []).slice().sort((a, b) => a[0] - b[0]); const { hob, ui } = this.K; s.go?.(); if (s.mood) hob.mood = s.mood; if (s.card) ui.card(s.card[0], s.card[1]); else ui.card(); s.each?.(0, 0);   // so that its first picture is already right
-    this.K.cut?.(); if (!s.on && this.line) this.hush(); this.len = s.t || 2; if (s.say !== undefined) { const [w, text, k = 1.35] = this.F.lines[s.say], own = this.K.voice?.(w, text), L = own ? own.at : times(text, k); this.line = { w, text, L, own, end: own ? own.len : L.end, t: -(s.pre ?? .2), k, off: s.off }; }
+    this.K.cut?.(); if (!s.on && this.line) this.hush(); this.len = s.t || 2; if (s.say !== undefined && !(s.on && this.line?.i === s.say)) { const [w, text, k = 1.35] = this.F.lines[s.say], own = this.K.voice?.(w, text), L = own ? own.at : times(text, k); this.line = { i: s.say, w, text, L, own, end: own ? own.len : L.end, t: -(s.pre ?? .2), k, off: s.off }; }
     const l = this.line; if (l) this.len = max(s.t || 0, (s.cut ? gap(l, l.end * s.cut) : l.end + (s.post ?? .5)) - l.t);
   }
   hush() { if (this.line?.own) this.K.quiet?.(); this.line = null; this.K.ui.sub(); this.K.ui.sp = null; this.K.ui.who = null; }

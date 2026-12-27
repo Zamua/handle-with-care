@@ -1,6 +1,6 @@
 // Hundreds of people who only pass by. Each kind of person plays a few things once, at the start (walk, stand, talk, sit), and every picture of that is written down as bones in a texture;
 // the graphics chip then plays it for each of them. Who comes close enough to matter is somebody else's job (folk.js).
-import * as THREE from 'three'; import { HobGfx } from './hobgfx.js'; import { models, look } from './model.js'; import { mat } from './render.js'; import { SKIN_V, SKIN_F } from './charshade.js'; import { DEPTH_SKIN_V, DEPTH_F, U } from './shaders.js'; import { C, pose, blend } from './moves.js'; import { coarse } from './coarse.js';
+import * as THREE from 'three'; import { HobGfx } from './hobgfx.js'; import { models, look } from './model.js'; import { mat } from './render.js'; import { FAR } from './crowd_town.js'; import { SKIN_V, SKIN_F } from './charshade.js'; import { DEPTH_SKIN_V, DEPTH_F, U } from './shaders.js'; import { C, pose, blend } from './moves.js'; import { coarse } from './coarse.js';
 const { sin, cos, PI, max, min, floor, hypot, abs } = Math, TAU = PI * 2, KEYS = ['iA', 'iB', 'iC', 'iX', 'iF'], F = 24, X = pose();
 export const CLIPS = { walk: { len: 1.0, v: 1.35 }, stand: { len: 4 }, talk: { len: 3.2 }, sit: { len: 4 }, look: { len: 4 } }, NAMES = Object.keys(CLIPS);
 // where a corner goes: between two pictures of the clip. iF: first row, how many rows, where in the clip, rounds per second
@@ -24,9 +24,9 @@ export class Crowd {
       if (!q.v) { const w = F / 5 | 0; for (let f = F - w; f < F; f++) { const k = (f - F + w + 1) / (w + 1); for (let j = 0; j < n * 12; j++) { const o = (ci * F + f) * n * 12 + j, z = ci * F * n * 12 + j; D[o] += (D[z] - D[o]) * k; } } }        // standing about ends where it began
     });
     const T = new THREE.DataTexture(D, n * 3, rows, THREE.RGBAFormat, THREE.FloatType); T.needsUpdate = true; const u = { ...Object.fromEntries(Object.entries(g.B.u).filter(([k]) => k !== 'uBones')), uClip: { value: T } }, I = o => ({ ...o, defines: { ...o.defines, INST: 1 } });
-    const m = mat(crowdV(SKIN_V, n), SKIN_F, I(look(R, M, u))), d = mat(crowdV(DEPTH_SKIN_V, n, true), DEPTH_F, { uniforms: u, side: THREE.DoubleSide, defines: { INST: 1 } }), lods = M.L.slice(1).sort((a, b) => b.index.count - a.index.count);
-    const L = [lods[0], lods.at(-1), coarse(lods.at(-1), M.bones)].map((src, i) => { const G = new THREE.InstancedBufferGeometry(); for (const k in src.attributes) G.setAttribute(k, src.attributes[k]); G.setIndex(src.index); G.instanceCount = 0; const A = KEYS.map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(this.most * 4), 4); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(k, a); return a; }), o = new THREE.Mesh(G, m); o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; R.scene.add(o); if (i === 0) R.addCaster(o, d); return { G, A, o, n: 0 }; });
-    for (const k in g.props) g.props[k].dispose?.(); g.B.dispose(); return { name, L, m, d, T, S, tall: M.box?.max.y || g.b.head.r.y * 1.28 };
+    const lk = look(R, M, u), m = mat(crowdV(SKIN_V, n), SKIN_F, I(lk)), mf = M.rest ? mat(FAR(crowdV(SKIN_V, n)), SKIN_F, { uniforms: lk.uniforms, defines: { INST: 1 } }) : m, d = mat(crowdV(DEPTH_SKIN_V, n, true), DEPTH_F, { uniforms: u, side: THREE.DoubleSide, defines: { INST: 1 } }), lods = M.L.slice(1).sort((a, b) => b.index.count - a.index.count);
+    const L = [lods[0], lods.at(-1), coarse(lods.at(-1), M.bones)].map((src, i) => { const G = new THREE.InstancedBufferGeometry(); for (const k in src.attributes) G.setAttribute(k, src.attributes[k]); G.setIndex(src.index); G.instanceCount = 0; const A = KEYS.map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(this.most * 4), 4); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(k, a); return a; }), o = new THREE.Mesh(G, i ? mf : m); o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; R.scene.add(o); if (i === 0) R.addCaster(o, d); return { G, A, o, n: 0 }; });
+    for (const k in g.props) g.props[k].dispose?.(); g.B.dispose(); return { name, L, m, d, T, S, mf, tall: M.box?.max.y || g.b.head.r.y * 1.28 };
   }
   begin() { for (const s of this.sets) for (const l of s.L) l.n = 0; this.all = 0; }
   // one of them: kind, where, which way he looks, what he does, where in it he is (0..1), how fast, tint
@@ -38,5 +38,5 @@ export class Crowd {
   way(x, z, c) { const h = U.uHero.value; if (h.w < -.5) return 1; const bx = h.x - c.x, bz = h.z - c.z, L = hypot(bx, bz), qx = x - c.x, qz = z - c.z, d = hypot(qx, qz); let k = max(0, min(1, (d - 1.5) / .8)); if (L > .5 && L < 12) { const t = (qx * bx + qz * bz) / L; if (t > -.5 && t < L - .7) k = min(k, max(0, min(1, (abs(qx * bz - qz * bx) / L - .55) / .4))); } return k; }
   get fr() { return this.R.fr; } get ball() { return this.b_ ??= new THREE.Sphere(new THREE.Vector3(), 1.3); }
   end() { for (const s of this.sets) for (const l of s.L) { l.G.instanceCount = l.n; l.o.visible = l.n > 0; if (l.n) for (const a of l.A) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * 4); a.needsUpdate = true; } } }
-  dispose() { for (const s of this.sets) { for (const l of s.L) { this.R.scene.remove(l.o); this.R.dropCaster(l.o); l.G.dispose(); } s.m.dispose(); s.d.dispose(); s.T.dispose(); } }
+  dispose() { for (const s of this.sets) { for (const l of s.L) { this.R.scene.remove(l.o); this.R.dropCaster(l.o); l.G.dispose(); } s.m.dispose(); s.mf.dispose(); s.d.dispose(); s.T.dispose(); } }
 }
