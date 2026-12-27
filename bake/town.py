@@ -78,6 +78,7 @@ def strip(w, prof, m, z=0.):
     for s in (-1, 1): P = [(s * w / 2, h, z + o) for o, h in prof] + [(s * w / 2, prof[-1][1], z), (s * w / 2, prof[0][1], z)]; n = len(P); W.mesh(P, [[0, i, i + 1] if s > 0 else [0, i + 1, i] for i in range(1, n - 1)], [(p[2], p[1]) for p in P], m)
 def tiled(P, rows, width, m, tw=.30, bulge=.075, seed=0, lap=1.22, pal=None, flatf=False):
     """a roof of single tiles. P(u, v) gives points, u across 0..1, v up 0..1; width(v): metres across. Every tile its own colour and tilt"""
+    if getattr(W, "plain_roofs", False): return     # nobody comes near: the painted roof below is enough
     q = np.random.RandomState(seed); pal = pal or ((1, 1, 1), (.86, .84, .84), (1.08, .98, .90), (.94, .80, .74), (1.12, 1.06, .98)); S = 3; vs, ns, uv, ts, cs = [], [], [], [], []; k = 0; ss = np.linspace(0, 1, S + 1); b = bulge * (np.sin(ss * np.pi) ** (.6 if not flatf else .35))
     for j in range(rows):
         v0, v1 = j / rows, min(1., (j + lap) / rows); n = max(1, int(round(width((j + .5) / rows) / tw)))
@@ -95,8 +96,9 @@ def _sash(w):       # a window frame for a hole of 1 x 1.35
     m = PAINT('#ffffff', .3); [w.box((s * .47, 0, 0), (.06, 1.35, .09), m, bevel=.012) for s in (-1, 1)]; [w.box((0, y, 0), (.88, .07, .09), m, bevel=.012) for y in (0, .72, 1.28)]
     if not w.low: w.box((0, .07, -.01), (.035, 1.22, .05), m, bevel=.008); [w.box((0, y, -.01), (.88, .03, .045), m, bevel=.008) for y in (.38, 1.0)]
 def _shutter(w):    # hinge at x 0, leaf towards +x, .5 x 1.4
-    m = PAINT('#ffffff', .55); [w.box((x, 0, 0), (.06, 1.4, .045), m, bevel=.01) for x in (.03, .47)]; [w.box((.25, y, 0), (.38, .08, .04), m, bevel=.01) for y in (0, .66, 1.32)]
-    if w.low: w.box((.25, .08, 0), (.38, 1.24, .02), m, bevel=0); return
+    m = PAINT('#ffffff', .55)
+    if w.low: w.box((.25, 0, 0), (.5, 1.4, .034), m, bevel=0); w.box((.25, .07, 0), (.40, 1.26, .05), PAINT('#e4e4e4', .55), bevel=0); return
+    [w.box((x, 0, 0), (.06, 1.4, .045), m, bevel=.01) for x in (.03, .47)]; [w.box((.25, y, 0), (.38, .08, .04), m, bevel=.01) for y in (0, .66, 1.32)]
     for y0, n in ((.09, 9), (.75, 9)): [w.box((.25, y0 + i * .0635, 0), (.38, .012, .055), m, R=rot(38), bevel=0) for i in range(n)]
     [w.box((.06, y, .026), (.16, .035, .012), IRN, bevel=0) for y in (.22, 1.12)]
 def _sill(w): w.box((0, -.10, .08), (1.22, .10, .30), STONE, bevel=.025); [w.box((x, -.24, .06), (.10, .15, .16), STONE, bevel=.02) for x in (-.42, .42)] if not w.low else None
@@ -163,7 +165,7 @@ def _fan(w):        # a cooler on the wall
 def _meter(w): w.box((0, 0, .07), (.36, .46, .14), M('panel', '#7f8f87', 1.2, wear=.6, dirt=.3), bevel=.02); w.lathe((0, .30, .142), [(.10, 0), (.10, .02), (.085, .024), (0, .02)], BRZ, 14, R=rot(90)); w.lathe((0, .30, .165), [(.08, 0), (0, .001)], M('plain', '#e8e2cc', 1), 14, R=rot(90)); w.box((.02, .305, .167), (.008, .06, .004), M('plain', '#a02818', 1), bevel=0); w.pipe([(0, 0, .07), (0, -.9, .07)], .03, BRZ, 8); w.lathe((0, -.45, .07), [(.05, 0), (.055, .02), (.055, .06), (.05, .08)], BRZ, 8)
 def _dish(w): w.lathe((0, .5, .10), [(0, 0), (.20, .03), (.36, .12), (.44, .22), (.43, .235), (.34, .14), (0, .02)], M('panel', '#d9d5c8', 1.4, wear=.4, dirt=.3), 18, R=rot(58)); w.pipe([(0, 0, 0), (0, .42, 0), (0, .52, .08)], .03, IRN, 6); w.pipe([(0, .30, .30), (0, .74, .44)], .010, IRN, 4); w.box((0, .72, .42), (.05, .05, .09), IRN)
 def _gull(w): pass
-KIN_ = [('sash', _sash, 150, 16), ('shutter', _shutter, 170, 13), ('sill', _sill, 110, 18), ('head', _head, 110, 18), ('fbox', _box, 80, 15), ('barrel2', _barrel, 90, 13), ('sack', _sack, 50, 9), ('jar', _jar, 26, 7), ('amph', _amph, 70, 12), ('chair', _chair, 50, 12), ('table', _table, 50, 12), ('bench', _bench, 70, 14), ('bulb', _bulb, 80, 8), ('flag', _flag, 90, 30), ('lantern', _lantern, 90, 10), ('fan', _fan, 80, 11), ('meter', _meter, 60, 10), ('dish', _dish, 120, 16), ('agave', _agave, 70, 11), ('greens', _greens, 40, 8), ('fishbox', _fish, 34, 9), ('bread', _bread, 34, 9),
+KIN_ = [('sash', _sash, 150, 16), ('shutter', _shutter, 150, 15), ('sill', _sill, 110, 18), ('head', _head, 110, 18), ('fbox', _box, 80, 15), ('barrel2', _barrel, 90, 13), ('sack', _sack, 50, 9), ('jar', _jar, 26, 7), ('amph', _amph, 70, 12), ('chair', _chair, 50, 12), ('table', _table, 50, 12), ('bench', _bench, 70, 14), ('bulb', _bulb, 80, 8), ('flag', _flag, 90, 30), ('lantern', _lantern, 90, 10), ('fan', _fan, 80, 11), ('meter', _meter, 60, 10), ('dish', _dish, 120, 16), ('agave', _agave, 70, 11), ('greens', _greens, 40, 8), ('fishbox', _fish, 34, 9), ('bread', _bread, 34, 9),
         ('oranges', fruit('#e07a1c', .055, .94, True), 36, 8), ('lemons', fruit('#e8c22c', .050, 1.12, True), 36, 8), ('tomato', fruit('#c42f1c', .050, .80), 36, 8), ('plums', fruit('#56285a', .042, 1.05, wide=8, deep=6), 36, 8), ('limes', fruit('#6f9a2c', .046, 1.05), 36, 8), ('slat', _slat, 40, 9)]
 for n_, f_, far_, near_ in KIN_: W.kind(n_, f_, far_, near_, cast=n_ not in ('jar', 'bulb', 'meter'), thin=False, big=n_ in ('shutter', 'barrel2'), lamp=dict(bulb=(0, -.2, 0, '#ffbf78', .42), lantern=(0, -.25, .38, '#ffbf78', 1.9)).get(n_))
 W.kind('shrubA', _shrub('branch', .36, 26, .40, ((1, 1, 1), (.9, 1.05, .8)), 1), 80, 13); W.kind('shrubB', _shrub('bougain', .38, 24, .42, ((1, 1, 1),), 2), 80, 13); W.kind('shrubC', _shrub('olive', .34, 30, .36, ((1, 1, 1),), 3), 80, 13); W.kind('grassA', _tuft('tuft', .46, .5, 3), 46, 12, cast=False, thin=True); W.kind('grassB', _tuft('daisy', .40, .42, 3), 46, 12, cast=False, thin=True); W.kind('weed', _tuft('weed', .26, .30, 2), 34, 9, cast=False, thin=True)
@@ -406,7 +408,7 @@ def house2(x, y, z, a, w, d, h, c=CREAM, roof='dome', tile=None, front='door', s
             W.lathe((0, h + .64 + R * .72, 0), [(.42, -.06), (.40, .06), (.30, .12), (.22, .30), (.26, .34), (.12, .46), (.09, .80), (.20, .92), (.21, 1.02), (.10, 1.14), (.03, 1.25), (.025, 1.7), (0, 1.75)], BRZ, 16)
         elif roof == 'barrel':
             W.box((0, h, 0), (w + .3, .25, d + .3), STONE, bevel=.06); R = w / 2 + .05; t = np.linspace(0, math.pi, 25 if not LO else 13)
-            if 1: R_ = R; R = R if LO else R - .04; vs = [(math.cos(k) * R, h + .25 + math.sin(k) * R * .55, Z) for Z in (-d / 2 - .1, d / 2 + .1) for k in t]; N = np.array([(math.cos(k) * .55, math.sin(k), 0) for _ in (0, 1) for k in t]); K = len(t); W.mesh(vs, [q_ for i in range(K - 1) for q_ in ([i, i + 1 + K, i + 1], [i, i + K, i + K + 1])], [(Z, k * R) for Z in (0, d) for k in t], tile, n=N / np.linalg.norm(N, axis=1, keepdims=True)); R = R_
+            if 1: R_ = R; R = R if LO else R - .04; vs = [(math.cos(k) * R, h + .25 + math.sin(k) * R * .55, Z) for Z in (-d / 2 - .1, d / 2 + .1) for k in t]; N = np.array([(math.cos(k) * .55, math.sin(k), 0) for _ in (0, 1) for k in t]); K = len(t); W.mesh(vs, [q_ for i in range(K - 1) for q_ in ([i, i + 1, i + 1 + K], [i, i + K + 1, i + K])], [(Z, k * R) for Z in (0, d) for k in t], tile, n=N / np.linalg.norm(N, axis=1, keepdims=True)); R = R_
             if not LO:
                 for s in (0, 1): B = (lambda s: lambda u, v: np.stack([(1 if s else -1) * np.cos(v * np.pi / 2) * R, h + .27 + np.sin(v * np.pi / 2) * R * .55, ((.5 - u) if s else (u - .5)) * (d + .2)], -1))(s); tiled(B, int(R * 3.3), lambda v: d + .2, cm, .30, .070, se + s)
                 W.pipe([(0, h + .30 + R * .55, -d / 2 - .1), (0, h + .30 + R * .55, d / 2 + .1)], .13, cm, 10)
@@ -445,7 +447,7 @@ def house2(x, y, z, a, w, d, h, c=CREAM, roof='dome', tile=None, front='door', s
         with W.at(s * w / 2, 0, 0, 90 * s): vine(d * .25, .2, h * .9, 2.4, 'ivy' if g % 2 else 'bougain', seed + 5, .8)
 def stall2(x, z, a, c, goods):
     q = np.random.RandomState(int(abs(x * 3 + z))); fish = '#5fb0c8' in goods
-    with W.at(x, 11., z, a):
+    with W.at(x, Y, z, a):
         m = PAINT(q.choice(['#4f7f7a', '#a8553a', '#5f6f8f']), .6); n = 17
         for i in range(n): W.box((-1.6 + (i + .5) * 3.2 / n, .06, .62), (3.2 / n - .012, .80, .035), m.but(tint=np.clip(m.tint * q.uniform(.86, 1.1), 0, 1)), bevel=.008)
         [W.box((s * 1.58, .06, 0), (.05, .80, 1.24), m, bevel=.01) for s in (-1, 1)]; W.box((0, .86, 0), (3.3, .06, 1.36), OAK, bevel=.015); W.box((0, 0, .60), (3.24, .08, .08), OAKD)

@@ -71,7 +71,7 @@ export default K => {
       { t: 3.2, card: ['The Night Foreman', 'He steals trees'], light: [], go() { go().tug(false); home(); go().roar(); }, cam: { at: at(15.4, -.16, .65), look: at(0, 0, 4.4), wait: 1.9, mm: 22, to: {}, hand: .8, f: 6, focus: 'boss', play: 1 } },
     ],
     end() { seen = K.G; go().tug(false); hob.reach(null); home(); hob.watch(null); },
-  }, { name: 'The Night Foreman', sub: 'He steals trees', col: '#2c6fd6', foe: B, back: 4.5, at: -.52, cam: { a: .22, r: 14.6, y: 1.3, look: 5.5, mm: 25 }, go() { go().tug(false); home(); }, act: 'gobble' });
+  }, { name: 'The Night Foreman', col: '#2c6fd6', foe: B, go() { go().tug(false); home(); }, act: 'chomp' });
   again.shots = [boss.shots[3], { ...boss.shots.at(-1) }];
   // ---- and the end of it
   const HEAD = v(153.6, 38, -93.4), qa = new Q4();

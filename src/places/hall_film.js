@@ -49,7 +49,7 @@ export default K => {
       { t: 1.9, light: [up], go: () => go().roar(), mood: 'wide', cam: { at: [521.6, 5.2, -1.7], look: [543, 9.4, 0], mm: 24, hand: 1, f: 9 }, do: [[.15, () => hob.gesture('startle')]] },
     ],
     end() { hob.watch(null); },
-  }, { name: 'The Stacker', sub: 'Everything goes in a box', col: '#2f8f9d', foe: () => act.boss, back: 4, cam: { a: .24, r: 13, y: 1.4, look: 4.7, mm: 26 }, light: [up], act: 'file' });
+  }, { name: 'The Stacker', col: '#2f8f9d', foe: () => act.boss, light: [up], act: 'fold' });
   // ---- the door rolls away and it is day outside
   const OUT = 552.9, day = (k = 1.2) => ({ at: () => { const h = H(); return [h.pos.x + 2.4, h.pos.y + 2.0, h.pos.z + 1.2]; }, col: '#e6f0ff', r: 6, k });
   // the way of the van: down from its shelf, over the floor, out through the round door and round to the train

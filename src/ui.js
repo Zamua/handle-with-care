@@ -30,11 +30,20 @@ export class UI {
   text(t, n) { const [a, b] = $('say').querySelectorAll('.t span'); a.textContent = t.slice(0, n); b.textContent = t.slice(n); } hush() { this.say?.stop(); $('say').classList.remove('on'); this.sp = null; this.who = null; }
   card(a, b) { const c = $('card'); if (!a) return c.classList.remove('on'); c.firstElementChild.textContent = a; c.lastElementChild.textContent = b || ''; c.classList.add('on'); clearTimeout(this.ct); this.ct = setTimeout(() => c.classList.remove('on'), 3600); }
   // films: the words stand at the foot of the picture, the buttons go away while nobody moves
-  sub(t = '', who = '') { const e = $('cap'); e.firstElementChild.textContent = t && who ? WHO[who][0] : ''; e.lastElementChild.textContent = t; e.classList.toggle('on', !!t); }
+  sub(t = '', who = '') { const e = $('cap'); e.firstElementChild.textContent = t && who ? WHO[who][0] : ''; e.lastElementChild.textContent = t; e.classList.toggle('on', !!t); this.seat(); }
+  // the words keep clear of the buttons: a narrower column, or above them when that would take more than three lines
+  seat() { const e = $('cap'), s = e.lastElementChild, k = $('sk').getBoundingClientRect(), r = document.createRange(); e.classList.remove('nar', 'up'); if (!k.width || !s.textContent) return; r.selectNodeContents(s); const b = r.getBoundingClientRect(); if (b.right < k.left - 12 || b.bottom < k.top - 4) return; e.style.setProperty('--m', innerWidth - k.left + 14 + 'px'); e.classList.add('nar'); if (r.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 1.25 * 3.4) e.classList.replace('nar', 'up'); }
+  // a speech bubble over somebody's head (x: its middle, y: its foot, k: its size) slides below what stands at the top of the picture and beside the displays. Gives back where it goes
+  aside(e, x, y, k, dt) {
+    const box = q => [...document.querySelectorAll(q)].filter(n => getComputedStyle(n).opacity > .1).map(n => n.getBoundingClientRect()).filter(r => r.width), fresh = e.told !== e.textContent;
+    if (fresh) { e.told = e.textContent; e.W = e.offsetWidth; e.H = e.offsetHeight; e.n = 0; } if (e.n-- <= 0) { e.n = 20; e.R = box('#tl .row,#c6r'); e.D = box('#pauseB,#pot,#boss,#say.on'); }
+    const w = e.W * k / 2, h = e.H * k; let X = x, Y = y; for (const r of e.D) if (r.top < innerHeight * .4 && r.left < x + w && r.right > x - w && r.bottom + 6 > Y - h) Y = Math.max(Y, r.bottom + 6 + h); for (const r of e.R) if (r.bottom + 4 > Y - h && r.top - 4 < Y) X = Math.max(X, r.right + 8 + w);
+    X = Math.min(X, innerWidth - 8 - w); const m = fresh ? 1 : min(1, dt * 12); e.dx = (e.dx || 0) + (X - x - (e.dx || 0)) * m; e.dy = (e.dy || 0) + (Y - y - (e.dy || 0)) * m; return [x + e.dx, y + e.dy];
+  }
   film(on) { document.body.classList.toggle('film', on); this.sub(); clearTimeout(this.ft); $('sk').classList.remove('hid'); if (!this.stir) { this.stir = e => { if (!document.body.classList.contains('film')) return; if (e?.type === 'pointerdown' && e.pointerType === 'mouse') return; this.was = $('sk').classList.contains('hid') && e?.type === 'pointerdown'; $('sk').classList.remove('hid'); clearTimeout(this.ft); this.ft = setTimeout(() => $('sk').classList.add('hid'), 2600); }; for (const n of ['pointermove', 'pointerdown', 'keydown']) addEventListener(n, this.stir, { capture: true, passive: true }); } if (on) this.stir(); }
   // a first touch only brings the buttons back
   wake() { const w = this.was; this.was = false; return w; }
-  bars(on) { $('bars').classList.toggle('on', on); } skip(on) { $('sk').classList.toggle('on', on); }
+  bars(on) { $('bars').classList.toggle('on', on); } skip(on) { $('sk').classList.toggle('on', on); this.seat(); }
   // ---- the wheel
   wheel(G) { this.at = G.cur; for (const b of $('ring').querySelectorAll('button')) { const w = G.arms[b.dataset.id]; b.classList.toggle('no', !w); b.classList.toggle('cur', b.dataset.id === G.cur); b.querySelector('span').textContent = w ? w.ammo : ''; } this.G = G; this.point(G.cur); $('wheel').classList.add('on'); this.wx = this.wy = 0; }
   point(id) { if (!this.G?.arms[id]) return; if (this.at !== id) this.snd('ui'); this.at = id; for (const b of $('ring').querySelectorAll('button')) b.classList.toggle('at', b.dataset.id === id); $('ptr').style.setProperty('--a', turn(this.ta ??= 0, ORDER.indexOf(id) / 8 * 2 * PI - PI / 2, a => this.ta = a) + 'rad'); const w = this.G.arms[id]; $('mid').firstElementChild.textContent = title(id, w); $('mid').lastElementChild.textContent = 'V' + w.lvl; }

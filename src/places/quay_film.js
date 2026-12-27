@@ -156,7 +156,7 @@ export default K => {
       { t: .9, light: [], cam: { at: ['boss', 0.41, -0.94, -6.21], look: ['boss', 0, -0.05, 0], mm: 50, hand: .3, f: 5 } },
       { t: 3.2, card: ['The Foreman', 'He steals houses'], light: [], go() { roar(); }, cam: { at: [80.3, 6.8, 38.9], look: [78.0, 10.5, 52], wait: 1.9, mm: 22, to: {}, hand: .8, f: 6, focus: 'boss', play: 1 } },
     ],
-  }, { name: 'The Foreman', sub: 'He steals houses', col: '#e8622a', foe: () => act.boss, cam: { a: .28, r: 15, y: 1.3, look: 5.4, mm: 25 }, act: 'rip' });
+  }, { name: 'The Foreman', col: '#e8622a', foe: () => act.boss, act: 'burst' });
   // ---- the market: Nan's machine throws him the paint gun. The robots of the first wave are already there, breaking things; they turn on him when the scene is over
   const NAN = v(-57.2, 11, -43), OUT = v(-.866, 0, .5), GO = v(-69.6, 11.02, -40.6), UPAT = v(-70.3, 12.75, -43.5), DOWN = v(-70.6, 11.02, -45.8), MOUTH1 = NAN.clone().addScaledVector(OUT, .75).setY(11.9), PINK = '#ff6fa8';
   const nanAt = (out, side, up) => [NAN.x + OUT.x * out - OUT.z * side, 11 + up, NAN.z + OUT.z * out + OUT.x * side], gun = new Prop(R, 'w_paint'); gun.on = false;

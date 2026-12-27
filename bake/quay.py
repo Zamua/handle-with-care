@@ -161,16 +161,23 @@ E_ = W.ent
 def foe(t, x, y, z, a=0, zone=None, wave=0, **k): E_('foe', x, y, z, a, t=t, zone=zone, wave=wave, **k)
 
 # ================================================================ the ground
-LAND = np.array([(-210, 130), (-60, 92), (-58, 55), (-60, 24), (-52, -8), (-40, -34), (-24, -48), (8, -72), (44, -74), (110, -70), (118, -120), (60, -160), (-60, -175), (-210, -140)], float)
-PADS = [(-80, 38.5, 17, 14, 7.6), (-78, 19, 14, 7, 7.6), (-78, 6, 14, 6.5, 8.8), (-78, -11.5, 14, 11.5, 9.8), (-74, -52, 22.5, 21.5, 10.6), (-40, -58.5, 6.2, 11, 14.6), (-50, -58, 3.2, 5.6, 9.6)]
+LAND = np.array([(-210, 130), (-60, 92), (-58, 55), (-60, 24), (-56, -8), (-40, -34), (-24, -48), (8, -72), (44, -74), (110, -70), (118, -120), (60, -160), (-60, -175), (-210, -140)], float)
+PADS = [(-80, 39.4, 17, 13.1, 7.6), (-80.6, 19, 11.4, 7, 7.6), (-61, 20, 5, 4.6, 2.75), (-78, 6, 14, 6.5, 8.8), (-78, -11.5, 14, 11.5, 9.8), (-74, -52, 22.5, 21.5, 10.6), (-40, -58.5, 6.2, 11, 14.6), (-50, -58, 3.2, 5.6, 9.6), (-101.5, 14, 6.5, 47, 16.6), (-47, 28, 12, 46, 1.6), (-24, 28, 5, 46, -4.5)]
 def inside(x, z, poly):
     s = np.zeros(x.shape, bool); d = np.full(x.shape, 1e9)
     for i in range(len(poly)):
         a, b = poly[i], poly[(i + 1) % len(poly)]; e = b - a; wx, wz = x - a[0], z - a[1]; t = np.clip((wx * e[0] + wz * e[1]) / (e @ e), 0, 1); d = np.minimum(d, np.hypot(wx - e[0] * t, wz - e[1] * t)); c = (a[1] > z) != (b[1] > z); s ^= c & (x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1] + 1e-12) + a[0])
     return np.where(s, d, -d)
+# two streets that go round the whole bay: points along the middle, half as wide, height
+ROUND = [([(-80, 112), (-108, 84), (-121, 50), (-121, -40), (-116, -78), (-98, -100), (-70, -110), (-42, -106), (-18, -96)], 6., 23.5), ([(-100, 136), (-128, 104), (-142.8, 60), (-142.8, -40), (-138, -88), (-110, -121), (-72, -132), (-36, -127), (-8, -116)], 7.2, 30.)]
+def beside(x, z, L):
+    p = np.array(L, float); d = np.full(np.shape(x), 1e9)
+    for a, b in zip(p, p[1:]): e = b - a; t = np.clip(((x - a[0]) * e[0] + (z - a[1]) * e[1]) / (e @ e), 0, 1); d = np.minimum(d, np.hypot(x - a[0] - e[0] * t, z - a[1] - e[1] * t))
+    return d
+BETWEEN = np.array(ROUND[0][0] + ROUND[1][0][::-1], float)      # between the two the ground is as flat as the lower one, up to the wall of the upper one
 def ground(x, z):
     p = np.stack([x, np.zeros_like(x), z], -1); d = inside(x, z, LAND) + 5 * noise(p, .05) + 1.6 * noise(p, .19); h = np.where(d > 0, 1.0 + 7.5 * (1 - np.exp(-d / 9)) + np.maximum(d - 16, 0) * .33, d * .35 + 1.0); h = np.maximum(h, -7) + 1.1 * noise(p, .11) * np.clip(d / 12, 0, 1); h = h + np.maximum(0, -x - 105) * .12 + np.maximum(0, -z - 85) * .16
-    q = np.stack([np.maximum(np.maximum(np.abs(x - a) - c, np.abs(z - b) - e), 0) for a, b, c, e, _ in PADS]); w = 1 / (q + .05) ** 3; f = sum(w[i] * PADS[i][4] for i in range(len(PADS))) / w.sum(0); k = np.clip(1 - q.min(0) / 9, 0, 1); k = k * k * (3 - 2 * k); h = h * (1 - k) + f * k
+    q = np.stack([np.maximum(np.maximum(np.abs(x - a) - c, np.abs(z - b) - e), 0) for a, b, c, e, _ in PADS] + [np.maximum(beside(x, z, L) - w_ + .6, 0) for L, w_, _ in ROUND]); hs = [p_[4] for p_ in PADS] + [y_ - .4 for _, _, y_ in ROUND]; w = 1 / (q + .05) ** 3; f = sum(w[i] * hs[i] for i in range(len(hs))) / w.sum(0); k = np.clip(1 - q.min(0) / np.where((x > -118) & (z > -102) & (z < 90) & (x < -40), 30, 9), 0, 1); k = k * k * (3 - 2 * k); h = h * (1 - k) + f * k; h = np.where((inside(x, z, BETWEEN) > 0) & (beside(x, z, ROUND[1][0]) > 3.2), np.minimum(h, ROUND[0][2] - .6), h)
     di = np.hypot(x - 78, z - 52); isle = 6.2 - .1 - np.maximum(0, di - 21) * 1.1 + 1.1 * noise(p, .22) * np.clip((di - 19) / 4, 0, 1); return np.maximum(h, np.where(di < 40, np.minimum(isle, 5.6), -9))
 def gtint(p):
     n = noise(p, .07)[:, None]; return np.clip(np.array([.98, .95, .82]) + n * np.array([.07, .03, .05]), 0, 1)
@@ -217,32 +224,33 @@ W.show = True
 W.show = False
 for i, (x, z, h) in enumerate(((-93.9, 29.4, 1.2), (-92.6, 28.2, .8), (-91.2, 27.6, .5))): W.lathe((x, Y, z), [(.55, 0), (.62, .1), (.62, h - .1), (.55, h), (.36, h), (.34, h - .1), (.34, 0)], M('plain', '#2c2c30'), 18)
 W.show = True
-crates(-88, Y, 35.8, 20, (3, 2, 1), 'wwwwww'); crates(-70.5, Y, 33.4, -30, (3, 1), 'wwww'); crates(-77.2, Y, 30.4, 5, (2, 1), 'wmw'); crates(-93, Y, 43.6, 90, (3, 2), 'wwsww')
-container(-78, Y, 24.4, 3, '#3b6fd6', 8.4, 2.6, True)       # stands in the gateway: the first thing to climb
+crates(-88, Y, 35.8, 20, (3, 2, 1), 'wwwwww'); crates(-70.5, Y, 33.4, -30, (3, 1), 'wwww'); crates(-72.6, Y, 27.6, 5, (2, 1), 'wmw'); crates(-93, Y, 43.6, 90, (3, 2), 'wwsww')
+None       # stands in the gateway: the first thing to climb
 E_('lost', -84.3, Y + 5.3, 47.4, id='teapot'); E_('say', -78, Y, 27.5, id='gate', r=6)
 
 # ================================================================ B the lane, with a stack of Stowe's things across it, and the roofs
 LANE = [(23.4, 8.), (12, 8.), (2, 9.2), (-10, 10.2), (-31, 11.)]
-W.slab([(-83, 26), (-73, 26), (-73, 13), (-83, 13)], 3, 8., SETTS); W.slab([(-83, 11), (-73, 11), (-73, 1), (-83, 1)], 3, 9.2, SETTS); W.slab([(-83, -1), (-73, -1), (-73, -22), (-83, -22)], 3, 10.2, SETTS); W.slab([(-83, -23.6), (-73, -23.6), (-73, -34), (-83, -34)], 3, 11., SETTS)
-for z, y0, y1 in ((13.2, 8., 9.2), (1.2, 9.2, 10.2), (-21.8, 10.2, 11.)): steps(-78, y0, z, 180, 10, y1 - y0, 5)
-for x in (-82.4, -73.6): [W.box((x, y - .3, (z0 + z1) / 2), (1.1, .46, abs(z0 - z1)), CONC, bevel=.06) for z0, z1, y in ((26, 13.4, 8.), (11, 1.4, 9.2), (-1, -21.8, 10.2), (-23.8, -34, 11.))]
+W.slab([(-83, 26), (-67.4, 26), (-67.4, 13), (-83, 13)], 3, 8., SETTS); W.slab([(-83, 11), (-67.4, 11), (-67.4, 1), (-83, 1)], 3, 9.2, SETTS); W.slab([(-83, -1), (-67.4, -1), (-67.4, -22), (-83, -22)], 3, 10.2, SETTS); W.slab([(-83, -23.6), (-67.4, -23.6), (-67.4, -34), (-83, -34)], 3, 11., SETTS)
+for z, y0, y1 in ((13.2, 8., 9.2), (1.2, 9.2, 10.2), (-21.8, 10.2, 11.)): steps(-75.2, y0, z, 180, 15.6, y1 - y0, 5)
+for x in (-82.4, -68.): [W.box((x, y - .3, (z0 + z1) / 2), (1.1, .46, abs(z0 - z1)), CONC, bevel=.06) for z0, z1, y in ((26, 13.4, 8.), (11, 1.4, 9.2), (-1, -21.8, 10.2), (-23.8, -34, 11.))]
 # the pavement goes on to the walls of the houses, so that no ditch is left between them
 def apron(x0, x1, z0, z1, y, show=.03):
     """ground up to y, seen a little lower where another floor lies on it"""
     c, w = ((x0 + x1) / 2, y - 1.6, (z0 + z1) / 2), (x1 - x0, 1.6, z1 - z0)
     with W.set(show=False): W.box(c, w, CONC, bevel=0)
     with W.set(solid=False, show=True): W.box(c, (w[0], w[1] - show, w[2]), CONC, bevel=0, skip='y')
-for z0, z1, y in ((13.4, 26, 8.), (1.4, 13.4, 9.2), (-21.8, 1.4, 10.2), (-32.9, -21.8, 11.)): apron(-84.4, -82.9, z0, z1, y + .16, 0); apron(-73.1, -71.6, z0, z1, y + .16, 0)
-house(-87, 8., 19.4, 90, 10, 8, 5.6, BUTTER, 'hip', TILE, 'shop', 1); house(-68.6, 8., 20.4, -90, 9.6, 8, 6.2, SKYB, 'dome', TILET, 'door', 2, back=True); house(-68.4, 9.2, 8.8, -90, 9.4, 8, 5., ROSE, 'barrel', TILEN, 'shop', 3, back=True)
+for z0, z1, y in ((13.4, 26, 8.), (1.4, 13.4, 9.2), (-21.8, 1.4, 10.2), (-32.9, -21.8, 11.)): apron(-84.4, -82.9, z0, z1, y + .16, 0); apron(-67.5, -66., z0, z1, y + .16, 0)
+house(-62.9, 9.2, 8.8, -90, 9.4, 8, 5., ROSE, 'barrel', TILEN, 'shop', 3, back=True)
 # the house to climb: cart, awning, balcony, roof
 house(-87.4, 9.2, 5.8, 90, 11, 8.2, 5.2, CORAL, 'flat', None, 'door', 4)
 W.box((-81.2, 9.2, 8.6), (1.6, 1.15, 2.4), WOODT, bevel=.06); [W.lathe((-81.2 + q * .86, 9.2 + .5, 8.6), [(0, -.06), (.48, -.06), (.52, 0), (.48, .06), (0, .06)], WOODD, 16, R=rot(0, 0, 90)) for q in (-1, 1)]
 W.box((-82.4, 11.9, 3.4), (2.2, .22, 5.2), CONC, bevel=.05); [W.beam((-83.2, 11.0, z), (-81.8, 11.9, z), .16, .16, NAVY) for z in (1.4, 5.4)]; crates(-82.4, 12.12, 1.9, 0, (1,), 's')
 house(-87.2, 10.2, -7.4, 90, 9.4, 8, 5.4, CREAM, 'flat', None, 'door', 5); house(-87.4, 10.2, -20.6, 90, 9.6, 8.4, 6.2, SKYB, 'flat', None, 'shop', 6)
-house(-68.6, 10.2, -5.6, -90, 11.4, 8.2, 7.4, WHITE, 'dome', TILE, 'shop', 7, back=True); house(-68.8, 10.2, -19.6, -90, 10.6, 8.2, 5.6, BUTTER, 'hip', TILEN, 'door', 8, back=True)
+house(-63.1, 10.2, -5.6, -90, 11.4, 8.2, 7.4, WHITE, 'dome', TILE, 'shop', 7, back=True); house(-63.3, 10.2, -19.6, -90, 10.6, 8.2, 5.6, BUTTER, 'hip', TILEN, 'door', 8, back=True)
 # across the lane
-for x, y, a, c, l in ((-80.6, 10.2, 88, '#3b6fd6', True), (-77.9, 10.2, 91, '#3b6fd6', False), (-75.2, 10.2, 89, '#d94a35', False), (-79.4, 12.7, 90, '#3b6fd6', True), (-76.5, 12.7, 92, '#f2b233', False)): container(x, y, -8.4, a, c, 6., 2.5, l)
-container(-78.2, 15.2, -8.4, 90, '#3b6fd6', 6., 2.5, True)
+q_ = np.random.RandomState(5)
+for i in range(6):
+    for k in range(4): container(-81.6 + i * 2.62 + q_.uniform(-.06, .06), 10.2 + k * 2.5, -7.6 + q_.uniform(-.5, .5), 90 + q_.uniform(-2.5, 2.5), ['#3b6fd6', '#d94a35', '#3b6fd6', '#f2b233', '#3b6fd6', '#3f8f94'][q_.randint(6)], 6., 2.5, k == 1 and i % 2 == 0)
 # on the roofs: tanks, washing, a plank
 for x, y, z in ((-89.4, 14.5, 3.4), (-89.6, 15.7, -10)): W.cyl((x, y - .12, z), .8, 1.7, M('panel', '#6fb0a8', 2.), 18); W.dome((x, y + 1.58, z), .8, .35, BRASS, 18, 4); [W.beam((x + q, y - .1, z), (x + q, y + .3, z), .1, .1, IRON) for q in (-.6, .6)]
 W.box((-87.4, 14.3, -1.2), (1.5, .12, 4.4), WOOD, R=rot(-14, 0, 0), bevel=.02) if False else None
@@ -251,12 +259,14 @@ for z0, z1, y, x in ((1.6, 9.8, 16.4, -90.6), (-24, -17.4, 18.6, -90.8)):
     W.pipe([(x, y - .02 - .5 * math.sin(math.pi * t), z0 + (z1 - z0) * t) for t in np.linspace(0, 1, 9)], .015, IRON, 4, solid=False)
     with W.set(flex=.45, solid=False):
         for i, t in enumerate(np.linspace(.12, .82, 5)): z = z0 + (z1 - z0) * t; yy = y - .05 - .5 * math.sin(math.pi * (t + .06)); c = CLOTH(['#f6f1e6', '#e5533d', '#5aa7c8', '#f4cd7c', '#f6f1e6'][i]); a, b = (x, yy - 1.1, z), (x, yy - 1.1, z + 1.); W.quad(a, b, (x, yy, z + 1.), (x, yy, z), c)
-E_('check', -87.4, 14.4, 5.8, 180, id='roofs', r=5); crates(-85, 14.4, 9.2, 0, (2,), 'aw'); foe('packer', -87, 15.6, -6, 0, 'roof'); foe('packer', -85.4, 15.6, -9, 0, 'roof'); foe('packer', -88.4, 15.6, -9, 0, 'roof'); foe('mover', -87.4, 16.4, -20, 0, 'roof'); foe('mover', -86, 16.4, -23, 0, 'roof')
+E_('check', -98.6, 17., 19.5, 180, id='roofs', r=5); crates(-85, 14.4, 9.2, 0, (2,), 'aw'); foe('packer', -87, 15.6, -6, 0, 'roof'); foe('packer', -85.4, 15.6, -9, 0, 'roof'); foe('packer', -88.4, 15.6, -9, 0, 'roof'); foe('mover', -87.4, 16.4, -20, 0, 'roof'); foe('mover', -86, 16.4, -23, 0, 'roof')
+for t_, x_, z_ in (('packer', -100, 6), ('packer', -102.6, 4), ('packer', -98.4, 3), ('mover', -101, -5), ('packer', -99, -8), ('packer', -103.4, -9.6), ('lifter', -101, -17), ('packer', -98.6, 38), ('packer', -102.6, 40), ('mover', -100.6, 43)): foe(t_, x_, 17.05, z_, 0, 'street')
+crates(-97.2, 17.05, 11.6, 90, (3, 1), 'wawm'); crates(-105.2, 17.05, -3.4, 90, (2, 1), 'wws'); crates(-97.2, 17.05, -10.6, 90, (3, 2), 'wbwww'); crates(-105., 17.05, -22.6, 90, (3, 2, 1), 'wwswwa'); crates(-97.4, 17.05, -27.6, 0, (2, 1), 'wma'); crates(-105., 17.05, 36, 90, (2, 1), 'wsw'); crates(-97.2, 17.05, 50.6, 90, (3, 2, 1), 'wwmssa')
 foe('packer', -79, 8., 17, 0, 'lane'); foe('packer', -76.4, 8., 15, 0, 'lane'); foe('packer', -77.6, 9.2, 6, 0, 'lane'); foe('packer', -79.6, 9.2, 4.6, 0, 'lane'); foe('packer', -75.6, 9.2, 4.6, 0, 'lane'); foe('mover', -77.8, 10.2, -2.6, 0, 'lane')
-crates(-74.8, 8., 21.6, 80, (2, 1), 'wwa'); crates(-74.7, 9.2, 9.4, 90, (3, 2), 'wbwww'); crates(-81.3, 8., 15.4, 90, (2,), 'ww'); crates(-74.8, 10.2, -3.4, 90, (2, 1), 'was'); crates(-90, 16.42, -23.8, 0, (2, 1), 'wws')
+crates(-69.2, 8., 21.6, 80, (2, 1), 'wwa'); crates(-69.2, 9.2, 9.4, 90, (3, 2), 'wbwww'); crates(-81.3, 8., 15.4, 90, (2,), 'ww'); crates(-69.4, 10.2, -2.6, 90, (2, 1), 'was'); crates(-90, 16.42, -23.8, 0, (2, 1), 'wws')
 E_('pickup', -78, 8.05, 18.5, what='tacker'); E_('say', -78, 8, 21, id='lane', r=6); E_('say', -78, 9.4, 1.5, id='block', r=6)
-lamp(-82.3, 8., 24, 90); lamp(-73.7, 9.2, 3, -90); lamp(-82.3, 10.2, -14, 90); lamp(-73.7, 11., -26, -90); planter(-74.2, 8.1, 14.6); planter(-82, 10.3, -18); planter(-74.1, 10.3, -13, 1.2, True); W.box((-76, 10.2, -15), (1.8, .5, .7), WOOD); W.box((-80, 10.2, -16.4), (2.4, 1.5, 1.5), REDP, bevel=.2)
-E_('lost', -91, 16.45, -18.2, id='kite'); E_('lost', -70.5, 17.9, -3, id='cat')
+lamp(-82.3, 8., 24, 90); lamp(-68.7, 9.2, 3, -90); lamp(-82.3, 10.2, -14, 90); lamp(-68.7, 11., -26, -90); planter(-68.8, 8.1, 14.6); planter(-82, 10.3, -18); planter(-68.8, 10.3, -13, 1.2, True); W.box((-76, 10.2, -15), (1.8, .5, .7), WOOD); W.box((-80, 10.2, -16.4), (2.4, 1.5, 1.5), REDP, bevel=.2)
+E_('lost', -91, 16.45, -18.2, id='kite'); E_('lost', -66, 17.95, -3, id='cat')
 
 # ================================================================ C the market
 Y = 11.
@@ -424,12 +434,13 @@ crates(64.4, Y, 47, 100, (2, 1), 'saa'); crates(91, Y, 45, -60, (2, 1), 'saa'); 
 
 with W.set(solid=False): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'harbor.py')).read(), 'harbor.py', 'exec'))
 
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vast.py')).read(), 'vast.py', 'exec'))
 # ================================================================ around it: the rest of the town, trees, boats, far islands
 q = np.random.RandomState(21); far = []
-taken = [(-80, 38, 20), (-78, 5, 16), (-78, -15, 16), (-74, -52, 30), (-44, -58, 13), (-88, 20, 12)]
+taken = [(-80, 38, 20), (-78, 5, 16), (-78, -15, 16), (-74, -52, 30), (-44, -58, 13), (-88, 20, 12), *VAST_TAKEN]
 for k in range(900):
     x, z = q.uniform(-190, -30), q.uniform(-150, 100); y = float(ground(np.array([x]), np.array([z]))[0]); s = float(steep(np.array([x]), np.array([z]))[0])
-    if y < 5 or s > .7 or any(abs(x - a) < c and abs(z - b) < c for a, b, c in taken) or len(far) > 62 or (x < -66 and abs(z - 30) < 6 and False): continue
+    if y < 5 or s > .7 or any(abs(x - a) < c and abs(z - b) < c for a, b, c in taken) or len(far) > 110 or (x < -66 and abs(z - 30) < 6 and False): continue
     w, d, h = q.uniform(7, 11), q.uniform(7, 9), q.choice([4.6, 6.2, 7.6, 9.4]); taken.append((x, z, 9.5)); far.append(1); an = math.degrees(math.atan2(30 - x, -10 - z)) + q.uniform(-25, 25); W.low = True; house(x, y + .3, z, an, w, d, h, q.choice([CREAM, CORAL, SKYB, BUTTER, WHITE, MINT, ROSE]), q.choice(['dome', 'hip', 'barrel', 'hip']), None, q.choice(['door', 'shop']), 100 + k, foot=5.)
 W.low = True
 n = 0
@@ -447,13 +458,15 @@ for x, z, a, c in ((-34, -20, 40, '#e5533d'), (-22, -32, 100, '#3f8f94'), (8, -5
 with W.set(group='far', solid=False):
     for x, z, R, h in ((420, 160, 90, 55), (560, -80, 130, 80), (360, -330, 110, 60), (120, 520, 120, 45), (-160, 520, 90, 30), (640, 330, 100, 70)): W.blob((x, -4, z), (R, h, R * .8), M('rock', '#d8d8d0', 40.), int(x), .35, 1.8, 26); W.blob((x + R * .3, -4, z + R * .3), (R * .6, h * .55, R * .6), M('grass', '#dfe6c8', 30.), int(z), .3, 1.6, 20)
 
-ROUTE = np.array([(-81, 40), (-78, 24), (-78, 0), (-87, 4), (-87, -22), (-78, -34), (-74, -53), (-56, -58), (-42, -58), (54, -56), (66, -56), (63, -30), (68, -10), (74, 6), (74, 34), (78, 52)], float)
+ROUTE = np.array([(-81, 40), (-76, 22), (-76, 2), (-76, 20), (-101, 19.5), (-101, 40), (-101, -28), (-87, -20), (-78, -34), (-74, -53), (-56, -58), (-42, -58), (54, -56), (66, -56), (63, -30), (68, -10), (74, 6), (74, 34), (78, 52)], float)
 def near(c):
     d = np.full(len(c), 1e9)
     for a, b in zip(ROUTE, ROUTE[1:]):
         if a[0] == -42: continue
         e = b - a; t = np.clip(((c[:, 0] - a[0]) * e[0] + (c[:, 2] - a[1]) * e[1]) / (e @ e), 0, 1); d = np.minimum(d, np.hypot(c[:, 0] - a[0] - e[0] * t, c[:, 2] - a[1] - e[1] * t))
-    d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] + 74, c[:, 2] + 53) - 20)); return np.maximum(d - 8, 0) + np.maximum(0, c[:, 1] - 24) * .5
+    d = np.maximum(np.minimum(d, np.maximum(0, np.hypot(c[:, 0] + 74, c[:, 2] + 53) - 20)) - 8, 0) + np.maximum(0, c[:, 1] - 24) * .5
+    d = np.where((abs(c[:, 1] - 3) < .9) & (abs(c[:, 0] + 13.9) < 3.5) & ((abs(c[:, 2] - 45) < 1.4) | (abs(c[:, 2] - 59.2) < .6)), np.minimum(d, 26), d)      # the name of the ferry: from 28 on lighter() takes letters apart
+    return np.where((c[:, 0] > -60) & (c[:, 0] < -26) & (abs(c[:, 2] - 29) < 45) & (c[:, 1] > 3.6) & (c[:, 1] < 13), np.minimum(d, 11.5), d)     # the houses of the harbor front
 import collections
 with W.set(solid=False): hills()
 if __name__ == '__main__':
@@ -465,4 +478,4 @@ if __name__ == '__main__':
     for x0, x1, z0, z1 in ((50, 80, -76, -36), (52, 86, -20.25, 5), (70, 78, 5, 12), (44, 120, -104, -70)): pass
     Image.fromarray(np.clip((h + 7) / 8 * 255, 0, 255).astype(np.uint8)).save('public/quay_sea.png')
     W.life['chim'] = sorted((c for c in CHIM if near(np.array([c]))[0] < 60), key=lambda c: near(np.array([c]))[0])
-    W.finish('quay', fine=1.5 if quick else 1.15, coarse=6 if quick else 5., near=near, rays=24 if quick else 128, light=LIGHT, probe=((-106, -1, -82), (104, 35, 76), 3. if quick else 2.4))
+    W.finish('quay', fine=1.5 if quick else 1.15, coarse=9., near=near, rays=24 if quick else 128, light=LIGHT, probe=((-106, -1, -82), (104, 35, 76), 3. if quick else 2.4))

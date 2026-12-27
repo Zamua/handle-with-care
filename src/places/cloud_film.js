@@ -38,7 +38,7 @@ export default K => {
       { t: 3.0, card: ['The Auctioneer', 'Everything must go'], light: [], go() { const f = boss_(); f.to('roar'); f.phase = 0; snd('roar', f.pos); snd('horn', f.pos); K.shake(1); K.own.buyers.cheer(1); }, cam: { at: [1.4, B + 1.0, -133.6], look: [0, 44.2, -120], wait: 1.7, mm: 22, to: {}, hand: .8, f: 7, focus: 'boss', play: 1 } },
     ],
     end() { const f = act.boss; if (f) { f.show = 0; f.yaw = PI; } S().at = null; S().turn = null; go().set(undefined); },
-  }, { name: 'The Auctioneer', sub: 'Everything must go', col: '#8a3fa0', foe: () => act.boss, back: 3.6, cam: { a: .26, r: 11, y: 1.0, look: 3.7, mm: 26 }, go: () => K.own.buyers.cheer(1), act: 'sold' });
+  }, { name: 'The Auctioneer', col: '#8a3fa0', foe: () => act.boss, go: () => K.own.buyers.cheer(1), act: 'gong' });
   // ---- sold
   const hx = -.6, hz = -124.6, roof = () => K.own.finch.head(v());
   const ending = {

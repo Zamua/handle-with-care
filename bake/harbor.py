@@ -360,6 +360,7 @@ def station():
 W.kind('wildA', lambda w: crown('branch', (0, .30, 0), (.46, .36, .46), 24, .42, 11, .2, ((1, 1, 1), (.86, 1, .8))), 90, 15, thin=True); W.kind('wildC', lambda w: crown('olive', (0, .28, 0), (.44, .34, .44), 28, .36, 13, .2), 90, 15, thin=True)
 def hills():
     """what grows and lies on the slopes: ledges, cracks full of leaves, boulders, a stair and pipes up the rock behind the square"""
+    import shapely.geometry as sg_; from shapely.prepared import prep; up_ = prep(sg_.Polygon(BETWEEN).buffer(0).union(sg_.box(-20, -130, 12, -106))); clear = lambda x, z, r: not up_.intersects(sg_.Point(x, z).buffer(r * 1.3))      # no boulder through the walls of the upper streets
     q = np.random.RandomState(41); n = 9000; X, Z_ = q.uniform(-128, 30, n), q.uniform(-126, 78, n); g = lambda x, z: float(ground(np.array([x]), np.array([z]))[0]); Yy = ground(X, Z_); S_ = steep(X, Z_); e = .6; nx, nz = ground(X - e, Z_) - ground(X + e, Z_), ground(X, Z_ - e) - ground(X, Z_ + e); d = near(np.c_[X, Yy * 0 + 10, Z_]); cnt = collections.Counter(); clump = noise(np.c_[X, 0 * X, Z_], .16)
     for i in np.argsort(d):
         x, z, y, s = X[i], Z_[i], Yy[i], S_[i]
@@ -367,23 +368,23 @@ def hills():
         N_ = V(nx[i], 2 * e, nz[i]); N_ /= np.linalg.norm(N_); hit = any(abs(x - a) < c * .62 and abs(z - b) < c * .62 for a, b, c in taken[6:] if c > 5); u = q.rand(); k = 'rock' if s > .85 else 'slope'; out = V(N_[0], 0, N_[2]); out /= np.linalg.norm(out) + 1e-9; side = V(-out[2], 0, out[0])
         if hit: continue
         if k == 'rock':
-            if u < .24 and cnt['ledge'] < 230: cnt['ledge'] += 1; r_ = q.uniform(.8, 2.4) * (1 + d[i] / 60); W.blob((x, y - .1 * r_, z), (r_ * 1.25, r_ * .55, r_), M('cliff', q.choice(['#fff4e2', '#e8dcc8', '#f6e6cc']), 5.5), i, .42, 1.5, 12); W.put(q.choice(['weed', 'grassA', 'wildA', 'bush']), x, y + r_ * .36, z, q.uniform(0, 360), q.uniform(.8, 1.4)) if d[i] < 30 else None
+            if u < .24 and cnt['ledge'] < 230: cnt['ledge'] += 1; r_ = q.uniform(.8, 2.4) * (1 + d[i] / 60); c_ = q.choice(['#fff4e2', '#e8dcc8', '#f6e6cc']); clear(x, z, r_) and W.blob((x, y - .1 * r_, z), (r_ * 1.25, r_ * .55, r_), M('cliff', c_, 5.5), i, .42, 1.5, 12); W.put(q.choice(['weed', 'grassA', 'wildA', 'bush']), x, y + r_ * .36, z, q.uniform(0, 360), q.uniform(.8, 1.4)) if d[i] < 30 else None
             elif u < .52 and cnt['bush'] < 330: cnt['bush'] += 1; W.put(q.choice(['bush', 'wildA', 'wildC', 'bush', 'bushB' if q.rand() < .4 else 'wildA']), x, y - .15, z, q.uniform(0, 360), q.uniform(.6, 1.3))
             elif u < .95 and cnt['ivy'] < 420 and s > 1.05:
                 cnt['ivy'] += 1; c0 = V(x, y + .5, z) + N_ * .25; dn = V(out[0] * .35, -1, out[2] * .35); dn /= np.linalg.norm(dn)
                 for j in range(3): card(['ivy', 'ivy', 'bougain'][0 if q.rand() < .86 else 2], tuple(c0 + side * q.uniform(-1.1, 1.1) + V(0, q.uniform(-.4, .5), 0)), tuple(dn), tuple(side), q.uniform(1.5, 3.2), q.uniform(1., 1.9), tuple(N_ + V(0, .5, 0)), .18, (.95, 1., .85), .9, -.10)
         else:
             if clump[i] > .12 and u < .30 and cnt['b2'] < 420: cnt['b2'] += 1; W.put(q.choice(['bush', 'wildA', 'wildC', 'wildA', 'bush']), x, y - .1, z, q.uniform(0, 360), q.uniform(.6, 1.5))
-            elif u < .36 and cnt['stone'] < 170: cnt['stone'] += 1; r_ = q.uniform(.25, 1.2); W.blob((x, y, z), (r_ * 1.2, r_ * .7, r_), M('cliff', '#efe2cc', 5.5), i, .35, 1.6, 10)
+            elif u < .36 and cnt['stone'] < 170: cnt['stone'] += 1; r_ = q.uniform(.25, 1.2); clear(x, z, r_) and W.blob((x, y, z), (r_ * 1.2, r_ * .7, r_), M('cliff', '#efe2cc', 5.5), i, .35, 1.6, 10)
             elif d[i] < 34 and cnt['t'] < 1500: cnt['t'] += 1; W.put(q.choice(['grassA', 'grassA', 'grassB', 'weed']), x, y - .02, z, q.uniform(0, 360), q.uniform(1.0, 1.9))
     # a stair from the gate in the wall up to the houses, with a rail and lamps
     x = -83.7; z = -78.6; y = g(x, z) + .1; P = []; k = 0
-    while z > -116:
-        y = max(y + .02, g(x, z) + .14); board((x, y - .10, z), (1.7, .10, .40), OAK, k); P.append((x, y, z)); k += 1; z -= .34
+    while z > -99.6:          # it ends at the second street
+        y = min(23.46, max(y + .02 + .05 * (z < -92), g(x, z) + .14)); board((x, y - .10, z), (1.7, .10, .40), OAK, k); P.append((x, y, z)); k += 1; z -= .34
     for s in (-1, 1):
         [W.beam((x + s * .84, p[1] - .6, p[2]), (x + s * .84, p[1] + 1.0, p[2]), .08, .08, OAKD, bevel=0) for p in P[::5]]; W.pipe([(x + s * .84, p[1] + 1.0, p[2]) for p in P[::5]], .035, OAKD, 5); W.beam((x + s * .74, P[0][1] - .3, P[0][2]), (x + s * .74, P[0][1] - .1, P[0][2] - .4), .1, .1, OAKD)
     for p in P[8::22]: W.lathe((x + .84, p[1], p[2]), [(.06, 0), (.05, 2.6)], OAKD, 7); W.lathe((x + .84, p[1] + 2.35, p[2]), [(.0, 0), (.11, .06), (.11, .26), (.03, .34), (0, .35)], M('plain', '#ffd596', 1, .6), 10); W.light(x + .5, p[1] + 2.3, p[2], '#ffc27c', 2.6)
-    for x, z0, z1, r_, m in ((-66.8, -80.6, -108, .17, VERD), (-95.6, -80, -104, .13, M('corrugated', '#b98a66', 2.)), (-66.2, -80.6, -108, .10, M('corrugated', '#8d9488', 2.))):
+    for x, z0, z1, r_, m in ((-66.8, -80.6, -101.6, .17, VERD), (-95.6, -80, -92.6, .13, M('corrugated', '#b98a66', 2.)), (-66.2, -80.6, -101.6, .10, M('corrugated', '#8d9488', 2.))):
         p = [(x, g(x, z) + .55, z) for z in np.arange(z0, z1, -1.6)]; W.pipe(p, r_, m, 9); [W.box((c[0], c[1] - .75, c[2]), (.12, .8, .12), IRN, bevel=0) for c in p[::3]]; [W.pipe([tuple(V(*a) * .52 + V(*b) * .48), tuple(V(*a) * .48 + V(*b) * .52)], r_ + .04, IRN, 9) for a, b in zip(p[::2], p[1::2])]
     print('hills', dict(cnt))
 def pylon2(x, z, h):

@@ -1,12 +1,14 @@
 // The people of the town. They move with the same body as Hob (hobgfx.js) and only pretend to be steered: a small mind each decides where to stand, whom to talk to and when to run.
-import * as THREE from 'three'; import { HobGfx } from './hobgfx.js'; import { Prop, models } from './model.js'; import { C, P, pose, put, blend, ACTS } from './moves.js'; import { damp, clamp, sm, wrap } from './pose.js';
+import * as THREE from 'three'; import { HobGfx } from './hobgfx.js'; import { Prop, models } from './model.js'; import { C, P, pose, put, blend, ACTS } from './moves.js'; import { damp, clamp, sm, wrap } from './pose.js'; import { People } from './people.js';
 const V3 = THREE.Vector3, { sin, cos, abs, max, min, hypot, PI, random, atan2 } = Math, T = new V3(), B0 = new V3(), DN = new V3(0, -1, 0), rnd = (a, b) => a + random() * (b - a), v = (...a) => new V3(...a);
 // what they say to each other is not heard, only seen
 const SMALL = ['Well, I never.', 'And then he said no. He said no!', 'You can\'t get the fish.', 'Not since the spring.', 'Is that right?', 'I told my sister. I told everybody.', 'Mind you, he has the legs for it.', 'Three washers! For a turnip!', 'Oh, go on.', 'What did the council say?'];
 // ---- how they stand at what they do. 0 to 1 is how much of it shows
-const LEAN = P({ hx: .03, hz: -.01, rx: -.03, rz: .05, sz: -.05, cz: -.03, cx: .03, L: { fz: .08, fx: .02, fw: .4 }, R: { fz: -.02, fw: .2, arm: [.15, .35, 1.9, .7], cu: .6 } }), CARRY = P({ rx: -.05, cx: -.08, hz: .02, L: { ax: .10, ay: -.42, az: .62, ex: .9, ey: -.6, ez: -.3, wf: .5, wx: .2, cu: .35, ab: 0 }, R: { ax: .10, ay: -.42, az: .62, ex: .9, ey: -.6, ez: -.3, wf: .5, wx: .2, cu: .35, ab: 0 } });
-const FISH = P({ hx: .03, hz: -.02, rx: -.07, cx: .02, L: { fz: .12, fx: .03 }, R: { fz: -.05, fx: .03, ax: .10, ay: -.40, az: .40, ex: .9, ey: -.6, ez: -.4, cu: 1, wf: .2, ab: .1 } }), KIT = ['rod', 'fishline', 'bobber', 'bucket'], busy = a => a === 'carry' || a === 'fish', XA = new V3(), ZA = new V3(), M4 = new THREE.Matrix4();
+export const LEAN = P({ hx: .03, hz: -.01, rx: -.03, rz: .05, sz: -.05, cz: -.03, cx: .03, L: { fz: .08, fx: .02, fw: .4 }, R: { fz: -.02, fw: .2, arm: [.15, .35, 1.9, .7], cu: .6 } }), CARRY = P({ rx: -.05, cx: -.08, hz: .02, L: { ax: .10, ay: -.42, az: .62, ex: .9, ey: -.6, ez: -.3, wf: .5, wx: .2, cu: .35, ab: 0 }, R: { ax: .10, ay: -.42, az: .62, ex: .9, ey: -.6, ez: -.3, wf: .5, wx: .2, cu: .35, ab: 0 } });
+export const FISH = P({ hx: .03, hz: -.02, rx: -.07, cx: .02, L: { fz: .12, fx: .03 }, R: { fz: -.05, fx: .03, ax: .10, ay: -.40, az: .40, ex: .9, ey: -.6, ez: -.4, cu: 1, wf: .2, ab: .1 } }), KIT = ['rod', 'fishline', 'bobber', 'bucket'], busy = a => a === 'carry' || a === 'fish', XA = new V3(), ZA = new V3(), M4 = new THREE.Matrix4();
 const X = pose(), over = (A, L, w) => { if (w < .01) return; X.set(A); put(X, L); blend(A, X, w); };
+// one stroke of the broom, q: where in it, 0 to 2 pi
+export const sweep = (A, q) => { const s = sin(q), lift = max(0, cos(q)); A[C.rx] += .04; A[C.sx] += .07; A[C.L.fz] += .07; A[C.R.fz] -= .05; A[C.sy] += s * .22; A[C.cy] += s * .30; A[C.hx] += s * .025; A[C.cx] += .10; A[C.nx] += .12; put(A, P({ R: { ax: .05 - s * .10, ay: -.32 + lift * .03, az: .56, ex: .8, ey: -.7, ez: -.3, cu: 1, wf: .6, wx: .5, ab: .2 }, L: { ax: .02 + s * .20, ay: -.72 + lift * .05, az: .50, ex: .7, ey: -.6, ez: -.4, cu: 1, wf: .5, wx: .2, ab: .2 } })); return A; };
 export class Folk {
   constructor(R, e, G) {
     this.e = e; this.home = v(...e.p); this.act = e.act || 'chat'; this.g = new HobGfx(R, e.who); this.g.me = 'me'; this.g.quiet = this.act === 'sit'; this.h = { pos: this.home.clone(), vel: v(0, 0, 0), yaw: (e.a || 0) * PI / 180, st: 'ground', kind: 'fall', jumps: 0, tAir: 0, landV: 0, inv: 0, ph: G.ph, turnV: 0 }; this.yaw0 = this.h.yaw; this.to = this.act === 'stroll' || this.act === 'carry' && e.to ? [e.p, ...(e.to || [])].map(p => v(...p)) : null; this.i = 1; this.wait = rnd(.5, 3); this.say = rnd(0, 1.2); this.fear = 0; this.acc = random() * .05; this.seen = 0; this.speed = rnd(1.05, 1.45); this.seat = e.seat ?? .45; this.t = random() * 9; this.off = v(0, 0, 0);
@@ -17,7 +19,7 @@ export class Folk {
     const calm = 1 - this.fear, a = this.act; for (const q of ['L', 'R']) A[C[q].fx] -= .022; this.w = damp(this.w ?? 1, calm > .5 && (a === 'carry' || mv < .3) ? 1 : 0, 6, dt); const w = this.w;
     if (a === 'lean') over(A, LEAN, w); else if (a === 'fish') { over(A, FISH, w); const k = this.pull || 0; X.set(A); X[C.rx] -= .16; X[C.hz] -= .05; X[C.R.ay] += .12; X[C.R.az] -= .10; blend(A, X, w * k); } else if (a === 'carry') { over(A, CARRY, w); }
     else if (a === 'sit' && w > .01) { X.set(A); X[C.hy] = this.sitY; X[C.hz] = -.02; X[C.rx] = -.06 + sin(t * .4) * .02; X[C.sx] = .10; X[C.cx] = .04; for (const [s, k] of [['L', 1], ['R', -1]]) { X[C[s].fz] = .30 + k * .03; X[C[s].fx] = .03; X[C[s].fk] = .15; X[C[s].fw] = .15; X[C[s].fy] = X[C[s].fp] = 0; if (!this.g.speaking) { X[C[s].ay] = -.55; X[C[s].az] = .62; X[C[s].ax] = .02; X[C[s].cu] = .35; } } blend(A, X, w); }
-    else if (a === 'sweep' && w > .01) { const q = this.sw = (this.sw || 0) + dt * 2.6 * w, s = sin(q), lift = max(0, cos(q)); X.set(A); X[C.rx] += .04; X[C.sx] += .07; X[C.L.fz] += .07; X[C.R.fz] -= .05; X[C.sy] += s * .22; X[C.cy] += s * .30; X[C.hx] += s * .025; X[C.cx] += .10; X[C.nx] += .12; put(X, P({ R: { ax: .05 - s * .10, ay: -.32 + lift * .03, az: .56, ex: .8, ey: -.7, ez: -.3, cu: 1, wf: .6, wx: .5, ab: .2 }, L: { ax: .02 + s * .20, ay: -.72 + lift * .05, az: .50, ex: .7, ey: -.6, ez: -.4, cu: 1, wf: .5, wx: .2, ab: .2 } })); blend(A, X, w); }
+    else if (a === 'sweep' && w > .01) { this.sw = (this.sw || 0) + dt * 2.6 * w; X.set(A); blend(A, sweep(X, this.sw), w); }
     if (this.fear > .05) { const f = this.fear; X.set(A); X[C.cx] += .18; X[C.nx] -= .1; put(X, P({ B: { ay: .62, ax: .42, az: .34, ex: 1, ey: -.2, ez: -.1, cu: .1, sp: 1, ab: 0 } })); blend(A, X, f * (mv > .3 ? .8 : .45) * (this.duck ? 1 : .0)); }
   }
   step(dt0, G, W, cam, near) {
@@ -58,8 +60,9 @@ export class Folk {
 }
 // all of them in one place. doors: where they run to, [[x, y, z], ...]
 export class Town {
-  constructor(R, G, doors = []) { this.doors = doors.map(p => v(...p)); this.L = (G.other || []).filter(e => e.k === 'folk' && models[e.who]).map(e => new Folk(R, e, G)); for (const a of this.L) if (a.act === 'chat' && !a.mate) { let b = null, d = 2.6; for (const q of this.L) { const l = q === a || q.mate || q.act === 'stroll' ? 9 : q.home.distanceTo(a.home); if (l < d) { d = l; b = q; } } if (b) { a.mate = b; b.mate = a; a.first = true; } } }
+  // people: { data (src/places/quay_people.js), and how they are heard } for a place with crowds
+  constructor(R, G, doors = [], people) { if (people?.data) this.crowd = new People(R, G, people.data, people); this.doors = doors.map(p => v(...p)); this.L = (G.other || []).filter(e => e.k === 'folk' && models[e.who]).map(e => new Folk(R, e, G)); for (const a of this.L) if (a.act === 'chat' && !a.mate) { let b = null, d = 2.6; for (const q of this.L) { const l = q === a || q.mate || q.act === 'stroll' ? 9 : q.home.distanceTo(a.home); if (l < d) { d = l; b = q; } } if (b) { a.mate = b; b.mate = a; a.first = true; } } }
   door(p) { let b = null, d = 26; for (const q of this.doors) { const l = q.distanceTo(p); if (l < d && abs(q.y - p.y) < 2.5) { d = l; b = q; } } return b; }
-  step(dt, G, cam) { for (const a of this.L) a.step(dt, G, this, cam); }
-  dispose() { for (const a of this.L) a.dispose(); this.L.length = 0; }
+  step(dt, G, cam) { for (const a of this.L) a.step(dt, G, this, cam); this.crowd?.step(dt, G, this); }
+  dispose() { for (const a of this.L) a.dispose(); this.L.length = 0; this.crowd?.dispose(); }
 }

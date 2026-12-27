@@ -74,7 +74,7 @@ export default K => {
       { say: 4, pre: .9, post: .6, light: [], do: [[.35, () => { act.boss.awake = true; snd('squeak', act.boss.pos, .6); }]], cam: { at: ['boss', 1.1, 1.6, 7.2], look: ['boss', 0, 1.6, 0], to: { at: ['boss', .8, 1.7, 6.0] }, ease: 'lin', mm: 40, hand: .3, f: 5 } },
       { t: 3.2, card: ['The Big Plough', 'Does not stop here'], light: [], go() { go().roar(); }, cam: { at: [2.6, 151.3, 21.6], look: [0, 152.6, -4], wait: 1.9, mm: 21, to: {}, hand: .8, f: 6, focus: 'boss', play: 1 } },
     ],
-  }, { name: 'The Big Plough', sub: 'Does not stop here', col: '#d8342c', foe: () => act.boss, back: 5.6, cam: { a: .30, r: 11, y: 1.0, look: 3.0, mm: 26 }, act: 'spin' });
+  }, { name: 'The Big Plough', col: '#d8342c', foe: () => act.boss, act: 'ram' });
   // ---- and after it
   const W = [-15.2, Y, 32.4], bal = [-17, 39];
   const ride = () => { const s = S(), h = H(); h.pos.set(bal[0] + (s.bal || 0) * .12, s.balY + .04, bal[1]); h.vel.set(0, 0, 0); };
