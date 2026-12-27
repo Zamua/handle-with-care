@@ -1,0 +1,23 @@
+// What people in the street say to each other as he walks past. The names are kinds of people, a voice belongs to the kind; at: where it is said (city/overhear.js). More of them: city/people_talk.js
+export const HEARD = [
+  { at: 'street', L: [['local', 'I\'ve lived here for ten years, and I still can\'t find my flat.'], ['clerk', 'Which building is it?'], ['local', 'The tall one.']] },
+  { at: 'street', L: [['baker', 'I bought a bed that makes itself.'], ['sailor', 'That sounds lovely.'], ['baker', 'I was still in it.']] },
+  { at: 'street', L: [['clerk', 'The lift in my building talks to me.'], ['singer', 'What does it say?'], ['clerk', 'Mostly that I should take the stairs.']] },
+  { at: 'street', L: [['clerk', 'My boss says I can work from home now.'], ['keeper', 'What do you do?'], ['clerk', 'I drive a bus.']] },
+  { at: 'street', L: [['fisher', 'Is this the queue for the noodles?'], ['elder', 'No, this is the queue for the queue.']] },
+  { at: 'street', L: [['singer', 'I lost my hat on the fortieth floor.'], ['local', 'Did you ever find it?'], ['singer', 'Yes, a man on the third floor was wearing it.']] },
+  { at: 'street', L: [['sailor', 'I told my taxi to follow that car.'], ['baker', 'How exciting! Whose car was it?'], ['sailor', 'Mine. I forgot the brake.']] },
+  { at: 'street', L: [['elder', 'My plant only grows when I sing to it.'], ['singer', 'So do you still sing?'], ['elder', 'I can\'t. It\'s blocking the door.']] },
+  { at: 'street', L: [['local', 'I\'ve got a new neighbour, and he\'s very quiet.'], ['fisher', 'What does he do?'], ['local', 'He\'s a statue.']] },
+  { at: 'street', L: [['sailor', 'This coat is completely waterproof.'], ['clerk', 'But you\'re soaking wet.'], ['sailor', 'Yes, the water can\'t get out.']] },
+  { at: 'street', L: [['keeper', 'I asked my robot to wash my socks.'], ['local', 'And did it?'], ['keeper', 'It washed one. Now it wants to talk about pay.']] },
+  { at: 'street', L: [['fisher', 'Do you take the train to work?'], ['child', 'I did once, but they made me bring it back.']] },
+  { at: 'street', L: [['local', 'My flat has a view of the sea.'], ['elder', 'You told me it had no windows.'], ['local', 'It hasn\'t got a roof either.']] },
+  { at: 'street', L: [['clerk', 'I\'ve finally stopped being late for work.'], ['local', 'How did you do that?'], ['clerk', 'I stopped going.']] },
+  { at: 'street', L: [['baker', 'Somebody stole my umbrella!'], ['fisher', 'That\'s terrible. Was it a good one?'], ['baker', 'I don\'t know. I\'d only just found it.']] },
+  { at: 'street', L: [['elder', 'The doctor says I should walk more.'], ['clerk', 'So where are you walking to?'], ['elder', 'Another doctor.']] },
+  { at: 'street', L: [['singer', 'I only ordered a small coffee.'], ['keeper', 'That\'s a bucket.'], ['singer', 'You should see the large one.']] },
+  { at: 'street', L: [['elder', 'The pigeons here are very polite.'], ['baker', 'Are they really?'], ['elder', 'One of them held the door for me.']] },
+  { at: 'street', L: [['keeper', 'I painted my front door green so that I could find it.'], ['sailor', 'And can you find it now?'], ['keeper', 'No, everybody liked the idea.']] },
+  { at: 'street', L: [['singer', 'I went to the top of that tower to see my house.'], ['sailor', 'And did you see it?'], ['singer', 'Yes. I left the bath running.']] },
+];

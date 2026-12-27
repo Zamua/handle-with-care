@@ -27,5 +27,6 @@ const S = {
   level: () => { game.ui.card(); game.ui.skip(false); document.body.classList.add('up'); game.ui.up('Emulsion', 'V3', ['hit', '+20%']); },
   load: () => { document.body.classList.remove('up'); game.ui.up(); const l = document.getElementById('load'); l.className = 'ov'; l.style.display = ''; document.getElementById('lb').firstElementChild.style.width = '58%'; },
 };
+console.log(await p.evaluate(() => 'warmed in ' + Math.round(game.ui.warmed) + ' ms, ready after ' + Math.round(performance.now()) + ' ms'));
 for (const [k, f] of Object.entries(S)) { try { await p.evaluate(f); } catch (e) { console.log('ERR', k, e.message.slice(0, 300)); } if (only.length && !only.includes(k)) continue; await p.waitForTimeout(600); await p.screenshot({ path: `${out}/${k}.jpg`, type: 'jpeg', quality: 92, timeout: 120000 }); console.log(k); }
 await b.close(); s.close();

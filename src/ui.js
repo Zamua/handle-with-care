@@ -50,6 +50,13 @@ export class UI {
     $('prog').innerHTML = `<div id="pG">${own[0]}${ORDER.slice(0, 4).map(arm).join('')}${own[1]}${ORDER.slice(4).map((id, i) => arm(id, i + 4)).join('')}</div>${G.lostAll ? `<div id="pL"><b>Lost Property</b><p>${Array.from({ length: G.lostAll }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</p><b>${n}/${G.lostAll}</b></div>` : ''}`;
   }
   menu(id, L) { const m = $(id).querySelector('.menu'); m.replaceChildren(...L.filter(Boolean).map(([t, f]) => { const b = el('button', t); b.addEventListener('click', () => { this.snd('ui'); f(); }); return b; })); }
+  // while the loading page still stands: the wheel, the shop and the pause page are drawn once, too faint to see, so that their first opening finds pictures and shaders ready
+  async warm(G) {
+    const t0 = performance.now(), seen = new Set(), wait = L => Promise.race([Promise.allSettled(L), new Promise(r => setTimeout(r, 600))]), next = () => Promise.race([new Promise(r => requestAnimationFrame(r)), new Promise(r => setTimeout(r, 200))]); for (const m of document.querySelector('style').textContent.matchAll(/url\(((?:ui\/|icons|kit)[^)]*)\)/g)) seen.add(m[1]);
+    await wait([...[...seen].map(u => { const i = new Image(); i.src = u; (this.kept ??= []).push(i); return i.decode(); }), document.fonts.load('700 16px G'), document.fonts.load('16px L')]);
+    try { this.board(G); this.G = G; this.sel = G.cur; this.fillShop(); this.wheel(G); document.body.classList.add('warm'); for (let i = 0; i < 4; i++) await next(); } catch (e) { console.warn(e); } // a fault here must not keep anyone out of the game
+    document.body.classList.remove('warm'); this.unwheel(); this.G = null; this.warmed = performance.now() - t0;
+  }
   // ---- the shop
   shop(G) { this.G = G; this.sel = G.arms[this.sel] && this.sel !== G.cur ? this.sel : G.cur; this.page('shop'); this.fillShop(); }
   // on top what is for Hob himself, health and ammo; below, in one box, the weapons with the upgrades of the chosen one. A weapon he has not won yet is only a shadow. A press beside it all leaves

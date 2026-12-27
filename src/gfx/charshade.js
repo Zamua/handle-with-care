@@ -61,7 +61,7 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
  // in a film (uHero.w -1) nothing makes way for the camera
  if(uHero.w>-.5)fade*=smoothstep(.22,.55,dist);
 #ifdef INST
- if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L;if(t<L-.6&&L<12.)fade*=mix(.25,1.,smoothstep(.45,.95,length(q-b*(t/L))));fade*=smoothstep(.5,1.5,dist);}
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L;if(t<L-.6&&L<12.)fade*=mix(.25,1.,smoothstep(.45,.95,length(q-b*(t/L))));}
 #endif
  if(fade<.99&&fade<.01+.98*dither())discard;
  float rough,metal,ao,glow,skin=0.,cloth=0.,wet=0.;vec3 alb;

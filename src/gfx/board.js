@@ -19,7 +19,7 @@ export class Rider {
   // fills A, gives back how the whole of him is turned about a point cen above the board, and what his hands hold
   step(dt, t, h, A) {
     const B = h.board, k = clamp((B.v - 6) / 20), q = this; q.e = damp(q.e, B.up ? 0 : B.e, 12, dt); q.f = damp(q.f, B.up ? 0 : B.f, 6, dt); q.up = damp(q.up, B.up && B.airT > .06 ? 1 : 0, B.up ? 11 : 16, dt); q.spin = damp(q.spin, B.up ? clamp(B.vs / 6, -1, 1) : 0, 9, dt);
-    if (h.landT < q.land0) q.dipV -= 1.2 + h.landV * 4.6; q.land0 = h.landT; q.dipV += (-q.dip * 170 - q.dipV * 15) * dt; q.dip += q.dipV * dt; if (B.up && !q.was) { q.n++; q.dipV += B.power ? 1.5 : .3; } q.was = B.up;
+    if (h.landT < q.land0) q.dipV -= 1.2 + (h.landV || 0) * 4.6; q.land0 = h.landT; q.dipV += (-q.dip * 170 - q.dipV * 15) * dt; q.dip += q.dipV * dt; if (B.up && !q.was) { q.n++; q.dipV += B.power ? 1.5 : .3; } q.was = B.up;
     A.set(RIDE); const e = q.e, hard = abs(e) * (.45 + .55 * k); blend(A, FAST, max(0, q.f) * .85 * (1 - abs(e))); blend(A, e > 0 ? TOE : HEEL, hard); blend(A, STOP, max(0, -q.f)); blend(A, LOW, B.up ? 0 : sm(0, 1, B.load));
     // in the air: arms wide, and when there is time a hand on the board
     const flip = B.rolled > 0 && B.rolled < 1 ? 1 : 0; q.ball = damp(q.ball || 0, flip, 12, dt); const time = B.up && B.airT > .20 && (B.left ?? 0) > .30 && !flip && B.power ? 1 : 0; q.hold = damp(q.hold, time, time ? 10 : 9, dt); if (q.up > .01) { blend(A, FLOAT, q.up); blend(A, HOLD, q.up * q.hold); blend(A, BALL, q.ball); A[C.cy] += q.spin * -.35; A[C.ny] += q.spin * -.5; }
@@ -29,7 +29,7 @@ export class Rider {
     q.pitch = damp(q.pitch, -atan(B.slope), 22, dt); q.roll = damp(q.roll, B.up ? e * .1 : atan(B.bank) * .85, 16, dt); const carve = e * (.20 + .34 * k);
     const T = q.hold * q.up; return { flipX: q.pitch + B.flip, flipZ: q.roll + carve + clamp(B.wob, -.5, .5) * .55, cen: .50 * q.ball, gw: T, grab: T > .02 ? q.n % 2 ? { R: v(-.20, .05, -.02) } : { L: v(.17, .06, .30) } : null };
   }
-  sit(dt, t, h, A) { A.set(SIT); const s = h.seat, u = sin(t * 2.3); A[C.L.fz] += u * .05; A[C.R.fz] -= u * .05; A[C.L.fy] += abs(u) * .015; A[C.cy] += sin(t * .8) * .12; A[C.ny] += sin(t * .8) * .25; return { flipX: s.sway, flipZ: s.sway * .4, cen: 1.6, gw: 1, grab: { L: v(.30, .30, .26), R: v(-.30, .30, .26) } }; }
+  sit(dt, t, h, A) { if (h.seat.pose) return h.seat.pose(dt, t, h, A); A.set(SIT); const s = h.seat, u = sin(t * 2.3); A[C.L.fz] += u * .05; A[C.R.fz] -= u * .05; A[C.L.fy] += abs(u) * .015; A[C.cy] += sin(t * .8) * .12; A[C.ny] += sin(t * .8) * .25; return { flipX: s.sway, flipZ: s.sway * .4, cen: 1.6, gw: 1, grab: { L: v(.30, .30, .26), R: v(-.30, .30, .26) } }; }
 }
 // what the board leaves in the snow: a row of places, broken where he flew
 export class Track {

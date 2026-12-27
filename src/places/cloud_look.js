@@ -93,10 +93,10 @@ export class Person {
 }
 // Mrs Ambrose, as in the wood: she rides on her own foot and speaks with her whole neck
 export class Snail {
-  constructor(X) { this.X = X; this.P = new X.Body(X.R, 'ambrose'); this.V = new Voice('ambrose'); this.p = v(0, 0, 0); this.yaw = 0; }
-  head(o) { return this.P.at('head', o).add(a.set(0, .24, 0)); }
+  constructor(X, who = 'ambrose', size = 1) { this.X = X; this.P = new X.Body(X.R, 'ambrose'); this.V = new Voice(who); this.sz = v(size, size, size); this.p = v(0, 0, 0); this.yaw = 0; }
+  head(o) { return this.P.at('head', o).add(a.set(0, .24 * this.sz.x, 0)); }
   step(dt, on) {
-    const P = this.P, j = P.b, T = this.X.T, V = this.V; P.on = on; if (!on) return; V.step(dt, this.X.ui); P.root.compose(this.p, q.setFromAxisAngle(UP, this.yaw), one); const br = sin(T * 1.7);
+    const P = this.P, j = P.b, T = this.X.T, V = this.V; P.on = on; if (!on) return; V.step(dt, this.X.ui); P.root.compose(this.p, q.setFromAxisAngle(UP, this.yaw), this.sz); const br = sin(T * 1.7);
     eu(j.neck.q, .04 + br * .03 + V.lean * .22 - V.up * .16 + V.beat.x * .12, V.turn * .3, V.tilt * .8); eu(j.head.q, V.beat.x * .28 + V.nod * .20 - V.up * .06 - V.lean * .12 - .02, V.turn * .4, sin(T * .9) * .04 + V.tilt * 1.8); eu(j.eyeL.q, sin(T * 1.3) * .08 - V.up * .3 - V.beat.x * .3, sin(T * .8) * .12, -.05 - V.up * .15); eu(j.eyeR.q, sin(T * 1.3 + 1) * .08 - V.up * .3 - V.beat.x * .3, sin(T * .8 + .7) * .12, .05 + V.up * .15); eu(j.shell.q, br * .025 - V.lean * .05, 0, sin(T * .85) * .02 - V.tilt * .3); if (j.jaw) { eu(j.jaw.q, V.mouth * .18, 0, 0); const bl = (T * .37) % 1 < .035 ? .9 : 0; eu(j.lidL.q, bl, 0, 0); eu(j.lidR.q, bl, 0, 0); eu(j.feelL.q, sin(T * 2.3) * .10 + V.beat.x * .3, sin(T * 1.6) * .14, 0); eu(j.feelR.q, sin(T * 2.1 + 1) * .10 + V.beat.x * .3, sin(T * 1.4 + 2) * .14, 0); } eu(j.tail.q, 0, sin(T * 1.2) * .16 + V.beat.x * .5, 0); eu(j.bag.q, V.beat.x * -.3, 0, sin(T * 1.7) * .05); P.flush();
   }
   dispose() { this.P.dispose(); }
