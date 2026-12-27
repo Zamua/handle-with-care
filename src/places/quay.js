@@ -26,7 +26,7 @@ more.push({ k: 'walls', id: 'shopdoor', p: [-82.2, 8, 41.66], w: [[-82.85, 41.66
 const { sin, cos } = Math;
 export default {
   films, shopdoor: [-81.6, 8, 41.72, Math.PI, 1.42],
-  gifts: { found: 'tacker', market: 'paint', pier1: 'horn', light: 'toast' },   // the weapon that comes with a won fight (by zone); found: lies in the open
+  gifts: { found: 'tacker', market: 'paint', light: 'horn' },   // the weapon that comes with a won fight (by zone); found: lies in the open. The toaster waits for place 6
   vanAt: [-71.9, 8, 43.2, 180],   // the bake has it 0.9 m deep in the wall of the shop (which is at x -73.5)
   staged: ['market'],   // these words are a scene, played as soon as the fight of the same name is on (and before it moves)
   more, less, doors: [[-94.6, 11.05, -50.6], [-77.6, 11.05, -72.8], [-94.2, 11.05, -61], [-68, 11.05, -72.6], [-54.6, 11.05, -47], [-66, 11.05, -34]],
