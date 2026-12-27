@@ -137,7 +137,7 @@ export function makeMotes(R, n = 260) {
 // ---- the sky with clouds and, if the place has them, worlds hanging in it
 export function makeSky(place) {
   const planets = place.planets || [], glsl = planets.map((p, i) => { const f = a => a.map(x => Number(x).toFixed(4)).join(','), l = Math.hypot(...p.at); return `c=planet(c,n,vec3(${f(p.at.map(x => x / l))}),${p.r.toFixed(4)},vec3(${f(p.a)}),vec3(${f(p.b)}),vec3(${f(p.ax || [.2, 1, .1])}),${(p.ring || 0).toFixed(3)},${(p.haze ?? .35).toFixed(3)},${i}.);`; }).join('\n');
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat(`out vec3 d; void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*10.,1.);gl_Position=p.xyww;}`, COMMON + /* glsl */`in vec3 d; out vec4 o;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat(`out vec3 d; void main(){d=mat3(modelMatrix)*position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*10.,1.);gl_Position=p.xyww;}`, COMMON + /* glsl */`in vec3 d; out vec4 o;
 float dens(vec2 p){vec4 a=texture(uNoise,p*.06+uTime*.0005),b=texture(uNoise,p*.21+uTime*.0009);return smoothstep(1.-uCloud,1.35-uCloud*.6,a.r*.66+b.g*.34+texture(uNoise,p*.7).b*.12);}
 // at: where, r: angular size, a and b: colours, ax: axis, ring: how wide
 vec3 planet(vec3 c,vec3 n,vec3 at,float r,vec3 a,vec3 b,vec3 ax,float ring,float hz,float id){ax=normalize(ax);float cs=dot(n,at);if(cs<.2)return c;vec3 q=n/cs-at;float d=length(q)/r;float front=0.;vec3 rc=vec3(0.);float ra=0.;

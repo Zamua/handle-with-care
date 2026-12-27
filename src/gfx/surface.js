@@ -72,7 +72,14 @@ Surf surface(vec3 V,float dist,vec3 Ng){
   SIDE(q.zy,gx.zy,gy.zy,w.x,vec3(0.,m.y,m.x)) SIDE(q.xz,gx.xz,gy.xz,w.y,vec3(m.x,0.,m.y)) SIDE(q.xy,gx.xy,gy.xy,w.z,vec3(m.x,m.y,0.))}
  else{A=vec4(.5);B=vec4(.5,.5,.86,.9);}
  if(!near)B=vec4(.5,.5,.86,.9);N=normalize(nn);
- float sx=vP.x*.8-vP.z*.6;vec4 c1=texture(uNoise,vec2(sx*.041,vP.y*.010)),c2=texture(uNoise,vec2(sx*.13+7.,vP.y*.037));gr=c2.b;float cr=smoothstep(.045,.0,abs(c1.r-.5))*.75+smoothstep(.03,.0,abs(c2.g-.5))*.45;A.rgb*=mix(vec3(1.12,.98,.82),vec3(.90,.88,.84),smoothstep(.35,.65,c1.b))*(.66+.5*nz.g+.25*c2.r)*(1.-.62*cr*(1.-Ng.y*Ng.y));float mo=smoothstep(.52,.70,c2.r*.6+c1.g*.4+max(Ng.y,0.)*.22);A.rgb=mix(A.rgb,vec3(.33,.37,.17)*(.6+.9*A.a),mo*.6);tint=mix(tint,vec3(1.),.4);
+ float sx=vP.x*.8-vP.z*.6;vec4 c1=texture(uNoise,vec2(sx*.041,vP.y*.010)),c2=texture(uNoise,vec2(sx*.13+7.,vP.y*.037));gr=c2.b;float cr=smoothstep(.045,.0,abs(c1.r-.5))*.75+smoothstep(.03,.0,abs(c2.g-.5))*.45;A.rgb*=mix(vec3(1.12,.98,.82),vec3(.90,.88,.84),smoothstep(.35,.65,c1.b))*(.66+.5*nz.g+.25*c2.r)*(1.-.62*cr*(1.-Ng.y*Ng.y));float mo=smoothstep(.52,.70,c2.r*.6+c1.g*.4+max(Ng.y,0.)*.22);
+#ifdef SNOW
+ A.rgb=mix(vec3(dot(A.rgb,vec3(.3,.6,.1))),A.rgb,.22)*vec3(.92,.97,1.10);A.rgb=mix(A.rgb,vec3(.90,.94,1.),smoothstep(.50,.66,mo*.35+Ng.y*.55+(c2.r-.5)*.5+A.a*.12)*.9);
+#else
+ A.rgb=mix(A.rgb,vec3(.33,.37,.17)*(.6+.9*A.a),mo*.6);
+#endif
+ tint=mix(tint,vec3(1.),.4);
+#ifndef SNOW
  if(L==7&&Ng.y>.5){ // grass where it is not steep, bare earth in patches, sand by the water
   vec2 p=vP.xz,px=dx.xz,py=dy.xz;float g=smoothstep(.66,.78,Ng.y+(nz.r-.5)*.24+(A.a-.5)*-.16);
   if(g>.01){vec4 gA=textureGrad(uTexA,vec3(p/2.6,uLay[7]),px/2.6,py/2.6),gB=near?textureGrad(uTexB,vec3(p/2.6,uLay[7]),px/2.6,py/2.6):vec4(.5,.5,.9,.9);float so=smoothstep(.50,.63,nz.b+(gA.a-.4)*.22);gA.rgb*=mix(vec3(1.25,1.06,.72),vec3(.82,1.,.86),smoothstep(.35,.65,nz.g));vec3 n2=texture(uNoise,p*.0105).rgb;float dr=smoothstep(.40,.60,n2.r*.62+nz.g*.38);gA.rgb=mix(gA.rgb,vec3(1.75,1.28,.62)*dot(gA.rgb,vec3(.3,.6,.1)),dr*.78);gA.rgb*=1.-.34*smoothstep(.56,.66,nz.r*.6+n2.b*.4);
@@ -80,6 +87,7 @@ Surf surface(vec3 V,float dist,vec3 Ng){
    A=mix(A,gA,g);B=mix(B,gB,g);N=normalize(mix(N,normalize(Ng+vec3(gB.x*2.-1.,0.,1.-gB.y*2.)*.9),g));s.thin=g*(1.-so)*.35;}
   float sd=smoothstep(2.1,1.5,vP.y+(nz.b-.5)*1.6)*smoothstep(.62,.72,Ng.y);if(sd>.01){vec4 sB=textureGrad(uTexB,vec3(p/4.,uLay[9]),px/4.,py/4.);A=mix(A,textureGrad(uTexA,vec3(p/4.,uLay[9]),px/4.,py/4.)*vec4(.86,.84,.80,1.),sd);B=mix(B,sB,sd);N=normalize(mix(N,normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.)),sd));s.thin*=1.-sd;}
   float wet=smoothstep(.75,.1,vP.y);A.rgb*=1.-.35*wet;B.z=mix(B.z,.30,wet);}
+#endif
  vec3 alb=linear(A.rgb)*tint*1.25;float rough=B.z,tao=B.w;
 #else
  bool stone=(L==3||L==16||L==17||L==23||L==5)&&Ng.y>.8,close=dist<16.;vec2 uv=vUv;
@@ -121,7 +129,15 @@ Surf surface(vec3 V,float dist,vec3 Ng){
  if(L==12||L==27)s.thin=1.;if(L==14||L==26)s.thin=.55;
  if(L==27){N=normalize(mix(N,vN,.35));rough=max(rough,.42);}
 #endif
- s.alb=min(alb,vec3(.80));s.n=N;s.rough=rough;s.ao=mix(1.,tao,.92);s.sky=vG.a*vG.a*.6+vG.a*.4;if(vE>.01)s.emit=L==30?s.alb*vE*vE*vec3(15.,11.5,7.5):L==27||L==12||L==14||L==26?vec3(0.):tint*vE*vE*9.*(.55+.45*pow(max(dot(N,V),0.),.7));return s;
+#ifdef SNOW
+ // snow lies where it is not steep, ice where the wear says so: smooth and blue, with scratches down the middle of the way
+ if(L==7){vec2 p=vP.xz;float g=smoothstep(.50,.70,Ng.y+(nz.r-.5)*.22+(gr-.5)*.16);
+  if(g>.01){vec4 sA=textureGrad(uTexA,vec3(p/3.7,uLay[9]),dFdx(p)/3.7,dFdy(p)/3.7);vec3 sB=near?textureGrad(uTexB,vec3(p/3.7,uLay[9]),dFdx(p)/3.7,dFdy(p)/3.7).xyz:vec3(.5,.5,.9);vec4 big=texture(uNoise,p*.043+vec2(nz.g*.03,0.)),fine=near?texture(uNoise,p*.61):vec4(.5);float ice=smoothstep(.35,.75,vW.x+(big.g-.5)*.5);
+   vec3 sn=mix(vec3(.70,.77,.90),vec3(.90,.92,.95),clamp(sA.a*.6+big.r*.7-.05,0.,1.));vec3 ic=mix(vec3(.30,.52,.68),vec3(.62,.80,.90),smoothstep(.3,.75,big.b*.6+fine.r*.5));
+   vec3 n1=normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.)*.55+vec3(big.g-.5,0.,big.b-.5)*.5),n2=normalize(Ng+vec3(fine.g-.5,0.,fine.b-.5)*.10);N=normalize(mix(N,mix(n1,n2,ice),g));alb=mix(alb,mix(sn,ic,ice)*vT.rgb,g);rough=mix(rough,mix(.82,.16,ice),g);tao=mix(tao,mix(mix(.8,1.,sA.a),1.,ice),g);s.thin=max(s.thin,g*.30*(1.-ice));
+   if(dist<16.){vec2 c=floor(p*70.);float h=hash(c);s.emit+=vec3(1.1,1.15,1.3)*g*(1.-ice)*step(.9955,fract(h+dot(V.xz,vec2(7.3,5.1))*.35))*smoothstep(16.,4.,dist)*luma(uSunCol)*.18*smoothstep(.4,.9,vG.a);}}}
+#endif
+ s.alb=min(alb,vec3(.80));s.n=N;s.rough=rough;s.ao=mix(1.,tao,.92);s.sky=vG.a*vG.a*.6+vG.a*.4;if(vE>.01)s.emit+=L==30?s.alb*vE*vE*vec3(15.,11.5,7.5):L==27||L==12||L==14||L==26?vec3(0.):tint*vE*vE*9.*(.55+.45*pow(max(dot(N,V),0.),.7));return s;
 #endif
 }
 `;

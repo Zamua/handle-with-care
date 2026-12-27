@@ -80,6 +80,13 @@ export class Audio {
       case 'roar': { const b = S.bus(1, p, .4); S.hiss(b, 380, .55, .9, { f1: 1500, a: .4, q: 1.2 }); S.tone(b, 62, .5, .5, { type: 'sawtooth', a: .25, f1: 118 }); S.hiss(b, 3000, .4, .25, { a: .3, q: 2 }); break; }
       case 'chest': { S.made(S.bus(1.1, p, .5), tank, (k < 0 ? .90 : 1.12) * rnd(.97, 1.03)); break; }
       case 'yell': { S.made(S.bus(1.7 * k, p, .6), yell, (k < 1 ? 1.14 : 1) * rnd(.98, 1.02)); const t = S.c.currentTime; S.duck.gain.cancelScheduledValues(t); S.duck.gain.setTargetAtTime(.45, t, .05); S.duck.gain.setTargetAtTime(1, t + 1.3, .3); break; }
+// high in the snow: a bell on the line, an engine's whistle, wind, ice
+      case 'bell': { const b = S.bus(.75, p, .45); for (let i = 0; i < 7; i++) S.ping(b, 1046 * (i % 2 ? 1 : 1.19), .3, .28, { at: i * .20 }); break; }
+      case 'trainhorn': { const b = S.bus(.8, p, .6); for (const f of [466, 554, 698]) { S.tone(b, f, .95, .22, { type: 'triangle', a: .05, f1: f * 1.012 }); S.tone(b, f * 2, .9, .05, { type: 'sawtooth', a: .06 }); } S.hiss(b, 2600, 1, .22, { a: .05, q: 1.5 }); break; }
+      case 'gust': { const b = S.bus(.9, p, .3); S.hiss(b, 260, 2.4, .9, { f1: 900, a: .8, q: 1.2 }); S.hiss(b, 1500, 1.9, .22, { f1: 700, a: 1, q: 5 }); break; }
+      case 'crack': { const b = S.bus(.7, p, .3); for (let i = 0; i < 4; i++) S.hiss(b, rnd(2400, 5200), .03, .7, { at: i * rnd(.05, .11), q: 3 }); S.ping(b, 1900 * r, .15, .2); break; }
+      case 'ice': { const b = S.bus(.9, p, .35); for (let i = 0; i < 8; i++) S.ping(b, rnd(1500, 4200), .16, rnd(.1, .3), { at: rnd(0, .14) }); S.hiss(b, 3400, .16, .6); S.tone(b, 160, .12, .6, { f1: 60 }); break; }
+      case 'snowpuff': { const b = S.bus(.9, p, .1); S.hiss(b, 600 * r, .22, .9, { type: 'lowpass', f1: 200 }); S.tone(b, 120, .14, .5, { f1: 50 }); break; }
       case 'steam': { const b = S.bus(.8, p, .3); S.hiss(b, 4200, 1.4, .8, { type: 'highpass', a: .05 }); S.tone(b, 1300, .5, .15, { f1: 1900 }); break; }
       case 'foot': { const b = S.bus(.9, p, .3); S.tone(b, 80, .3, 1, { f1: 34 }); S.hiss(b, 500, .15, .5, { type: 'lowpass' }); break; }
       case 'hurt': { const b = S.bus(.9, null, .1); S.tone(b, 330, .2, .5, { type: 'square', f1: 130 }); S.hiss(b, 900, .1, .7); S.tone(b, 110, .2, .8, { f1: 50 }); break; }

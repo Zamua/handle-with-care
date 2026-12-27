@@ -1,14 +1,15 @@
 // Things that move or break, of the same stuff as the town (bake/gear.py): crates, the shutter. Their light comes from the air where they stand.
 import * as THREE from 'three';
 import { mat } from './render.js'; import { worldF } from './shaders.js'; import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F } from './surface.js'; import { shape, readWorld, sortKinds } from './world.js';
-const KEYS = ['iA', 'iB', 'iC', 'iT'], D = { INST: 1, AIR: 1 }, two = { side: THREE.DoubleSide }; let W = null, M4 = null;
-export const readGear = buf => { W = readWorld(buf); }, gearLayers = () => W.J.layers;
+const KEYS = ['iA', 'iB', 'iC', 'iT'], D = { INST: 1, AIR: 1 }, two = { side: THREE.DoubleSide }; let W = null, own = null, M4 = null;
+// a place may bring moving things of its own (id_gear.bin, named in the place as gear): they are looked up first
+export const readGear = buf => { W = readWorld(buf); }, placeGear = buf => { own = buf ? readWorld(buf) : null; }, gearLayers = () => [...W.J.layers, ...own?.J.layers || []];
 const mats = () => M4 ??= [mat(WORLD_V, worldF(SURFACE), { defines: { ...D } }), mat(WORLD_V, worldF(SURFACE), { ...two, defines: { ...D, CUT: 1 } }), mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: D }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: D }), mat(WORLD_V, worldF(SURFACE), { defines: { ...D, ROCK: 1 } }), mat(WORLD_V, worldF(SURFACE), { defines: { ...D, GLASS: 1 } })];
 // the same handling as Many in model.js: begin, add(matrix, r, g, b), end
 export class Gear {
   constructor(R, name, max) {
-    this.R = R; const k = W.J.things[name], m = mats(); this.near = k.near; this.max = max;
-    this.L = k.lods.map(c => { const g = shape(W.arr, c), G = new THREE.InstancedBufferGeometry(), kinds = sortKinds(g); G.groups = g.groups; for (const n in g.attributes) G.setAttribute(n, g.attributes[n]); G.setIndex(g.index); G.instanceCount = 0; const A = KEYS.map(n => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(n, a); return a; }), o = new THREE.Mesh(G, kinds.map(q => m[q ? 3 + q : k.leaf])); o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; R.scene.add(o); R.addCaster(o, m[2 + k.leaf]); return { G, A, m: o, n: 0, at: [c.e, ...c.lo] }; });
+    this.R = R; const F = own?.J.things[name] ? own : W, k = F.J.things[name], m = mats(); this.near = k.near; this.max = max;
+    this.L = k.lods.map(c => { const g = shape(F.arr, c), G = new THREE.InstancedBufferGeometry(), kinds = sortKinds(g); G.groups = g.groups; for (const n in g.attributes) G.setAttribute(n, g.attributes[n]); G.setIndex(g.index); G.instanceCount = 0; const A = KEYS.map(n => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(n, a); return a; }), o = new THREE.Mesh(G, kinds.map(q => m[q ? 3 + q : k.leaf])); o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; R.scene.add(o); R.addCaster(o, m[2 + k.leaf]); return { G, A, m: o, n: 0, at: [c.e, ...c.lo] }; });
   }
   begin() { for (const l of this.L) l.n = 0; }
   add(M, r = 1, g = 1, b = 1) {

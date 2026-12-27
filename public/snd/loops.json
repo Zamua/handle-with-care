@@ -126,5 +126,77 @@
   "end": 8.0,
   "length": 8.0,
   "bpm": 120.0
+ },
+ "hall_calm": {
+  "file": "hall_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 72.977279,
+  "length": 72.727279,
+  "bpm": 132.0
+ },
+ "hall_fight": {
+  "file": "hall_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 72.977279,
+  "length": 72.727279,
+  "bpm": 132.0
+ },
+ "hall_boss": {
+  "file": "hall_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 80.25,
+  "length": 80.0,
+  "bpm": 144.0
+ },
+ "snow_calm": {
+  "file": "snow_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 76.440476,
+  "length": 76.190476,
+  "bpm": 126.0
+ },
+ "snow_fight": {
+  "file": "snow_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 76.440476,
+  "length": 76.190476,
+  "bpm": 126.0
+ },
+ "snow_boss": {
+  "file": "snow_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 72.25,
+  "length": 72.0,
+  "bpm": 160.0
+ },
+ "cloud_calm": {
+  "file": "cloud_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 83.008617,
+  "length": 82.758617,
+  "bpm": 116.0
+ },
+ "cloud_fight": {
+  "file": "cloud_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 83.008617,
+  "length": 82.758617,
+  "bpm": 116.0
+ },
+ "cloud_boss": {
+  "file": "cloud_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 75.25,
+  "length": 75.0,
+  "bpm": 153.6
  }
 }

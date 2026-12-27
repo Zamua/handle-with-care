@@ -14,6 +14,7 @@ export class Hero {
   under() { const p = this.pos, h = this.ph.ray(new V3(p.x, p.y + 1, p.z), new V3(0, -1, 0), 2, true); return !!h && h.n.y > .8 && abs(h.p.y - p.y) < .6; }
   put(x, y, z, yaw = 0) { this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.yaw = yaw; this.st = 'air'; this.gnd = null; this.co = this.buf = 0; this.jumps = 0; this.tAir = 0; this.tGnd = 0; this.m = null; this.mBuf = 0; this.inv = 0; this.dodge = null; this.crouch = false; this.gliding = false; this.kind = 'fall'; this.rail = null; this.hook = null; this.turn = null; this.stun = 0; this.dead = false; this.safe = this.pos.clone(); this.safeYaw = yaw; this.thrown = false; this.wallN = null; this.cling = null; this.apex = y; this.shootT = 0; this.landT = 9; this.mCount = 0; }
   floor(up, down) { let best = null; for (let i = 0; i < 9; i++) { const q = RING[i]; a.set(this.pos.x + q[0], this.pos.y + up, this.pos.z + q[1]); const h = this.ph.ray(a, DOWN, up + down); if (h && h.n.y > .58 && h.d > .001 && (!best || h.p.y > best.p.y + (i ? .015 : 0))) best = h; } return best; }
+  // wind: how fast the air rises where he is (m/s), set by a place's rules, null in still air
   // I: x, z where to (world, length up to 1), jump/held, crouch/crouchE, melee, throw, aim, face (yaw of the camera)
   step(dt, I) {
     const p = this.pos, v = this.vel; this.inv = max(0, this.inv - dt); this.shootT = max(0, this.shootT - dt); this.landT += dt; this.stun = max(0, this.stun - dt);
@@ -41,8 +42,8 @@ export class Hero {
       v.y += lift; this.leave(kind); this.jumps = kind === 'jump' ? 1 : 2; this.dodge = null; this.emit('jump', { kind });
     } else if (I.jump && !onG && this.jumps < 2 && this.has.dennis && this.tAir > .06 && !(this.m?.slam)) { v.y = K.dbl; this.jumps = 2; this.kind = 'double'; this.buf = 0; this.tAir = .07; if (wl > .2) { const k = max(sp, 5), d = atan2(I.x, I.z); v.x = v.x * .35 + sin(d) * k * .65; v.z = v.z * .35 + cos(d) * k * .65; } this.m = null; this.emit('jump', { kind: 'double' }); }
     if (!onG || this.st === 'air') {
-      const glide = this.has.dennis && I.held && v.y < -.6 && !this.m?.slam && this.tAir > .25 && !this.dead && this.stun <= 0; if (glide !== this.gliding) { this.gliding = glide; this.emit(glide ? 'glide' : 'fold'); if (glide && this.kind !== 'long') this.kind = 'glide'; }
-      if (this.st === 'air') { let g = v.y > 0 ? K.up : K.down; if (v.y > 0 && !I.held && this.kind === 'jump') g *= 1.9; if (abs(v.y) < 1.3 && I.held) g *= .75; if (this.m?.slam) g = this.m.t < .16 ? 4 : 95; if (glide) { v.y += (-K.sink - v.y) * min(1, dt * 11); } else v.y -= g * dt; v.y = max(v.y, -38); }
+      const up = this.wind ?? null, glide = this.has.dennis && I.held && (v.y < -.6 || up !== null) && !this.m?.slam && this.tAir > (up === null ? .25 : .1) && !this.dead && this.stun <= 0; if (glide !== this.gliding) { this.gliding = glide; this.emit(glide ? 'glide' : 'fold'); if (glide && this.kind !== 'long') this.kind = 'glide'; }
+      if (this.st === 'air') { let g = v.y > 0 ? K.up : K.down; if (v.y > 0 && !I.held && this.kind === 'jump') g *= 1.9; if (abs(v.y) < 1.3 && I.held) g *= .75; if (this.m?.slam) g = this.m.t < .16 ? 4 : 95; if (glide) { v.y += ((up ?? -K.sink) - v.y) * min(1, dt * (up === null ? 11 : 5)); } else v.y -= g * dt; v.y = max(v.y, -38); }
     } else this.gliding = false;
     this.melee(dt, I, wl);
     // ---- go there

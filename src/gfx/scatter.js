@@ -15,6 +15,7 @@ export class Scatter {
     const m = new THREE.Mesh(G, this.mats[k.leaf ? 1 : 0]); m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.still = !!k.big; this.R.scene.add(m); if (k.cast) this.R.addCaster(m, this.deep[k.leaf ? 1 : 0]); return { m, G, A, n: 0, at: c.at };
   }
   step(cam, focus) {
+    if (this.off) { if (this.at.x < 1e8) { this.at.x = 1e9; for (const s of this.sets) for (const l of s.L) l.m.visible = false; } return; }
     const p = cam.position; cam.getWorldDirection(this.dir); if (this.was && this.was.fov === cam.fov && this.at.distanceToSquared(p) < .25 && this.dir.dot(this.was) > .9995 && this.q === this.R.qn) return; this.at.copy(p); this.was = this.dir.clone(); this.was.fov = cam.fov; this.q = this.R.qn;
     cam.updateMatrixWorld(); fr.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const far = { high: 1, mid: .8, low: .5, least: .38 }[this.R.qn] || .8, low = far < .7 ? 1 : 0;
     for (const s of this.sets) {
