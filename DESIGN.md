@@ -48,14 +48,14 @@ Storyboard:
 6. Tram cable: a rail over the bay, dodging parcels.
 7. Harbour: containers on cranes, swinging on the hook, Lifters, Tape Drones.
 8. The lighthouse: arena, then the Foreman: a huge crane that walks on its fists like a gorilla, stolen houses chained to its back, Mrs Oakley's on top with the lights on. The fight knocks them loose, hers at the very end, so Hob keeps his word. Model `bake/thief.py`, then `bake/swap.py`; how he moves: `src/gfx/foreman.js`; rules: `src/sim/foes.js`. The design and the motion have the user's yes (2026-12-26).
-9. The van flies. The lighthouse goes up after all. They follow it.
+9. The ship leaves over the roofs. The van coughs and dies, it needs a new motor, so Dennis is strapped to the back and they follow it.
 
 ## Place 2: Tall Acre, on Muchelm (evening, very big trees, mist over dark water)
 Files: `bake/wood.py`, `bake/wood_tex.py`, `bake/acre.py`, `src/places/wood.js` (light, crates, containers, what happens in scenes), `src/places/wood_story.js` (every line). Jump straight there: `?place=wood`, or `?place=wood&at=<check>` (land, ring, deck, post, camp, hooks, base, up, top); a visitor's game keeps nothing.
 - Way: landing, stump jumps, the isle, fungus steps up the first tree, lift, bridges, fight on the market deck (a container full of men comes down), the post line (rail through the trees), fight in the felling camp (men on the stacks all round), two hook swings where the bridge was, up round the great tree by caps and lifts, the top. 12 lost things.
 - Mrs Ambrose, a snail, delivers the post. She is slow, never in a hurry, and always already there.
-- The Night Foreman has the late shift. Half way through the fight the whole tree is lifted into the sky and the fight goes on up there.
-- End: the tree lands in the storage hall next to the lighthouse. Mrs Oakley's house is not there: it came free at the lighthouse. The letters are Stowe's own unpaid reminders. Stowe comes in person, small, on a wheeled chair, admires Mrs Ambrose's shell, tries nothing on, and shuts the door. Dennis makes a light. Never say what Stowe is looking for.
+- The Night Foreman has the late shift. The top of the tree is empty when Hob gets there: two knocks from below, then he climbs over the edge and walks up (`climb` in `src/gfx/foreman.js`). After a defeat only the end of that is shown. Half way through the fight the whole tree is lifted into the sky and the fight goes on up there.
+- End (the user, 2026-12-26, found the old one hard to follow; new script approved): the ship's hatch opens and the whole tree goes in with Hob and Dennis on it, seen from outside. It lands in the storage hall, with stolen houses on shelves up to the roof and the bakery from Low Tilly. Stowe comes himself, wants his bomb back, and locks them in together. Dennis makes a light. Mrs Ambrose is not in it. Mrs Oakley's house is not there: it came free at the lighthouse. Never say what Stowe is looking for.
 - Tests: `dev/walk-wood.mjs [part]`, `dev/esc-wood.mjs`, `dev/travel.mjs "" a|b`. Bake about 10 to 30 minutes, `quick` for tests.
 
 ## Wrench bolts (the user, 2026-12-25: "wrench bolts should be throughout periodically")
@@ -68,20 +68,34 @@ Part of the game in every place, about three to a place, well apart. A bolt on a
 - To add one, in `more` of the place, no bake: `{ k: 'valve', id, p, a, turns }` and one of `opens: <door>`, `hook: <hook>`, `lift: <lift>`; `a` is the way the camera looks, `to` where the line of light ends. Needs 3 m of flat floor. Rules `bolt`, `boltStep`, `wind` in `src/sim/game.js`, drawing `src/gfx/bolt.js`, test `dev/bolt.mjs`. Add it to the place's walk test with `screw(id)`.
 
 ## Dialogue rules
-Read each line aloud. If nobody at a counter would say it, it goes.
-Never:
-- "not X, but Y" / "it's not just X, it's Y" in any form, including split over two lines.
-- three things in a row for rhythm. A closing line that sums up the scene. A saying nobody has ever said.
-- a line that names the feeling ("I'm scared", "that means a lot"). Say something about the kettle.
-- quips after danger: "Well, that happened", "So... that's a thing", "Did you just", "I hate it here", "Noted.", "Fair enough." as a punchline, "Right. Right."
-- "Look,", "Listen,", "Here's the thing", "Honestly?", "You know what?", "Let's do this", "we've got company", "on it", "trust me".
-- one-word echo jokes ("A bomb." "A bomb." "...A bomb.").
-- questions answered by the next line that fits it perfectly. People mishear, answer something else, go on with what they were doing.
-- the dry, exact, literal little answer that closes an exchange (one per place at most), and exact numbers, days and paperwork as the joke. End on somebody doing something.
-- hedged villains explaining the plan. Dashes. Ellipses more than once per scene. Exclamation marks from Hob.
-- whisper, hum, shimmer, echo, dance, tapestry, testament, ghost of a smile.
+The user, 2026-12-26: "trying to be too clever and jam too many jokes at once ... if kids play this they'll be confused". A child of eight has to follow every line on the first hearing.
 Do:
-- everybody wants something small and concrete right now (a signature, a biscuit, the van to start).
-- Hob: short, leaves off the start of sentences. Dennis: whole sentences, too much information, apologises. Nan: runs three subjects together. Stowe: talks to staff while talking to you.
-- cut the first and the last line of every scene, then see whether anyone misses them.
-- at most six lines in a row while you stand still; most talk happens while you run.
+- One line says one thing. First what is happening or what to do, then at most one joke, and only if there is room.
+- Say the plot outright: who took what, where it is, what we do next. Who somebody is, the first time they speak.
+- Jokes come from what is on the screen or from who they are (Dennis is a bomb, Mrs Ambrose is a snail). An answer answers the question.
+- Sentences flow. Join two stubby ones into one natural sentence, no chains of three-word sentences (the user, 2026-12-26: "this short stubby sentence thing is also a bit annoying"; "Let's swing from that ring on the crane."). A full stop before a punch line is fine.
+- Short, common words. Use the same word every time: wrench, robots, the Foreman, the big tree.
+- Hob: short and dry. Dennis: eager, polite, apologises. Nan: warm, "love". Mrs Ambrose: slow, "dears". Stowe: grand, orders Derek about. Foremen: big, sulky.
+- At most six lines in a row while you stand still; most talk happens while you run.
+Never:
+- two jokes in one line, or a joke that needs an earlier remark, British office life, forms, wages or trade words to work ("Nobody tells nights anything").
+- lines where people mishear or talk past each other. Half sentences that leave the point out ("It'll hold.").
+- "not X, but Y". Quips after danger ("Well, that happened"). "Here's the thing", "trust me", "we've got company". Dashes.
+- whisper, hum, shimmer, tapestry, testament, ghost of a smile.
+Every changed line has to be recorded again, so agree on the words first.
+
+## Room for ten places
+Every player loads what is shared (about 32 MB packed) and the first place at the start. Any other place is its own packets, fetched when he goes there (the next one a minute after he starts, in the background) and kept from then on for playing without a network. So the whole build may grow; what counts is the start and each place.
+- A place at most 16 MB packed: world 10 (about 50 MB unpacked), own models and sea picture 1.5, music 3, voices 1.5. Shared files grow only for what several places use.
+- `build.mjs` finds the packets of a place by its id: `<id>.bin`, `<id>_models.bin`, `<id>_sea.png`, `<id>_face.webp`, `snd/<id>_calm.mp3`, `_fight`, `_boss`, `_boss2`; voices by `place` on a group in `dev/voices/lines.json`.
+- Test: `dev/offline.mjs`.
+
+## Scenes: what made them look janky, and what to do instead
+Found when the user asked for scenes "like actual movie scenes" (2026-12-26).
+- Something happens in every shot. Two people standing and talking is not a scene: he thumps the van, it coughs, a part falls off.
+- Cause and effect are both on the screen. Dennis became the motor between two shots, and nobody understood it. The strapping on is the scene.
+- A thing the hero gets, he gets in a picture: where it comes from, the catch, a pose, its name. Then the fight.
+- Nobody arrives between two shots. Large ones come from somewhere, with a sound first.
+- Fast things come towards the camera and past it, and the next shot picks them up. Never through something else on their way.
+- The face of whoever speaks is in the picture (Dennis's is his clock).
+- A place on something that moves is a function, read in every picture.

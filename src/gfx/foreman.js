@@ -35,6 +35,15 @@ const CLIPS = {
 for (const c of Object.values(CLIPS)) { c.B = curve(c.body); c.end = c.body.at(-1)[0]; for (const n of ['fist', 'grab']) c[n] = (c[n] || []).map(([up, dn, ...k]) => ({ up, dn, k, F: curve(k) })); }
 // one throw: let go in front, through, back over the shoulder to the rack
 const THROW = curve([[0, -2.5, 7.9, 5.2], [.20, -1.5, 5.4, 4.8], [.45, -3.9, 5.6, 2.2], [.72, -3.5, 9.3, -.6], [.88, -2.9, 9.9, 1.8]], 1), BEAT = 3.6;
+// over the edge of a floor from below (f.climb: { t: seconds, y: height of the floor, x, z: the edge }): one fist, the grab, and then he pulls himself up. Hands and feet: time, to his left, above the floor, in from the edge.
+// at: how far under the floor he still is, and how far in from the edge. down: when a limb comes to rest up there
+const CLIMB = { at: curve([[0, -11, -3.4], [1.5, -10.4, -3.3], [2.3, -10.7, -3.3], [3.1, -5.0, -2.4], [3.75, -1.2, .5], [4.2, -.25, 2.3], [4.6, 0, 2.7]]), down: { fist: .82, grab: 1.78, footL: 3.62, footR: 4.12 },
+  body: curve([[0, -.3, 0, -.20, .10, 0, -.15, .10, 0, -.30, 0, .1], [.6, 0, 0, -.22, .14, .05, -.20, .14, .06, -.30, 0, .2], [1.7, 0, 0, -.18, 0, 0, -.22, 0, 0, -.32, 0, .4], [2.3, -.3, 0, -.10, 0, 0, -.10, 0, 0, -.34, 0, .3], [3.1, .1, 0, .12, .05, .05, .10, .05, .04, -.36, 0, .9], [3.7, .1, 0, .30, -.05, -.04, .30, -.05, -.04, -.30, 0, .8], [4.2, -.55, .1, .22, 0, 0, .24, 0, 0, -.15, 0, .3], [4.7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1]]),
+  fist: curve([[0, -4.4, -5, -2.6], [.36, -4.6, 4.8, -.9], [.64, -4.2, 5.6, 1.6], [.82, -3.75, 1.85, 3.5]]), grab: curve([[0, 4.4, -6, -2.6], [1.10, 4.8, -4.5, -2.6], [1.36, 5.0, 5.2, -1.0], [1.60, 4.6, 6.0, 1.6], [1.78, 4.0, 1.75, 3.6]]),
+  footL: curve([[0, 1.7, -11, -2.6], [2.7, 1.8, -9.6, -2.2], [3.1, 2.5, -3.6, -1.7], [3.4, 2.4, 1.9, -.4], [3.62, 1.95, .42, 1.1]]), footR: curve([[0, -1.7, -12, -2.6], [3.0, -1.8, -9, -2.4], [3.5, -2.5, -3, -1.7], [3.85, -2.4, 2.0, -.3], [4.12, -1.95, .42, 1.1]]) };
+export const CLIMBED = 4.7;
+// where he is at that second of it
+export const climb = (f, t) => { const c = f.climb, X = CLIMB.at(t, []); c.t = t; f.pos.set(c.x + sin(f.yaw) * X[1], c.y + X[0], c.z + cos(f.yaw) * X[1]); };
 export class Foreman {
   constructor(g, thud) {
     this.g = g; this.thud = thud; this.L = REST.map(r => ({ ...r, hand: r.n[0] !== 'f' || r.n[1] === 'i', p: null, t: 1, d: .4, h: 1, w: 1, yw: g.f.yaw, from: v(0, 0, 0), l: v(r.x, FLOOR[r.n], r.z), fr: 0, lift: 0, cy: 0 })); this.S = {}; this.off = []; this.wob = [0, 1, 2].map(i => [new Spring(60 - i * 9, 3.2), new Spring(66 - i * 9, 3.2)]); this.hat = [new Spring(130, 7), new Spring(130, 7)]; this.puffT = 0; this.ph0 = 0; this.vel = v(0, 0, 0); this.om = 0; this.out = null; this.err = null; this.et = 9; this.lt = 0; this.beat = 0; this.dip = new Spring(120, 13); this.nod = new Spring(95, 10);
@@ -89,7 +98,7 @@ export class Foreman {
     const bl = g.blow, hit = bl ? sm(0, .07, bl.t) * (1 - sm(.22, .95, bl.t)) : 0, sd = g.side, weak = f.hp < f.max * .3 ? 1 : 0, C = CLIPS[st], cy = cos(f.yaw), sy = sin(f.yaw), local = (m, y) => { const x = m.x - f.pos.x, z = m.z - f.pos.z; return v(x * cy - z * sy, y, x * sy + z * cy); };
     // ---- which moment of the move it is
     let u = s; if (st === 'hook' || st === 'stamp' || st === 'sweep') u = s / fast; if (st === 'log') u = s < 1.5 * (1 + ph) ? s % 1.5 : 1.5; const cut = st !== this.st0 || u < this.u0 - .2; this.st0 = st; this.u0 = u;
-    const free = {}; if (C) for (const n of ['fist', 'grab']) for (const w of C[n]) if (u >= w.up && u < w.dn) free[n] = w; const thr = st === 'load' && s > .34 && s < .7 + (f.n0 || 9) * .36, spin = st === 'sweep' && u > .16 && s < .9 + 3.1 * fast; if (thr) free.fist = 1; if (spin) free.grab = 1;
+    const free = {}; if (C) for (const n of ['fist', 'grab']) for (const w of C[n]) if (u >= w.up && u < w.dn) free[n] = w; const thr = st === 'load' && s > .34 && s < .7 + (f.n0 || 9) * .36, spin = st === 'sweep' && u > .16 && s < .9 + 3.1 * fast; if (thr) free.fist = 1; if (spin) free.grab = 1; const cl = f.climb; if (cl) for (const q of this.L) free[q.n] = cl; else if (this.cl) for (const q of this.L) q.free = false; this.cl = cl;
     this.gait(dt, fx, free);
     // ---- the body, from the limbs that carry it
     const lz = q => q.l.z - q.z, run = this.run, W = q => q.w, br1 = sin(t * 1.7), idle = 1 - sm(.3, 1.2, this.speed), P = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hd = clamp(lz(grab) - lz(fist), -5, 5), ft = clamp(lz(fL) - lz(fR), -5, 5), hands = (W(fist) + W(grab)) / 2, feet = (W(fL) + W(fR)) / 2, len = clamp((lz(fist) + lz(grab) - lz(fL) - lz(fR)) / 2, -3.5, 3.5), arch = q => q.w * min(9, lz(q) ** 2);
@@ -100,6 +109,7 @@ export class Foreman {
     // ---- the moves of the fight on top
     const M = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], X = [], add = (i, x) => { M[i] += x; }; let brow = 0, op = 0;
     if (C) { C.B(u, X); for (let i = 0; i < 5; i++) M[i] = X[i]; C.B(max(0, u - .035), X); for (let i = 5; i < 8; i++) M[i] = X[i]; C.B(max(0, u - .075), X); for (let i = 8; i < 10; i++) M[i] = X[i]; M[10] = C.B(u, X)[10]; brow = 1; }
+    if (cl) { CLIMB.body(cl.t, X); for (let i = 0; i < 11; i++) M[i] = X[i]; brow = 1; op = .5 * sm(1.0, 1.3, cl.t) * (1 - sm(1.5, 1.6, cl.t)); }
     const hold = (from, len) => 1 - sm(from, from + len, s);      // moves that stay in their last pose until the rules let go
     if (st === 'load') { const e = hold(.7 + (f.n0 || 9) * .36 - .1, .5), q = (s - .7) / .36, k = sm(.35, .7, s) * e; for (let i = 0; i < 11; i++) M[i] *= e; add(6, (sin(q * 2 * PI + .9) * .30 + .1) * k); add(5, cos(q * 2 * PI + .5) * .10 * k); add(3, sin(q * 2 * PI + 1.4) * .12 * k); add(0, cos(q * 2 * PI + .9) * -.10 * k); add(7, sin(q * 2 * PI + 1.2) * .06 * k); add(10, (.3 + .4 * cos(q * 2 * PI)) * k); }
     if (st === 'sweep') { const e = hold(.9 + 3.1 * fast - .25, .4), k = sm(.7, 1.1, u) * e, d = f.dir || 1; for (let i = 0; i < 11; i++) M[i] *= e; add(7, d * .12 * k); add(4, d * .06 * k); add(6, -d * .22 * k); add(9, d * .35 * k); add(0, sin(s * 9) * .06 * k); op = sm(.3, .7, u) * e; }
@@ -126,7 +136,10 @@ export class Foreman {
     const chest = (p, o) => o.copy(p).sub(hull.r).applyQuaternion(Qh).add(Hp), mark = f.mark ? local(f.mark, FLOOR.grab) : v(3, FLOOR.grab, 7);
     for (const q of this.L) {
       const F = free[q.n], y0 = FLOOR[q.n], was = q.free; q.free = !!F; let L = q.l;
-      if (F) {
+      if (F && F === cl) {
+        CLIMB[q.n](cl.t, X); a.set(cl.x + X[0] * cy + X[2] * sy, cl.y + X[1], cl.z - X[0] * sy + X[2] * cy); L.copy(local(a, a.y - f.pos.y)); q.p.set(a.x, cl.y, a.z); q.t = 1; q.yw = f.yaw; q.cy = -1; q.dy = 0; const dn = CLIMB.down[q.n], big = q.hand;
+        if (cl.t >= dn && (q.cd ?? 0) < dn) { this.dip.kick(big ? -1.6 : -1); this.nod.kick(big ? 1 : .4); fx.puff(b0.copy(q.p).setY(cl.y + .15), big ? 12 : 7, '#c9ad84', .8, big ? 6 : 3, .8); if (big) fx.scrap(b0.setY(cl.y + .4), 18, ['#6b4a2c', '#8a6a3c', '#c89a66'], true, 7); G.emit('pound', { p: q.p.clone(), k: big ? 1 : .5 }); } q.cd = cl.t;
+      } else if (F) {
         if (!was) { q.lift = 0; q.l0 = q.l.clone(); } q.lift += dt; let on = 1; if (F.F) { F.F(u, X); on = X[0]; a.set(X[1], X[2], X[3]); if (st === 'hook') { const i = F.k.findIndex(k => !k[1] && !k[2]); if (i > 0) { const k0 = F.k[i - 1], e = clamp((u - k0[0]) / (F.k[i][0] - k0[0])); if (e > 0) { on = 1 - e * e; a.set(...k0.slice(2)); b1.copy(a); chest(b1, b0).lerp(mark, e * e); a.copy(b0); on = 0; } } else if (u < 1.52) { const e = sm(1.34, 1.52, u); a.set(4.4, 3.6, 5.6).lerp(b1.copy(mark), 1 - e); } } }
         else if (st === 'load') { THROW(((s - .7) / .36 % 1 + 1) % 1, X); a.set(X[0], X[1], X[2]); }
         else { const e = sm(.16, .5, u), k = sm(.55, .95, u), d = f.dir || 1; a.set(mix(mix(4, 6.6, e), 3.2 - d * 1.6, k), mix(1.75 + sin(e * PI) * 1.4, 1.42 + abs(sin(s * 11)) * .12, k), mix(mix(2.95, -.4, e), 10.9, k)); on = 0; if (k > .9 && random() < dt * 30) { g.B.at('hook', b0); fx.sparks(b0.setY(f.pos.y + .2), 3, '#ffd27a', 4); } }
@@ -136,7 +149,7 @@ export class Foreman {
         if (was && q.hand) { if (st === 'load' || (st === 'hook' && u > 1.5) || L.y > y0 + 1.2 && !(C && u > .4)) { q.t = 0; q.d = .4; q.h = 0; q.from.copy(q.p); q.y0 = q.yw; q.dy = L.y - y0; } else { this.land(q, 2.4, fx); q.dy = 0; } }
         const k = q.t < 1 ? sin(PI * q.t ** .85) * q.h + (q.dy || 0) * (1 - sm(0, 1, q.t)) : 0; if (q.t >= 1) q.dy = 0; L.copy(local(q.p, y0 + k));
       }
-      const air = clamp((L.y - y0) / 2.2) * (q.free ? 1 : .0), sw = q.t < 1 ? q.t : 0, yw = clamp(wrap(q.yw - f.yaw), -.9, .9);
+      const air = cl ? (cl.t < CLIMB.down[q.n] ? 1 : 0) : clamp((L.y - y0) / 2.2) * (q.free ? 1 : .0), sw = q.t < 1 ? q.t : 0, yw = clamp(wrap(q.yw - f.yaw), -.9, .9);
       if (q.hand) {
         // the shoulder blade slides: forward with the reach, up when the arm bears weight
         const B = q.n === 'fist' ? b.arm : b.boom, m = q.n === 'fist' ? -1 : 1; B.o.set(0, this.sp('sy' + m, q.w * .20 + (q.free ? clamp((L.y - 5) * .08, 0, .4) : -.10), dt, 90, 12), this.sp('sz' + m, clamp((L.z - q.z) * .15, -.40, .50), dt, 90, 13));

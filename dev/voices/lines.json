@@ -1,60 +1,360 @@
 [
  {
-  "id": "quay.intro.hob",
+  "id": "quay.talk.dennis",
+  "who": "dennis",
+  "vid": "RNVlafYJITBMvCO8Dx0o",
+  "lines": [
+   "I've got a rocket motor! Jump, then jump again, and I'll give you a push.",
+   "Tea.",
+   "Won't people mind?",
+   "If we're sliding down that, you'd better jump over anything in the way!",
+   "My label says do not swing.",
+   "He's overheating! Aim underneath, where it's orange!",
+   "You're badly hurt, we need to find some soup!",
+   "Careful, the red ones explode. They're my cousins.",
+   "It missed by miles.",
+   "Careful, it's still on his back!"
+  ],
+  "text": "I've got a rocket motor! Jump, then jump again, and I'll give you a push.\n\nTea.\n\nWon't people mind?\n\nIf we're sliding down that, you'd better jump over anything in the way!\n\nMy label says do not swing.\n\nHe's overheating! Aim underneath, where it's orange!\n\nYou're badly hurt, we need to find some soup!\n\nCareful, the red ones explode. They're my cousins.\n\nIt missed by miles.\n\nCareful, it's still on his back!"
+ },
+ {
+  "id": "quay.talk.dennis1",
+  "who": "dennis",
+  "vid": "RNVlafYJITBMvCO8Dx0o",
+  "lines": [
+   "Do you have ears? I've been looking for them.",
+   "There's a hole in the roof, so the rain will put it out.",
+   "Only when I'm hungry."
+  ],
+  "text": "Do you have ears? I've been looking for them.\n\nThere's a hole in the roof, so the rain will put it out.\n\nOnly when I'm hungry."
+ },
+ {
+  "id": "quay.talk.hob",
   "who": "hob",
   "vid": "wo6udizrrtpIxWGp2qJk",
   "lines": [
-   "It wants emptying now and again.",
-   "Everybody got one. Mine's under the kettle.",
-   "Stowe. He sent me a bill.",
-   "There's people in it.",
-   "Well, have a seat. I've just put the kettle on.",
-   "My ladder's in there."
+   "What does it run on?",
+   "They're nicking the whole street.",
+   "They've blocked the lane, so we'll go over the roofs.",
+   "They've got bigger problems.",
+   "Let's swing from that ring on the crane.",
+   "The middle's gone, so we'll hop across on the floats.",
+   "That nearly squashed me!",
+   "That's for Mrs Oakley's house!",
+   "Are you ticking?"
   ],
-  "text": "It wants emptying now and again.\n\nEverybody got one. Mine's under the kettle.\n\nStowe. He sent me a bill.\n\nThere's people in it.\n\nWell, have a seat. I've just put the kettle on.\n\nMy ladder's in there."
+  "text": "What does it run on?\n\nThey're nicking the whole street.\n\nThey've blocked the lane, so we'll go over the roofs.\n\nThey've got bigger problems.\n\nLet's swing from that ring on the crane.\n\nThe middle's gone, so we'll hop across on the floats.\n\nThat nearly squashed me!\n\nThat's for Mrs Oakley's house!\n\nAre you ticking?"
  },
  {
-  "id": "quay.intro.oakley",
-  "who": "oakley",
-  "vid": "EQx6HGDYjkDpcli6vorJ",
+  "id": "quay.talk.nan",
+  "who": "nan",
+  "vid": "kkPJzQOWz2Oz9cUaEaQd",
   "lines": [
-   "I'll bring your ladder back Sunday.",
-   "Did you get one of these? It says I owe for storage. I've never stored a thing in my life.",
-   "I only went out for milk."
+   "Well done, love! Now the gate's stuck, so turn that big bolt with your wrench. I'd do it myself, but I'm in a vending machine.",
+   "That's the Foreman up ahead, love, the one who's taking all the houses. Be careful, he's enormous!",
+   "Is that solder? Bring it here, love, and I'll make your weapons better."
   ],
-  "text": "I'll bring your ladder back Sunday.\n\nDid you get one of these? It says I owe for storage. I've never stored a thing in my life.\n\nI only went out for milk."
+  "text": "Well done, love! Now the gate's stuck, so turn that big bolt with your wrench. I'd do it myself, but I'm in a vending machine.\n\nThat's the Foreman up ahead, love, the one who's taking all the houses. Be careful, he's enormous!\n\nIs that solder? Bring it here, love, and I'll make your weapons better."
+ },
+ {
+  "id": "quay.talk.tannoy",
+  "who": "tannoy",
+  "vid": "l9yjqAhh8GXv7ZJxsLZO",
+  "lines": [
+   "Somebody is hitting my robots! Derek, tell them to stop."
+  ],
+  "text": "Somebody is hitting my robots! Derek, tell them to stop."
+ },
+ {
+  "id": "quay.talk.foreman",
+  "who": "foreman",
+  "vid": "M5E055lOUxMi0kJpGyE9",
+  "lines": [
+   "Oi! I stole that house fair and square!",
+   "Now you've made me miss my lunch!"
+  ],
+  "text": "Oi! I stole that house fair and square!\n\nNow you've made me miss my lunch!"
  },
  {
   "id": "quay.intro.stowe",
   "who": "stowe",
   "vid": "l9yjqAhh8GXv7ZJxsLZO",
   "lines": [
-   "Derek, is this Low Tilly? We start on the houses as soon as it's light.",
-   "When the street's empty, the bomb goes down and somebody sweeps up. Where is the bomb?"
+   "Good evening, Low Tilly! What a charming little place. Derek, pack it up."
   ],
-  "text": "Derek, is this Low Tilly? We start on the houses as soon as it's light.\n\nWhen the street's empty, the bomb goes down and somebody sweeps up. Where is the bomb?"
+  "text": "Good evening, Low Tilly! What a charming little place. Derek, pack it up."
+ },
+ {
+  "id": "quay.intro.oakley",
+  "who": "oakley",
+  "vid": "EQx6HGDYjkDpcli6vorJ",
+  "lines": [
+   "It says I owe money for storage, but I've only got one cupboard!",
+   "If I don't pay, they'll take my house in the morning! And I haven't even hoovered the..."
+  ],
+  "text": "It says I owe money for storage, but I've only got one cupboard!\n\nIf I don't pay, they'll take my house in the morning! And I haven't even hoovered the..."
+ },
+ {
+  "id": "quay.intro.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "lines": [
+   "Put it under the kettle with mine."
+  ],
+  "text": "Put it under the kettle with mine."
  },
  {
   "id": "quay.intro.dennis",
   "who": "dennis",
   "vid": "RNVlafYJITBMvCO8Dx0o",
   "lines": [
-   "Excuse me. I believe I'm tomorrow.",
-   "I'm very sorry about the roof. I'm with Stowe Self Storage. Demolition.",
-   "I was meant for the whole street, after they'd packed it. I believe I'm a day early.",
-   "Nobody said.",
-   "They can't take anything without the list. The Foreman has it, at the lighthouse."
+   "I'm so sorry, I'm meant to explode but I think I'm stuck.",
+   "I'm here to knock down the street, but it's meant to be empty.",
+   "They told me nobody lived here, and I don't want to blow up your house.",
+   "The Foreman works the beam, up at the lighthouse. He's quite big, I should warn you."
   ],
-  "text": "Excuse me. I believe I'm tomorrow.\n\nI'm very sorry about the roof. I'm with Stowe Self Storage. Demolition.\n\nI was meant for the whole street, after they'd packed it. I believe I'm a day early.\n\nNobody said.\n\nThey can't take anything without the list. The Foreman has it, at the lighthouse."
+  "text": "I'm so sorry, I'm meant to explode but I think I'm stuck.\n\nI'm here to knock down the street, but it's meant to be empty.\n\nThey told me nobody lived here, and I don't want to blow up your house.\n\nThe Foreman works the beam, up at the lighthouse. He's quite big, I should warn you."
  },
  {
   "id": "quay.intro.tannoy",
   "who": "tannoy",
   "vid": "l9yjqAhh8GXv7ZJxsLZO",
   "lines": [
-   "Good morning, Pell Quay. Gordon Stowe, Stowe Self Storage. You've all had the letter.",
-   "Would the owner of a yellow van please move it. You're blocking the lorry."
+   "Good morning! Don't lift a finger, we're taking everything."
   ],
-  "text": "Good morning, Pell Quay. Gordon Stowe, Stowe Self Storage. You've all had the letter.\n\nWould the owner of a yellow van please move it. You're blocking the lorry."
+  "text": "Good morning! Don't lift a finger, we're taking everything."
+ },
+ {
+  "id": "quay.market.nan",
+  "who": "nan",
+  "vid": "kkPJzQOWz2Oz9cUaEaQd",
+  "lines": [
+   "Hob! It's Nan, in the machine! Those robots are wrecking my market. Here, love, throw some paint at them!"
+  ],
+  "text": "Hob! It's Nan, in the machine! Those robots are wrecking my market. Here, love, throw some paint at them!"
+ },
+ {
+  "id": "quay.boss.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "lines": [
+   "I want Mrs Oakley's house back."
+  ],
+  "text": "I want Mrs Oakley's house back."
+ },
+ {
+  "id": "quay.boss.foreman",
+  "who": "foreman",
+  "vid": "M5E055lOUxMi0kJpGyE9",
+  "lines": [
+   "Get in line, everybody wants their house back."
+  ],
+  "text": "Get in line, everybody wants their house back."
+ },
+ {
+  "id": "quay.ending.foreman",
+  "who": "foreman",
+  "vid": "M5E055lOUxMi0kJpGyE9",
+  "lines": [
+   "Mr Stowe is going to hear about this!"
+  ],
+  "text": "Mr Stowe is going to hear about this!"
+ },
+ {
+  "id": "quay.ending.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "lines": [
+   "We got the house back, but now they've taken the lighthouse.",
+   "We have to follow that ship, but my van hasn't worked in years.",
+   "A new motor."
+  ],
+  "text": "We got the house back, but now they've taken the lighthouse.\n\nWe have to follow that ship, but my van hasn't worked in years.\n\nA new motor."
+ },
+ {
+  "id": "quay.ending.stowe",
+  "who": "stowe",
+  "vid": "l9yjqAhh8GXv7ZJxsLZO",
+  "lines": [
+   "That's the lighthouse and the bakery done. Derek, we'll take the big trees next!",
+   "That can't be my size, I only had a small breakfast. Measure me again!"
+  ],
+  "text": "That's the lighthouse and the bakery done. Derek, we'll take the big trees next!\n\nThat can't be my size, I only had a small breakfast. Measure me again!"
+ },
+ {
+  "id": "quay.ending.dennis",
+  "who": "dennis",
+  "vid": "RNVlafYJITBMvCO8Dx0o",
+  "lines": [
+   "Why are you looking at me?",
+   "I've never been a van before!"
+  ],
+  "text": "Why are you looking at me?\n\nI've never been a van before!"
+ },
+ {
+  "id": "wood.talk.dennis",
+  "who": "dennis",
+  "vid": "RNVlafYJITBMvCO8Dx0o",
+  "lines": [
+   "Sorry about the bridge, that was us.",
+   "I can hear birds still inside it!",
+   "We ran all the way, so how did you get here first?",
+   "Is the bridge meant to wobble like this?",
+   "Are you sure?",
+   "Oh no, not the swinging.",
+   "How is she ahead of us again?",
+   "Somebody lived up here, and they left a sock behind.",
+   "Sorry, that's your collar.",
+   "There's a beetle on me, and I think it's reading my label.",
+   "I thought you had the map."
+  ],
+  "text": "Sorry about the bridge, that was us.\n\nI can hear birds still inside it!\n\nWe ran all the way, so how did you get here first?\n\nIs the bridge meant to wobble like this?\n\nAre you sure?\n\nOh no, not the swinging.\n\nHow is she ahead of us again?\n\nSomebody lived up here, and they left a sock behind.\n\nSorry, that's your collar.\n\nThere's a beetle on me, and I think it's reading my label.\n\nI thought you had the map."
+ },
+ {
+  "id": "wood.talk.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "lines": [
+   "We'll jump across the stumps.",
+   "They've wrapped up a whole tree.",
+   "Stop wriggling, then.",
+   "This rope will hold us.",
+   "Not really, but here we go.",
+   "Is he really taking the big tree?",
+   "The bridge is gone, so we'll have to swing.",
+   "They've sawn the top off.",
+   "Did you bring the map?"
+  ],
+  "text": "We'll jump across the stumps.\n\nThey've wrapped up a whole tree.\n\nStop wriggling, then.\n\nThis rope will hold us.\n\nNot really, but here we go.\n\nIs he really taking the big tree?\n\nThe bridge is gone, so we'll have to swing.\n\nThey've sawn the top off.\n\nDid you bring the map?"
+ },
+ {
+  "id": "wood.talk.ambrose",
+  "who": "ambrose",
+  "vid": "RILOU7YmBhvwJGDGjNmP",
+  "lines": [
+   "There you are, dears. What kept you?",
+   "Slow and steady, dear.",
+   "Mr Stowe wasn't in, so I ate his sandwich.",
+   "Not if you hurry, dear.",
+   "This is the big tree, dears, and lots of people live in it."
+  ],
+  "text": "There you are, dears. What kept you?\n\nSlow and steady, dear.\n\nMr Stowe wasn't in, so I ate his sandwich.\n\nNot if you hurry, dear.\n\nThis is the big tree, dears, and lots of people live in it."
+ },
+ {
+  "id": "wood.talk.nan",
+  "who": "nan",
+  "vid": "kkPJzQOWz2Oz9cUaEaQd",
+  "lines": [
+   "Hello, love, it's Nan again! Get ready, there's a whole crowd of robots coming up the back stairs.",
+   "The gate's open, so you can slide down the parcel line. Keep your elbows in!"
+  ],
+  "text": "Hello, love, it's Nan again! Get ready, there's a whole crowd of robots coming up the back stairs.\n\nThe gate's open, so you can slide down the parcel line. Keep your elbows in!"
+ },
+ {
+  "id": "wood.talk.tannoy",
+  "who": "tannoy",
+  "vid": "l9yjqAhh8GXv7ZJxsLZO",
+  "lines": [
+   "Attention, robots! Nobody unwraps the big tree until I've looked inside it. That means you too, Derek.",
+   "Night team! Tie that tree down tight, we're lifting it any minute. And has anybody seen Derek?"
+  ],
+  "text": "Attention, robots! Nobody unwraps the big tree until I've looked inside it. That means you too, Derek.\n\nNight team! Tie that tree down tight, we're lifting it any minute. And has anybody seen Derek?"
+ },
+ {
+  "id": "wood.talk.night",
+  "who": "night",
+  "vid": "qMeZLxL57iwdz7D3XC3e",
+  "lines": [
+   "Hold on tight! The whole tree's going up!",
+   "I hate heights! Why did I take this job?"
+  ],
+  "text": "Hold on tight! The whole tree's going up!\n\nI hate heights! Why did I take this job?"
+ },
+ {
+  "id": "wood.arrive.dennis",
+  "who": "dennis",
+  "vid": "RNVlafYJITBMvCO8Dx0o",
+  "lines": [
+   "Sorry! I said left, but I meant the other left."
+  ],
+  "text": "Sorry! I said left, but I meant the other left."
+ },
+ {
+  "id": "wood.arrive.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "lines": [
+   "The van's broken again.",
+   "We're after a big blue ship that stole our lighthouse."
+  ],
+  "text": "The van's broken again.\n\nWe're after a big blue ship that stole our lighthouse."
+ },
+ {
+  "id": "wood.arrive.ambrose",
+  "who": "ambrose",
+  "vid": "RILOU7YmBhvwJGDGjNmP",
+  "lines": [
+   "Hello, dears! That was a loud landing.",
+   "Oh, them. They're stealing our trees now.",
+   "They're up at the big old tree with a saw. I'm going there myself, dear, so try to keep up."
+  ],
+  "text": "Hello, dears! That was a loud landing.\n\nOh, them. They're stealing our trees now.\n\nThey're up at the big old tree with a saw. I'm going there myself, dear, so try to keep up."
+ },
+ {
+  "id": "wood.boss.night",
+  "who": "night",
+  "vid": "qMeZLxL57iwdz7D3XC3e",
+  "lines": [
+   "You can't be up here! I'm stealing this tree!",
+   "A bomb? Nobody told me about a bomb!"
+  ],
+  "text": "You can't be up here! I'm stealing this tree!\n\nA bomb? Nobody told me about a bomb!"
+ },
+ {
+  "id": "wood.boss.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "lines": [
+   "People live in this tree."
+  ],
+  "text": "People live in this tree."
+ },
+ {
+  "id": "wood.ending.night",
+  "who": "night",
+  "vid": "qMeZLxL57iwdz7D3XC3e",
+  "lines": [
+   "Tree's loaded! Take her up!"
+  ],
+  "text": "Tree's loaded! Take her up!"
+ },
+ {
+  "id": "wood.ending.dennis",
+  "who": "dennis",
+  "vid": "RNVlafYJITBMvCO8Dx0o",
+  "lines": [
+   "Hob, we're still on the tree."
+  ],
+  "text": "Hob, we're still on the tree."
+ },
+ {
+  "id": "wood.ending.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "lines": [
+   "That's the bakery.",
+   "He's with me."
+  ],
+  "text": "That's the bakery.\n\nHe's with me."
+ },
+ {
+  "id": "wood.ending.stowe",
+  "who": "stowe",
+  "vid": "l9yjqAhh8GXv7ZJxsLZO",
+  "lines": [
+   "There's my bomb! We looked everywhere.",
+   "Then I'll store you together. Derek, the door."
+  ],
+  "text": "There's my bomb! We looked everywhere.\n\nThen I'll store you together. Derek, the door."
  }
 ]

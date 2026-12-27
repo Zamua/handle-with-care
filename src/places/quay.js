@@ -27,12 +27,13 @@ more.push({ k: 'walls', id: 'shopdoor', p: [-82.2, 8, 41.66], w: [[-82.85, 41.66
 const { sin, cos } = Math;
 export default {
   films, shopdoor: [-81.6, 8, 41.72, Math.PI, 1.42],
+  staged: ['market'],   // these words are a scene, played as soon as the fight of the same name is on (and before it moves)
   more, less, doors: [[-94.6, 11.05, -50.6], [-77.6, 11.05, -72.8], [-94.2, 11.05, -61], [-68, 11.05, -72.6], [-54.6, 11.05, -47], [-66, 11.05, -34]],
   id: 'quay', name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5, arena: [78, 52, 17.9], gate: [[69.2, 34.75], [78.5, 33.3]],
   env: { az: 272, el: 30, amb: [1.42, 1.85, 2.6], sun: [1, .73, .43], sunI: 7.8, zen: [.055, .20, .60], hor: [.52, .74, 1.10], haze: [.52, .64, .86], hazeSun: [1.05, .56, .26], gi: [3.4, 3.2, 3.5], gnd: [.19, .18, .27], fog: [.0014, .05, 0, .0009], air: .36, cloud: .44, exposure: .74, sat: 1.18, bloom: 1.25, rays: .30 },
   night: { az: 40, el: 48, sun: [.52, .68, 1], sunI: 1.0, zen: [.008, .020, .060], hor: [.030, .062, .115], haze: [.030, .058, .10], hazeSun: [.05, .08, .14], gnd: [.012, .016, .026], gi: [.20, .27, .42], fog: [.0022, .05, 0, .0012], cloud: .30, stars: 1, exposure: 1.7, sat: 1.0, bloom: 1.5, rays: .05 },
   next: 'wood', first: 'yard', houses: true, barge: [-58, 92, -190], wild: p => Math.hypot(p.x - 78, p.z - 52) > 20,
-  end: { h: 'They follow the lighthouse', back: 'Back to the quay' },
+  end: { h: 'After that ship!', back: 'Back to the quay' },
   title: { hob: [-80.4, 8.02, 37.8, 2.4], fill: [-79.4, 10.2, 35.2], cam: (t, tall) => [[-77.4 + sin(t) * 1.4, 9.35, 34.4 + cos(t * .8) * .5], [tall ? -81.4 : -83.6 + sin(t * .7) * .4, tall ? 8.6 : 9.3, 39.6], tall ? 52 : 42] },
   life: {
     jets: { at: [-74, 11, -53], arcs: [[8, 1.80, 13.46, 2.85, 11.64, .16, .10], [4, .86, 14.36, 1.35, 13.48, .10, .07]], falls: [[1.77, 13.42, 1.98, 11.62], [.90, 14.36, 1.02, 13.46]] },
