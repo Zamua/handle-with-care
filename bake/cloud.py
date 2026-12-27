@@ -125,7 +125,7 @@ p = T(-128, 11.6); wind(p[0], 55, p[1], 2.5, 74, 7.); p = T(-128, 11.6); E_('gus
 for tt, R, y, a, n, k in ((52, 7.4, YB, 30, (2, 1), 'wwa'), (-64, 7.2, YC_, 0, (2, 1), 'wsw'), (-98, 10, YC_, 60, (2,), 'wa'), (-154, 7.4, YDD, 20, (3, 1), 'wbww'), (-190, 7.4, YDD, 0, (2,), 'sa'), (60, 7.4, YE, 0, (2, 1), 'wmw'), (-30, 8, YE, 40, (2,), 'as')): p = T(tt, R); crates(p[0], y, p[1], a, n, k)
 W.cyl((TC[0], YE, TC[1]), .5, 6, BRASS, 14); W.lathe((TC[0], YE + 6, TC[1]), [(.6, 0), (1.2, .5), (.6, 1.1), (.1, 3.2), (0, 3.3)], GOLD, 18)      # the vane itself turns: drawn by the game
 p = T(240, 7.6); E_('say', p[0], YE, p[1], id='c_vane', r=5); p = T(95, 8.6); E_('lost', p[0], YE + .6, p[1], id='c_hat')
-s = T(241, 9.4); RAIL = [(s[0], YE + 1., s[1]), (96, 74.5, -60), (76, 68, -72), (54, 60, -64), (42, 52, -44), (50, 44, -32), (66, 37, -42), (80, 30, -64), (86, 23, -90), (78, 17.5, -110), (66, 14.4, -120)]
+s = T(241, 9.4); RAIL = [(s[0], YE + 1., s[1]), (96, 74.5, -60), (76, 68, -72), (54, 60, -64), (42, 52, -44), (50, 44, -32), (66, 37, -42), (80, 30, -64), (88, 23, -90), (84, 17.5, -110), (75, 14.4, -121)]
 E_('rail', pts=[[round(float(v), 2) for v in p] for p in RAIL], id='cable'); RUN = through(RAIL); W.pipe(RUN - V(0, .1, 0), .10, M('panel', '#ffc93f', 1.), 8, solid=False)
 _t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(RAIL), axis=0), axis=1))]; CS = CubicSpline(_t, np.array(RAIL))
 def side(t0, t1, off, dy, n): o = []; [o.append((lambda p, d: [round(float(v), 2) for v in (p[0] + d[2] * off, p[1] + dy, p[2] - d[0] * off)])(CS(t), (lambda d: d / math.hypot(d[0], d[2]))(CS(t, 1)))) for t in np.linspace(t0, t1, n)]; return o
@@ -143,13 +143,13 @@ def net(x, z, hx, hz, y=Y, ropes_=4):
     for s in np.arange(-hx, hx + .1, 1.2): W.beam((x + s, y - .30, z - hz - 1.8), (x + s, y - .30, z + hz + 1.8), .05, .05, ROPE, solid=False, bevel=0)
     for s in np.arange(-hz, hz + .1, 1.2): W.beam((x - hx - 1.8, y - .30, z + s), (x + hx + 1.8, y - .30, z + s), .05, .05, ROPE, solid=False, bevel=0)
     [W.pipe([(x + a * hx, y, z + b * hz), (x + a * (hx + 2), y + 12, z + b * (hz + 2)), (x + a * (hx + 3), y + 26, z + b * (hz + 3))], .07, ROPE, 6, solid=False) for a in (-1, 1) for b in (-1, 1)]
-net(58, -127, 8.6, 8); E_('check', 57, Y, -127, -90, id='net', r=5); E_('vendor', 63.4, Y, -132.4, -30, id='net'); crates(62.4, Y, -121.4, 0, (2, 2), 'wwaw'); crates(54, Y, -133, 0, (3, 1), 'wsww'); E_('npc', 53, Y, -120.6, 20, id='finch0') if False else None
-HK = [(43.6, Y + 9.6, -131, 'h1'), (32.4, Y + 9.8, -135, 'h2')]
+net(70, -127, 8.6, 8); E_('check', 69, Y, -127, -90, id='net', r=5); E_('vendor', 75.4, Y, -132.4, -30, id='net'); crates(76.8, Y, -125.4, 0, (2, 2), 'wwaw'); crates(66, Y, -133, 0, (3, 1), 'wsww'); E_('npc', 53, Y, -120.6, 20, id='finch0') if False else None
+HK = [(49, Y + 9.6, -130.5, 'h1'), (31.4, Y + 9.8, -134.5, 'h2')]
 for x, y, z, i in HK: E_('hook', x, y, z, id=i, len=6.2); W.pipe([(x, y + .3, z), (x, y + 15, z)], .05, ROPE, 6, solid=False); balloon(x, y + 15, z, 2.6, int(x), 10)
-net(18.6, -138, 8.4, 7.4)
-for t, x, z in (('mover', 14, -140), ('mover', 18, -143), ('packer', 20, -136), ('packer', 17, -134), ('packer', 22, -141), ('floater', 16, -137)): foe(t, x, Y, z, 90, 'n1')
-crates(24.4, Y, -143, 0, (2, 1), 'wwm'); crates(12.8, Y, -133.4, 0, (2,), 'as'); lot(20, Y + .2, -153.6, 0, 7, 7, 6, 5, 4.6, 71, 'barrel', None, True)
-raft(oct_(12, -150.6, 2.2, 2.2, .7), 12., None, .3, .8); raft(oct_(10, -159, 2.2, 2.2, .7), 12.8, None, .3, .8); E_('lost', 25.6, Y + .6, -133, id='c_slipper')
+net(14, -138, 8.4, 7.4)
+for t, x, z in (('mover', 9.4, -140), ('mover', 13.4, -143), ('packer', 15.4, -136), ('packer', 12.4, -134), ('packer', 17.4, -141), ('floater', 11.4, -137)): foe(t, x, Y, z, 90, 'n1')
+crates(19.6, Y, -142.4, 0, (2, 1), 'wwm'); crates(8.2, Y, -133.4, 0, (2,), 'as'); lot(20, Y + .2, -153.6, 0, 7, 7, 6, 5, 4.6, 71, 'barrel', None, True)
+raft(oct_(12, -150.6, 2.2, 2.2, .7), 12., None, .3, .8); raft(oct_(10, -159, 2.2, 2.2, .7), 12.8, None, .3, .8); E_('lost', 20.6, Y + .6, -134, id='c_slipper')
 net(0, -171, 9.4, 9); E_('say', 6.4, Y, -165, id='c_net', r=4.4); E_('npc', 5.4, Y, -163.6, 60, id='finch')
 for t, x, z in (('packer', 6, -174), ('packer', 7, -170), ('mover', 7.4, -177), ('packer', -6, -165), ('mover', -7, -176), ('drone', -6, -170)): foe(t, x, Y, z, 90, 'n2')
 crates(7.4, Y, -178, 0, (2, 1), 'wwa'); crates(-7.6, Y, -164, 0, (2, 2, 1), 'wwwsm'); E_('lost', -7.4, Y + .6, -178.4, id='c_gnome')
@@ -193,9 +193,9 @@ W.low = True; q = np.random.RandomState(9); W.group = 'far'
 for i in range(46):       # far balloons
     a, d = q.uniform(0, 2 * pi), q.uniform(105, 230); x, z = 30 + cos(a) * d, -50 + sin(a) * d; y = q.uniform(8, 90); R_ = q.uniform(3, 8); balloon(x, y + 3, z, R_, 200 + i, 8); W.box((x, y, z), (R_ * .5, R_ * .4, R_ * .5), KEEL, bevel=0, solid=False); [W.beam((x + s * R_ * .22, y + R_ * .4, z), (x + s * R_ * .2, y + 3.1, z), .05, .05, ROPE, solid=False, bevel=0) for s in (-1, 1)]
 W.low = False; W.group = 'main'
-E_('lost', 14, 22.6, 32.4, id='c_bell'); E_('lost', -21.4, 22.6, 27, id='c_photo'); E_('lost', 51, 33.6, 1, id='c_keys'); p = T(-150, 10.6); E_('lost', p[0], YDD + .6, p[1], id='c_brush'); p = T(112, 11); E_('lost', p[0], YA + .6, p[1], id='c_whistle'); p = pol(DC, 160, 15.6); E_('lost', p[0], DY + .6, p[1], id='c_wool'); E_('lost', -8.6, 11.6, -163, id='c_ballet') if False else E_('lost', 51.6, 11.6, -121.6, id='c_ballet')
+E_('lost', 14, 22.6, 32.4, id='c_bell'); E_('lost', -21.4, 22.6, 27, id='c_photo'); E_('lost', 51, 33.6, 1, id='c_keys'); p = T(-150, 10.6); E_('lost', p[0], YDD + .6, p[1], id='c_brush'); p = T(112, 11); E_('lost', p[0], YA + .6, p[1], id='c_whistle'); p = pol(DC, 160, 15.6); E_('lost', p[0], DY + .6, p[1], id='c_wool'); E_('lost', -8.6, 11.6, -163, id='c_ballet') if False else E_('lost', 63.6, 11.6, -122.4, id='c_ballet')
 
-ROUTE = np.array([(0, 66), (0, 30), (14, 4), (27, 0), (48, -3), (62, -6), (94, -22), (110, -34), (118, -30), (128, -42), (114, -56), (100, -46), (114, -42), (96, -60), (76, -72), (54, -64), (42, -44), (50, -32), (66, -42), (80, -64), (86, -90), (78, -110), (60, -126), (40, -132), (18, -138), (11, -156), (0, -171), (0, -150), (0, -120)], float)
+ROUTE = np.array([(0, 66), (0, 30), (14, 4), (27, 0), (48, -3), (62, -6), (94, -22), (110, -34), (118, -30), (128, -42), (114, -56), (100, -46), (114, -42), (96, -60), (76, -72), (54, -64), (42, -44), (50, -32), (66, -42), (80, -64), (88, -90), (84, -110), (72, -126), (40, -132), (14, -138), (11, -156), (0, -171), (0, -150), (0, -120)], float)
 def near(c):
     d = np.full(len(c), 1e9)
     for a, b in zip(ROUTE, ROUTE[1:]): e = b - a; t = np.clip(((c[:, 0] - a[0]) * e[0] + (c[:, 2] - a[1]) * e[1]) / (e @ e + 1e-9), 0, 1); d = np.minimum(d, np.hypot(c[:, 0] - a[0] - e[0] * t, c[:, 2] - a[1] - e[1] * t))

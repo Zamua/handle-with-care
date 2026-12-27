@@ -6,6 +6,7 @@ for k in range(5200):
     if R > 190 or R < 47 or abs(R - RING) < 5.5 or abs(z + 124) < 9 and x > -45 or (x > 8 and z < -96): continue
     d = float(off(np.array([x]), np.array([z]))[0]); c = noise(V(x, 0, z)[None], .045)[0]
     if d < 2.6 or q.uniform() > (.62 if d < 16 else .16) * (.45 + 1.2 * c) or any((x - a) ** 2 + (z - b) ** 2 < 9.6 for a, b in PINES[-900:]): continue
+    if climb_near(np.array([x]), np.array([z]))[0][0] < 7.5: continue
     if gy(x, z) < 14 or steep(x, z) > 1.15 or len(PINES) >= 330: continue
     PINES.append((x, z)); s = q.uniform(.8, 1.9)
     y = gy(x, z); W.put(f'pine{k % 4}', x, y, z, k * 77 % 360, s, ('#ffffff', '#e8f4ea', '#f4ecdc')[k % 3])

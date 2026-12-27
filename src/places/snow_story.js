@@ -19,8 +19,6 @@ export const TALK = {
   s_dining: [['stowe', 'Derek, those two have got out! Please close the curtain and bring me my pudding.'], ['hob', 'We\'ll deal with him after we\'ve stopped the train.']],
   s_couple: [['dennis', 'That wagon behind us is full of robots! Undo the bolt, and we\'ll leave it behind.']],
   uncoupled: [['dennis', 'Goodbye, robots! There they go.']],
-  s_side: [['dennis', 'There\'s another train next to us, and more robots are jumping over!']],
-  s_front: [['dennis', 'The engine is right in front of us, and we\'re nearly at the top.']],
   master2: [['master', 'You caught it! I have never seen anybody do that before.'], ['master', 'The engine is over there on the turntable. Stowe told it not to stop for anyone.'], ['hob', 'We only want our houses back. I\'ll talk to it.']],
   phase1: [['plough', 'Mind the doors! This train does not stop here!']],
   phase2: [['plough', 'Everybody hold on! We are going round and round!']],

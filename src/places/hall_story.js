@@ -2,21 +2,18 @@
 export const WHO = { baker: ['The Baker', 0, 330, 'hall_face.webp', 2], stacker: ['The Stacker', 1, 150, 'hall_face.webp', 2] };
 export const NAMES = { h_bag: 'School bag, homework inside', h_skate: 'One roller skate', h_cake: 'Birthday cake with one candle', h_bowl: 'Goldfish bowl, fish included', h_cup: 'Cup for second place', h_socks: 'Box of odd socks', h_alarm: 'Alarm clock, still ringing', h_cat: 'Photo of somebody\'s cat', h_boat: 'Toy boat', h_key: 'Front door key', h_glove: 'One red glove', h_globe: 'Globe with a dent in it' };
 export const TALK = {
-  h_dark: [['dennis', 'You can climb up on those boxes, and I\'ll keep the light on for you.']],
+  h_dark: [['dennis', 'Let\'s climb up on those boxes, Hob. Your wrench will light the way.']],
   h_bolt: [['dennis', 'There\'s a big bolt next to the hatch. If you turn it with your wrench, the hatch should open.']],
   h_road: [['dennis', 'Look at all those houses! Stowe has put every one of them on a shelf.'], ['hob', 'And there\'s a big round door at the far end, so that must be the way out.']],
   bell: [['dennis', 'Nobody is coming to the door. Maybe they think we work for Stowe.']],
   h_belt: [['dennis', 'This belt moves by itself! Run along it and jump off the end, and we\'ll get across that gap.']],
   h_bake: [['baker', 'Hob! Stowe is putting our whole street on a train, and it leaves through the big round door!']],
-  h_glass: [['stowe', 'Do you mind? I\'m trying on a lampshade!']],
   h_label: [['dennis', 'That box has legs, and it has put a sticky label on you! Jump up and down to shake it off.']],
   h_against: [['dennis', 'This belt goes the wrong way! Keep running, and jump over the parcels.']],
-  h_squeeze: [['dennis', 'The shelves are rolling together! Stay in the middle!']],
   h_nan: [['nan', 'There you are, love! They\'ve put my machine on a shelf, but I\'m still open.']],
   h_rail: [['nan', 'You can slide down that rail to the sorting floor, and the big door is on the other side of it.']],
   h_sort: [['tannoy', 'Attention, please. Two visitors are walking around without a label. Would somebody kindly put one on them?']],
   h_turn: [['dennis', 'This belt is much too fast for us to run against.'], ['hob', 'Then we\'ll turn that big bolt and make it run the other way.']],
-  h_flip: [['dennis', 'All the belts have turned round! Now they\'ll carry us towards the door.']],
   h_lamps: [['dennis', 'That\'s the lighthouse from your town, and its light is still on!'], ['hob', 'We can swing past it on those lamps.']],
   h_up: [['dennis', 'I can see our van up there! They\'ve put a label on it.'], ['hob', 'Good, because we\'ll need the van to catch a train.']],
   h_van: [['dennis', 'If you turn that bolt, the whole shelf will take us down to the ground, and the van too.']],

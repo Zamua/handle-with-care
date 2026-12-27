@@ -22,6 +22,38 @@ export default K => {
     ],
     end() { hob.watch(null); },
   };
+  // ---- up to the top: through the tunnel, up past the station, and off the train, which does not stop there. Nobody says a word
+  const Y0 = 150.75, SPOT = v(8.0, Y0, 33.8), last = v(), out = v(), on = (x, z, y = 0) => () => { const p = go().aboard(x, z, out); return [p.x, p.y + y, p.z]; };
+  const aboard = (x, z, side = 0) => () => { const h = H(); go().aboard(x, z, h.pos); h.vel.set(0, 0, 0); h.yaw = go().heading() + side; h.st = 'ground'; };
+  const eng = (up = 3) => () => { const p = go().onLine(go().way().s, out); return [p.x, p.y + up, p.z]; };
+  // the leap: from the edge of the wagon in a curve over the fence, then on two boots through the snow until he stands
+  const LEAP = [.42, .92, .75], leap = (t, dt) => {
+    const h = H(), [t0, d, slide] = LEAP, k = (t - t0) / d, way = v(); if (t < t0) { go().aboard(-1.0 - 1.3 * sm(.1, t0, t), 1.5, h.pos); last.copy(h.pos); h.st = 'ground'; h.vel.set(0, 0, 0); } way.subVectors(SPOT, last).setY(0); const l = way.length(); way.divideScalar(l); const land = l - 1.5;
+    h.yaw = Math.atan2(way.x, way.z) + (t < t0 ? (1 - sm(0, .3, t)) * .9 : 0); if (t < t0) return;
+    if (k < 1) { h.st = 'air'; h.kind = 'jump'; h.tAir = t - t0; h.pos.copy(last).addScaledVector(way, land * k).setY(last.y + (Y0 - last.y) * k + 4 * 1.5 * k * (1 - k)); h.vel.copy(way).multiplyScalar(land / d).setY((Y0 - last.y + 6 * (1 - 2 * k)) / d); return; }
+    const q = Math.min(1, (t - t0 - d) / slide), e = 1 - (1 - q) ** 2; if (h.st === 'air') { h.landV = .8; h.landT = 0; snd('land', h.pos); snd('snowpuff', h.pos); K.fx.puff(h.pos, 14, '#eef4fb', .6, 3, .7, 1); K.cam.hit(.25); } h.st = 'ground'; h.pos.copy(last).addScaledVector(way, land + 1.5 * e).setY(Y0); h.vel.copy(way).multiplyScalar(q < 1 ? 3 * (1 - q) / slide * .5 : 0); if (q < 1 && Math.random() < dt * 40) K.fx.puff(h.pos, 1, '#eef4fb', .35, 1.6, .5, .8);
+  };
+  const summit = {
+    lines: [], light: [lamp()],
+    start() { stay(); const h = H(); h.yaw = PI; h.pos.y = 300.02; h.st = 'ground'; go().tunnel(-164); },
+    shots: [
+      // the mouth of the tunnel comes, and it is dark
+      { t: 2.75, light: [], go: () => hob.watch(v(0, 303, -140)), cam: { at: () => { const h = H().pos; return [h.x + 3.2, 303.6, h.z + 6.5]; }, look: [-.4, 301.9, -118], to: { at: () => { const h = H().pos; return [h.x + 1.6, 302.7, h.z + 4.4]; } }, ease: 'io', mm: 24, hand: .6, f: 9 }, do: [[.5, () => hob.gesture('startle')], [2.3, () => go().dark(1)]] },
+      // out of it again: he and Dennis ride into the morning
+      { t: 3.3, light: [], go() { go().climb(32, 13); go().thin(true); go().dark(0); hob.watch(null); aboard(-.5, 3.2)(); }, each: aboard(-.5, 3.2), cam: { at: on(1.3, -1.6, 2.5), look: on(-.6, 12, 1.5), to: { at: on(2.0, -2.6, 3.1), look: on(-2.6, 12, 1.3) }, ease: 'io', mm: 24, hand: .6, f: 9 }, do: [[.9, () => go().whistle()], [1.4, () => hob.gesture('cheer')]] },
+      // the whole train, up the hill and past
+      { t: 2.7, light: [], go: () => go().thin(false), each: aboard(-.5, 3.2), cam: { at: [15.4, 152.0, 50.4], look: eng(2.6), mm: 27, hand: .5, f: 11, lag: 14 }, do: [[1.5, () => K.cam.hit(.35)], [1.6, () => go().thin(true)]] },
+      // the station goes by, and nobody brakes
+      { t: 1.7, go() { go().jumpTo(104, 104); go().thin(true); go().speed(12, 9); hob.watch(v(0, 153, 36)); }, each: aboard(-.9, 2.6, .5), cam: { at: on(1.0, 5.0, 1.75), look: ['hob', 0, -.05, 0], mm: 34, hand: .5, f: 5, focus: 'hob' }, light: [], do: [[.25, () => hob.gesture('double')], [.5, () => hob.clock.set('panic', 1.2)]] },
+      // so he jumps
+      { t: 2.9, light: [], go() { hob.watch(null); go().thin(false); }, each: leap, cam: { at: [2.4, 152.5, 36.2], look: ['hob', 0, -.4, 0], to: { at: [3.2, 152.0, 35.9] }, ease: 'io', mm: 27, hand: .45, f: 9, lag: 11 }, do: [[LEAP[0], () => { snd('jump', H().pos); hob.clock.set('panic', .9); }], [2.3, () => hob.gesture('sigh')]] },
+      // the engine has left its wagons behind and goes to its place
+      { t: 4.3, light: [], go() { put(5.4, Y0, 33.0, PI + .1); go().jumpTo(186, 150); go().speed(10, 6); go().gate(1); go().whistle(); hob.watch(v(0, 153, 0)); }, cam: { at: [-5.6, 151.5, -5.4], look: [.2, 152.4, -19], to: { at: [-6.6, 152.0, 4.6], look: [.2, 152.5, .4] }, ease: 'io', mm: 24, hand: .4, f: 9 }, do: [[2.1, () => go().speed(4, 6)], [3.0, () => { go().gate(0); snd('steam', v(0, 151, 0)); K.fx.puff(v(2, 150.6, 1), 10, '#f2f4f8', .9, 3, 1.2, .6); K.fx.puff(v(-2, 150.6, 1), 10, '#f2f4f8', .9, 3, 1.2, .6); }]] },
+      // and there he stands before it
+      { t: 2.6, light: [], go() { put(2.6, Y0, 32.4, PI); hob.watch(v(0, 153, 0)); }, cam: { at: [4.0, 152.5, 36.6], look: [.6, 152.0, 14], mm: 26, to: {}, hand: .3, f: 9, wait: .9, focus: 'hob', play: 1 } },
+    ],
+    end() { hob.watch(null); stay(); },
+  };
   // ---- the engine at the end of the line
   const Y = 150.05, light1 = [lamp(-.8, 1.9, .5, .8)];
   const boss = {
@@ -40,15 +72,18 @@ export default K => {
   // ---- and after it
   const W = [-15.2, Y, 32.4], bal = [-17, 39];
   const ride = () => { const s = S(), h = H(); h.pos.set(bal[0] + (s.bal || 0) * .12, s.balY + .04, bal[1]); h.vel.set(0, 0, 0); };
+  const PULL = 2.9;   // how far from the middle of the train they walk
   const ending = {
     lines: LINES.ending, light: light1,
-    start() { go().after(); stay(); put(1.7, Y, 14.6, PI + .12); go().master([-2.3, Y, 13.2], PI - .1); hob.watch(v(0, 152.6, 7)); K.music?.('calm'); },
+    start() { go().after(); stay(); put(1.7, Y, 14.6, PI + .12); go().master([-1.5, Y, 12.4], PI - .1, 'hold'); hob.watch(v(0, 152.6, 7)); K.music?.('calm'); },
     shots: [
       { say: 0, pre: 1.6, post: .8, light: [], cam: { at: [3.6, 151.0, 17.4], look: [-.1, 152.2, 7], to: { at: [3.1, 151.1, 16.4] }, ease: 'lin', mm: 28, hand: .2, f: 6, focus: 'plough' }, do: [[.1, () => snd('steam', v(0, 152, 5))]] },
-      { say: 1, pre: .4, cut: .52, light: [{ at: [-1.2, 152.4, 15.4], col: '#ffe4c0', r: 5, k: .8 }], go() { go().master([-2.3, Y, 13.2], .9); }, cam: { at: ['master', 1.3, .10, 2.1], look: ['master', 0, -.06, 0], to: { at: ['master', 1.15, .08, 1.9] }, ease: 'lin', mm: 42, hand: .2, f: 3 } },
-      { on: 1, post: 1.6, light: [], go() { go().master([-2.3, Y, 13.2], PI - .1); go().bed(); }, cam: { at: [-5.2, 152.0, 15.8], look: [0, 152.3, 6.6], to: { at: [-4.6, 152.2, 14.9], look: [0, 152.5, 6] }, ease: 'io', mm: 26, hand: .15, f: 7, focus: 'plough' } },
-      { say: 2, pre: 1.0, post: .6, light: [{ at: [6.6, 152.6, 15.6], col: '#ffe4c0', r: 5, k: .12 }], go() { go().bun([5.2, Y, 13.4], -.9); H().yaw = 1.65; hob.watch(null); }, cam: { at: [2.5, 151.35, 15.6], look: ['baker', 0, -.14, 0], to: { at: [2.8, 151.35, 15.2] }, ease: 'lin', mm: 38, hand: .2, f: 3.2, focus: 'baker' } },
-      { t: 4.4, light: [], cam: { at: [8.6, 154.6, 19.6], look: [0, 154.2, -24], to: { at: [3, 156.5, 19], look: [-6, 154.6, -29] }, ease: 'io', mm: 26, hand: .1, f: 12 } },
+      { say: 1, pre: .4, cut: .52, light: [{ at: [-1.2, 152.4, 15.4], col: '#ffe4c0', r: 5, k: .8 }], go() { go().master([-2.3, Y, 13.2], .9, 'hold'); }, cam: { at: ['master', 1.3, .10, 2.1], look: ['master', 0, -.06, 0], to: { at: ['master', 1.15, .08, 1.9] }, ease: 'lin', mm: 42, hand: .2, f: 3 } },
+      // the two of them pull the blanket over it like a bed being made. Hob's right hand and the station master's left wing are on the train's side
+      { on: 1, post: 2.0, light: [], go() { put(PULL, Y, 1.3, 0); go().master([-PULL, Y, 1.3], 0, 'pull'); go().bed(0); hob.watch(null); walk(PULL, Y, 5.0, 1.15, 0); }, each() { const h = H(); S().post.p.z = h.pos.z; hob.reach(v(h.pos.x - .42, Y + .95, h.pos.z - .18), 'R'); }, cam: { at: [-2.0, 156.6, 12.2], look: [0, 151.9, 3.0], to: { at: [-1.6, 155.9, 12.0], look: [0, 151.8, 4.0] }, ease: 'io', mm: 26, hand: .15, f: 9, focus: 'plough' } },
+      { t: 3.6, light: [], go() { go().bed(1); stay(); hob.reach(null); put(2.9, Y, 7.4, PI + .75); hob.watch(v(0, 153, 5)); go().master([-2.65, Y, 5.6], .1, 'pat'); }, cam: { at: [-5.0, 152.2, 13.0], look: [-.2, 153.0, 4.4], to: { at: [-4.6, 152.2, 12.4], look: [-.2, 153.3, 4.4] }, ease: 'lin', mm: 23, hand: .15, f: 8, focus: 'plough' }, do: [[.5, () => go().bed(2)], [.6, () => snd('steam', v(0, 152, 5))]] },
+      { say: 2, pre: 1.0, post: .6, light: [{ at: [6.6, 152.6, 15.6], col: '#ffe4c0', r: 5, k: .12 }], go() { go().bun([5.2, Y, 13.4], -.9); put(1.7, Y, 14.6, 1.65); hob.watch(null); }, cam: { at: [2.5, 151.35, 15.6], look: ['baker', 0, -.14, 0], to: { at: [2.8, 151.35, 15.2] }, ease: 'lin', mm: 38, hand: .2, f: 3.2, focus: 'baker' } },
+      { t: 4.4, light: [], cam: { at: [-5, 154.6, 17], look: [22, 154.2, -14], to: { at: [-8, 156.5, 13], look: [28, 154.6, 0] }, ease: 'io', mm: 26, hand: .1, f: 12 } },
       { say: 3, pre: .4, post: .5, go() { go().ambrose([-3.0, Y, 17.2], 1.75); put(1.4, Y, 16.6, -1.45); }, light: [{ at: [-1.4, 152.6, 18.6], col: '#ffe4c0', r: 5, k: .8 }], cam: { at: ['ambrose', 2.0, -.05, 1.5], look: ['ambrose', 0, -.06, 0], to: { at: ['ambrose', 1.8, -.05, 1.35] }, ease: 'lin', mm: 40, hand: .2, f: 3 } },
       { say: 4, pre: .4, post: .6, mood: 'ok', cam: { at: before(-.45, 1.9, -.05), look: ['hob', 0, -.10, 0], to: { at: before(-.40, 1.7, -.05) }, ease: 'lin', mm: 46, hand: .2, f: 3 }, light: [lamp(-.9)], do: [[2.0, () => hob.gesture('open')]] },
       // the wagon with the poster
@@ -64,5 +99,5 @@ export default K => {
     ],
     end() { hob.watch(null); },
   };
-  return { arrive, boss, ending };
+  return { arrive, summit, boss, ending };
 };

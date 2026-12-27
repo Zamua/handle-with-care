@@ -52,3 +52,5 @@ export class Chain {
   }
 }
 const k_ = new V3();
+// x comes after something that has gone from a to b in dt seconds, k: how fast. damp() takes only b, so behind something that moves it is out by a little more after every late picture, and that shakes. This is exact for any dt
+export const follow = (x, a, b, dt, k) => { const q = k * dt, e = Math.exp(-q), u = q > 1e-5 ? (1 - e) / q : 1; return x * e + a * (u - e) + b * (1 - u); };

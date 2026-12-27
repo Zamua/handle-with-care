@@ -15,7 +15,6 @@ const CLIPS = {
 export class Auctioneer {
   constructor(g) { this.g = g; this.off = []; this.S = {}; this.roll = 0; this.v = v(0, 0, 0); this.K = [...REST]; this.o = [...REST]; this.house = 0; this.ball = [new Spring(34, 3.4), new Spring(34, 3.4)]; this.tl = [new Spring(60, 5), new Spring(60, 5)]; this.R = [new Spring(180, 20, -2), new Spring(180, 20, 2.3), new Spring(180, 20, 1)]; this.L = [new Spring(150, 18, 2), new Spring(150, 18, 2.3), new Spring(150, 18, 1)]; this.held = new THREE.Matrix4(); this.jaw = 0; this.word = 9; }
   sp(n, to, dt, k = 60, d = 11) { return (this.S[n] ??= new Spring(k, d, to)).step(to, dt); }
-  last() { this.end = 1; }
   fly() { this.house = 0; }
   call(last) { this.word = 0; this.loud = last ? 1.3 : .8; }
   step(dt, t, fx, G, LX, LZ, TW) {
@@ -46,9 +45,15 @@ export class Auctioneer {
     const sway = v(0, 0, 0), hd = (S, i) => v(S[0].step(o[i], dt), S[1].step(o[i + 1], dt), S[2].step(o[i + 2], dt)), RH = hd(this.R, 0), LH = hd(this.L, 5), arm = (n, k, p, end) => reach(B, b['arm' + n], b['fore' + n], b['hand' + n], a.copy(b['arm' + n].l).applyQuaternion(Qc).add(Pc).clone(), Qc, p, b0.set(k * .9, -.5, -.6), end);
     arm('R', -1, RH, eu(qa, o[3], o[4], 0).clone()); arm('L', 1, LH, null);
     // ---- the house he hides behind
-    const show = f.show || f.shield || st === 'house' && s > .4 && s < 7.45 ? 1 : 0; this.house = damp(this.house, show, show ? 9 : 14, dt); B.root.compose(f.pos, qb.setFromAxisAngle(a.set(0, 1, 0), f.yaw), b0.set(1, 1, 1)); B.flush();
+    const show = f.dead ? 0 : f.show || f.shield || st === 'house' && s > .4 && s < 7.45 ? 1 : 0; this.house = damp(this.house, show, show ? 9 : 14, dt); B.root.compose(f.pos, qb.setFromAxisAngle(a.set(0, 1, 0), f.yaw), b0.set(1, 1, 1)); if (f.down !== undefined) this.sink(f, b, B, t); B.flush();
     this.held.makeRotationFromQuaternion(eu(qa, sin(t * 2) * .03, PI + sin(t * 1.3) * .06, sin(t * 1.7) * .04)).setPosition(LH.x - .3, LH.y - 1.5 + (1 - this.house) * -1.2, LH.z + 1.9).premultiply(B.root); if (f.show) this.held.setPosition(a.set(LH.x + .1, LH.y + 1.0, LH.z + .1).applyMatrix4(B.root)); this.held.scale(a.setScalar((f.show ? .25 : .46) * max(.001, this.house)));
     if (weak && random() < dt * 8) fx.sparks(a.set(-.4, .8, 5).applyMatrix4(B.root), 3, '#ffd27a', 4); if (abs(fw) > 4 && random() < dt * 20) fx.puff(a.copy(f.pos).setY(f.pos.y + .15), 1, '#d8c0a8', .5, 1.4, .6); if (ph > 0 && random() < dt * 5 * ph) fx.puff(a.set(rnd2(.6), 4.6, -.4).applyMatrix4(B.root), 1, ph > 1 ? '#4a4048' : '#cbbfc0', .4, .7, 1.1, 1.4);
   }
 }
+// beaten: he sinks down on his wheel, head and arms hang, the hat slips, and the hammer falls out of his hand and lies beside him
+const LIMP = [['base', -.10, 0, .12], ['body', .30, 0, -.05], ['chest', .24, .1, 0], ['cab', .06, .10, .10], ['hat', -.1, 0, -.35], ['armL', -.25, 0, .10], ['armR', -.25, 0, -.10], ['foreL', -.35, 0, 0], ['foreR', -.35, 0, 0], ['handL', 0, 0, 0], ['handR', 0, 0, 0], ['browL', 0, 0, .3], ['browR', 0, 0, -.3], ['tailL', .1, 0, .06], ['tailR', .1, 0, -.06], ['horn', 0, 0, 0]], qs = new Q4();
+Auctioneer.prototype.sink = function (f, b, B, t) {
+  const d = f.down, k = sm(0, .75, d) - .05 * sin(PI * clamp((d - .75) / .25)), talk = f.talk || 0; for (const [n, x, y, z] of LIMP) b[n].q.slerp(eu(qs, x + (n === 'body' ? sin(t * 1.4) * .02 : n === 'cab' ? -talk * .35 : 0), y + (n === 'cab' ? sin(t * .8) * .08 : 0), z), clamp(k)); b.body.o.multiplyScalar(1 - k); b.hat.o.multiplyScalar(1 - k).add(a.set(.1 * k, 0, 0));
+  if (d > .1) { if (!this.drop) { B.flush(); this.drop = { m: b.gavel.w.clone(), t }; } const q = this.drop, u = clamp((d - .1) / .75), p = new V3(), r = new Q4(), s = new V3(); q.m.decompose(p, r, s); const c = cos(f.yaw), n = sin(f.yaw), X = -2.9, Z = 1.6; p.lerp(b0.set(f.pos.x + c * X + n * Z, f.floor + .55, f.pos.z - n * X + c * Z), u); if (u < 1) p.y = mix(p.y, q.m.elements[13] * (1 - u * u) + (f.floor + .55) * u * u, .8); r.slerp(qs.setFromEuler(new THREE.Euler(PI / 2, f.yaw + .7, 0, 'YXZ')), sm(0, 1, u)); b.gavel.loose = (this.lay ??= new THREE.Matrix4()).compose(p, r, s); }
+};
 const rnd2 = k => (random() * 2 - 1) * k;

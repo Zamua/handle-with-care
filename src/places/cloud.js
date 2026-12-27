@@ -3,7 +3,7 @@ import { WHO, NAMES, TALK } from './cloud_story.js'; import films from './cloud_
 // small ships let containers down onto the deck and behind the stage, and the last ones come when he thinks he is through
 const foe = (zone, wave, t, x, y, z, a = 0) => ({ k: 'foe', zone, wave, t, p: [x, y, z], a });
 const more = [
-  { k: 'box', zone: 'deck', wave: 2, p: [72, 38, 2], a: 140, foes: ['mover', 'packer', 'packer', 'packer'] }, { k: 'box', zone: 'deck', wave: 3, p: [84, 38, -13], a: -40, foes: ['mover', 'mover', 'packer', 'packer'] },
+  { k: 'box', zone: 'deck', wave: 2, p: [72, 38, 2], a: 140, foes: ['mover', 'packer', 'packer', 'packer'] }, { k: 'box', zone: 'deck', wave: 3, p: [72, 38, -9], a: 120, foes: ['mover', 'mover', 'packer', 'packer'] },
   ...[[70, -12, 'mover'], [86, 0, 'mover'], [78, 5, 'packer'], [71, -1, 'packer'], [84, -4, 'floater'], [74, -15, 'floater'], [78, -6, 'lifter'], [88, -8, 'drone']].map(([x, z, t]) => foe('deck', 3, t, x, 38, z)),
   { k: 'box', zone: 'back', wave: 1, p: [0, 40, -158], a: 0, foes: ['mover', 'packer', 'packer'] }, { k: 'box', zone: 'back', wave: 3, p: [-10, 40, -152], a: 90, foes: ['mover', 'mover', 'packer', 'packer'] },
   ...[[10, -147, 'mover'], [12, -153, 'mover'], [4, -150, 'floater'], [-3, -146, 'floater'], [0, -158, 'lifter'], [8, -158, 'packer'], [6, -146, 'drone']].map(([x, z, t]) => foe('back', 3, t, x, 40, z)),
@@ -24,7 +24,7 @@ export default {
   end: { sky: true, h: 'Everybody is going home', back: 'Back to Fairweather' },
   title: { hob: [-1.4, 20.05, 60.4, 2.6], fill: [-.4, 22.2, 57.8], cam: (t, tall) => [[1.8 + sin(t) * 1.0, 21.4, 56.8 + cos(t * .8) * .5], [tall ? -2.2 : -4.4 + sin(t * .7) * .4, tall ? 20.9 : 21.7, 63], tall ? 52 : 42] },
   // what a visitor from a link has with him, as if he had come here the long way
-  gifts: { stage: 'piano' },
+  gifts: { stage: 'piano' }, beaten: { zone: 'stage', t: 'auction', who: 'auction', at: [0, 40, -119, Math.PI], sink: .62 },
   guest: { money: 5200, solder: 9, lvl: 8, cur: 'tacker', open: ['quay', 'wood', 'cloud'], at: { quay: { check: 'light', done: ['end'], said: [], gone: [] } }, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 4, ammo: 110 }, paint: { lvl: 3, ammo: 18 }, horn: { lvl: 3, ammo: 14 }, phone: { lvl: 2, ammo: 4 }, cables: { lvl: 3, ammo: 100 }, flat: { lvl: 2, ammo: 48 } } },
   planets: [{ at: [.62, .40, -.62], r: .17, a: [.80, .56, .62], b: [.98, .80, .70], ax: [.2, 1, .4], haze: .55 }, { at: [-.52, .46, -.72], r: .05, a: [.62, .70, .84], b: [.90, .92, .96], ax: [.35, 1, .25], ring: 1.1, haze: .45 }],
   make(X) {
@@ -33,13 +33,13 @@ export default {
     const boss = () => { const G = X.G, z = G.zones.stage; G.fight = z; G.clearBoss?.(); const f = G.spawnAt('auction', STAGE[0], B, STAGE[1], z, PI); f.st = 'enter'; f.drop = false; X.foes.get(f).in = 1; z.left = 1; z.wave = 0; z.waves = [[]]; G.hero.put(0, B + .05, -132.4, FACE); X.music('boss'); act.boss = f; up(); };
     const up = () => { const d = X.G.doors.curtain; if (d) { X.G.open('curtain'); d.k = 1; } };
     const npc = (P, id, G) => { const e = (G.other || []).find(e => e.k === 'npc' && e.id === id); if (e && !P.home && !S.at?.[id]) { P.home = v(...e.p); P.put(...e.p, e.a * PI / 180); } return P.home; };
-    const clear = () => { things.fly = things.home = null; S.wreck = false; S.at = null; S.roof = undefined; S.set = undefined; S.snap = true; S.k = -1; S.scene = null; S.post = false; plum.home = finch.home = null; X.stage.home(); X.stage.barge.open = 0; buyers.joy = 0; };
+    const clear = () => { things.fly = things.home = null; S.at = null; S.roof = undefined; S.set = undefined; S.snap = true; S.k = -1; S.scene = null; S.post = false; plum.home = finch.home = null; X.stage.home(); X.stage.barge.open = 0; buyers.joy = 0; };
     return {
       S, sea, buyers, things, plum, finch, post, lean,
       who: { plum: o => plum.head(o).add(a.set(0, .05, 0)), finch: o => finch.head(o).add(a.set(0, .05, 0)), ambrose: o => post.head(o) },
-      leave() { for (const x of [sea, winds, things, buyers, plum, finch, post]) x.dispose(); S.broke?.dispose(); things.box2?.dispose(); X.water().visible = true; }, reset() { clear(); },
+      leave() { for (const x of [sea, winds, things, buyers, plum, finch, post]) x.dispose(); things.box2?.dispose(); X.water().visible = true; }, reset() { clear(); },
       go: {
-        fly(p) { things.fly = p; X.hob.on = true; }, wreck(on) { S.wreck = on; },
+        fly(p) { things.fly = p; X.hob.on = true; }, wreck(on) { X.beaten(on); },
         home() { const q = [[-13, 26, -92], [9, 20, -84], [24, 30, -98], [-27, 34, -108], [16, 40, -74], [-6, 46, -70], [34, 22, -80], [-36, 24, -86]]; things.home = { t: 0, L: q.map(([x, y, z], i) => ({ x, y, z, v: 1.5 + i % 3 * .35, a: i * 1.3, s: i * 2, k: .75 + i % 3 * .12, c: [[1, 1, 1], [.75, 1.15, 1.25], [1.1, 1.1, .7], [.85, 1.25, .95]][i % 4] })) }; }, homeAt(x, y, z) { for (const h of things.home?.L || []) { h.x += x; h.y += y; h.z += z; } }, gone() { things.home = null; },
         boss, up, set(k) { S.set = k; S.snap = k !== undefined; } },
       over: {
@@ -60,8 +60,6 @@ export default {
         // robots without a balloon
         const M = things.box2 ??= new X.Body(R, 'floater'); M.on = false; if (K.falls[0]) { const f = K.falls[0]; M.on = true; M.b.balloon.s.setScalar(.001); M.root.makeRotationFromEuler(new X.THREE.Euler(f.t * 5, f.yaw, f.t * 3)).setPosition(f.p); M.flush(); if (random() < dt * 40) fx.puff(f.p, 1, '#e8dcd0', .4, .4, .6); }
         const g = act.boss && X.foes.get(act.boss); if (g?.boss?.house > .02) things.hold = g.boss.held; X.stage.van.on = false;
-        // what is left of him: he sits where he stopped, his hammer in two
-        const w = S.broke ??= new X.Body(R, 'auction'); w.on = !!S.wreck; if (w.on) { const b = w.b, u = X.ui.who === 'auction' && X.ui.sp ? .5 + .5 * sin(T * 15) : 0; w.root.makeRotationY(PI).setPosition(0, B - .62, -119); X.eu(b.base.q, -.10, 0, .12); X.eu(b.body.q, .30 + sin(T * 1.4) * .02, 0, -.05); X.eu(b.chest.q, .24, .1, 0); X.eu(b.cab.q, -.12 - u * .1, sin(T * .8) * .12, .10 + sin(T * 1.1) * .03); b.horn.s.set(1 + u * .15, 1 + u * .15, 1 + u * .25); b.hat.o.set(.1, 0, 0); X.eu(b.hat.q, -.1, 0, -.35); for (const [n, k] of [['L', 1], ['R', -1]]) { X.eu(b['arm' + n].q, -.25, 0, k * .10); X.eu(b['fore' + n].q, -.35, 0, 0); X.eu(b['brow' + n].q, 0, 0, k * .3); } b.gavel.s.setScalar(.001); w.flush(); if (random() < dt * 4) fx.puff(a.set(rnd(-.6, .6), B + 4.4, -119), 1, '#8a8088', .4, .5, 1.2, 1.4); }
         // people
         const pm = npc(plum, 'plum', G), fi = npc(finch, 'finch', G), sc = X.mode === 'scene', at = S.at || {}; plum.step(dt, at.plum ? true : !sc && !!pm && C.distanceTo(pm) < 60 && !G.fight, at.plum); if (fi && !sc) { const l = G.lifts.find(l => l.look === 'finch'); finch.h.pos.y = l && hypot(l.m.pos.x - fi.x, l.m.pos.z - fi.z) < 5 ? l.m.pos.y : fi.y; } if (S.roof !== undefined) finch.h.pos.y = B + S.roof; finch.step(dt, at.finch ? true : !sc && !!fi && C.distanceTo(finch.h.pos) < 60, at.finch); post.step(dt, !!S.post);
         buyers.step(dt, G, C.z < -100 && C.y > 34 && !!(G.doors.curtain?.k > .02 || G.done.has('d:curtain') || G.fight?.boss || sc));

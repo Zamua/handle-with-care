@@ -326,7 +326,7 @@ def pier(x0, x1, z0, z1, y=Y):
     for x in np.arange(x0 + 1.4, x1, 5): [W.cyl((x, -6, z), .55, y + 5, CONCD, 12, cap=False) for z in (z0 + 1.2, z1 - 1.2)]
     for x0_, z0_, x1_, z1_ in ((x0, z0, x1, z0), (x0, z1, x1, z1), (x0, z0, x0, z1), (x1, z0, x1, z1)): L = math.hypot(x1_ - x0_, z1_ - z0_); W.beam((x0_, y + .06, z0_), (x1_, y + .06, z1_), .42, .16, M('panel', '#f2b233', 1.4), bevel=.03)
 W.show = False
-pier(50, 80, -76, -36); pier(52, 86, -23, 5)
+pier(50, 80, -76, -36); pier(52, 86, -20.25, 5)
 W.show = True
 W.slab([(44, -70), (120, -70), (120, -104), (44, -104)], -2, Y, CONCQ, CONCD)
 # pier one
@@ -341,26 +341,33 @@ W.box((74, Y, -41.6), (3.4, 2.7, 2.6), plaster(WHITE), bevel=.1); W.box((74, Y +
 W.show = True
 barrel(71.6, Y, -39.4); barrel(70.8, Y, -39, M('panel', '#d94a35', 2))
 # the gap, with a hook over it
-def gantry(x, z, a, h=15., reach=17.):
+def gantry(x, z, a, h=15., reach=17., wet=False):
     with W.at(x, Y, z, a):
-        [W.beam((X, 0, Z), (X * .8, h, Z), .75, .75, ORG) for X in (-4.4, 4.4) for Z in (-3, 3)]; [W.box((X, 0, 0), (1.3, .9, 8.4), IRON, bevel=.1) for X in (-4.4, 4.4)]; [W.beam((-3.9, h * .55, Z), (3.9, h * .55, Z), .5, .5, ORG) for Z in (-3, 3)]; [W.beam((-4.2, h * .1, Z), (3.8, h * .55, Z), .2, .2, WHITEP, solid=False) for Z in (-3, 3)]
+        [W.beam((X, -8 if wet else 0, Z), (X * .8, h, Z), .75, .75, ORG) for X in (-4.4, 4.4) for Z in (-3, 3)]; [W.box((X, 0, 0), (1.3, .9, 8.4), IRON, bevel=.1) for X in (-4.4, 4.4) if not wet]; [W.beam((-3.9, h * .68, Z), (3.9, h * .68, Z), .5, .5, ORG) for Z in (-3, 3)]; [W.beam((-4.2, h * .1, Z), (3.8, h * .68, Z), .2, .2, WHITEP, solid=False) for Z in (-3, 3)]
         for Z in (-3, 3): W.beam((-3.6, h, Z), (-3.6, h, Z + .01), .1, .1, ORG)
         W.box((0, h, 2), (2.6, 1.5, 2 * 9.), ORG, bevel=.08); W.box((0, h + .2, 9 + reach / 2), (2.2, 1.2, reach), YEL, bevel=.08); W.box((0, h + 1.5, -4), (3.6, 2.6, 4.4), NAVY, bevel=.15); W.box((-2.6, h - 2.4, 3.4), (1.9, 2.2, 2.2), WHITEP, bevel=.15); W.quad((-3.4, h - 1.8, 4.52), (-1.8, h - 1.8, 4.52), (-1.8, h - .5, 4.52), (-3.4, h - .5, 4.52), GLASS, solid=False); W.beam((0, h + 1.4, 0), (0, h + 6.4, 0), .5, .5, ORG); [W.pipe([(0, h + 6.2, 0), (0, h + 1.3, Z)], .06, IRON, 5, solid=False) for Z in (9 + reach * .85, -5)]; text('STOWE', (1.32, h + .75, 2), 1., M('plain', '#ffffff'), 90)
 W.show = False
 gantry(63, -50.6 + 7.4, 0, 14., 14.)
 W.show = True
-E_('hook', 63, 12.4, -29.6, id='gap', len=6.2)
+E_('hook', 63, 14.6, -29.6, id='gap', len=6.2)
 E_('say', 63, Y, -38.4, id='gap', r=4)
 # pier two: containers to climb, loads that travel
-E_('check', 63, Y, -20.5, 0, id='pier2', r=5); E_('vendor', 55, Y, -18.6, 60, id='pier')
-for x, z, a, c, y, l in ((70, -19, 0, '#4f9f94', 0, 0), (76.6, -19, 0, '#3b6fd6', 0, 1), (83, -16, 90, '#d94a35', 0, 0), (76.6, -19, 2, '#ef8a3a', 2.5, 0), (83, -9.6, 90, '#3b6fd6', 0, 1), (83, -13, 90, '#4f9f94', 2.5, 0), (55, -9, 90, '#d94a35', 0, 0), (55, -2.4, 90, '#3b6fd6', 0, 1), (55, -5.6, 88, '#f2b233', 2.5, 0)): container(x, Y + y, z, a, c, logo=bool(l))
+E_('check', 63, Y, -15.6, 0, id='pier2', r=7); E_('vendor', 57.4, Y, -15.6, 30, id='pier')
+W.show = False       # as one smooth wall, so that no kerb or gap gives him a hold
+for a_, b_, h_ in (((51.72, -20.52), (86.28, -18.06), 8.02), ((51.72, -18.06), (54.2, -12.02), 8.02), ((83.8, -18.06), (86.28, -12.02), 8.02)): W.box(((a_[0] + b_[0]) / 2, -1, (a_[1] + b_[1]) / 2), (b_[0] - a_[0], h_ + 1, b_[1] - a_[1]), CONCQ, bevel=0)
+for x_ in (52.96, 85.04): W.box((x_, -1, -9.), (2.48, 6.52, 6.1), CONCQ, bevel=0)
+W.show = True
+# a wall two containers high round the side towards the gap: only who swings gets onto it
+WALL2 = [(54.85 + i * 5.66, -19.28, 0, c, y, l) for y, C_ in ((0, (('#3b6fd6', 0), ('#d94a35', 0), ('#f2b233', 0), ('#4f9f94', 0), ('#3b6fd6', 1), ('#d94a35', 0))), (2.5, (('#d94a35', 0), ('#4f9f94', 0), ('#3b6fd6', 1), ('#d94a35', 0), ('#ef8a3a', 0), ('#4f9f94', 0)))) for i, (c, l) in enumerate(C_)]
+for x, z, a, c, y, l in WALL2: container(x, Y + y, z, a, c, 5.64, logo=bool(l))
+for x, z, a, c, y, l in ((52.97, -15.02, 90, '#ef8a3a', 0, 0), (52.97, -15.02, 90, '#f2b233', 2.5, 0), (52.97, -8.98, 90, '#d94a35', 0, 0), (52.97, -2.94, 90, '#3b6fd6', 0, 1), (52.97, -5.6, 88, '#f2b233', 2.5, 0), (85.03, -15.02, 90, '#d94a35', 0, 0), (85.03, -15.02, 90, '#4f9f94', 2.5, 0), (85.03, -8.98, 90, '#3b6fd6', 0, 1)): container(x, Y + y, z, a, c, logo=bool(l))
 E_('zone', 68, Y, -7, id='pier2', size=[14, 9, 13], door='bar2', music='fight')
 for t, x, z, w_ in (('mover', 72, -4, 0), ('mover', 64, 0, 0), ('drone', 70, -8, 0), ('drone', 62, -6, 0), ('packer', 68, -2, 0), ('packer', 70, 0, 0), ('packer', 66, 0, 0), ('lifter', 72, -2, 1), ('mover', 78, -4, 1), ('mover', 60, -2, 1), ('drone', 68, 0, 1), ('packer', 64, -12, 1), ('packer', 74, -10, 1), ('lifter', 76, 0, 2), ('lifter', 62, 0, 2), ('drone', 66, -4, 2), ('drone', 72, -4, 2), ('drone', 69, -10, 2)): foe(t, x, Y, z, 180, 'pier2', w_)
-crates(60, Y, 2.6, 0, (3, 1), 'wbww'); crates(80, Y, 2.2, 0, (3, 2, 1), 'wwwasw'); crates(66, Y, -15.4, 30, (2,), 'sa'); crates(79.6, Y + 2.52, -8, 90, (2,), 'ww') if False else None; E_('lost', 76.6, Y + 5.02, -19, id='tuba')
+crates(60, Y, 2.6, 0, (3, 1), 'wbww'); crates(80, Y, 2.2, 0, (3, 2, 1), 'wwwasw'); crates(66, Y, -15.4, 30, (2,), 'sa'); crates(79.6, Y + 2.52, -8, 90, (2,), 'ww') if False else None; E_('lost', 76.6, Y + 5.02, -19.28, id='tuba')
 W.show = False
-gantry(78, -30.5, 0, 16., 15.)
+gantry(78, -30.5, 0, 16., 15., True)
 W.show = True
-lamp(85, Y, 0, -90, 4.6); lamp(53, Y, -14, 90, 4.6); [bollard(x, Y, 3.4) for x in (56, 64, 84)]
+lamp(85, Y, 0, -90, 4.6); lamp(55.2, Y, -13, 90, 4.6); [bollard(x, Y, 3.4) for x in (56, 64, 84)]
 E_('door', 74, Y, 4.6, 0, id='bar2', w=8, h=3.2)
 # the causeway: broken in two places, floats go up and down in the gaps
 Z = 5.
@@ -417,7 +424,7 @@ for k in range(90):
     W.blob((p[0], y - .2 * s, p[1]), (s, s * .8, s * 1.1), M('rock', '#e8d3ba', 5.), k, .35, 1.3, 14)
 for k in range(46): t = q.uniform(0, 6.283); R = q.uniform(21, 29); s = q.uniform(1., 3.2); W.blob((cx + math.cos(t) * R, 1.2 - (R - 21) * .3, cz + math.sin(t) * R), (s, s * .8, s), M('rock', '#e8d3ba', 5.), k + 200, .35, 1.3, 14) if not (4.4 < t < 5. ) else None
 W.low = False
-for x, z, a, c in ((-34, -20, 40, '#e5533d'), (-22, -32, 100, '#3f8f94'), (8, -56, 20, '#e2a33a'), (45, -58, 170, '#3f5f8f'), (46, -28, 200, '#e5533d'), (92, -10, 10, '#3f8f94'), (-44, 30, 300, '#e2a33a'), (94, -46, 80, '#5aa7c8')): boat(x, z, a, c, q.uniform(1., 1.35))
+for x, z, a, c in ((-34, -20, 40, '#e5533d'), (-22, -32, 100, '#3f8f94'), (8, -56, 20, '#e2a33a'), (45, -58, 170, '#3f5f8f'), (34, -24, 200, '#e5533d'), (106, -14, 10, '#3f8f94'), (-44, 30, 300, '#e2a33a'), (106, -48, 80, '#5aa7c8')): boat(x, z, a, c, q.uniform(1., 1.35))
 with W.set(group='far', solid=False):
     for x, z, R, h in ((420, 160, 90, 55), (560, -80, 130, 80), (360, -330, 110, 60), (120, 520, 120, 45), (-160, 520, 90, 30), (640, 330, 100, 70)): W.blob((x, -4, z), (R, h, R * .8), M('rock', '#d8d8d0', 40.), int(x), .35, 1.8, 26); W.blob((x + R * .3, -4, z + R * .3), (R * .6, h * .55, R * .6), M('grass', '#dfe6c8', 30.), int(z), .3, 1.6, 20)
 
@@ -436,7 +443,7 @@ if __name__ == '__main__':
     # how deep the sea is, for foam along the shore
     from PIL import Image
     gx, gz = np.meshgrid(np.linspace(-210, 130, 512), np.linspace(-175, 130, 512)); h = ground(gx, gz)
-    for x0, x1, z0, z1 in ((50, 80, -76, -36), (52, 86, -23, 5), (70, 78, 5, 12), (44, 120, -104, -70)): pass
+    for x0, x1, z0, z1 in ((50, 80, -76, -36), (52, 86, -20.25, 5), (70, 78, 5, 12), (44, 120, -104, -70)): pass
     Image.fromarray(np.clip((h + 7) / 8 * 255, 0, 255).astype(np.uint8)).save('public/quay_sea.png')
     W.life['chim'] = sorted((c for c in CHIM if near(np.array([c]))[0] < 60), key=lambda c: near(np.array([c]))[0])
     W.finish('quay', fine=1.5 if quick else 1.15, coarse=6 if quick else 5., near=near, rays=24 if quick else 128, light=LIGHT, probe=((-106, -1, -82), (104, 35, 76), 3. if quick else 2.4))

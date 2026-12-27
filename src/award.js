@@ -12,7 +12,7 @@ export function award(K, arm, from) {
     for (const f of G.foes) if (!f.dead) { const x = f.pos.x - P.x, z = f.pos.z - P.z, l = x * d.x + z * d.z; if (l > .3 && l < 5 && abs(x * d.z - z * d.x) < 1.3) q -= 1.2; } if (q - abs(wrap(a - yaw0)) * .22 > top) { top = q - abs(wrap(a - yaw0)) * .22; dir = a; K.act.reach = q; }
   }
   const D = min(1, max(.42, (K.act.reach - .35) / 4.6)), F = v(sin(dir), 0, cos(dir)), S = v(cos(dir), 0, -sin(dir)), at = (f, s, y) => P.clone().addScaledVector(F, f).addScaledVector(S, s).setY(P.y + y), prop = new K.Prop(K.R, A.model), face = dir + .30; prop.on = false;
-  const src = from ? from.clone() : at(2.4, 1.6, 6), high = at(.5, .3, min(3.9, room + 1)), gun = src.clone(); let got = 0, spin = 0;
+  const src = from ? from.clone() : at(2.4, 1.6, 6), high = at(.5, .3, min(3.9, room + 1)), gun = src.clone(); let got = 0, spin = 0; K.banner.ready(A.name);
   const put = (y, vy, st) => { H.pos.set(P.x, P.y + y, P.z); H.vel.set(0, vy, 0); H.st = st; };
   const fly = (p, dt, s) => { prop.on = !got; if (got) return; spin += dt * 13; prop.mesh.position.copy(p); prop.mesh.scale.setScalar(s); prop.mesh.quaternion.setFromEuler(new THREE.Euler(spin * .6, spin, spin * .35)); for (let i = 0; i < 2; i++) fx.p({ x: p.x + rnd(-.12, .12), y: p.y + rnd(-.12, .12), z: p.z + rnd(-.12, .12), vx: rnd(-.4, .4), vy: rnd(-.6, .2), vz: rnd(-.4, .4), g: 3, life: rnd(.4, .9), s0: rnd(.04, .11), s1: 0, c: K.rgb(A.band), k: 3, kind: 3 }); };
   const hand = () => H.pos.clone().addScaledVector(S, .34).addScaledVector(F, .20).setY(H.pos.y + 1.62);
@@ -30,7 +30,7 @@ export function award(K, arm, from) {
         const C = .34, Z = .80, E = 1.02; if (t < C) { const q = 1 - (1 - t / C) ** 2; put(J * q, 6.5 * (1 - t / C), J ? 'air' : 'ground'); const h = hand(); gun.lerpVectors(high, h, sm(0, C, t)); fly(gun, dt, 1.7); hob.watch(gun); hob.reach(gun, 'R'); }
         else if (t < Z) { take(); K.slow = .165; const k = (t - C) / (Z - C); put(J - J * .10 * k * k, J ? .4 - 1.2 * k : 0, J ? 'air' : 'ground'); H.yaw = face - .22 * k; }
         else { K.slow = 1; K.banner.hide(); const k = min(1, (t - Z) / (E - Z - .02)); put(J * .90 * (1 - k * k), -6 * k, J ? 'air' : 'ground'); } },
-        cam: { at: at(2.75 * D, -.62 * D, .46), look: past(K, .90, 1.13), to: { at: at(2.55 * D, .10 * D, .42) }, ease: 'lin', mm: 26, hand: .25, f: 4, focus: 'hob' } },
+        cam: { at: at(2.75 * D, -.62 * D, .46), look: past(K, arm === 'horn' ? 1.04 : .90, 1.13), to: { at: at(2.55 * D, .10 * D, .42) }, ease: 'lin', mm: 26, hand: .25, f: 4, focus: 'hob' } },
       { t: 1.25, light: [light[0]], go() { K.slow = 1; put(0, 0, 'ground'); hob.reach(null); H.landT = 0; snd('land', P, .8); fx.puff(P, 6, '#cfc4b0', .3, 2, .5); K.shake(.25); hob.sq.kick(-3); hob.play('hero', 1.5); hob.look1('smug', 1.2); hob.clock.set('happy', 3); }, cam: { at: at(2.9 * D, .10 * D, .50), look: past(K, .95, .5), wait: .45, to: {}, mm: 26, hand: .25, f: 5, focus: 'hob', play: 1 } },
     ],
     end() { K.slow = 1; K.banner.end(); prop.dispose(); hob.reach(null); hob.watch(null); H.crouch = false; put(0, 0, 'ground'); H.inv = max(H.inv, 1.2); if (!got) G.give(arm); },

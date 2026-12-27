@@ -36,8 +36,10 @@ export class Banner {
   }
   // the letters: red is what is filled, green is that and the thick line round it
   write(name) {
-    const c = this.cv, x = c.getContext('2d'); let f = 230; x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.font = f + 'px L'; const w = x.measureText(name).width; if (w > c.width - 90) f *= (c.width - 90) / w; x.font = f + 'px L'; this.wide = Math.min(w, c.width - 90) + 70; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 44; x.strokeStyle = '#0f0'; x.fillStyle = '#ff0'; x.strokeText(name, c.width / 2, c.height * .52); x.fillText(name, c.width / 2, c.height * .52); this.tex.needsUpdate = true;
+    if (this.name === name) return; this.name = name; const c = this.cv, x = c.getContext('2d'); let f = 230; x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.font = f + 'px L'; const w = x.measureText(name).width; if (w > c.width - 90) f *= (c.width - 90) / w; x.font = f + 'px L'; this.wide = Math.min(w, c.width - 90) + 70; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 44; x.strokeStyle = '#0f0'; x.fillStyle = '#ff0'; x.strokeText(name, c.width / 2, c.height * .52); x.fillText(name, c.width / 2, c.height * .52); this.tex.needsUpdate = true;
   }
+  // ahead of time: the letters are drawn and on the graphics chip before the name is wanted
+  ready(name) { this.write(name); this.R.r.initTexture(this.tex); }
   // who: the hero's drawing. side: where he stands, -1 the left edge to 1 the right one
   show(name, col, who, side = -.48) { this.write(name); this.mat.uniforms.col.value.copy(rgb(col)); this.who = who; this.side = side; this.t = 0; this.out = 0; this.on = true; this.R.over = () => this.draw(); }
   // s seconds until it has gone

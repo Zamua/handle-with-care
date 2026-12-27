@@ -8,6 +8,7 @@ const qa = new Q4(), qb = new Q4(), qc = new Q4(), a = new V3(), b0 = new V3(), 
 const FLOOR = { fist: 1.85, grab: 1.75, footL: .42, footR: .42 };
 // where fists and feet rest: fist (his right), grab (his left), feet. walk, run: when in a stride each of them comes down. Walking, a foot is followed by the fist across from it; running, both fists land and then both feet
 const REST = [{ n: 'fist', x: -3.75, z: 2.75, walk: .12, run: 0 }, { n: 'grab', x: 4.0, z: 2.95, walk: .62, run: .12 }, { n: 'footL', x: 1.85, z: -1.65, walk: 0, run: .50 }, { n: 'footR', x: -1.85, z: -1.65, walk: .5, run: .60 }];
+const LIE = [-.75, -.6, .45, 0, 0, .55, .05, .06, -.42, .12, .05], SPREAD = { fist: [-1.6, 1.8], grab: [1.7, 2.2], footL: [.5, -.6], footR: [-.5, -.6] };
 const WAIST = v(0, 4.15, -.90), BASE = [-.42, 0, .02, 0, 0, -.06, 0, 0, 0, 0, .05];
 // ---- the moves. body: time, pelvis up, forward, pitch, yaw, roll, spine pitch, yaw, roll, head pitch, yaw, jaw. fist, grab: [leaves the ground, comes down, [time, on the chest (1) or in the body's space (0), x, y, z]...]
 const CLIPS = {
@@ -28,6 +29,14 @@ const CLIPS = {
   // up, beats his chest, falls back on his fists and roars at them who did it
   roar: { body: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [.16, -.45, -.10, .10, 0, 0, .20, 0, 0, .1, 0, .1], [.48, .62, -.08, -.42, 0, 0, -.42, 0, 0, -.10, 0, .7], [.70, .70, -.10, -.44, 0, 0, -.48, 0, 0, -.22, 0, 1.0], [1.45, .66, -.12, -.44, 0, 0, -.48, 0, 0, -.30, 0, 1.1], [1.60, .40, .30, -.22, 0, 0, -.30, 0, 0, -.05, 0, .5], [1.72, -.50, .62, .20, 0, 0, .22, 0, 0, .0, 0, .3], [1.92, -.62, .70, .12, 0, 0, .12, 0, 0, -.22, 0, 1.25], [2.25, -.50, .60, .10, 0, 0, .10, 0, 0, -.20, 0, 1.2], [2.55, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .1]],
     fist: [[.18, 1.72, [.18, 0, -3.75, 1.85, 2.75], [.36, .5, -4.6, 4.6, 2.8], [.56, 1, -3.3, 5.4, 4.2], [1.42, 1, -3.3, 5.6, 4.0], [1.60, .8, -4.0, 7.4, 5.2], [1.72, 0, -3.5, 1.85, 4.2]]], grab: [[.21, 1.72, [.21, 0, 4.0, 1.75, 2.95], [.39, .5, 5.0, 4.8, 2.8], [.58, 1, 3.4, 5.4, 4.4], [1.42, 1, 3.4, 5.6, 4.2], [1.60, .8, 4.2, 7.8, 5.4], [1.72, 0, 3.7, 1.75, 4.4]]] },
+  // ---- three for his scenes (f.show = { n, t: 0 }). A stamp, up, and the grab points at them
+  point: { body: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [.16, .20, -.15, -.12, 0, .04, -.16, .10, .05, 0, 0, 0], [.34, -.50, .20, .14, 0, -.03, .20, 0, -.04, .05, 0, 0], [.62, .30, -.05, -.20, -.10, -.02, -.16, -.22, -.04, -.04, .05, 0], [.80, .22, .25, -.12, -.12, -.02, -.06, -.30, -.05, .02, .08, 0], [2.6, .24, .22, -.13, -.11, -.02, -.07, -.28, -.05, .02, .06, 0], [3.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+    fist: [[.05, .33, [.05, 0, -3.75, 1.85, 2.75], [.18, 0, -3.8, 4.2, 3.0], [.33, 0, -3.6, 1.85, 3.3]]], grab: [[.42, 3.0, [.42, 0, 4.0, 1.75, 2.95], [.60, 0, 4.4, 5.2, 4.0], [.80, 0, .2, 4.3, 9.4], [1.1, 0, .3, 4.5, 8.7], [1.35, 0, .1, 4.2, 9.5], [2.6, 0, .2, 4.3, 9.2], [3.0, 0, 4.0, 1.75, 2.95]]] },
+  // insulted: all the way up, and then both fists on his chest
+  proud: { body: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [.18, -.40, -.05, .10, 0, 0, .18, 0, 0, .1, 0, 0], [.62, .74, -.08, -.40, 0, 0, -.40, 0, 0, .10, 0, 0], [1.4, .72, -.08, -.40, 0, 0, -.42, 0, 0, .14, 0, 0], [3.1, .70, -.10, -.42, 0, 0, -.46, 0, 0, .06, 0, 0], [3.45, .30, .30, -.16, 0, 0, -.20, 0, 0, 0, 0, 0], [3.62, -.42, .50, .16, 0, 0, .20, 0, 0, 0, 0, 0], [4.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+    fist: [[.18, 3.6, [.18, 0, -3.75, 1.85, 2.75], [.45, .5, -4.8, 4.4, 2.4], [.80, 1, -4.6, 4.4, 2.6], [1.35, 1, -4.6, 4.5, 2.6], [1.62, 1, -3.3, 5.4, 4.2], [3.05, 1, -3.3, 5.6, 4.0], [3.42, .8, -4.0, 6.2, 4.6], [3.6, 0, -3.6, 1.85, 3.6]]], grab: [[.20, 3.62, [.20, 0, 4.0, 1.75, 2.95], [.48, .5, 5.2, 4.6, 2.4], [.82, 1, 4.8, 4.5, 2.8], [1.35, 1, 4.8, 4.6, 2.8], [1.64, 1, 3.4, 5.4, 4.4], [3.05, 1, 3.4, 5.6, 4.2], [3.42, .8, 4.2, 6.4, 4.8], [3.62, 0, 3.8, 1.75, 3.7]]] },
+  // right down to them, over both fists
+  lean: { body: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [.22, .22, -.20, -.10, 0, 0, -.12, 0, 0, 0, 0, 0], [.80, -.95, 1.15, .30, 0, .03, .42, .05, .03, .02, 0, 0], [1.05, -.88, 1.08, .28, 0, .03, .39, .05, .03, .04, 0, 0], [4.5, -.95, 1.18, .30, 0, .02, .42, .02, .02, .02, 0, 0]] },
   // before a charge: half up, one fist on the floor, then low over the hind legs
   charge: { body: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [.14, -.28, 0, .06, 0, 0, .12, 0, 0, 0, 0, .1], [.36, .38, -.15, -.28, -.10, -.04, -.34, -.26, -.08, -.1, .1, .9], [.52, -.38, .35, .16, .08, .04, .24, .22, .08, -.05, 0, .5], [.72, -.45, -.10, .06, 0, 0, .10, 0, 0, -.12, 0, .3], [.95, -.62, -.70, -.06, 0, 0, .10, 0, 0, -.10, 0, .7], [1.12, -.05, .30, .02, 0, 0, -.08, 0, 0, 0, 0, .8], [1.35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .7]],
     fist: [[.14, .52, [.14, 0, -3.75, 1.85, 2.75], [.26, .5, -4.7, 5.2, 2.0], [.37, 1, -3.4, 9.2, 3.4], [.45, .8, -3.2, 8.4, 5.4], [.52, 0, -3.3, 1.85, 4.3]]] },
@@ -65,8 +74,10 @@ export class Foreman {
     const was = this.ph ?? ph; this.ph = ph; const f = this.g.f, spot = (ang, r) => v(f.home.x + sin(ang) * r, f.home.y, f.home.z + cos(ang) * r);
     for (let i = was + 1; i <= ph; i++) { this.shed(i === 1 ? 'houseB' : 'houseC', spot(...(i === 1 ? [-1.95, 15.4] : [1.75, 14.6])), 1.25, 3.4, .35); this.shed(i === 1 ? 'plateA' : 'plateB', spot(i === 1 ? -1.2 : .9, 13.5), .95, 2.5, 2); if (i === 2) this.eye = 0; for (const [q] of this.wob) q.kick(4); }
   }
-  // he is done for: the last house slides off and lands on its feet, and only then he comes apart
+  // he is done for: the last house slides off and lands on its feet, and he goes down after it
   last() { const f = this.g.f; if (this.own) this.shed('houseA', v(f.home.x + 6.5, f.home.y, f.home.z - 9.5), 1.7, 2.6, 0); }
+  // in a scene he lies there without what the fight has knocked off him
+  bare() { this.ph = 2; this.eye = 0; for (const n of ['houseA', 'houseB', 'houseC', 'plateA', 'plateB']) this.g.b[n].s.setScalar(0); }
   // he yells as the mouth opens: at second `at` of the move
   cry(at, s, dt, G, k) { if (s >= at && s - dt < at) G?.emit('yell', { f: this.g.f, k }); }
   // a fist or a foot comes down
@@ -95,9 +106,9 @@ export class Foreman {
   step(dt, t, fx, G, LX, LZ, TW) {
     if (dt < 1e-4) { if (this.out) return; dt = 1e-3; }
     const g = this.g, f = g.f, b = g.b, st = f.st, s = f.s, enter = st === 'enter', H = G.hero, ph = f.phase || 0, fast = 1 - ph * .13, [fist, grab, fL, fR] = this.L; f.stag = 0; if (!enter && f.phase !== undefined) this.damage(ph, G, fx);
-    const bl = g.blow, hit = bl ? sm(0, .07, bl.t) * (1 - sm(.22, .95, bl.t)) : 0, sd = g.side, weak = f.hp < f.max * .3 ? 1 : 0, C = CLIPS[st], cy = cos(f.yaw), sy = sin(f.yaw), local = (m, y) => { const x = m.x - f.pos.x, z = m.z - f.pos.z; return v(x * cy - z * sy, y, x * sy + z * cy); };
+    const bl = g.blow, hit = bl ? sm(0, .07, bl.t) * (1 - sm(.22, .95, bl.t)) : 0, sd = g.side, weak = f.hp < f.max * .3 ? 1 : 0, show = enter && f.show, C = CLIPS[show ? show.n : st], cy = cos(f.yaw), sy = sin(f.yaw), local = (m, y) => { const x = m.x - f.pos.x, z = m.z - f.pos.z; return v(x * cy - z * sy, y, x * sy + z * cy); };
     // ---- which moment of the move it is
-    let u = s; if (st === 'hook' || st === 'stamp' || st === 'sweep') u = s / fast; if (st === 'log') u = s < 1.5 * (1 + ph) ? s % 1.5 : 1.5; const cut = st !== this.st0 || u < this.u0 - .2; this.st0 = st; this.u0 = u;
+    let u = s; if (show) u = show.t += dt; if (st === 'hook' || st === 'stamp' || st === 'sweep') u = s / fast; if (st === 'log') u = s < 1.5 * (1 + ph) ? s % 1.5 : 1.5; const now = show ? show.n : st, cut = now !== this.st0 || u < this.u0 - .2; this.st0 = now; this.u0 = u;
     const free = {}; if (C) for (const n of ['fist', 'grab']) for (const w of C[n]) if (u >= w.up && u < w.dn) free[n] = w; const thr = st === 'load' && s > .34 && s < .7 + (f.n0 || 9) * .36, spin = st === 'sweep' && u > .16 && s < .9 + 3.1 * fast; if (thr) free.fist = 1; if (spin) free.grab = 1; const cl = f.climb; if (cl) for (const q of this.L) free[q.n] = cl; else if (this.cl) for (const q of this.L) q.free = false; this.cl = cl;
     this.gait(dt, fx, free);
     // ---- the body, from the limbs that carry it
@@ -114,9 +125,12 @@ export class Foreman {
     if (st === 'load') { const e = hold(.7 + (f.n0 || 9) * .36 - .1, .5), q = (s - .7) / .36, k = sm(.35, .7, s) * e; for (let i = 0; i < 11; i++) M[i] *= e; add(6, (sin(q * 2 * PI + .9) * .30 + .1) * k); add(5, cos(q * 2 * PI + .5) * .10 * k); add(3, sin(q * 2 * PI + 1.4) * .12 * k); add(0, cos(q * 2 * PI + .9) * -.10 * k); add(7, sin(q * 2 * PI + 1.2) * .06 * k); add(10, (.3 + .4 * cos(q * 2 * PI)) * k); }
     if (st === 'sweep') { const e = hold(.9 + 3.1 * fast - .25, .4), k = sm(.7, 1.1, u) * e, d = f.dir || 1; for (let i = 0; i < 11; i++) M[i] *= e; add(7, d * .12 * k); add(4, d * .06 * k); add(6, -d * .22 * k); add(9, d * .35 * k); add(0, sin(s * 9) * .06 * k); op = sm(.3, .7, u) * e; }
     if (st === 'roar') { const k = sm(.50, .62, s) * (1 - sm(1.38, 1.5, s)), q = s * BEAT * 2 * PI, r = sm(1.75, 1.9, s) * (1 - sm(2.2, 2.45, s)); add(6, sin(q) * .10 * k); add(7, sin(q + .5) * .05 * k); add(9, sin(s * 44) * .05 * (k + r)); add(8, sin(s * 37) * .03 * r); const n = Math.floor(s * BEAT * 2); if (k > .5 && n !== this.beat) { this.beat = n; this.nod.kick(-.5); const p = g.B.at('hull', b0, a.set((n & 1 ? -1 : 1) * 1.3, -.4, 1.9)); fx.sparks(p, 5, '#ffd27a', 4); G?.emit('chest', { p, k: n & 1 ? -1 : 1 }); } this.cry(1.70, s, dt, G, 1); op = .2; }
+    if (show?.n === 'proud') { const k = sm(1.62, 1.72, u) * (1 - sm(3.0, 3.1, u)), q = u * BEAT * 2 * PI, n = Math.floor(u * BEAT * 2); add(6, sin(q) * .10 * k); add(7, sin(q + .5) * .05 * k); if (k > .5 && n !== this.beat) { this.beat = n; this.nod.kick(-.5); const p = g.B.at('hull', b0, a.set((n & 1 ? -1 : 1) * 1.3, -.4, 1.9)); fx.sparks(p, 5, '#ffd27a', 4); G?.emit('chest', { p, k: n & 1 ? -1 : 1 }); } }
     if (st === 'log') { op = .4; this.cry(.20, u, dt, G, .7); } if (st === 'hook') op = sm(.4, .9, u) * (1 - sm(1.12, 1.2, u)); if (st === 'stamp') op = .3 * sm(.4, .7, u) * (1 - sm(.85, .95, u));
     // run hot: he sits back on his haunches and gasps, his mouth falls open and one sees the fire
     if (st === 'hot') { const k = sm(0, .6, s), p = s * 2 * PI * 1.15, h = sin(p) * .5 + sin(p * 2 + .6) * .14; add(0, (-.62 + h * .10) * k); add(1, -.45 * k); add(2, -.16 * k); add(5, (.34 - h * .11) * k); add(8, (-.12 - h * .10) * k); add(4, sin(s * 1.3) * .035 * k); add(7, sin(s * 1.3 + 1) * .05 * k); add(9, sin(s * .9) * .16 * k); add(10, (.85 + h * .35) * k); brow = -1; if (random() < dt * 26) for (const n of [-1.6, -1.2]) fx.puff(g.B.at('hull', a, b0.set(n, 3.3, .2)), 1, '#f2f4f6', .7, .8, 1.1, 5); if (random() < dt * 14) fx.sparks(g.B.at('cab', a, b0.set(0, -.8, 1.6)), 2, '#ff8a3a', 3); }
+    // beaten: his arms give way, he lies on his chest with his chin on the floor
+    const dn = f.down === undefined ? 0 : sm(0, .8, f.down) + .06 * sin(PI * clamp((f.down - .8) / .2)) * -1; if (f.down !== undefined) { LIE.forEach((x, i) => add(i, x * dn)); brow = -1; add(4, sin(t * 7) * .05 * (1 - dn)); add(7, sin(t * 5.3) * .07 * (1 - dn)); add(10, .25 * (1 - dn) + (f.talk || 0) * 1.1); add(8, -(f.talk || 0) * .5 + br1 * .012); add(0, (f.talk || 0) * .7); }
     if (enter) { add(10, f.talk ?? 0); add(9, sin(t * .8) * .06); add(8, sin(t * .53) * .04); }
     if (hit) { add(0, -.22 * hit); add(1, -.35 * hit); add(2, -.06 * hit); add(4, sd * .07 * hit); add(5, -.20 * hit); add(6, sd * .26 * hit); add(7, sd * .16 * hit); add(8, -.12 * hit); add(9, sd * .55 * hit); M[10] = max(M[10], .7 * hit); px += sd * .4 * hit; brow = -1; }
     // the steps go through springs, the moves come as they are; when one move breaks off another, what is left of it dies away
@@ -126,7 +140,7 @@ export class Foreman {
     const hull = b.hull, pel = b.pelvis, Qp = eu(qb, o[2] + lean, o[3] + TW * .2, o[4] + bank + LZ * .2).clone(), Qh = Qp.clone().multiply(eu(qa, o[5] + nod * .35 + LX * .4, o[6] + TW * .3, o[7] + bank * .5 + LZ * .4)), Pp = v(pxs, pel.r.y + o[0] + dip * .5, pel.r.z + o[1]); W0.copy(WAIST).sub(pel.r).applyQuaternion(Qp).add(Pp); const Hp = v(0, 0, 0).copy(hull.r).sub(WAIST).applyQuaternion(Qh).add(W0);
     hull.o.copy(Hp).sub(hull.r); hull.q.copy(Qh); qc.copy(Qh).invert(); pel.q.copy(qc).multiply(Qp); pel.o.copy(Pp).sub(Hp).applyQuaternion(qc).sub(pel.r).add(hull.r);
     // the head keeps its eyes on him, whatever the chest does
-    const pitch = o[2] + o[5], twist = o[3] + o[6], roll = o[4] + o[7], ty = wrap(Math.atan2(H.pos.x - f.pos.x, H.pos.z - f.pos.z) - f.yaw), look = clamp(clamp(ty, -1.1, 1.1) - twist, -.85, .85); eu(b.cab.q, this.sp('c0', -pitch * .82 + .10, dt, 110, 13) + o[8] + LX * .7 - nod * .5 + g.jolt * sin(t * 40) * .03, this.sp('c1', look * (st === 'hot' ? .3 : 1), dt, 48, 10) + o[9], this.sp('c2', -roll * .75, dt, 70, 9)); b.cab.o.set(0, 0, this.sp('cz', st === 'roar' && s > 1.75 ? .35 : pitch * -.12, dt, 90, 12)); eu(b.jaw.q, this.sp('jw', o[10], dt, 230, 13) * .62 + abs(nod) * .10, 0, 0);
+    const pitch = o[2] + o[5], twist = o[3] + o[6], roll = o[4] + o[7], ty = wrap(Math.atan2(H.pos.x - f.pos.x, H.pos.z - f.pos.z) - f.yaw), look = f.down === undefined ? clamp(clamp(ty, -1.1, 1.1) - twist, -.85, .85) : 0; eu(b.cab.q, this.sp('c0', -pitch * .82 + .10, dt, 110, 13) + o[8] + LX * .7 - nod * .5 + g.jolt * sin(t * 40) * .03, this.sp('c1', look * (st === 'hot' ? .3 : 1), dt, 48, 10) + o[9], this.sp('c2', -roll * .75, dt, 70, 9)); b.cab.o.set(0, 0, this.sp('cz', st === 'roar' && s > 1.75 ? .35 : pitch * -.12, dt, 90, 12)); eu(b.jaw.q, this.sp('jw', o[10], dt, 230, 13) * .62 + abs(nod) * .10, 0, 0);
     const br = this.sp('br', brow, dt, 160, 13); for (const [n, k] of [['browL', 1], ['browR', -1]]) { eu(b[n].q, 0, 0, k * (br > 0 ? .10 * br : .52 * br)); b[n].o.y = br > 0 ? -.07 * br : -.10 * br; } b.eyeR.s.setScalar(this.eye === 0 ? .001 : 1);
     // what is loose on him lags behind: the hat, and the houses, the top one most
     const cp = pitch + nod * .35, cr = roll + bank; eu(b.hat.q, clamp(this.hat[0].step(cp, dt) - cp, -.3, .3) * .5, 0, clamp(this.hat[1].step(cr, dt) - cr, -.3, .3) * .5); ['houseB', 'houseC', 'houseA'].forEach((n, i) => { const [x, z] = this.wob[i], up = i === 2 ? 1 : .55; eu(b[n].q, clamp((x.step(cp - dip * .12, dt) - cp) * .30, -.14, .14) * up, 0, clamp((z.step(cr, dt) - cr) * .45, -.14, .14) * up + sin(t * 1.1 + i) * .008); });
@@ -147,7 +161,7 @@ export class Foreman {
         a.y = max(a.y, y0 - .4); L.copy(q.l0).lerp(a, sm(0, .16, q.lift)); q.p.set(f.pos.x + L.x * cy + L.z * sy, f.pos.y, f.pos.z - L.x * sy + L.z * cy); q.t = 1; q.yw = f.yaw; q.cy = -1;
       } else {
         if (was && q.hand) { if (st === 'load' || (st === 'hook' && u > 1.5) || L.y > y0 + 1.2 && !(C && u > .4)) { q.t = 0; q.d = .4; q.h = 0; q.from.copy(q.p); q.y0 = q.yw; q.dy = L.y - y0; } else { this.land(q, 2.4, fx); q.dy = 0; } }
-        const k = q.t < 1 ? sin(PI * q.t ** .85) * q.h + (q.dy || 0) * (1 - sm(0, 1, q.t)) : 0; if (q.t >= 1) q.dy = 0; L.copy(local(q.p, y0 + k));
+        const k = q.t < 1 ? sin(PI * q.t ** .85) * q.h + (q.dy || 0) * (1 - sm(0, 1, q.t)) : 0; if (q.t >= 1) q.dy = 0; L.copy(local(q.p, y0 + k)); if (dn) { const e = clamp(dn); L.x += SPREAD[q.n][0] * e; L.z += SPREAD[q.n][1] * e; }
       }
       const air = cl ? (cl.t < CLIMB.down[q.n] ? 1 : 0) : clamp((L.y - y0) / 2.2) * (q.free ? 1 : .0), sw = q.t < 1 ? q.t : 0, yw = clamp(wrap(q.yw - f.yaw), -.9, .9);
       if (q.hand) {

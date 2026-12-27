@@ -64,7 +64,7 @@ with W.set(solid=False), W.at(0, 0, 600):
         for (a, b), (c, d) in zip(ar, ar[1:]): k = 1.16; f = lambda p: (p[0] * k, 296.4 + (p[1] - 296.4) * k); u, v = f((a, b)), f((c, d)); q_ = [(a, b, sg * 15.3), (*u, sg * 15.3), (*v, sg * 15.3), (c, d, sg * 15.3)]; W.quad(*(q_ if sg > 0 else q_[::-1]), ST)
     W.blob((0, 300, 0), (1, 1, 1), SNOWP, 1, solid=False) if False else None
     for (a, b), (c, d) in zip(ar, ar[1:]): k = 1.16; W.quad((c * k, 296.4 + (d - 296.4) * k, 15.3), (c * k, 296.4 + (d - 296.4) * k, -15.3), (a * k, 296.4 + (b - 296.4) * k, -15.3), (a * k, 296.4 + (b - 296.4) * k, 15.3), SNOWP) if False else W.quad((a * k, 296.4 + (b - 296.4) * k, 15.3), (a * k, 296.4 + (b - 296.4) * k, -15.3), (c * k, 296.4 + (d - 296.4) * k, -15.3), (c * k, 296.4 + (d - 296.4) * k, 15.3), SNOWP)
-    [W.blob((s * 13, 300, z), (7., 9., 7.), M('rock', '#9aa0b0', 6.), i, .3, 1.2, 14) for i, (s, z) in enumerate(((-1, 9), (-1, -2), (-1, -10), (1, 9), (1, -9)))]; [W.blob((x, 309, z), (6.5, 3.6, 7.), SNOWP, 9 + i, .25, 1.2, 14) for i, (x, z) in enumerate(((-6, 7), (5, 6), (-5, -7), (6, -7), (0, 0)))]
+    [W.blob((s * 15.4, 300, z), (7., 9., 7.), M('rock', '#9aa0b0', 6.), i, .3, 1.2, 14) for i, (s, z) in enumerate(((-1, 9), (-1, -2), (-1, -10), (1, 9), (1, -9)))]; [W.blob((x, 310.9, z), (6.5, 3.6, 7.), SNOWP, 9 + i, .25, 1.2, 14) for i, (x, z) in enumerate(((-6, 7), (5, 6), (-5, -7), (6, -7), (0, 0)))]
 # the second train, beside
 W.group = 'own:side'
 with W.set(solid=False):

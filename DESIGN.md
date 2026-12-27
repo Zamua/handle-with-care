@@ -92,6 +92,8 @@ How talk plays (2026-12-27, "still a bit confusing and janky"; `dev/talk.mjs` te
 - Nobody is cut off. A talk that comes while another plays waits its turn, and is dropped after 9 seconds, because its moment is over. Only a scene or a boss interrupts.
 - So a talk must fit the way to the next one: about 6 metres of running for each second of speech. Two talks close together: join them, drop one, or move one with `sayAt` in the place's file.
 - A line names what the player sees when it starts ("that ring on the crane"), so look at a picture taken at its trigger, and read it straight after the line before it. "That" and "it" need something on the screen or in the last line.
+- What a player finds out alone is not said (the user, 2026-12-27: "over-explained ... the player will figure that out"). Such a line goes into `HELP` in `src/story.js`: Dennis says it only to somebody who has stayed near the spot for 20 seconds. A line that only names what everybody sees is left out. Between two talks there is play.
+- A villain does not announce what he does ("I'm stealing this tree!"), he has a reason that has to do with Hob (his little brother was beaten).
 - A hint comes before the place where it is needed, a remark about a thing after the thing has been seen.
 
 ## Room for ten places

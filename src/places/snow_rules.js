@@ -52,12 +52,15 @@ function plough(G, S, dt) {
   if (q.st === 'run') { const left = q.x1 - q.x; q.v = left < 9 ? max(1, PLOUGH.v * Math.sqrt(max(0, left) / 9)) : PLOUGH.v; q.x += q.v * dt; const near = (p, r) => abs(p.z - q.z) < 2 + r && p.x > q.x - 3 && p.x < q.x + 3.6 + r && p.y < q.y + 3; if (!q.hit && q.v > 5 && near(H.pos, .3)) { q.hit = true; G.hurt(20, a.set(H.pos.x - 1, H.pos.y, q.z + (H.pos.z > q.z ? -1.5 : 1.5)).clone(), 2.6); } for (const f of [...G.foes]) if (!f.dead && q.v > 5 && !f.k.fly && near(f.pos, f.k.r)) f.k.heavy ? (!q.lift && (q.lift = true, f.hit(f.max * .5, a.set(q.x, q.y, q.z).clone(), { splash: 1, push: 14 }))) : f.die({ flat: true }); G.smash(c.set(q.x + 3, q.y + .6, q.z), 1.8, { hot: true }); if (left < .1 || q.t > 9) { q.st = 'stand'; q.t = 0; G.emit('ploughstop', { q }); } }
   else if (q.st === 'stand') { if (q.t > 1) { q.st = 'back'; q.lift = false; } } else if (q.st === 'back') { q.x -= PLOUGH.back * dt; q.v = -PLOUGH.back; if (q.x < q.x0) { q.x = q.x0; q.v = 0; q.st = 'off'; q.t = -(PLOUGH.every - 9.5) + 2.5; } }
 }
+// off the train and on the platform, at the check before the turntable
+export const OFF = [2.6, 150.75, 32.4];
+export function arrive(G) { const S = state(G), H = G.hero, k = G.checks.find(c => c.id === 'top'); H.lock = false; H.put(...OFF, PI); H.vel.set(0, 0, 0); S.lift = false; S.tun = null; for (const f of G.foes) if (f.pos.y > TRAIN) { f.gone = true; G.emit('gone', { f }); } G.foes = G.foes.filter(f => !f.gone); if (k && G.check !== k) { G.check = k; G.emit('check', { id: k.id }); } G.emit('top', {}); }
 export default {
   ent(G, e) {
     const S = state(G); if (e.k === 'slide') { const L = new Slide(e); S.slides.push(L); // washers down the middle of the way, in long bends
       for (let s = 12, i = 0; s < L.len - 12; s += 2.6, i++) { if (i % 12 > 7 || L.jumps.some(([j, g]) => s > j - 1 && s < j + g + 1)) continue; const p = L.at(s, new V3()), d = L.dir(s, a), k = sin(s * .085 + (L.id === 's1' ? 0 : 1)) * L.w * .42; p.x += d.z * k; p.z -= d.x * k; p.y += .55; G.coins.push({ k: 'money', v: 2, look: 'washer', p, vel: new V3(), t: 1, spin: i, on: 0, fy: null, rest: true, near: 1.9 }); } }
     else if (e.k === 'icicle') S.ice.push({ p: new V3(...e.p), foot: e.foot, y: 0, v: 0, st: 'hang', t: 0, at: new V3(e.p[0], e.foot, e.p[2]) }); else if (e.k === 'wind') S.winds.push({ ...e, t: 0 }); else if (e.k === 'snowman') S.men.push({ p: new V3(...e.p), a: (e.a || 0) * PI / 180, s: e.sc || 1, on: true });
-    else if (e.k === 'plough') { const [x, y, z] = e.p; S.plough = { x, x0: x, x1: e.to[0], y, z, st: 'off', t: 0, v: 0, w: [...Array(6)].map((_, i) => new V3(x + 8 + i * (e.to[0] - x - 4) / 6, y, z)) }; } else if (e.k === 'arm') S.arm = { p: new V3(...e.p), h: e.h, k: 0 }; else if (e.k === 'van5') S.van = e; else if (e.k === 'up') S.up = e; else if (e.k === 'window') S.window = e; else return false; return true;
+    else if (e.k === 'plough') { const [x, y, z] = e.p; S.plough = { x, x0: x, x1: e.to[0], y, z, st: 'off', t: 0, v: 0, w: [...Array(6)].map((_, i) => new V3(x + 8 + i * (e.to[0] - x - 4) / 6, y, z)) }; } else if (e.k === 'arm') S.arm = { p: new V3(...e.p), h: e.h, k: 0 }; else if (e.k === 'van5') S.van = e; else if (e.k === 'up') S.up = e; else if (e.k === 'climb') S.climb = new Slide(e); else if (e.k === 'window') S.window = e; else return false; return true;
   },
   before(G, dt, I) {
     const S = state(G), H = G.hero, p = H.pos; S.t += dt; slideOn(G, S, dt, I); train(G, S, dt, I); boarders(G, S, dt); plough(G, S, dt);
@@ -75,7 +78,7 @@ export default {
     // the cable goes into the cloud and comes out over the train
     if (H.rail?.r.id === 'cable' && H.rail.s > H.rail.r.len - 5) { const r = G.rails.find(r => r.id === 'line'); H.rail.r.off = G.time + 1; H.rail.r = r; H.rail.s = 1; H.rail.y = H.rail.vy = 0; r.at(1, H.pos); H.safe.set(0, DECK + .2, 76); H.safeYaw = PI; G.emit('train', {}); }
     const z = G.zones.flat; if (z?.fin && G.doors.bar3 && !G.doors.bar3.open) G.open('bar3');
-    // the last wagon: through the tunnel and up
-    if (S.up && !S.lift && H.pos.y > TRAIN && H.pos.z < S.up.p[2] + 1.5 && H.st === 'ground' && !H.dead && !H.lock) { S.lift = true; H.lock = true; G.emit('goup', {}); G.later.push([1.1, () => { const [x, y, z] = S.up.to; H.lock = false; H.put(x, y + .1, z, PI); S.lift = false; G.emit('top', {}); }]); }
+    // the last wagon: through the tunnel and up. The scene `summit` shows it and calls `arrive` when he stands on the platform; without a picture (tests) he is there at once
+    if (S.up && !S.lift && H.pos.y > TRAIN && H.pos.z < S.up.p[2] + 1.5 && H.st === 'ground' && !H.dead && !H.lock) { S.lift = true; H.lock = true; S.film = false; G.emit('goup', {}); if (!S.film) G.later.push([1.1, () => arrive(G)]); }
   },
 };

@@ -131,11 +131,11 @@ def bloom(x, y, z, s=1., seed=0):
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wood_look.py')).read(), 'wood_look.py', 'exec')); exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wood_ground.py')).read(), 'wood_ground.py', 'exec'))        # the same things again, as they are seen from near
 
 # ================================================================ the ground: a few islands, the rest is water
-ISLES = [(0, 67, 13.5, 11, 2.6), (3, 32, 10., 9, 3.), (0, 10, 8.6, 8.6, 3.2), (*CP, 25.5, 22.5, YC - .06), (152, -78, 8, 4, .6), (131, -114, 9, 9, .4)]
+ISLES = [(0, 67, 13.5, 11, 2.6), (3, 32, 10., 9, 3.), (0, 10, 8.6, 8.6, 3.2), (*CP, 25.5, 22.5, YC - .06), (152, -78, 8, 4, -.7), (131, -114, 9, 9, .4)]
 def ground(x, z):
     p = np.stack([x, np.zeros_like(x), z], -1); h = np.full(np.shape(x), -7.); w = noise(p, .16) * 1.5 + noise(p, .45) * .5
     for a, b, rx, rz, y in ISLES: d = (np.hypot((x - a) / rx, (z - b) / rz) - 1) * min(rx, rz) + w; k = np.clip(d / 5.5, 0, 1); h = np.maximum(h, y - (y + 7) * k * k * (3 - 2 * k) + noise(p, .3) * .10 * (d > -2))
-    return h
+    c = np.clip((-22.4 - z) / 2.4, 0, 1) * (np.abs(x - CP[0]) < 34) * (z > -40); return h * (1 - c) - 7 * c      # the camp ends at a bank: the gap behind it is too wide to jump
 GRASS = M('grass', '#a4d68c', 2.6)
 MOSS = lambda p: np.clip(np.array([.50, .86, .42]) + noise(p, .09)[:, None] * np.array([.12, .05, .06]), 0, 1)
 for g_ in ((-22, 26, -2, 86), (134, 204, -34, 28), (116, 166, -130, -68)): W.grid(*g_, 2.2, lambda x, z: ground(x, z) - .5, M('sand', '#4a4a30'), hole=lambda x, z, y: y < -3.5, solid=False)
@@ -238,14 +238,14 @@ for s_, tx, tz, r_ in ((62, 112.5, -33, 4.), (84, 112.5, -33, 4.), (108, 112.5, 
 
 # ================================================================ D the camp: Stowe's people pack the wood
 Y = YC; cx, cz = CP
-W.show = False; slab([(cx - 9, cz + 13), (cx + 14, cz + 13), (cx + 14, cz - 13), (cx - 9, cz - 13)], 2, Y, M('concrete', '#c9c0ae', 3.), CONCD); W.show = True; yard_floor(); W.show = False; slab([(cx - 21, cz + 9), (cx - 9.6, cz + 9), (cx - 9.6, cz - 3), (cx - 21, cz - 3)], 2, Y, DECK, DECKD); W.show = True; W.box((cx - 15.3, Y - 1.1, cz + 3), (11.4, .98, 12), DECKD, bevel=0, solid=False); yard_deck(); slab([(cx - 4, cz - 13.4), (cx + 4, cz - 13.4), (cx + 4, cz - 22), (cx - 4, cz - 22)], 2, Y, DECK, DECKD)
+W.show = False; slab([(cx - 9, cz + 13), (cx + 14, cz + 13), (cx + 14, cz - 13), (cx - 9, cz - 13)], 2, Y, M('concrete', '#c9c0ae', 3.), CONCD); W.show = True; yard_floor(); W.show = False; slab([(cx - 21, cz + 9), (cx - 9.6, cz + 9), (cx - 9.6, cz - 3), (cx - 21, cz - 3)], 2, Y, DECK, DECKD); W.show = True; W.box((cx - 15.3, Y - 1.1, cz + 3), (11.4, .98, 12), DECKD, bevel=0, solid=False); yard_deck(); slab([(cx - 4, cz - 13.4), (cx + 4, cz - 13.4), (cx + 4, cz - 19), (cx - 4, cz - 19)], 2, Y, DECK, DECKD)
 E_('check', cx - 17, Y, cz + 5, 90, id='camp', r=5); E_('say', cx - 16, Y, cz + 5, id='w_camp', r=6); E_('vendor', cx - 14.5, Y, cz - 4.4, 30, id='camp'); E_('npc', cx - 18.6, Y, cz + 8, 130, id='a2'); E_('zone', cx + 3, Y, cz, id='camp', size=[13.5, 9, 13.5], door='bar2', music='fight')
-for x, z, a, c, y, l in ((12, -10, 0, '#3b6fd6', 0, 1), (12.4, -10.2, 3, '#ef8a3a', 2.5, 0), (15.6, -3, 90, '#4f9f94', 0, 0), (15.6, 4, 90, '#3b6fd6', 0, 1), (15.8, .6, 91, '#d94a35', 2.5, 0), (-6.6, 11.8, 2, '#d94a35', 0, 0), (-8.2, -10.6, 88, '#3b6fd6', 0, 1)): container(cx + x, Y + y, cz + z, a, c, logo=bool(l))
+for x, z, a, c, y, l in ((12, -10, 0, '#3b6fd6', 0, 1), (15.6, -3, 90, '#4f9f94', 0, 0), (15.6, 4, 90, '#3b6fd6', 0, 1), (15.8, .6, 91, '#d94a35', 2.5, 0), (-6.6, 11.8, 2, '#d94a35', 0, 0), (-8.2, -10.6, 88, '#3b6fd6', 0, 1)): container(cx + x, Y + y, cz + z, a, c, logo=bool(l))
 filmlog(cx + 4, Y, cz + 14.6, 4, 1.3, 11); filmlog(cx + 5, Y + 2.3, cz + 15.2, -3, 1.1, 10); filmlog(cx + 13.4, Y, cz + 10.4, 96, 1.1, 8); filmlog(cx - 13, Y, cz + 13, -14, 1., 7)
 for i, (x, z, r_, h) in enumerate(((-2, 4, 1.7, .9), (5, -5, 2., 1.), (7.4, 5.4, 1.4, .8), (-3.4, -6.6, 1.3, .75))): stump(cx + x, Y, cz + z, r_, h, 60 + i)
 put([], CP, Y, 'camp', 0); [foe(t, cx + x, Y, cz + z, 180, 'camp', w) for t, x, z, w in (('mover', 8, -6, 0), ('mover', 9, 3, 0), ('mover', 2, -10, 0), ('packer', 4, 0, 0), ('packer', 6, 2, 0), ('packer', 5, -2, 0), ('packer', 2, 8, 0), ('packer', 8, 8, 0), ('lifter', 10, 0, 1), ('drone', 4, 6, 1), ('drone', 4, -8, 1), ('drone', 9, -3, 1), ('mover', 10, 8, 1), ('mover', 1, -9, 1), ('lifter', 10, -5, 2), ('lifter', 10, 6, 2), ('packer', 2, 9, 2), ('packer', 4, 10, 2), ('packer', 1, -9, 2), ('packer', 4, -10, 2), ('mover', 12, 0, 2), ('drone', 6, 0, 2))]
 crates(cx - 5, Y, cz + 9, 30, (3, 2), 'wbwaw'); crates(cx + 10.6, Y, cz - 7.2, 10, (3, 2, 1), 'wwwasw'); crates(cx + 9.4, Y, cz + 11.2, 0, (2, 2), 'swam'); crates(cx - 19.8, Y, cz - .4, 90, (2, 1), 'sam'); lamp(cx - 9.4, Y, cz + 4, 90, 4.4); lamp(cx + 13, Y, cz + 1, -90, 4.4); lamp(cx - 5, Y, cz - 14, 0, 4.4); lpost(cx - 20.4, Y, cz + 2, 90)
-E_('door', cx, Y, cz - 13.8, 0, id='bar2', w=7.4, h=3.2); [W.box((cx + s * 4.2, Y, cz - 13.8), (1.0, 4., 1.0), YEL, bevel=.08) for s in (-1, 1)]; ropes([(cx - 3.9, Y, cz - 14.6), (cx - 3.9, Y, cz - 21.8)]); ropes([(cx + 3.9, Y, cz - 14.6), (cx + 3.9, Y, cz - 21.8)]); E_('lost', cx + 12.4, Y + 5.05, cz - 10.2, id='antler')
+E_('door', cx, Y, cz - 13.8, 0, id='bar2', w=7.4, h=3.2); [(W.box((cx + s * 4.2, Y, cz - 13.8), (1.0, 3.6, 1.0), YEL, bevel=.08), W.lathe((cx + s * 4.2, Y + 3.6, cz - 13.8), [(.70, 0), (.0001, 1.5)], IRON, 4, 45, 405)) for s in (-1, 1)]; ropes([(cx - 3.9, Y, cz - 14.6), (cx - 3.9, Y, cz - 18.8)]); ropes([(cx + 3.9, Y, cz - 14.6), (cx + 3.9, Y, cz - 18.8)]); E_('lost', cx + 12.4, Y + 2.55, cz - 10.2, id='antler')
 for sx, z0, z1 in ((-9.2, 9.8, 13), (-9.2, -13, -3.4), (14.2, 7.6, 13)): WALLS.append((cx + sx, cz + z0, cx + sx, cz + z1, Y, 3.5))
 WALLS.append((cx - 9, cz - 13.4, cx - 4.2, cz - 13.4, Y, 5)); WALLS.append((cx + 4.2, cz - 13.4, cx + 14, cz - 13.4, Y, 5)); W.beam((cx - 9, Y + .5, cz - 13.3), (cx - 4.6, Y + .5, cz - 13.3), .3, 1., YEL); W.beam((cx + 4.6, Y + .5, cz - 13.3), (cx + 14, Y + .5, cz - 13.3), .3, 1., YEL)
 with W.at(cx - 1, Y, cz + 18.6, 180):      # a crane that has a tree in its claws
@@ -254,19 +254,20 @@ filmlog(cx - 1, Y + 8.2, cz + 9, 24, 1.05, 9)
 
 # ================================================================ E over the water on the hook
 Y = YC; bx = cx; z0 = cz - 22
-stump(bx, -4, z0 - 18.4, 3.7, Y + 4, 71); bole(bx - 15, z0 - 22, 4.2, 60, seed=72, seg=44); canopy(bx - 15, 56, z0 - 22, 18, 72, 10); [root(bx - 15, z0 - 22, t, 4.4, 8, t) for t in (40, 200, 300)]; bole(bx + 16, z0 - 38, 4., 60, seed=73, seg=44); canopy(bx + 16, 56, z0 - 38, 18, 73, 10); [root(bx + 16, z0 - 38, t, 4.4, 8, t) for t in (90, 200, 300)]
-HK = [(bx, Y + 9.6, z0 - 8.6, 'h1'), (bx - .6, Y + 9.6, z0 - 30.6, 'h2'), (bx - 1.6, Y + 10., z0 - 43.6, 'h3')]
-limb([(bx - 13, 19, z0 - 21), (bx - 7, 20.4, z0 - 15), (HK[0][0] - 1, 18.2, HK[0][2]), (bx + 4, 17.8, HK[0][2] + 2.4)], 1.2, .3); limb([(bx + 14, 19, z0 - 37), (bx + 7, 20.2, z0 - 33), (HK[1][0], 18.2, HK[1][2]), (bx - 5, 17.4, HK[1][2] + 1)], 1.1, .3); limb([(bx + 14, 20, z0 - 38), (bx + 7, 20.4, z0 - 42), (HK[2][0], 18.5, HK[2][2]), (bx - 6, 18, HK[2][2] - 1)], 1.1, .3)
+bole(bx - 19, z0 - 22, 4.2, 60, seed=72, seg=44, flare=.2, foot=2.5); canopy(bx - 19, 56, z0 - 22, 18, 72, 10); [root(bx - 19, z0 - 22, t, 4.4, 8, t, -2.8) for t in (140, 200, 260)]; bole(bx + 16, z0 - 38, 4., 60, seed=73, seg=44, flare=.1, foot=3); canopy(bx + 16, 56, z0 - 38, 18, 73, 10); [root(bx + 16, z0 - 38, t, 4.4, 8, t, -2.4) for t in (20, 330, 270)]
+# rings of one row stand 17 to 20 m apart: a swing carries him 9 to 12 m past the ring before a hand has caught the next one (dev/rings.mjs)
+HK = [(bx, Y + 9.6, z0 - 8.6, 'h1'), (bx - .6, Y + 9.6, z0 - 26.2, 'h2'), (bx - 1.6, Y + 10., z0 - 43.6, 'h3')]
+limb([(bx - 17, 18.6, z0 - 22), (bx - 12.5, 19.8, z0 - 18.5), (bx - 7, 20.4, z0 - 15), (HK[0][0] - 1, 18.2, HK[0][2]), (bx + 4, 17.8, HK[0][2] + 2.4)], 1.2, .3); limb([(bx + 14, 19, z0 - 37), (bx + 7, 20.2, z0 - 29.5), (HK[1][0], 18.2, HK[1][2]), (bx - 5, 17.4, HK[1][2] + 1)], 1.1, .3); limb([(bx + 14, 20, z0 - 38), (bx + 7, 20.4, z0 - 42), (HK[2][0], 18.5, HK[2][2]), (bx - 6, 18, HK[2][2] - 1)], 1.1, .3)
 for x, y, z, i in HK: E_('hook', x, y, z, id=i, len=6.2); W.pipe([(x, y + .3, z), (x, 18.2, z)], .05, ROPE, 6, solid=False)
-E_('say', bx, Y, z0 + 3, id='w_hook', r=4); foe('drone', bx - 2, Y, z0 - 18, 0, 'hooks'); foe('drone', bx + 3, Y, z0 - 19, 0, 'hooks'); crates(bx + 1.6, Y, z0 - 19.6, 0, (1,), 's'); E_('check', bx, Y, z0 - 17.6, 180, id='hooks', r=2.6)
+E_('say', bx, Y, z0 + 5.6, id='w_hook', r=4); foe('drone', bx - 7, Y + 1.5, z0 - 19, 0, 'hooks'); foe('drone', bx + 7, Y + 1.5, z0 - 36, 0, 'hooks'); crates(bx + 13.3, Y + 1.2, z0 - 29.5, 0, (1,), 's'); E_('check', bx, Y, z0 + 6.6, 180, id='hooks', r=2.6)
 # somebody left it on a stump nobody goes to
-stump(bx + 9.4, -4, z0 - 20.4, 1.3, Y + 3.4, 74); E_('lost', bx + 9.4, Y - .55, z0 - 20.4, id='kettle')
+stump(bx + 13, -4, z0 - 29., 1.3, Y + 5.2, 74); E_('lost', bx + 13, Y + 1.25, z0 - 29., id='kettle')
 
 # ================================================================ F round the big tree
 W.group = 'tower'
-bole(*GT, 17.6, YT + .55, -5, seed=80, flare=.20, foot=5., taper=.03, seg=132, n=34, m=BARKG, jag=.35)
+bole(*GT, 17.6, YT + .55, -5, seed=80, flare=.12, foot=5., taper=.03, seg=132, n=34, m=BARKG, jag=.35)
 W.group = 'main'
-[root(*GT, t, 19, 15, i + 80, 2.6, 2.) for i, t in enumerate((10, 32, 118, 170, 205, 250, 290, 330))]
+[root(*GT, t, 19, 15, i + 80, 2.6, 2.) for i, t in enumerate((10, 350, 134, 170, 205, 250, 290, 330))]
 G = lambda t, R: pol(GT, t, R); TR = 17.7
 def scaff(t0, t1, y, r2=23.6):
     """a floor on beams that go into the trunk: nothing hangs or stands under it"""

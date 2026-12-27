@@ -26,6 +26,7 @@ export default {
   dark, end: { h: 'Locked in!', back: 'Back to Tall Acre' },
   title: { hob: [-1.4, 2.65, 66.4, 2.5], fill: [-.4, 4.8, 63.8], cam: (t, tall) => [[1.6 + sin(t) * 1.2, 4.0, 63.0 + cos(t * .8) * .5], [tall ? -2.2 : -4.4 + sin(t * .7) * .4, tall ? 3.3 : 4.0, 68.4], tall ? 52 : 42] },
   // what a visitor from a link has with him, as if he had come here the long way
+  beaten: { zone: 'top', t: 'foreman', who: 'night', at: [155, 38, -98, -.4] },
   gifts: { top: 'phone' },
   guest: { money: 3200, solder: 5, lvl: 5, cur: 'tacker', open: ['quay', 'wood'], at: { quay: { check: 'light', done: ['end'], said: [], gone: [] } }, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 3, ammo: 90 }, paint: { lvl: 2, ammo: 14 }, horn: { lvl: 2, ammo: 10 } } },
   planets: [{ at: [.74, .34, -.50], r: .20, a: [.55, .66, .72], b: [.80, .86, .82], ax: [.2, 1, .4], haze: .62 }, { at: [.42, .52, -.75], r: .045, a: [.95, .62, .42], b: [.98, .86, .66], ax: [.35, 1, .25], ring: 1.1, haze: .42 }],

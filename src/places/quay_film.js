@@ -1,5 +1,5 @@
 // Pell Quay's scenes as films. What the words mean: src/film.js. The words themselves: src/story.js
-import { past } from '../award.js'; import { ARMS } from '../sim/arms.js'; import * as THREE from 'three'; import { duo } from '../film.js'; import { loudAt } from '../speech.js'; import { Bombs } from '../gfx/bombs.js'; import { LINES } from '../story.js'; import { Many, Prop } from '../gfx/model.js'; import { HobGfx } from '../gfx/hobgfx.js'; import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Gear } from '../gfx/gear.js'; import { rackOf } from '../gfx/rack.js';
+import { past } from '../award.js'; import { ARMS } from '../sim/arms.js'; import * as THREE from 'three'; import { duo } from '../film.js'; import { loudAt } from '../speech.js'; import { Bombs } from '../gfx/bombs.js'; import { LINES } from '../story.js'; import { Many, Prop } from '../gfx/model.js'; import { HobGfx } from '../gfx/hobgfx.js'; import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Gear } from '../gfx/gear.js'; import { Ride } from '../gfx/ride.js';
 export default K => {
   const { act, snd, v, rnd, sm, R, ui, audio, stage } = K, { sin, cos, PI, min, max, exp, hypot, atan2, abs } = Math, H = () => K.G.hero, hob = K.hob, fx = K.fx, qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), Y = v(0, 1, 0), Z = v(0, 0, 1), X = v(1, 0, 0);
   const night = K.place.night, day = K.place.env, FLOOR = 8.02, warm = '#ffc27a', moon = '#8fb4ff';
@@ -197,16 +197,14 @@ export default K => {
   };
   // ---- the end of the quay
   // what is left of him: his head, on the ground
-  const HEAD = v(73.6, 6.2, 48.6); let wreck = null;
-  const lay = on => { if (on) { const B = wreck ??= new K.Body(R, 'foreman'); B.on = true; B.b.eyeR.s.setScalar(.001); B.root.makeScale(1e-4, 1e-4, 1e-4).setPosition(HEAD); const t = K.T, talk = ui.who === 'foreman' && ui.sp ? .25 + .25 * sin(t * 15) : 0; B.b.cab.loose = new THREE.Matrix4().compose(v(HEAD.x, HEAD.y + 1.26, HEAD.z), qa.setFromEuler(new THREE.Euler(.10 - talk * .12, 2.35, .20)), v(1, 1, 1)); B.b.jaw.q.setFromEuler(new THREE.Euler(talk, 0, 0)); B.flush(); if (Math.random() < .25) smoke(v(HEAD.x, HEAD.y + 2.4, HEAD.z), 1, .4); if (Math.random() < .05) fx.sparks(v(HEAD.x + rnd(-.5, .5), HEAD.y + .6, HEAD.z), 3, '#ffd27a', 3); } else if (wreck) wreck.on = false; };
+  const HEAD = v(73.6, 6.2, 48.6); 
+  const lay = on => K.beaten(!!on);
   const beam = { at: [78, 13, 60], col: '#8fefff', r: 26, k: .9 };
   const stoweTurn = (yaw, sec) => { act.stTurn = { from: act.st.yaw, to: yaw, t: 0, d: sec }; };
   // the van. rel(x, y, z): a place on it as it is now, z to the front. seat: where Dennis is strapped on, tail: where his fire comes out
-  const VAN = v(-71.9, 8, 43.2), YAW = PI, HOME = () => stage.vanP, rel = (x, y, z) => v(x, y, z).applyMatrix4(stage.van.root), seat = () => rel(0, 1.20, -2.43), tail = () => rel(0, 1.20, -2.80), ahead = (d, side, up) => { const h = H(), p = K.who('hob', v()); return [p.x + sin(h.yaw) * d + cos(h.yaw) * side, p.y + up, p.z + cos(h.yaw) * d - sin(h.yaw) * side]; };
+  const VAN = v(-71.9, 8, 43.2), YAW = PI, HOME = () => stage.vanP, ride = new Ride({ R, stage, hob, act, fx }), rel = (x, y, z) => ride.rel(x, y, z), seat = () => ride.seat(), tail = () => ride.tail(), ahead = (d, side, up) => { const h = H(), p = K.who('hob', v()); return [p.x + sin(h.yaw) * d + cos(h.yaw) * side, p.y + up, p.z + cos(h.yaw) * d - sin(h.yaw) * side]; };
   const drive = (p, yaw, pitch = 0, roll = 0) => { stage.vanFly = true; stage.van.on = true; const s = act.shake || 0; VAN.copy(p); stage.van.root.compose(one.set(p.x + rnd(-s, s), p.y + rnd(-s, s), p.z + rnd(-s, s)), qa.setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ')), v(1, 1, 1)); stage.van.flush(); };
-  const rack = rackOf(R, 1.3315, -2.42, .139, -2.04);
-  const mount = () => { const a = act.den ??= { p: v(), q: new THREE.Quaternion() }, M = stage.van.root, X1 = v(), Y1 = v(), Z1 = v(); M.extractBasis(X1, Y1, Z1); a.p.copy(rel(0, 1.20, -2.42)); a.q.setFromRotationMatrix(M4.makeBasis(X1, Z1, Y1.negate())); hob.b.dennis.s.setScalar(.001); rack.begin(); rack.add(M); rack.end();
-    const b = act.burn || 0; if (b) { const d = Z1.clone().negate(), p = tail(); for (let i = 0; i < 5 * b; i++) { const w = rnd(7, 14) * b; fx.p({ x: p.x + d.x * rnd(0, .5), y: p.y + d.y * rnd(0, .5), z: p.z + d.z * rnd(0, .5), vx: d.x * w + rnd(-.8, .8), vy: d.y * w + rnd(-.8, .8), vz: d.z * w + rnd(-.8, .8), life: rnd(.12, .38), s0: .34 * b, s1: .08, c: [1, rnd(.4, .7), .15], k: 3.5, kind: 0 }); } if (Math.random() < .5) fx.p({ x: p.x + d.x * 2, y: p.y + d.y * 2, z: p.z + d.z * 2, vx: d.x * 2, vy: .5, vz: d.z * 2, life: rnd(.9, 1.8), s0: .3, s1: 1.2, c: [.55, .52, .54], k: .5, kind: 2 }, false); } };
+  const mount = () => ride.strap(act.burn || 0);
   const ending = {
     lines: LINES.ending, light: sun,
     start() { K.go.after(); H().lock = true; R.env(day); K.G.quiet = true; stay(); act.at = { cab: o => o.copy(HEAD).setY(HEAD.y + 1.4), top: o => o.set(78, 24 + (act.tower ? 46 * min(1, act.tower.t / act.tower.sec) ** 2.2 : 46), 63.5) }; hob.watch(HEAD); },
@@ -246,7 +244,7 @@ export default K => {
       { t: 3.4, light: [], go() { act.vt = 7; act.burn = 1.6; stage.barge.on = true; }, each(t) { drive(v(-55 + t * 8, 32.5 + t * 3.6, -41 - t * 14), PI - .52, -.24, .06 * sin(t * 2)); stage.park(66 + t * 5, 84 + t * 1.2, -205 - t * 9, .5); mount(); }, cam: { at: [-60, 33.5, -27], look: () => { const p = rel(0, 0, 0); return [p.x * .86 + 66 * .14, p.y * .86 + 76 * .14, p.z * .86 - 205 * .14]; }, mm: 26, hand: .35, f: 14, lag: 5 } },
     ],
     step(dt) { if (act.vt === undefined || act.vt > 3) return; if (act.cough !== undefined) act.cough += dt; const c = act.cough ?? 9, w = c < 1.4 ? .03 * sin(c * 38) * exp(-c * 1.2) : 0; act.sag = (act.sag || 0) + ((act.flat ? 1 : 0) - (act.sag || 0)) * min(1, dt * 14); drive(HOME(), YAW, .05 * act.sag + w * .4, w + .035 * act.sag); },
-    end() { lay(0); act.at = null; act.stTurn = null; for (const k of ['vt', 'cough', 'flat', 'sag', 'burn', 'shake', 'cone', 'hit', 'den']) act[k] = undefined; rack.begin(); rack.end(); hob.reach(null); hob.hold(null); hob.b.dennis.s.setScalar(1); stage.van.on = false; },
+    end() { lay(0); act.at = null; act.stTurn = null; for (const k of ['vt', 'cough', 'flat', 'sag', 'burn', 'shake', 'cone', 'hit', 'den']) act[k] = undefined; ride.off(); hob.reach(null); hob.hold(null); hob.b.dennis.s.setScalar(1); stage.van.on = false; },
   };
   letter(); bombs(); sergeant().B.on = false; for (const k of ['hoover', 'slippers']) set1(k);   // made while the place loads, a picture made in the middle of a scene can be seen as a hitch
   return { intro, market, boss, ending };

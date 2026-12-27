@@ -5,7 +5,7 @@
 //   go(): when it begins. do: [[second, () => {}], ...]. each(t, dt): in every picture. mood: Hob's face. card: [title, below]. light: [{ at, col, r, k }, ...]. off: 1 names the speaker, for one who is not in the picture
 // cam: { at, look, mm, to: { at, look, mm }, d (seconds of the move, else the whole shot), ease: io | in | out | lin, wait, hand (held by hand, 0 to 1), f (f-stop, small is a soft background), focus, rack: [from second, to second, new focus], lag, roll, play (ends as the camera of the game) }
 // A place is [x, y, z], a name ('hob': his eyes, 'dennis', ...), or [name, x, y, z]: so far from it.
-import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, min, max, tan, atan, exp, PI, floor } = Math, v = () => new V3();
+import * as THREE from 'three'; import { follow } from './gfx/pose.js'; const V3 = THREE.Vector3, { sin, cos, min, max, tan, atan, exp, PI, floor } = Math, v = () => new V3();
 const EASE = { lin: k => k, io: k => k * k * k * (k * (k * 6 - 15) + 10), in: k => k * k * (1.6 - .6 * k), out: k => 1 - (1 - k) ** 2.6 };
 const hash = n => { const x = sin(n * 127.1) * 43758.5453; return (x - floor(x)) * 2 - 1; }, noise = t => { const i = floor(t), q = t - i, e = q * q * (3 - 2 * q); return hash(i) * (1 - e) + hash(i + 1) * e; };
 // when each letter is spoken. The same times as in hobgfx.js, times k: 1 is a gabble, 1.35 a person
@@ -22,9 +22,10 @@ export const duo = (hero, a = .5, r = 1.9, { y = .06, mm = 42, f = 4, near = .2,
   const at = (a, r, h) => () => { const p = hero(); return [p.pos.x + sin(p.yaw + a) * r, p.pos.y + h, p.pos.z + cos(p.yaw + a) * r]; }, d = Math.sign(a), look = () => { const p = hero(); return [p.pos.x + cos(p.yaw) * d * .13, p.pos.y + 1.10, p.pos.z - sin(p.yaw) * d * .13]; };
   return { cam: { at: at(a, r, 1.16 + y), look, to: { at: at(a * .92, r - near, 1.15 + y) }, ease: 'lin', mm, hand, f, focus: 'dennis' }, light: light || [{ at: at(a + d * .55, 1.7, 1.75), col, r: 4, k }] };
 };
+const trail = (p, a, b, dt, k) => { if (!k) return p.copy(b); for (const i of ['x', 'y', 'z']) p[i] = follow(p[i], a[i], b[i], dt, k); return p; };
 export class Film {
   // K: what the game lends. who: name -> where he is
-  constructor(K, id, F) { this.K = K; this.id = id; this.F = F; this.i = -1; this.t = 0; this.T = 0; this.line = null; this.pos = v(); this.eye = v(); this.sub = v(); this.now = null; this.done = false; F.start?.(); this.next(); }
+  constructor(K, id, F) { this.K = K; this.id = id; this.F = F; this.i = -1; this.t = 0; this.T = 0; this.line = null; this.pos = v(); this.eye = v(); this.sub = v(); this.A0 = v(); this.L0 = v(); this.now = null; this.done = false; F.start?.(); this.next(); }
   at(p, out = v()) { if (typeof p === 'function') p = p(this.t); if (typeof p === 'string') return this.K.who(p, out) || out; if (typeof p[0] === 'string') { this.K.who(p[0], out); return out.set(out.x + (p[1] || 0), out.y + (p[2] || 0), out.z + (p[3] || 0)); } return p.isVector3 ? out.copy(p) : out.set(...p); }
   // a shot is left only after everything that was to happen in it has happened
   flush() { const s = this.now; if (s) for (const d of this.wait) d[1](); this.wait = []; }
@@ -38,14 +39,18 @@ export class Film {
   press() { const F = this.F.shots; if (this.t < .25) return; do this.next(); while (!this.done && F[this.i].on); }
   step(dt) {
     const s = this.now, { ui, hob } = this.K; if (!s) return; this.t += dt; this.T += dt; this.F.step?.(dt); while (this.wait.length && this.wait[0][0] <= this.t) this.wait.shift()[1](); s.each?.(this.t, dt);
-    const l = this.line; if (l) { const o = l.t; l.t += dt; if (l.w === 'dennis' && l.t > -.5 && l.t < l.end) hob.peek?.(.9); { const h = l.own && o > 0 ? this.K.said?.() : null, d = h - l.t; if (h != null && d > 0) { l.t += d; this.t += d; } } if (o < 0 ? l.t > 0 : o === 0 && dt > 0) { l.P = pages(l.text); l.p = -1; ui.who = l.w; ui.sp = { text: l.text, n: 0, f: this.K.pitch(l.w), k: l.k, t: 0, ...l.own }; if (l.own) this.K.speak?.(l.w, l.text); }
+    const l = this.line; if (l) { const o = l.t; l.t += dt; if (l.w === 'dennis' && l.t > -.5 && l.t < l.end) hob.peek?.(.9); { const h = l.own && o > 0 ? this.K.said?.() : null, d = h - l.t; if (h != null && d > 0) { const u = d > .3 ? d : d * min(1, dt * 6); l.t += u; this.t += u; } } if (o < 0 ? l.t > 0 : o === 0 && dt > 0) { l.P = pages(l.text); l.p = -1; ui.who = l.w; ui.sp = { text: l.text, n: 0, f: this.K.pitch(l.w), k: l.k, t: 0, ...l.own }; if (l.own) this.K.speak?.(l.w, l.text); }
       if (l.t >= 0 && ui.sp) { const q = ui.sp, was = q.n; q.t = l.t; while (q.n < l.L.length && l.L[q.n] <= l.t) q.n++; if (l.t >= l.end) q.n = l.text.length; const pg = l.P.findIndex(p => q.n < p[1]); if (pg >= 0 && pg !== l.p) { l.p = pg; ui.sub(l.P[pg][0], l.off ? l.w : ''); } if (!l.own) for (let i = was; i < q.n; i++) if (i % 3 === 0 && /\w/.test(l.text[i])) { this.K.snd('talk', q.f); break; } this.talks = l.t < l.end ? l.w : ''; } if (l.t > l.end + .9 && ui.sp) { ui.sub(); } } else this.talks = '';
-    if (this.t >= this.len) { this.next(); if (this.done) return; } this.shoot(dt);
+    if (this.t >= this.len) { this.next(); if (this.done) return; } this.dt = dt;
+    // the first picture of a shot needs the camera before the people move, all others get it in aim()
+    if (this.fresh) { this.shoot(dt); this.fresh = true; }
   }
+  // called when everybody has moved, just before the picture is drawn: a camera that looks at where they were a picture ago shakes as soon as the pictures come unevenly
+  aim() { if (!this.done && this.dt !== undefined) this.shoot(this.dt); }
   shoot(dt) {
     const s = this.now, C = this.K.R.cam, q = s.cam; if (!q) return; const Q = this.cur = q, e = EASE[q.ease || 'io'](min(1, max(0, (this.t - (q.wait || 0)) / (q.d || this.len - (q.wait || 0))))), to = q.to, A = this.at(q.at), L = this.at(q.look); let mm = q.mm || 35; if (to) { if (to.at) A.lerp(this.at(to.at), e); if (to.look) L.lerp(this.at(to.look), e); if (to.mm) mm = mm * (to.mm / mm) ** e; }
     // the man behind the camera is a little late
-    const g = q.lag ? 1 - exp(-dt * q.lag) : 1; if (this.fresh) { this.pos.copy(A); this.eye.copy(L); this.zf = null; } else { this.pos.lerp(A, g); this.eye.lerp(L, g); }
+    if (this.fresh) { this.pos.copy(A); this.eye.copy(L); this.zf = null; } else { trail(this.pos, this.A0, A, dt, q.lag); trail(this.eye, this.L0, L, dt, q.lag); } this.A0.copy(A); this.L0.copy(L);
     C.position.copy(this.pos); C.up.set(0, 1, 0); C.lookAt(this.eye); const h = (q.hand ?? .25) * 35 / max(24, mm) * 1.1, t = this.T; C.rotateX((noise(t * .9) * .008 + noise(t * 2.3 + 9) * .003) * h); C.rotateY((noise(t * .8 + 40) * .009 + noise(t * 2.1 + 70) * .003) * h); C.rotateZ(noise(t * .6 + 90) * .005 * h + (q.roll || 0)); C.position.y += noise(t * .7 + 20) * .012 * h; const k = this.K.cam.shake; if (k > 0) { const z = k * k; C.rotateX(noise(t * 17) * .028 * z); C.rotateY(noise(t * 15 + 30) * .024 * z); C.rotateZ(noise(t * 13 + 60) * .02 * z); }
     const fov = angle(mm, C.aspect); if (q.play) this.blend(e, fov); else this.fov(fov);
     // focus

@@ -4,7 +4,7 @@ const V3 = THREE.Vector3, { sin, cos, abs, max, min, hypot, PI, random, atan2 } 
 // what they say to each other is not heard, only seen
 const SMALL = ['Well, I never.', 'And then he said no. He said no!', 'You can\'t get the fish.', 'Not since the spring.', 'Is that right?', 'I told my sister. I told everybody.', 'Mind you, he has the legs for it.', 'Three washers! For a turnip!', 'Oh, go on.', 'What did the council say?'];
 // ---- how they stand at what they do. 0 to 1 is how much of it shows
-const LEAN = P({ hx: .05, hz: -.05, rx: -.12, rz: .10, sz: -.08, cz: -.06, cx: .06, L: { fz: .16, fx: .02, fw: .5 }, R: { fz: -.02, fw: .3, arm: [.15, .35, 1.9, .7], cu: .6 } }), CARRY = P({ rx: -.05, cx: -.08, hz: .02, L: { ax: .10, ay: -.42, az: .62, ex: .9, ey: -.6, ez: -.3, wf: .5, wx: .2, cu: .35, ab: 0 }, R: { ax: .10, ay: -.42, az: .62, ex: .9, ey: -.6, ez: -.3, wf: .5, wx: .2, cu: .35, ab: 0 } });
+const LEAN = P({ hx: .03, hz: -.01, rx: -.03, rz: .05, sz: -.05, cz: -.03, cx: .03, L: { fz: .08, fx: .02, fw: .4 }, R: { fz: -.02, fw: .2, arm: [.15, .35, 1.9, .7], cu: .6 } }), CARRY = P({ rx: -.05, cx: -.08, hz: .02, L: { ax: .10, ay: -.42, az: .62, ex: .9, ey: -.6, ez: -.3, wf: .5, wx: .2, cu: .35, ab: 0 }, R: { ax: .10, ay: -.42, az: .62, ex: .9, ey: -.6, ez: -.3, wf: .5, wx: .2, cu: .35, ab: 0 } });
 const FISH = P({ hx: .03, hz: -.02, rx: -.07, cx: .02, L: { fz: .12, fx: .03 }, R: { fz: -.05, fx: .03, ax: .10, ay: -.40, az: .40, ex: .9, ey: -.6, ez: -.4, cu: 1, wf: .2, ab: .1 } }), KIT = ['rod', 'fishline', 'bobber', 'bucket'], busy = a => a === 'carry' || a === 'fish', XA = new V3(), ZA = new V3(), M4 = new THREE.Matrix4();
 const X = pose(), over = (A, L, w) => { if (w < .01) return; X.set(A); put(X, L); blend(A, X, w); };
 export class Folk {
@@ -14,10 +14,10 @@ export class Folk {
   }
   ground() { const h = this.h, r = h.ph?.ray(T.set(h.pos.x, h.pos.y + .8, h.pos.z), DN, 2); if (r) h.pos.y = r.p.y; }
   stance(A, dt, t, mv) {
-    const calm = 1 - this.fear, a = this.act; this.w = damp(this.w ?? 1, calm > .5 && (a === 'carry' || mv < .3) ? 1 : 0, 6, dt); const w = this.w;
+    const calm = 1 - this.fear, a = this.act; for (const q of ['L', 'R']) A[C[q].fx] -= .022; this.w = damp(this.w ?? 1, calm > .5 && (a === 'carry' || mv < .3) ? 1 : 0, 6, dt); const w = this.w;
     if (a === 'lean') over(A, LEAN, w); else if (a === 'fish') { over(A, FISH, w); const k = this.pull || 0; X.set(A); X[C.rx] -= .16; X[C.hz] -= .05; X[C.R.ay] += .12; X[C.R.az] -= .10; blend(A, X, w * k); } else if (a === 'carry') { over(A, CARRY, w); }
     else if (a === 'sit' && w > .01) { X.set(A); X[C.hy] = this.sitY; X[C.hz] = -.02; X[C.rx] = -.06 + sin(t * .4) * .02; X[C.sx] = .10; X[C.cx] = .04; for (const [s, k] of [['L', 1], ['R', -1]]) { X[C[s].fz] = .30 + k * .03; X[C[s].fx] = .03; X[C[s].fk] = .15; X[C[s].fw] = .15; X[C[s].fy] = X[C[s].fp] = 0; if (!this.g.speaking) { X[C[s].ay] = -.55; X[C[s].az] = .62; X[C[s].ax] = .02; X[C[s].cu] = .35; } } blend(A, X, w); }
-    else if (a === 'sweep' && w > .01) { const q = this.sw = (this.sw || 0) + dt * 2.6 * w, s = sin(q), lift = max(0, cos(q)); X.set(A); X[C.rx] += .16; X[C.sx] += .12; X[C.sy] += s * .22; X[C.cy] += s * .30; X[C.hx] += s * .025; X[C.cx] += .10; X[C.nx] += .12; put(X, P({ R: { ax: .05 - s * .10, ay: -.32 + lift * .03, az: .56, ex: .8, ey: -.7, ez: -.3, cu: 1, wf: .6, wx: .5, ab: .2 }, L: { ax: .02 + s * .20, ay: -.72 + lift * .05, az: .50, ex: .7, ey: -.6, ez: -.4, cu: 1, wf: .5, wx: .2, ab: .2 } })); blend(A, X, w); }
+    else if (a === 'sweep' && w > .01) { const q = this.sw = (this.sw || 0) + dt * 2.6 * w, s = sin(q), lift = max(0, cos(q)); X.set(A); X[C.rx] += .04; X[C.sx] += .07; X[C.L.fz] += .07; X[C.R.fz] -= .05; X[C.sy] += s * .22; X[C.cy] += s * .30; X[C.hx] += s * .025; X[C.cx] += .10; X[C.nx] += .12; put(X, P({ R: { ax: .05 - s * .10, ay: -.32 + lift * .03, az: .56, ex: .8, ey: -.7, ez: -.3, cu: 1, wf: .6, wx: .5, ab: .2 }, L: { ax: .02 + s * .20, ay: -.72 + lift * .05, az: .50, ex: .7, ey: -.6, ez: -.4, cu: 1, wf: .5, wx: .2, ab: .2 } })); blend(A, X, w); }
     if (this.fear > .05) { const f = this.fear; X.set(A); X[C.cx] += .18; X[C.nx] -= .1; put(X, P({ B: { ay: .62, ax: .42, az: .34, ex: 1, ey: -.2, ez: -.1, cu: .1, sp: 1, ab: 0 } })); blend(A, X, f * (mv > .3 ? .8 : .45) * (this.duck ? 1 : .0)); }
   }
   step(dt0, G, W, cam, near) {

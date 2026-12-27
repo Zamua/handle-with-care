@@ -38,6 +38,7 @@ S1 = Run('s1', [(8, 106, 101), (-4, 103, 101), (-18, 98.8, 97), (-30, 96.4, 91),
 S2 = Run('s2', [(-79, 96, 66), (-95, 93.6, 54), (-118, 88.6, 42), (-140, 83.4, 22), (-150, 78.4, -4), (-136, 74.4, -24), (-112, 70.6, -24), (-98, 66.4, -40), (-108, 61, -64), (-134, 55.6, -78), (-139, 50.4, -102), (-118, 45.4, -119), (-90, 39.6, -113), (-70, 35.4, -108), (-52, 32, -115), (-34, 30.1, -118)], 6., JUMPS)
 RUNS = [S1, S2]
 PADS = [(24, 101, 17, 10, 106.), (-58, 75, 23, 17, 96.), (-10, -121, 26, 18.5, 30.), (0, 4, 33, 40, 150.), (99, -124, 9, 8, 30.)]       # x, z, half size, height: flat ground
+part('snow_climb.py')
 RR = [0, 44, 70, 100, 130, 172, 240, 330]; HH = [152, 150, 118, 84, 50, 6, -26, -40]
 def ground(x, z, holes=True):
     p = np.stack([x, np.zeros_like(x), z], -1); R = np.hypot(x, z); an = np.arctan2(x, z); h = np.interp(R + 7 * np.sin(an * 3 + 1) + 5 * np.sin(an * 7), RR, HH) + noise(p, .035) * 9 * np.clip((R - 44) / 20, 0, 1) + noise(p, .11) * 2.4 * np.clip((R - 44) / 20, 0, 1)
@@ -45,7 +46,7 @@ def ground(x, z, holes=True):
     q, t = [], []
     for a, b, c, e, y in PADS: q.append(np.hypot(np.maximum(np.abs(x - a) - c + 4, 0), np.maximum(np.abs(z - b) - e + 4, 0)) - 4); t.append(np.full(np.shape(x), y))
     for r_ in RUNS: D, l, y = r_.top(x, z); q.append(np.maximum(D - r_.w * 1.35, 0)); t.append(y if holes else r_.near(x, z)[3])
-    q.append(np.maximum(np.abs(R - RING) - 3.6, 0)); t.append(np.full(np.shape(x), RINGY))
+    q.append(np.maximum(np.abs(R - RING) - 3.6, 0)); t.append(np.full(np.shape(x), RINGY)); D, y = climb_near(x, z); q.append(np.maximum(D - 3.9, 0)); t.append(y)
     q = np.maximum(np.stack(q), 0); w = 1 / (q + .02) ** 4; f = (w * np.stack(t)).sum(0) / w.sum(0); k = np.clip(1 - q.min(0) / 55, 0, 1); k = .9 * k * k * (3 - 2 * k); h = h * (1 - k) + f * k; k = np.clip(1 - q.min(0) / 13, 0, 1); k = k * k * (3 - 2 * k); h = h * (1 - k) + f * k
     c = np.clip((x - 14.2) / 1.2, 0, 1) * np.clip((90 - x) / 1.2, 0, 1); return np.where(c > 0, np.minimum(h, 30.02 - 1.5 * c + np.maximum(np.abs(z + 124) - 4.4, 0) * 1.5 + 60 * (c < .02)), h)       # the old bridge stays free of snow
 def off(x, z):
@@ -65,7 +66,7 @@ def patch(x0, z0, n, a):
 def mountain(step=1.25):
     for x0 in range(-240, 240, 20):
         for z0 in range(-240, 240, 20):
-            g = np.linspace(0, 20, 9); X, Z = np.meshgrid(x0 + g, z0 + g); d = min(float(off(X, Z).min()), float(np.abs(np.hypot(X, Z) - RING).min()) + 1); n = 16 if d < 5 else 8 if d < 26 else 4 if math.hypot(x0 + 10, z0 + 10) < 190 else 2
+            g = np.linspace(0, 20, 9); X, Z = np.meshgrid(x0 + g, z0 + g); d = min(float(off(X, Z).min()), float(np.abs(np.hypot(X, Z) - RING).min()) + 1, float(climb_near(X, Z)[0].min()) + 1); n = 16 if d < 5 else 8 if d < 26 else 4 if math.hypot(x0 + 10, z0 + 10) < 190 else 2
             W.group = 'main' if d < 60 else 'far'; patch(x0, z0, n, 20.)
     W.group = 'main'
 gy = lambda x, z: float(ground(np.array([float(x)]), np.array([float(z)]))[0])
