@@ -23,7 +23,7 @@ export const TALK = {
   box: [['hob', 'That nearly squashed me!'], ['dennis', 'It missed by miles.']],
   roofmen: [['hob', 'There are more robots up on those containers!'], ['dennis', 'Then you\'ll have to aim a bit higher.']],
   ladder: [['hob', 'That\'s for Mrs Oakley\'s house!'], ['dennis', 'Careful, it\'s still on his back!']],
-  idle: [['dennis', 'Do you have ears? I\'ve been looking for them.'], ['hob', 'Mind your own business.']], idle2: [['hob', 'I left the kettle on.'], ['dennis', 'There\'s a hole in the roof, so the rain will put it out.']],
+  idle: [['dennis', 'Do you have ears? I\'ve been looking for them.'], ['hob', 'They\'re under my frills somewhere. Keep looking!']], idle2: [['hob', 'I left the kettle on.'], ['dennis', 'There\'s a hole in the roof, so the rain will put it out.']],
 };
 // the scenes. A step: say [who, what], or t seconds; cam: from, to where it looks, how wide, and where it drifts to; go: what happens then
 // the words of scenes that are films (src/film.js). A line's name for a voice is scene.number, counted from 0

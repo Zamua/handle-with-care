@@ -1,8 +1,8 @@
 // node dev/fire.mjs [places]: every weapon and every wrench move is used on robots in the real page, at the first and the last level. A fault in what the page draws or plays shows up as BAD
-import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
+import { CHROME, GL } from './chrome.mjs'; import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
 const D = fs.mkdtempSync('/tmp/fire'); await esbuild.build({ entryPoints: { app: 'src/main.js' }, bundle: true, format: 'esm', outdir: D, target: 'es2022', logLevel: 'warning', alias: { hearthsync: './vendor/hearthsync/src/index.ts' } });
 const s = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/') return r.setHeader('content-type', 'text/html'), r.end(fs.readFileSync('pwa/index.html')); const f = [D + u, `public${u}`, `pwa${u}`].find(f => fs.existsSync(f)); if (!f) { r.statusCode = 404; return r.end(); } if (u.endsWith('.js')) r.setHeader('content-type', 'text/javascript'); fs.createReadStream(f).pipe(r); }).listen(0);
-const b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0; const say = (n, E) => { if (E.length) bad++; console.log(E.length ? 'BAD' : 'ok ', n, E.join('; ')); };
+const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', ...GL, '--ignore-gpu-blocklist'] }); let bad = 0; const say = (n, E) => { if (E.length) bad++; console.log(E.length ? 'BAD' : 'ok ', n, E.join('; ')); };
 for (const pl of process.argv[2]?.split(' ') || ['quay', 'wood', 'hall', 'snow', 'cloud']) {
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on('pageerror', e => { bad++; console.log('PAGE ERROR', (e.stack || e.message).slice(0, 400)); }); await p.goto(`http://localhost:${s.address().port}/?fps=0${pl !== 'quay' ? '&place=' + pl : ''}`); await p.waitForFunction(() => window.ready, null, { timeout: 180000 });
   say(pl, await p.evaluate(pl => {

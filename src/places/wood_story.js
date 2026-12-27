@@ -5,19 +5,19 @@ export const TALK = {
   w_walk: [['dennis', 'I think we broke the bridge when we landed.'], ['hob', 'Then we\'ll jump across on the stumps.']],
   w_isle: [['hob', 'They\'ve wrapped up a whole tree.'], ['dennis', 'I can hear birds still inside it!']],
   w_post: [['dennis', 'We ran all the way, so how did you get here first?'], ['ambrose', 'Slow and steady, dear.']],
-  w_bridge: [['dennis', 'Is the bridge meant to wobble like this?'], ['hob', 'Stop wriggling, then.']],
+  w_bridge: [['dennis', 'Is the bridge meant to wobble like this?'], ['hob', 'Just don\'t look down, and we\'ll be fine.']],
   w_deck: [['nan', 'Hello, love, it\'s Nan again! Come and see me when you\'ve dealt with those robots.']],
   w_gate: [['nan', 'The gate\'s open, so you can slide down the parcel line. Keep your elbows in!']],
   w_line: [['hob', 'This rope will hold us.'], ['dennis', 'Are you sure?'], ['hob', 'Not really, but here we go.']],
   w_camp: [['tannoy', 'Derek, nobody unwraps the big tree until I\'ve looked inside it!']],
   a2: [['ambrose', 'Hurry, dears! They\'re going to steal the big tree!'], ['hob', 'How do we get up there?'], ['ambrose', 'Swing across to it, and then climb all the way round.']],
   w_hook: [['hob', 'The bridge is gone, so we\'ll have to swing.'], ['dennis', 'Oh no, not the swinging.']],
-  w_base: [['ambrose', 'Here it is, dears. Up you go, and mind the steps.'], ['dennis', 'How is she ahead of us again?'], ['hob', 'Don\'t ask.'], ['ambrose', 'I can hear you, dear.']],
+  w_base: [['ambrose', 'Here it is, dears. Up you go, and mind the steps.'], ['dennis', 'How is she ahead of us again?'], ['hob', 'I don\'t know, but I\'d love to learn her secret.'], ['ambrose', 'I can hear you, dear.']],
   w_up: [['tannoy', 'Derek! Tie that tree down tight, we\'re lifting it any minute!']],
   w_top: [['dennis', 'We\'re nearly at the top, and I can hear somebody stamping about up there.'], ['hob', 'Then let\'s go and stop them.']],
   phase1: [['night', 'Hold on tight! The whole tree\'s going up!']],
   phase2: [['night', 'I hate heights! Why did I take this job?']],
-  idle: [['hob', 'Something\'s burning.'], ['dennis', 'Sorry, that\'s your collar.']], idle2: [['dennis', 'There\'s a beetle on me, and I think it\'s reading my label.'], ['hob', 'Leave it alone.']], idle3: [['hob', 'Did you bring the map?'], ['dennis', 'I thought you had the map.']],
+  idle: [['hob', 'Something\'s burning.'], ['dennis', 'Sorry, that\'s your collar.']], idle2: [['dennis', 'There\'s a beetle on me, and I think it\'s reading my label.'], ['hob', 'Then we\'d better let it finish.']], idle3: [['hob', 'Did you bring the map?'], ['dennis', 'I thought you had the map.']],
 };
 // where the talk needs a neighbour: [who stands there, how near]
 export const NEAR = { a2: 5.5 };

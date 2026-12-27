@@ -1,7 +1,7 @@
 import { KIND, Foe } from '../sim/foes.js';
-import quay from './quay.js'; import wood from './wood.js'; import hall from './hall.js'; import snow from './snow.js'; import cloud from './cloud.js';
+import quay from './quay.js'; import wood from './wood.js'; import hall from './hall.js'; import snow from './snow.js'; import cloud from './cloud.js'; import city from './city.js'; import works from './works.js'; import home from './home.js';
 // in the order of the story. A place that is not built yet exports null: it is left out, and the one before it ends with "To be continued"
-export const PLACES = Object.fromEntries(Object.entries({ quay, wood, hall, snow, cloud }).filter(([, P]) => P));
+export const PLACES = Object.fromEntries(Object.entries({ quay, wood, hall, snow, cloud, city, works, home }).filter(([, P]) => P));
 export const after = P => PLACES[P?.next] || null;
 // who works only there: cast: { name: { kind, step(dt, d, to, H), draw(dt, t, f, b, fx, game, LX, LZ, TW) } }. kind as in KIND, step as the methods of Foe, draw as those of FoeGfx (joined in main.js)
 for (const P of Object.values(PLACES)) for (const [n, c] of Object.entries(P.cast || {})) { if (KIND[n]) throw new Error('two of ' + n); KIND[n] = c.kind; Foe.prototype[n] = c.step; }

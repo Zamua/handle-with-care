@@ -19,7 +19,7 @@ const pink = { ...gold, sun: [1, .56, .36], sunI: 7.0, zen: [.10, .15, .46], hor
 const dusk = { ...gold, sun: [1, .46, .32], sunI: 4.6, zen: [.03, .045, .20], hor: [.70, .27, .42], haze: [.32, .17, .34], hazeSun: [1.3, .42, .30], gi: [2.0, 1.7, 2.8], gnd: [.26, .13, .26], cloud: .38, stars: .8, exposure: 1.10, sat: 1.04, bloom: 1.35 };
 const sky = k => k < .5 ? mix(gold, pink, k * 2) : mix(pink, dusk, k * 2 - 1), TOP = [[1.45, 1.02, .78], [1.05, .62, .64], [.50, .30, .46]], LOW = [[.42, .34, .56], [.33, .20, .45], [.10, .08, .24]];
 export default {
-  more, id: 'cloud', next: null, name: 'Fairweather', sub: 'Upper Muchelm', first: 'pier', sea: [-60, -200, 150, 90], water: { shallow: [.5, .4, .4], deep: [.4, .3, .4], calm: .3 }, models: 'cloud_models.bin', also: 'wood_models.bin', swap: {},
+  more, id: 'cloud', next: 'city', clockEnd: '0:06', name: 'Fairweather', sub: 'Upper Muchelm', first: 'pier', sea: [-60, -200, 150, 90], water: { shallow: [.5, .4, .4], deep: [.4, .3, .4], calm: .3 }, models: 'cloud_models.bin', also: 'wood_models.bin', swap: {},
   // crates that are something else than the bake says: x, y, z, kind. Explosive ones moved away from an edge he would be blown off
   crateAs: [[107.35, 69, -45.24, 'w'], [14.6, 40, -160, 'b']],
   env: gold, tough: 2.7, arena: 16.1, floorY: 3, plan: [['gavel', 'lots', 'gavel'], ['swing', 'gavel', 'house', 'gavel'], ['house', 'gavel', 'swing', 'lots', 'gavel']], boss: 'cloud_boss', bossName: 'The Auctioneer', barge: [60, 150, -260], who: WHO, names: NAMES, talk: TALK, films, cast, rules, doors: [[-7.6, 22, 26.4], [9.6, 22, 17], [-9.6, 22, 17]],
