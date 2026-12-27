@@ -35,7 +35,7 @@ class World:
         if q:
             with s.at(x, y, z, a): s.light(*q)
         R0, t0 = s.stack[-1]; Q = R0 @ (yaw(a) if R is None else R) * np.asarray(size, float); s.kinds[name]['at'].append((Q, t0 + R0 @ V(x, y, z), rgb(tint) if isinstance(tint, str) else np.asarray(tint, float)))
-    def light(s, x, y, z, c='#ffc98a', k=1.): s.lights.append((s.world(x, y, z), rgb(c) ** 2.2 * k))      # a lamp that lights what is near it, only in the bake
+    def light(s, x, y, z, c='#ffc98a', k=1., reach=9.): s.lights.append((s.world(x, y, z), rgb(c) ** 2.2 * k, reach))      # a lamp that lights what is near it, only in the bake
     # ---- where things are put: with w.at(x, y, z, yaw): ...
     class _At:
         def __init__(s, w, T): s.w, s.T = w, T
@@ -158,7 +158,7 @@ class World:
                     for Q, o, T_ in q['at']: d = np.zeros((len(p['v']), 11)); d[:, :3] = p['v'] @ Q.T + o; x = p['n'] @ np.linalg.inv(Q); d[:, 3:6] = x / (np.linalg.norm(x, axis=1, keepdims=True) + 1e-9); d[:, 8:11] = p['tint'] * T_; bD.append(d); bT.append(p['t'] + m); bL.append(np.full(len(d), p['layer'])); bE.append(np.zeros(len(d))); m += len(d)
         bD, bT, bL, bE = np.concatenate(bD), np.concatenate(bT), np.concatenate(bL), np.concatenate(bE); kin = np.arange(64); kin[list(KIN)] = list(KIN.values()); print('light for', len(bD), 'corners', flush=True); gi, sunv = bake_light(bD, bT, kin[bL], np.where(np.isin(bL, SOFT + (40, 42)), 0, bE), light, rays); gi = lamplight(bD, gi, s.lights)
         pr_ = None
-        if probe is not None: lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); pr_ = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=c8(bake_probes(g, light)))
+        if probe is not None: lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); pr_ = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=c8(bake_probes(g, light, s.lights if light.get('air') else ())))
         S = dict(own=own, box=getattr(s, "box_", 36.), extra=getattr(s, 'extra', {}), ents=s.ents, life=s.life, D=D, T=T, L=L, E=E, Gp=Gp, gi=gi, sunv=sunv, many=many, ask=ask, col=col, cl=cl, always=always, probe=pr_, far=near(D[T][:, :, :3].mean(1)) if near else np.zeros(len(T)))
         import pickle; pickle.dump(S, open(f'/tmp/lit-{name}.pkl', 'wb')); cut(name, S)       # what took long is kept: `python3 bake/worldkit.py <name>` cuts it up again
 def cut(name, S):
@@ -267,12 +267,12 @@ def things(kinds, path):
         for P in q['L']: d, l, e_, t = join(P); r = float(np.linalg.norm(d[:, :3], axis=1).max()); leaf |= int(np.isin(l, CUT).any()); lods.append(pack(add, d, l, e_, t, np.ones(len(d)), np.c_[np.zeros((len(d), 3)), self_shade(d, t, l, r)]))
         J['things'][k] = dict(near=q['near'], leaf=leaf, lods=lods); print(k, [len(p) for p in [sum((x['t'].tolist() for x in P), []) for P in q['L']]], flush=True)
     n_ = {LAYERS[p['layer']] for q in kinds.values() for P in q['L'] for p in P}; J['layers'] = sorted(n_ | ({'goods'} if 'room' in n_ or 'tower' in n_ else set()) | ({'leaves'} if 'screen' in n_ else set())); write(path, J, B)
-def lamplight(D, gi, lights, reach=9.):
+def lamplight(D, gi, lights):
     """adds the light of single lamps to what the sky gives"""
     if not lights: return gi
     from scipy.spatial import cKDTree
     P, N = D[:, :3], D[:, 3:6]; tree = cKDTree(P); add = np.zeros((len(P), 3)); O, W_, I, C = [], [], [], []
-    for p, c in lights:
+    for p, c, reach in lights:
         i = np.array(tree.query_ball_point(p, reach), int)
         if not len(i): continue
         d = np.array(p) - P[i]; r2 = (d * d).sum(1); d /= np.sqrt(r2)[:, None] + 1e-6; k = (np.maximum((N[i] * d).sum(1), 0) * .85 + .15 * (N[i] * d > -.2).all(1)) / (r2 + .35) * np.clip(1 - r2 / reach ** 2, 0, 1) ** 2; q = k * c.max() > .004; O.append(P[i][q] + N[i][q] * .03); W_.append((np.array(p) - O[-1]) * .93); I.append(i[q]); C.append(k[q][:, None] * c)
@@ -335,8 +335,12 @@ def fill(o, T):
         if ok.all(): break
         q = ~ok[E_[:, 0]] & ok[E_[:, 1]]; a, b = E_[q, 0], E_[q, 1]; c = np.bincount(a, minlength=len(g)).astype(float); s = np.stack([np.bincount(a, g[b, i], len(g)) for i in range(4)], 1); n = c > 0; g[n] = s[n] / c[n, None]; ok = ok | n
     return g
-def bake_probes(g, light, rays=48):
+def bake_probes(g, light, lamps=(), rays=48):
+    """lamps: those that also light what moves (light['air'] of a place that has no sky)"""
     with mp.get_context('fork').Pool(os.cpu_count()) as p: o = np.concatenate(p.map(_probe, [(q, rays, i) for i, q in enumerate(np.array_split(g, max(1, len(g) // 8000)))]))
+    for p, c, reach in lamps:
+        d = np.array(p) - g; r = np.linalg.norm(d, axis=1); i = np.nonzero(r < reach)[0]
+        if len(i): h = _S['scene'].run(g[i].astype(np.float32), (d[i] * .93).astype(np.float32), np.ones(len(i), np.float32), output=1)['tfar'] >= .999; o[i, :3] += (np.clip(1 - (r[i] / reach) ** 2, 0, 1) ** 2 * h / (r[i] ** 2 + 2.) * .4)[:, None] * c
     print('probes', len(g), flush=True); return np.c_[np.sqrt(np.clip(o[:, :3] * 1., 0, 2) / 2), np.clip(o[:, 3] * 1.45, 0, 1)]
 if __name__ == '__main__':
     import sys, pickle; cut(sys.argv[1], pickle.load(open(f'/tmp/lit-{sys.argv[1]}.pkl', 'rb')))

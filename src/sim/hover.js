@@ -1,5 +1,5 @@
 // The hoverboard. Ahead on the stick is throttle, sideways is steering; it floats over streets, stairs and water, jumps higher the longer the button is held, turns and tumbles in the air, and comes to him by itself. Nothing is drawn here.
-import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, sign } = Math, a = new V3(), DOWN = new V3(0, -1, 0), UP = new V3(0, 1, 0), b = new V3(), clamp = (x, l, h) => min(h, max(l, x)), wrap = d => atan2(sin(d), cos(d)), ease = (x, to, k, dt) => x + (to - x) * (1 - Math.exp(-k * dt));
+import * as THREE from 'three'; import { caught, slide, leave, under, climb, RAMP, led } from './grind.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, sign } = Math, a = new V3(), DOWN = new V3(0, -1, 0), UP = new V3(0, 1, 0), b = new V3(), clamp = (x, l, h) => min(h, max(l, x)), wrap = d => atan2(sin(d), cos(d)), ease = (x, to, k, dt) => x + (to - x) * (1 - Math.exp(-k * dt));
 // go: top speed, turn: rad/s slow and fast, grip: how fast it stops sliding sideways, g and soft: gravity, and gravity while the button is held on the way up, step: what it floats over without a jump
 export const K = { go: 31, back: 4, acc: 15, brake: 28, coast: 4, turn: [3.3, 1.55], grip: 3.9, deck: .26, spin: 6.8, push: 8.6, g: 23, soft: 9.5, pop: 9.8, step: 1.0, r: .50, sea: 0, call: 16, near: 3.2, head: 1.9 };
 export class Hover {
@@ -7,7 +7,7 @@ export class Hover {
   floor(x, z, y = this.pos.y) { const h = this.ph.ray(a.set(x, y + K.step + .1, z), DOWN, 60, 2); if (h && h.n.y > .5 && h.p.y > K.sea) return h.p.y; return K.sea; }
   // a ceiling: his head stops under it, and he comes down again
   roof() { const p = this.pos, h = this.ph.ray(a.set(p.x, p.y + .2, p.z), UP, K.head, 2); if (!h) return; p.y = max(this.ground ?? -9, h.p.y - K.head - .2); this.vel.y = min(0, this.vel.y); this.hop = false; }
-  mount(H) { this.rider = H; this.t = 0; H.seat = this; H.m = H.dodge = null; H.gliding = H.crouch = false; this.from = H.pos.clone(); this.y0 = H.yaw; }
+  mount(H) { this.rider = H; this.t = 0; H.seat = this; H.m = H.dodge = null; H.gliding = H.crouch = false; this.from = H.pos.clone(); this.y0 = H.yaw; this.way = this.yaw; }
   // the first free place around the board: to the left, to the right, behind, ahead. None: he stays where he is and the board gives way
   beside(H, s, c) {
     const p = this.pos, y = p.y; for (const r of [.9, 1.3]) for (const [q, w] of [[1, 0], [-1, 0], [0, -1], [.7, -.7], [-.7, -.7], [0, 1]]) {
@@ -15,11 +15,11 @@ export class Hover {
     H.pos.set(p.x, y + .5, p.z);
   }
   // he jumps off, forward and up, and has his second jump left
-  off(jump) { const H = this.rider; if (!H) return; this.rider = null; H.seat = null; H.st = 'air'; H.kind = 'jump'; H.tAir = 0; H.jumps = 1; H.gnd = null; const c = cos(this.yaw), s = sin(this.yaw); if (!jump) this.beside(H, s, c); H.vel.set(this.vel.x * (jump ? .8 : .2), jump ? 9.5 : 3.5, this.vel.z * (jump ? .8 : .2)); H.yaw = this.yaw; this.rest = 1.2; this.spin = this.vs = this.flip = this.rolled = this.tail = 0; }
+  off(jump) { const H = this.rider; if (!H) return; if (this.on) { leave(this, 0); jump = true; } this.rider = null; H.seat = null; H.st = 'air'; H.kind = 'jump'; H.tAir = 0; H.jumps = 1; H.gnd = null; const c = cos(this.yaw), s = sin(this.yaw); if (!jump) this.beside(H, s, c); H.vel.set(this.vel.x * (jump ? .8 : .2), jump ? 9.5 : 3.5, this.vel.z * (jump ? .8 : .2)); H.yaw = this.yaw; this.rest = 1.2; this.spin = this.vs = this.flip = this.rolled = this.tail = 0; }
   step(dt, I) {
     const H = this.rider; this.t += dt; H.inv = max(0, H.inv - dt); H.landT += dt; H.shootT = 0; const f = I.face ?? this.yaw, cy = cos(f), sy = sin(f), x0 = -I.x * cy + I.z * sy, f0 = I.x * sy + I.z * cy, on = this.t > .3;
     this.steer = clamp(x0 * 1.3, -1, 1); this.f = ease(this.f, abs(f0) > .3 ? f0 * (f0 > 0 ? clamp(this.v / 20 - .35, 0, 1) : 1) : 0, 5, dt); this.tricks(dt, on ? this.steer : 0);
-    this.drive(dt, on ? f0 : 0, on ? clamp(x0 * 1.3, -1, 1) : 0, on && I.jump, I.held); if (this.rider !== H) return;
+    if (this.on) slide(this, dt, on ? f0 : 0, this.steer, on && I.jump); else { this.drive(dt, on ? f0 : 0, on ? clamp(x0 * 1.3, -1, 1) : 0, on && I.jump, I.held); caught(this); } if (this.rider !== H) return;
     // the first moment: he swings himself into the saddle
     const q = min(1, this.t / .34), e = q * q * (3 - 2 * q), p = this.pos; H.pos.set(this.from.x + (p.x - this.from.x) * e, this.from.y + (p.y + K.deck + this.bob * .6 - this.from.y) * e + sin(q * Math.PI) * .7, this.from.z + (p.z - this.from.z) * e); H.yaw = this.y0 + wrap(this.yaw - this.y0) * e; H.st = 'ground'; H.kind = 'run'; H.tAir = 0; H.gnd = null; H.vel.copy(this.vel); this.way = this.yaw;
   }
@@ -29,7 +29,7 @@ export class Hover {
       const v = this.vel.y, g = K.g, high = this.pos.y - max(K.sea, this.ground ?? 0), left = this.left = (v + Math.sqrt(max(0, v * v + 2 * g * max(0, high)))) / g, near = left < .42; if (this.rolled) { this.rolled = min(1, this.rolled + dt / .72); const q = this.rolled; this.flip = -(q * q * (3 - 2 * q)) * 2 * Math.PI; }
       const want = abs(e) > .8 && this.airT > .22 && !near && (this.vs || left > .55) ? -e * K.spin : 0, R = 2 * Math.PI; this.vs = ease(this.vs, want, want ? 9 : 6, dt); this.spin += this.vs * dt; if (!want) { const r = this.spin / R, to = (abs(r - Math.trunc(r)) > .35 ? Math.round(r + sign(r) * .15) : Math.trunc(r)) * R; this.spin += (to - this.spin) * min(1, dt * (near ? 11 : 4)); }
     } else { this.left = 9; if (this.spin) { const r = Math.round(this.spin / (2 * Math.PI)) * 2 * Math.PI; this.did = { spins: abs(Math.round(r / 6.283)), flips: this.rolled > .8 ? 1 : 0 }; this.tail += this.spin - r; this.spin = this.vs = 0; } this.flip = this.rolled = 0; this.second = false; }
-    const k = clamp(this.v / K.go, 0, 1); this.tail = ease(this.tail, -this.e * (.26 + .12 * (1 - k)) * min(1, this.v / 6), 8, dt); this.wobV += (-this.wob * 130 - this.wobV * 9) * dt; this.wob += this.wobV * dt;
+    const k = clamp(this.v / K.go, 0, 1); this.tail = ease(this.tail, this.on ? this.on.tail : -this.e * (.26 + .12 * (1 - k)) * min(1, this.v / 6), this.on ? 13 : 8, dt); this.wobV += (-this.wob * 130 - this.wobV * 9) * dt; this.wob += this.wobV * dt;
   }
   // out at the buoys it turns round by itself, in a wide bow, and gives him the reins back as soon as it looks home
   home() {
@@ -42,10 +42,14 @@ export class Hover {
     const v = this.vel, p = this.pos; this.e = ease(this.e, e, abs(e) > abs(this.e) ? 6 : 8, dt); const s0 = sin(this.yaw), c0 = cos(this.yaw), fw = v.x * s0 + v.z * c0, k = clamp(abs(fw) / K.go, 0, 1);
     this.yaw += -this.e * (K.turn[0] + (K.turn[1] - K.turn[0]) * k) * (.25 + .75 * clamp(abs(fw) / 5 + (f > .1 ? .3 : 0), 0, 1)) * (this.up ? .7 : 1) * dt; const s = sin(this.yaw), c = cos(this.yaw); let u = v.x * s + v.z * c, w = v.x * c - v.z * s;
     const to = f > .15 ? K.go * min(1, f * 1.1) * (1 - abs(this.e) * .16) : f < -.25 ? -K.back : 0, ac = f > .15 ? K.acc * (1.25 - .85 * k) : f < -.25 ? u > 0 ? K.brake : 8 : K.coast + abs(u) * .35; u += clamp(to - u, -(f > .15 && u > to ? 6 : ac) * dt, ac * dt); w *= Math.exp(-(this.up ? .8 : K.grip) * dt); v.x = s * u + c * w; v.z = c * u - s * w; this.v = abs(u); this.slip = w;
-    const n = Math.ceil(hypot(v.x, v.z) * dt / .3) || 1, h = dt / n; for (let i = 0; i < n; i++) this.move(h, i === 0 && jump, held); this.bobV += (-this.bob * 60 - this.bobV * 7) * dt; this.bob += this.bobV * dt; this.lean = ease(this.lean, this.e * (.22 + .42 * k), 9, dt); this.pitch = .11 + (this.up ? .05 : 0);
+    led(this, f, e, dt); const n = Math.ceil(hypot(v.x, v.z) * dt / .3) || 1, h = dt / n; for (let i = 0; i < n; i++) this.move(h, i === 0 && jump, held); this.bobV += (-this.bob * 60 - this.bobV * 7) * dt; this.bob += this.bobV * dt; this.lean = ease(this.lean, this.e * (.22 + .42 * k), 9, dt); this.pitch = .11 + (this.up ? .05 : 0);
   }
   move(dt, jump, held) {
     const p = this.pos, v = this.vel, s = sin(this.yaw), c = cos(this.yaw); p.x += v.x * dt; p.z += v.z * dt;
+    // on something that slopes up it keeps close to it, and its upper edge throws him into the air
+    const O = this.ramps && !(this.up && v.y > 0) ? under(this, p.x, p.z, p.y) : null, was = this.inc; this.inc = O?.r;
+    if (was && !O && !this.up) { const y = climb(this, was); if (y > 1 && abs((p.x - was.x) * was.c - (p.z - was.z) * was.s) < was.w + .3) { p.y = max(p.y, was.y + was.h); v.y = this.v > RAMP.least ? clamp(y * RAMP.lift, RAMP.air, RAMP.most) : y; if (jump) { v.y += K.pop * .6; this.popped = true; } this.up = this.power = true; this.hop = !!held; this.air = 0; this.threw = v.y; return; } }
+    if (O && !(jump && !this.up)) { this.ground = O.y; this.water = false; const y = climb(this, O.r); if (this.up) { this.landed = clamp(-v.y / 18, .1, 1); if (this.rider) { this.rider.landT = 0; this.rider.landV = this.landed; } this.up = false; this.air = 0; } p.y += (O.y - p.y) * min(1, dt * (abs(O.y - p.y) < .35 ? 60 : 22)); v.y = 0; this.slope = ease(this.slope, y / max(3, this.v), 14, dt); return; }
     // walls: a ball ahead and one behind
     for (const [q, h] of [[.42, .95], [-.42, .95], [.0, 1.5]]) { a.set(p.x + s * q, p.y + h, p.z + c * q); const x = a.x, z = a.z; if (!this.ph.push(a, K.r * (h > 1 ? .7 : 1))) continue; const nx = a.x - x, nz = a.z - z, l = hypot(nx, nz); if (l < .004 || l > 2) continue; p.x += nx; p.z += nz; const d = (v.x * nx + v.z * nz) / l; if (d < 0) { v.x -= 1.25 * d * nx / l; v.z -= 1.25 * d * nz / l; if (d < -6 && !(this.hitT > this.t)) { this.hitT = this.t + .4; this.bobV += 1.2; this.wobV = 10 * (nx * c - nz * s > 0 ? 1 : -1); this.hit = -d; } } }
     const g0 = this.floor(p.x, p.z), g1 = this.floor(p.x + s * .8, p.z + c * .8), g2 = this.floor(p.x - s * .8, p.z - c * .8), near = g => abs(g - p.y) < 1.4, g = max(g0, near(g1) ? g1 - .1 : -1, near(g2) ? g2 - .1 : -1); this.ground = g; this.water = g0 <= K.sea + .02;

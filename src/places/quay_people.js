@@ -37,7 +37,7 @@ export default {
   seed: 5, sea: .04, heard: HEARD, hail: HAIL, hooray: HOORAY, stay,
   // out: how far from the middle each of its two ways runs, n: how many on each, carry: how many of them have a crate in their arms
   ways: [
-    { P: FIRST, out: [2.2, 3.1], n: [8, 8], carry: .15 }, { P: SECOND, out: [1.8, 3.9], n: [19, 19], carry: .1 }, { P: THIRD, out: [2.2, 4.4], n: [19, 21], carry: .08 },
+    { P: FIRST, out: [2.2, 3.1], n: [8, 8], carry: .15 }, { P: SECOND, out: [1.8, 3.9], n: [19, 19], carry: .1 }, { P: [[-106, 30, 129.2], ...THIRD.slice(1)], out: [2.2, 4.4], n: [19, 21], carry: .08 },
     { P: [[-22.8, 3.2, -13], [-22.8, 3.2, 67]], out: [.6, 1.4], n: [7, 7] }, { P: [[-48, 3.2, 12], [-48, 3.2, 27], [-46, 3.2, 31], [-46, 3.2, 57]], out: [.9], n: [9], carry: .2 }, { P: [[-34.5, 3.2, -8.5], [-34.5, 3.2, 6.5]], out: [2.5], n: [6], carry: .2 }, { P: [[-24, 3.2, 18], [-54, 3.2, 18]], out: [1], n: [6] },
     // up through the whole town, from the water to the bell tower, and down again
     { P: [[-23, 3.2, 32], [-30, 3.2, 19], [-44, 3.2, 18], [-54, 3.2, 18.5], [-57.5, 3.2, 20], [-67.5, 8, 20], [-75, 8, 19.5], [-83.3, 8, 19.5], [-95.6, 17, 19.5], [-101, 17, 24], [-101, 17, 33], [-107, 17, 34], [-115.6, 23.5, 34], [-121, 23.5, 30], [-121, 23.5, 15], [-127, 23.5, 12], [-135.8, 30, 12], [-142, 30, 5], [-143.5, 30, -4]], out: [1.1, 2.1], n: [10, 8], carry: .2 },

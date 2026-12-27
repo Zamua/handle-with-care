@@ -28,7 +28,7 @@ export class Hero {
   constructor(ph, emit) { this.ph = ph; this.emit = emit; this.pos = new V3(); this.vel = new V3(); this.hpMax = 50; this.hp = 50; this.put(0, 0, 0, 0); this.lock = false; this.has = { crank: true, dennis: true }; }
   // ground of its own under the middle of him: only there is a fall undone, not on the last inch of an edge
   under() { const p = this.pos, h = this.ph.ray(new V3(p.x, p.y + 1, p.z), new V3(0, -1, 0), 2, true); return !!h && h.n.y > .8 && abs(h.p.y - p.y) < .6; }
-  put(x, y, z, yaw = 0) { this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.yaw = yaw; this.st = 'air'; this.gnd = null; this.co = this.buf = 0; this.jumps = 0; this.tAir = 0; this.tGnd = 0; this.m = null; this.mBuf = 0; this.inv = 0; this.dodge = null; this.crouch = false; this.gliding = false; this.kind = 'fall'; this.rail = null; this.hook = null; this.turn = null; this.board = this.seat = null; this.stun = 0; this.dead = false; this.safe = this.pos.clone(); this.safeYaw = yaw; this.thrown = false; this.wallN = null; this.cling = null; this.edgeT = 0; this.apex = y; this.shootT = 0; this.landT = 9; this.mCount = 0; this.lost = this.chute = null; this.over = false; }
+  put(x, y, z, yaw = 0) { this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.yaw = yaw; this.st = 'air'; this.gnd = null; this.co = this.buf = 0; this.jumps = 0; this.tAir = 0; this.tGnd = 0; this.m = null; this.mBuf = 0; this.inv = 0; this.dodge = null; this.crouch = false; this.gliding = false; this.kind = 'fall'; this.rail = null; this.hook = null; this.turn = null; this.board = this.seat = null; this.stun = 0; this.dead = false; this.safe = this.pos.clone(); this.safeYaw = yaw; this.thrown = false; this.wallN = null; this.cling = null; this.edgeT = 0; this.apex = y; this.shootT = 0; this.landT = 9; this.mCount = 0; this.lost = this.chute = null; this.over = false; this.tilt = this.snap = this.flip = null; }
   floor(up, down) { let best = null; for (let i = 0; i < 9; i++) { const q = RING[i]; a.set(this.pos.x + q[0], this.pos.y + up, this.pos.z + q[1]); const h = this.ph.ray(a, DOWN, up + down); if (h && h.n.y > .58 && h.d > .001 && (!best || h.p.y > best.p.y + (i ? .015 : 0))) best = h; } return best; }
   // board, seat: what carries him (sim/board.js). While one of them is set it alone moves him
   // wind: how fast the air rises where he is (m/s), set by a place's rules, null in still air
@@ -39,7 +39,7 @@ export class Hero {
     if (this.dead || this.lock) I = { x: 0, z: 0, face: I.face };
     if (this.turn) return this.onTurn(dt, I); if (this.rail) return this.onRail(dt, I); if (this.hook) return this.onHook(dt, I); if (this.cling) return onCling(this, dt, I);
     const wl = min(1, hypot(I.x, I.z)), onG = this.st === 'ground'; if (I.jump) this.buf = K.buffer; else this.buf = max(0, this.buf - dt); if (I.melee) this.mBuf = .16; else this.mBuf = max(0, this.mBuf - dt);
-    if (onG && this.gnd?.mover) p.addScaledVector(this.gnd.mover.vel, dt);
+    if (onG && this.gnd?.mover) { const m = this.gnd.mover; p.addScaledVector(m.at ? m.at(p) : m.vel, dt); if (m.w) this.yaw += m.w * dt; }
     if (onG) { this.co = K.coyote; this.jumps = 0; this.tAir = 0; this.tGnd += dt; } else { this.co = max(0, this.co - dt); this.tAir += dt; }
     const strafe = I.aim || this.shootT > 0; this.strafe = strafe; this.crouch = onG && !!I.crouch && !this.dodge && !this.m;
     // ---- dodge: a roll on the ground, on the spot of the crouch key

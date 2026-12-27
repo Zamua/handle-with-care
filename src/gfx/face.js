@@ -1,6 +1,6 @@
 // The face of anybody who has Hob's face bones (Nan, Stowe): mouth shapes from the letters of the line, opened by its loudness; lids, brows and looks change with the sentence.
 import { damp, clamp, eu } from './pose.js'; import { MOUTH, OTHER } from './moves.js'; import { loudAt } from '../speech.js'; const { max, min, sin, abs, random, PI } = Math;
-const REST = { wide: { up: 1.1, corn: -.3, lid: -.28 }, smug: { up: .25, corn: .7, lid: .22, one: 1 }, sour: { up: -.5, in: .7, corn: -.6, lid: .22 }, glad: { up: .7, corn: .9, lid: -.05 } };
+const REST = { wide: { up: 1.1, corn: -.3, lid: -.28 }, smug: { up: .25, corn: .7, lid: .22, one: 1 }, sour: { up: -.5, in: .7, corn: -.6, lid: .22 }, glad: { up: .7, corn: .9, lid: -.05 }, low: { up: .85, in: .25, corn: -.35, lid: .20 } };
 const MOODS = [{ up: .5, corn: .2, lid: -.05 }, { up: -.4, in: .4, corn: -.2, lid: .18 }, { up: .9, corn: .4, lid: -.18 }, { up: .1, corn: .5, lid: .10, one: 1 }];
 export class Face {
   // k: how far the jaw goes, wide: and no further, brow: how far the brows go, sit: how much higher they rest, s: how big this face is beside Hob's

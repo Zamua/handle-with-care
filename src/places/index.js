@@ -5,4 +5,4 @@ export const PLACES = Object.fromEntries(Object.entries({ quay, wood, hall, snow
 // draft: true: one can visit it by link (?place=), but no level leads there, and nothing of it is fetched ahead
 export const after = P => { const N = PLACES[P?.next]; return N && !N.draft ? N : null; };
 // who works only there: cast: { name: { kind, step(dt, d, to, H), draw(dt, t, f, b, fx, game, LX, LZ, TW) } }. kind as in KIND, step as the methods of Foe, draw as those of FoeGfx (joined in main.js)
-for (const P of Object.values(PLACES)) for (const [n, c] of Object.entries(P.cast || {})) { if (KIND[n]) throw new Error('two of ' + n); KIND[n] = c.kind; Foe.prototype[n] = c.step; }
+for (const P of Object.values(PLACES)) for (const [n, c] of Object.entries(P.cast || {})) { if (KIND[n]) throw new Error('two of ' + n); KIND[n] = c.kind; Foe.prototype[n] = c.step; Object.assign(Foe.prototype, c.more); }

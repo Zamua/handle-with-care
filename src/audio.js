@@ -104,6 +104,10 @@ export class Audio {
       case 'toll': { const b = S.bus(.9 * k, p, .6); for (const [f, v, d] of [[98, .55, 5.5], [196, .5, 4.2], [233, .34, 3.4], [294, .22, 2.6], [392, .26, 2.2], [523, .12, 1.4], [784, .08, .8]]) S.tone(b, f, d, v, { a: .006 }); S.hiss(b, 900, .12, .4); break; }
       case 'bell': { const b = S.bus(.75, p, .45); for (let i = 0; i < 7; i++) S.ping(b, 1046 * (i % 2 ? 1 : 1.19), .3, .28, { at: i * .20 }); break; }
       case 'trainhorn': { const b = S.bus(.8, p, .6); for (const f of [466, 554, 698]) { S.tone(b, f, .95, .22, { type: 'triangle', a: .05, f1: f * 1.012 }); S.tone(b, f * 2, .9, .05, { type: 'sawtooth', a: .06 }); } S.hiss(b, 2600, 1, .22, { a: .05, q: 1.5 }); break; }
+      // the clockworks: one beat of something very heavy, a bell as big as a room, a magnet that takes hold
+      case 'tick': { const b = S.bus(.5, p, .5), f = S.tock = S.tock === 196 ? 165 : 196; S.tone(b, f, .10, .8, { f1: f * .5 }); S.ping(b, f * 3.1 * r, .22, .22); S.hiss(b, 1500, .03, .5); break; }
+      case 'ding': { const b = S.bus(.8, p, .6); for (const [f, v, T] of [[104, .8, 2.4], [208, .5, 1.9], [249, .4, 1.6], [312, .3, 1.2], [419, .3, .9]]) S.tone(b, f * r, T, v); S.hiss(b, 1400, .05, .6); break; }
+      case 'magstep': { const b = S.bus(.5, p, .12); S.ping(b, 640 * r, .16, .10); S.tone(b, 150, .07, .7, { f1: 80 }); S.hiss(b, 2900, .02, .6); break; }
       case 'gust': { const b = S.bus(.9, p, .3); S.hiss(b, 260, 2.4, .9, { f1: 900, a: .8, q: 1.2 }); S.hiss(b, 1500, 1.9, .22, { f1: 700, a: 1, q: 5 }); break; }
       case 'crack': { const b = S.bus(.7, p, .3); for (let i = 0; i < 4; i++) S.hiss(b, rnd(2400, 5200), .03, .7, { at: i * rnd(.05, .11), q: 3 }); S.ping(b, 1900 * r, .15, .2); break; }
       case 'ice': { const b = S.bus(.9, p, .35); for (let i = 0; i < 8; i++) S.ping(b, rnd(1500, 4200), .16, rnd(.1, .3), { at: rnd(0, .14) }); S.hiss(b, 3400, .16, .6); S.tone(b, 160, .12, .6, { f1: 60 }); break; }
@@ -175,4 +179,4 @@ export class Audio {
   }
 }
 const sin2 = i => Math.sin(i * 1.1);
-const GAP = { crumple: .06, rip: .12, chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, sunray: .13, flutter: .06, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };
+const GAP = { crumple: .06, rip: .12, tick: .12, ding: .2, magstep: .09, chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, sunray: .13, flutter: .06, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };

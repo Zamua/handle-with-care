@@ -222,5 +222,29 @@
   "end": 80.25,
   "length": 80.0,
   "bpm": 144.0
+ },
+ "works_calm": {
+  "file": "works_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 80.25,
+  "length": 80.0,
+  "bpm": 120.0
+ },
+ "works_fight": {
+  "file": "works_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 80.25,
+  "length": 80.0,
+  "bpm": 120.0
+ },
+ "works_boss": {
+  "file": "works_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 77.05,
+  "length": 76.8,
+  "bpm": 150.0
  }
 }

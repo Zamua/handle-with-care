@@ -1,5 +1,5 @@
 // Stowe's staff. Every attack is announced: they wind up first, and what they throw is slow enough to walk out of.
-import * as THREE from 'three'; import { wrap, turn } from './hero.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), b = new V3(), wall = new V3(), rnd = (x, y) => x + random() * (y - x);
+import * as THREE from 'three'; import { wrap, turn } from './hero.js'; import { within } from './plate.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), b = new V3(), wall = new V3(), rnd = (x, y) => x + random() * (y - x);
 export const KIND = {
   packer: { hp: 20, r: .36, h: .72, mid: .40, speed: 6.6, wash: 20, xp: 8, dmg: 5 }, mover: { hp: 78, r: .46, h: 1.85, mid: 1.05, speed: 4.4, wash: 55, xp: 22, dmg: 6 },
   drone: { hp: 40, r: .48, h: .6, mid: 0, speed: 5.4, wash: 41, xp: 16, dmg: 5, fly: 1 }, lifter: { hp: 330, r: 1.05, h: 2.5, mid: 1.2, speed: 3.1, wash: 252, xp: 110, dmg: 14, heavy: 1, solder: 1 },
@@ -9,11 +9,11 @@ export const KIND = {
 const HOOK = { lock: .38, hit: 1.2, r: 2.2 };
 export class Foe {
   constructor(G, t, x, y, z, yaw, zone) { const k = this.k = KIND[t]; this.G = G; this.t = t; this.hp = this.max = Math.round(k.hp * (G.tough || 1)); this.pos = new V3(x, y, z); this.home = this.pos.clone(); this.vel = new V3(); this.yaw = yaw; this.zone = zone; this.st = 'sleep'; this.s = 0; this.age = 0; this.flash = 0; this.splat = null; this.dead = false; this.gnd = true; this.wait = 0; this.stag = 0; this.side = random() < .5 ? -1 : 1; this.seed = random() * 9; this.fold = 0; this.slow = 0; this.air = 0; this.moveV = 0; this.anim = {}; if (k.fly) this.pos.y += 2.6; }
-  get mid() { return b.set(this.pos.x, this.pos.y + this.k.mid, this.pos.z); }
+  get mid() { if (this.tilt && !this.in) return b.copy(this.pos).addScaledVector(this.tilt.up, this.k.mid); return b.set(this.pos.x, this.pos.y + this.k.mid, this.pos.z); }
   to(st) { this.st = st; this.s = 0; this.did = 0; }
   wake() { if (this.st !== 'sleep') return; this.to('alert'); this.G.emit('alert', { f: this }); }
   hit(n, from, o = {}) { // returns what it took
-    if (this.dead || this.gone) return 0; const G = this.G, h = this.k; let k = n; if (G.held(this)) k *= 2; if (this.t === 'lifter' && from) { const d = abs(wrap(atan2(from.x - this.pos.x, from.z - this.pos.z) - this.yaw)); if (d > 2.0) { k *= 2; o.weak = 1; } else if (d < .8 && !o.splash) { k *= .55; o.clang = 1; } } if (h.boss) { if (this.st === 'hot') { k *= 2; o.weak = 1; } else if (this.st === 'enter' || this.st === 'roar') k *= .2; }
+    if (this.dead || this.gone) return 0; if (this.tilt && !this.in) return within(this, () => { const k = this.hit(n, from && this.tilt.in(from), o); if (this.lastHit?.from) this.tilt.out(this.lastHit.from, this.lastHit.from); return k; }); const G = this.G, h = this.k; let k = n; if (G.held(this)) k *= 2; if (this.t === 'lifter' && from) { const d = abs(wrap(atan2(from.x - this.pos.x, from.z - this.pos.z) - this.yaw)); if (d > 2.0) { k *= 2; o.weak = 1; } else if (d < .8 && !o.splash) { k *= .55; o.clang = 1; } } if (h.soft) k = h.soft(this, k, from, o); if (h.boss) { if (this.st === 'hot') { k *= 2; o.weak = 1; } else if (this.st === 'enter' || this.st === 'roar') k *= .2; }
     k = min(k, this.hp); this.hp -= k; this.flash = 1; if (this.st === 'sleep') { this.wake(); G.rouse(this); } if (o.push && !h.boss) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z, l = hypot(dx, dz) || 1, q = o.push / (h.heavy ? 5 : 1); this.vel.x += dx / l * q; this.vel.z += dz / l * q; if (o.lift && !h.heavy) { this.vel.y = o.lift; this.gnd = false; this.air = .01; } }
     if (!h.heavy && !h.fly && (o.push || n > h.hp * .28) && this.st !== 'alert') { this.stag = max(this.stag, o.push ? .55 : .22); if (this.st === 'wind' || this.st === 'shoot') this.to('move'); } this.lastHit = { from: from ? from.clone() : null, k, push: o.push || 0 }; G.emit('hit', { f: this, n: k, weak: o.weak, clang: o.clang, arm: o.arm, p: o.p }); if (this.hp <= .01) this.die(o); return k;
   }
@@ -25,7 +25,7 @@ export class Foe {
     if (this.stag > 0) { this.stag -= dt; } else if (held && !k.boss) { this.dance = true; this.yaw += dt * 1.5 * this.side; if (this.st === 'wind' || this.st === 'shoot' || this.st === 'charge') this.to('move'); }
     else { this.dance = false; if ((!this.zone || this.zone.free) && !k.boss && d > 48 && this.gnd && this.st === 'move') this.to('sleep');      // nobody throws across the whole town
       if (this.st === 'sleep') { if (!G.quiet && !this.zone?.locked && d < (k.near || (k.fly ? 17 : 14)) && abs(dy(H, this)) < 6 && (!this.zone || this.zone.on)) { this.wake(); } } else if (this.st === 'alert') { this.yaw = turn(this.yaw, to, dt * 9); if (this.s > .5) this.to('move'); } else { const w = this[this.t](dt, d, to, H); if (w) { wx = w[0] * cap; wz = w[1] * cap; } } }
-    if (k.boss) { if (this.moveV > .1 && this.inWall(this.pos.x, this.pos.z, wall)) this.pos.add(wall); return; } // the foreman moves by himself
+    if (k.boss) { if (this.moveV > .1 && !this.tilt && this.inWall(this.pos.x, this.pos.z, wall)) this.pos.add(wall); return; } // the foreman moves by himself
     // others keep their distance
     for (const f of G.foes) if (f !== this && !f.dead) { const ex = this.pos.x - f.pos.x, ez = this.pos.z - f.pos.z, l = hypot(ex, ez), m = this.k.r + f.k.r + .25; if (l < m && l > .01 && abs(this.pos.y - f.pos.y) < 2) { wx += ex / l * (m - l) * 7; wz += ez / l * (m - l) * 7; } }
     if (this.post) { if (abs(this.pos.y - this.home.y) > 1) this.post = false; else wx = wz = 0; }
