@@ -12,6 +12,6 @@ for (const touch of [true, false]) {
   if (!touch) { await p.evaluate(() => { game.cam().yaw += Math.PI * .8; }); await shot('front'); }
   for (const [k, a] of Object.entries({ quay: [73, 4.2, 119.5, 0], house: [23.4, 4.3, -32.7, 1.57], shop: [58.4, 4.3, 60, 0], roof: [8, 66.1, -34, 1.8] })) { await put(...a); await shot(k); await press(); q = await st(); const on = q.on; if (on) await press(); q = await st(); ok(`${n}: ${k}: out and away, and stands`, on && !q.on && q.st === 'ground', q); }
   // off the quay with the board under him, and onto the sea with it
-  await put(43, 4.1, 356, 0); await press(); await p.evaluate(() => { game.G.city.board.vel.set(0, 0, 18); run(150); }); q = await st(); ok(n + ': over water', q.on && q.y < 1.5, q); await shot('sea'); await cx.close();
+  await put(43, 4.1, 356, 0); await press(); await p.evaluate(() => { game.G.city.board.vel.set(0, 0, 30); run(150); }); q = await st(); ok(n + ': over water', q.on && q.y < 1.5, q); await shot('sea'); await cx.close();
 }
 console.log(bad ? 'FAILED ' + bad : 'ALL GOOD'); await b.close(); s.close(); fs.rmSync(D, { recursive: true }); process.exit(bad ? 1 : 0);

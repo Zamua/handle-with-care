@@ -22,6 +22,7 @@ export default {
       },
       over: { ship_boss() { if (act.boss?.t !== 'greatstowe') X.own.go.greatstowe(); const f = act.boss; f.show = null; f.to('roar'); f.phase = 0; X.G.hero.put(0, FLOOR + .05, -17, 0); X.G.hero.lock = false; X.cam.snap(X.G.hero, 0); X.play_('boss'); } },
       on: {
+        boss() { X.play('ship_boss'); },       // main.js looks for a scene called boss, his has a name of its own
         stfit({ id }) { X.say(id, 1); },
         stpeel({ f, lay, p }) { L().peel(lay); snd('boom', p, 1 - lay * .15); snd('crate', p); snd('slam', p, .8); shake(p, 1, 60); X.R.white = .2; }, sthurl({ p, k }) { snd('whoosh', p, k === 'rooms' ? 1 : .8); },
         stland({ p, k, r, n }) { snd('slam', p); snd('crate', p, .8); shake(p, .8); puff(p, 12, r * .3, 4); X.fx.skirt(p, r * 1.2, '#cfc4b0', .6, 16); X.fx.scrap(v(p.x, p.y + .5, p.z), 22, ['#b98452', '#e6d3a8', '#8fb0bd', '#a8433a'], true, 7); for (let i = 0; i < 3; i++) L().shard(k === 'rooms' ? 'stroom' + (n + i) % 4 : 'stfurn' + (n + i) % 6, p, k === 'rooms' ? .42 : .6); },
