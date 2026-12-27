@@ -26,6 +26,8 @@ const CROUCHGUN = P({ R: { ax: .40, ay: -.62, az: .40, ex: .7, ey: -.4, ez: -.7,
 const STRETCH = P({ rx: .10, sx: .04, B: { fy: .03, fp: .28, cu: .1, sp: 1 }, L: { arm: [.7, 1.75, .3, -.9] }, R: { arm: [-.5, 1.65, .4, -.9], cu: 1 } });
 // how high and how far out he sits when he peeks, from between Hob's feet
 const GILL = [.3, .6, -.5], PEEK = { x: .30, y: 1.02, z: -.17, lean: .30, nod: .10 };
+// in a scene his hands are empty but for these: from which second on the wrench is in his hand
+const ARMED = { spin: 1e-9, palm: .15, dare: 1e-9 };
 export class HobGfx {
   // name: any model with the same bones. Without Dennis, tail or gills he simply has none
   constructor(R, name = 'hob') {
@@ -165,7 +167,7 @@ export class HobGfx {
   over(A, c, t, len, noFeet, w) { if (!noFeet) return c.put(A, t, len, w); const X = this.Y; X.set(A); c.put(X, t, len, w); for (const i of FEET) X[i] = A[i]; if (!c.plus) { X[C.hy] = A[C.hy]; X[C.hz] = A[C.hz]; } A.set(X); }
   ground(dt, t, sp, lf, ll, mv, runk, Lx, Lz, armed) {
     const A = this.A, S = this.S, br = sin(t * 2.0), br2 = sin(t * 2.0 - .7), w8 = sin(t * .55); A.set(STAND); blend(A, READY, this.ready); if (this.ready < 1) { const k = 1 - this.ready; A[C.hx] += w8 * .012 * k; A[C.rz] += w8 * .025 * k; A[C.cz] -= w8 * .03 * k; A[C.ry] += sin(t * .37) * .03 * k; } if (this.ready > 0) A[C.hy] += sin(t * 5.2) * .006 * this.ready;
-    A[C.cx] -= br * .022; A[C.sx] += br2 * .010; A[C.hy] += br * .0025; for (const s of ['L', 'R']) { A[C[s].ku] += .05 + br * .05; A[C[s].ay] += br * .012; } blend(A, CROUCH, this.cr); if ((this.fr = damp(this.fr || 0, this.free && this.act?.name !== 'spin' ? 1 : 0, 9, dt)) > .01) { const e = [.03, -.02, .03]; for (const n in C.L) if (n[0] !== 'f') A[C.R[n]] = mix(A[C.R[n]], A[C.L[n]] + (n === 'az' ? e[0] : n === 'ay' ? e[1] : n === 'cu' ? e[2] : 0), this.fr); }
+    A[C.cx] -= br * .022; A[C.sx] += br2 * .010; A[C.hy] += br * .0025; for (const s of ['L', 'R']) { A[C[s].ku] += .05 + br * .05; A[C[s].ay] += br * .012; } blend(A, CROUCH, this.cr); if ((this.fr = damp(this.fr || 0, this.free && !ARMED[this.act?.name] ? 1 : 0, 9, dt)) > .01) { const e = [.03, -.02, .03]; for (const n in C.L) if (n[0] !== 'f') A[C.R[n]] = mix(A[C.R[n]], A[C.L[n]] + (n === 'az' ? e[0] : n === 'ay' ? e[1] : n === 'cu' ? e[2] : 0), this.fr); }
     // ---- which way his feet go: beyond a quarter turn he runs backwards instead
     const dir = sp > .25 ? Math.atan2(ll, lf) : 0; if (sp > .25) this.rev = abs(dir) > (this.rev ? 1.45 : 1.85); const rev = this.rev, dw = rev ? wrap(dir + PI) : dir; this.dw = damp(this.dw || 0, dw, 14, dt); const fd = this.dw, stride = mix(WALK.stride * clamp(.55 + sp * .3, .6, 1.25), RUN.stride * (this.cr > .5 ? .5 : 1) * mix(.78, 1, sm(4.5, 6.8, sp)), runk) * S; this.ph = (this.ph + (rev ? -1 : 1) * sp * dt / stride + 1) % 1; if (mv < .004) return;
     const ph = this.ph, X = this.X, c = cos(ph * TAU), Rn = this.rn ??= [], Wk = this.wk ??= [], L = this.leg; X.set(A); const g = runk, sg = rev ? -1 : 1;
@@ -284,7 +286,7 @@ export class HobGfx {
   carry(dt, h, { m, c1, onG }, Qr, HQ) {
     if (!this.crank) return;
     const b = this.b, t = this.t, pr = this.props[this.held], crank = !h.board && !h.seat && (c1 || h.cling?.hung || !this.held || this.torch.held || this.tool === 'wrench' || h.hook || (this.wrenchT = (this.wrenchT || 0) - dt) > 0), away = h.thrown || h.cling?.hung, W1 = this.W1 ??= new Q4(); W1.copy(Qr).multiply(HQ.Rstick); const hd = O.copy(this.H.R.palm).applyMatrix4(b.handR.w), sc = this.sw > 0 ? 1 - sm(.09, .18, this.sw) * .6 : 1, act = this.act;
-    this.crank.on = this.seen && crank && !away && !(m?.throw && m.t > .10) && !(this.free && !this.torch.held && this.act?.name !== 'spin') && !(h.dead && this.stT > .3 && !h.lost) && !(h.chute && !h.chute.bare); if (this.crank.on) { this.crank.mesh.position.copy(hd); this.crank.mesh.quaternion.copy(W1); this.crankS = damp(this.crankS || 1.15, c1 ? h.wlvl > 4 && this.bl?.key === 2 ? 2.1 : 1.75 : h.turn ? 1.45 : 1.15, 40, dt); this.crank.mesh.scale.setScalar(this.crankS);
+    this.crank.on = this.seen && crank && !away && !(m?.throw && m.t > .10) && !(this.free && !this.torch.held && !(this.act?.t > ARMED[this.act?.name])) && !(h.dead && this.stT > .3 && !h.lost) && !(h.chute && !h.chute.bare); if (this.crank.on) { this.crank.mesh.position.copy(hd); this.crank.mesh.quaternion.copy(W1); this.crankS = damp(this.crankS || 1.15, c1 ? h.wlvl > 4 && this.bl?.key === 2 ? 2.1 : 1.75 : h.turn ? 1.45 : 1.15, 40, dt); this.crank.mesh.scale.setScalar(this.crankS);
       // it lands on the ground, not in it
       if (this.bl && onG) { const q = this.crank.mesh.quaternion, d = this.ud ??= new V3(), e = T.set(0, 1, 0).applyQuaternion(q), y = clamp((h.pos.y + .07 - hd.y) / ((h.wlvl > 4 ? .82 : .64) * this.crankS), -1, .9), l = hypot(e.x, e.z); if (e.y < y && l > .05) { const c = Math.sqrt(1 - y * y) / l; d.set(e.x * c, y, e.z * c); q.premultiply(qa.setFromUnitVectors(e, d)); } } }
     // locked into the bolt it lies along the bar, whatever the hands do

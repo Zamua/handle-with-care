@@ -1,5 +1,5 @@
 // Fairweather's scenes as films. What the words mean: src/film.js. The words themselves: cloud_story.js
-import { duo } from '../film.js'; import { LINES } from './cloud_story.js';
+import { introduce } from '../intro.js'; import { duo } from '../film.js'; import { LINES } from './cloud_story.js';
 export default K => {
   const { act, snd, v, sm, ui, R } = K, { sin, cos, PI, min, max } = Math, H = () => K.G.hero, hob = K.hob, go = () => K.own.go, S = () => K.own.S, stage = K.stage;
   const put = (x, y, z, yaw) => { const h = H(); h.put(x, y, z, yaw); h.vel.set(0, 0, 0); h.st = 'ground'; h.lock = true; h.landT = 9; }, walk = (x, y, z, s, face) => { act.walk = { to: v(x, y, z), v: s, face }; }, stay = () => { act.walk = null; H().vel.set(0, 0, 0); }, turn = (yaw, sec = .6) => { act.turn = { from: H().yaw, to: yaw, t: 0, d: sec }; };
@@ -25,7 +25,7 @@ export default K => {
   // ---- the curtain is up and everybody looks
   const boss_ = () => act.boss, HX = 0, HZ = -132.4, seat = (deg, row = 0) => { const a = deg * PI / 180, r = 19.6 + row * 2.4; return [sin(a) * r, B + .92 + row * 1.1, -120 + cos(a) * r]; }, plumAt = seat(26), plum = o => { K.own.plum.put(...plumAt, Math.atan2(HX - plumAt[0], HZ + 4 - plumAt[2])); S().at = { ...(S().at || {}), plum: K.own.plum.yaw }; };
   const face = (yaw, sec) => { const f = boss_(), y0 = f.yaw, t0 = K.T; S().turn = () => { const k = sm(0, 1, (K.T - t0) / sec); f.yaw = y0 + (yaw - y0) * k; }; }, tick = () => S().turn?.();
-  const boss = {
+  const boss = introduce(K, {
     lines: LINES.boss, light: [lamp(-.6, 1.9, .5, .9)],
     start() { go().boss(); go().set(DUSK); const f = boss_(); f.yaw = 0; f.show = 1; put(HX, B + .05, HZ - 6, 0); plum(); S().turn = null; K.own.buyers.cheer(.5); },
     shots: [
@@ -38,7 +38,7 @@ export default K => {
       { t: 3.0, card: ['The Auctioneer', 'Everything must go'], light: [], go() { const f = boss_(); f.to('roar'); f.phase = 0; snd('roar', f.pos); snd('horn', f.pos); K.shake(1); K.own.buyers.cheer(1); }, cam: { at: [1.4, B + 1.0, -133.6], look: [0, 44.2, -120], wait: 1.7, mm: 22, to: {}, hand: .8, f: 7, focus: 'boss', play: 1 } },
     ],
     end() { const f = act.boss; if (f) { f.show = 0; f.yaw = PI; } S().at = null; S().turn = null; go().set(undefined); },
-  };
+  }, { name: 'The Auctioneer', sub: 'Everything must go', col: '#8a3fa0', foe: () => act.boss, back: 3.6, cam: { a: .26, r: 11, y: 1.0, look: 3.7, mm: 26 }, go: () => K.own.buyers.cheer(1), act: 'sold' });
   // ---- sold
   const hx = -.6, hz = -124.6, roof = () => K.own.finch.head(v());
   const ending = {

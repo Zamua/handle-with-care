@@ -1,5 +1,5 @@
 // Pell Quay's scenes as films. What the words mean: src/film.js. The words themselves: src/story.js
-import { past } from '../award.js'; import { ARMS } from '../sim/arms.js'; import * as THREE from 'three'; import { duo } from '../film.js'; import { loudAt } from '../speech.js'; import { Bombs } from '../gfx/bombs.js'; import { LINES } from '../story.js'; import { Many, Prop } from '../gfx/model.js'; import { HobGfx } from '../gfx/hobgfx.js'; import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Gear } from '../gfx/gear.js'; import { Ride } from '../gfx/ride.js';
+import { introduce } from '../intro.js'; import { past } from '../award.js'; import { ARMS } from '../sim/arms.js'; import * as THREE from 'three'; import { duo } from '../film.js'; import { loudAt } from '../speech.js'; import { Bombs } from '../gfx/bombs.js'; import { LINES } from '../story.js'; import { Many, Prop } from '../gfx/model.js'; import { HobGfx } from '../gfx/hobgfx.js'; import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Gear } from '../gfx/gear.js'; import { Ride } from '../gfx/ride.js';
 export default K => {
   const { act, snd, v, rnd, sm, R, ui, audio, stage } = K, { sin, cos, PI, min, max, exp, hypot, atan2, abs } = Math, H = () => K.G.hero, hob = K.hob, fx = K.fx, qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), Y = v(0, 1, 0), Z = v(0, 0, 1), X = v(1, 0, 0);
   const night = K.place.night, day = K.place.env, FLOOR = 8.02, warm = '#ffc27a', moon = '#8fb4ff';
@@ -140,7 +140,7 @@ export default K => {
   };
   // ---- the lighthouse, and who is in charge of it
   const sun = [{ at: ['hob', 1.2, .7, 1.6], col: '#fff0d8', r: 4, k: 1.0 }], roar = () => { const f = act.boss; if (f) { f.to('roar'); f.phase = 0; snd('roar', f.pos); K.shake(1); } };
-  const boss = {
+  const boss = introduce(K, {
     lines: LINES.boss, light: sun,
     start() { K.go.boss(); put(77.2, 39.6, 0); hob.watch(v(78, 12.6, 52)); },
     shots: [
@@ -154,9 +154,9 @@ export default K => {
       // so the other one says it
       { say: 3, pre: 1.15, post: .9, ...duo(H, .5, 1.95), do: [[.15, () => { hob.look1('wry', 2); }], [1.0, () => hob.clock.set('happy', 6)]] },
       { t: .9, light: [], cam: { at: ['boss', 0.41, -0.94, -6.21], look: ['boss', 0, -0.05, 0], mm: 50, hand: .3, f: 5 } },
-      { t: 3.2, light: [], card: ['The Foreman', 'He steals houses'], go() { roar(); }, cam: { at: [80.3, 6.8, 38.9], look: [78.0, 10.5, 52], wait: 1.9, mm: 22, to: {}, hand: .8, f: 6, focus: 'boss', play: 1 } },
+      { t: 3.2, card: ['The Foreman', 'He steals houses'], light: [], go() { roar(); }, cam: { at: [80.3, 6.8, 38.9], look: [78.0, 10.5, 52], wait: 1.9, mm: 22, to: {}, hand: .8, f: 6, focus: 'boss', play: 1 } },
     ],
-  };
+  }, { name: 'The Foreman', sub: 'He steals houses', col: '#e8622a', foe: () => act.boss, cam: { a: .28, r: 15, y: 1.3, look: 5.4, mm: 25 }, act: 'rip' });
   // ---- the market: Nan's machine throws him the paint gun. The robots of the first wave are already there, breaking things; they turn on him when the scene is over
   const NAN = v(-57.2, 11, -43), OUT = v(-.866, 0, .5), GO = v(-69.6, 11.02, -40.6), UPAT = v(-70.3, 12.75, -43.5), DOWN = v(-70.6, 11.02, -45.8), MOUTH1 = NAN.clone().addScaledVector(OUT, .75).setY(11.9), PINK = '#ff6fa8';
   const nanAt = (out, side, up) => [NAN.x + OUT.x * out - OUT.z * side, 11 + up, NAN.z + OUT.z * out + OUT.x * side], gun = new Prop(R, 'w_paint'); gun.on = false;

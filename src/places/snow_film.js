@@ -1,5 +1,5 @@
 // The scenes on Whistle Mountain, shot like a film. The engine and every field: src/film.js. The words: snow_story.js
-import { duo } from '../film.js'; import { LINES } from './snow_story.js';
+import { introduce } from '../intro.js'; import { duo } from '../film.js'; import { LINES } from './snow_story.js';
 export default K => {
   const { act, snd, v, sm } = K, { sin, cos, PI } = Math, H = () => K.G.hero, hob = K.hob, go = () => K.own.go, S = () => K.own.S, stage = K.stage;
   const put = (x, y, z, yaw) => { const h = H(); h.put(x, y, z, yaw); h.vel.set(0, 0, 0); h.st = 'ground'; h.lock = true; h.landT = 9; }, walk = (x, y, z, s, face) => { act.walk = { to: v(x, y, z), v: s, face }; }, stay = () => { act.walk = null; H().vel.set(0, 0, 0); }, turn = (yaw, sec = .6) => { act.turn = { from: H().yaw, to: yaw, t: 0, d: sec }; };
@@ -61,7 +61,7 @@ export default K => {
   };
   // ---- the engine at the end of the line
   const Y = 150.05, light1 = [lamp(-.8, 1.9, .5, .8)];
-  const boss = {
+  const boss = introduce(K, {
     lines: LINES.boss, light: light1,
     start() { go().boss(); put(0, Y, 21.5, PI); },
     shots: [
@@ -70,10 +70,11 @@ export default K => {
       { say: 1, pre: .3, post: .6, mood: 'ok', cam: { at: before(.38, 2.0, .10), look: ['hob', 0, -.12, 0], to: { at: before(.34, 1.8, .08) }, ease: 'lin', mm: 46, hand: .25, f: 3 }, do: [[.7, () => hob.gesture('open')]] },
       { say: 2, pre: .8, post: .7, light: [], cam: { at: ['boss', -3.0, 1.0, 8.2], look: ['boss', 0, 1.5, 0], to: { at: ['boss', -2.6, 1.1, 7.4] }, ease: 'lin', mm: 40, hand: .3, f: 5 } },
       { say: 3, pre: .9, post: .8, ...duo(H, .5, 1.95, { col: '#ffe4c0', k: .8 }), do: [[1.0, () => hob.clock.set('happy', 6)]] },
-      { say: 4, pre: .9, post: .6, light: [], cam: { at: ['boss', 1.1, 1.6, 7.2], look: ['boss', 0, 1.6, 0], to: { at: ['boss', .8, 1.7, 6.0] }, ease: 'lin', mm: 40, hand: .3, f: 5 } },
-      { t: 3.2, light: [], card: ['The Big Plough', 'Does not stop here'], go() { go().roar(); }, cam: { at: [2.6, 151.3, 21.6], look: [0, 152.6, -4], wait: 1.9, mm: 21, to: {}, hand: .8, f: 6, focus: 'boss', play: 1 } },
+      // now he is awake
+      { say: 4, pre: .9, post: .6, light: [], do: [[.35, () => { act.boss.awake = true; snd('squeak', act.boss.pos, .6); }]], cam: { at: ['boss', 1.1, 1.6, 7.2], look: ['boss', 0, 1.6, 0], to: { at: ['boss', .8, 1.7, 6.0] }, ease: 'lin', mm: 40, hand: .3, f: 5 } },
+      { t: 3.2, card: ['The Big Plough', 'Does not stop here'], light: [], go() { go().roar(); }, cam: { at: [2.6, 151.3, 21.6], look: [0, 152.6, -4], wait: 1.9, mm: 21, to: {}, hand: .8, f: 6, focus: 'boss', play: 1 } },
     ],
-  };
+  }, { name: 'The Big Plough', sub: 'Does not stop here', col: '#d8342c', foe: () => act.boss, back: 5.6, cam: { a: .30, r: 11, y: 1.0, look: 3.0, mm: 26 }, act: 'spin' });
   // ---- and after it
   const W = [-15.2, Y, 32.4], bal = [-17, 39];
   const ride = () => { const s = S(), h = H(); h.pos.set(bal[0] + (s.bal || 0) * .12, s.balY + .04, bal[1]); h.vel.set(0, 0, 0); };

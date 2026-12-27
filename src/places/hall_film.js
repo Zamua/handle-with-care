@@ -1,5 +1,5 @@
 // The storage hall's scenes as films. What the words mean: src/film.js. The words themselves: hall_story.js
-import { duo } from '../film.js'; import { Ride } from '../gfx/ride.js'; import { LINES } from './hall_story.js';
+import { introduce } from '../intro.js'; import { duo } from '../film.js'; import { Ride } from '../gfx/ride.js'; import { LINES } from './hall_story.js';
 export default K => {
   const { act, snd, v, sm, stage } = K, { sin, cos, PI, max, min } = Math, H = () => K.G.hero, hob = K.hob, go = () => K.own.go, E = PI / 2;
   const put = (x, y, z, yaw) => { const h = H(); h.put(x, y, z, yaw); h.vel.set(0, 0, 0); h.st = 'ground'; h.lock = true; h.landT = 9; }, walk = (x, y, z, s, face) => { act.walk = { to: v(x, y, z), v: s, face }; }, stay = () => { act.walk = null; H().vel.set(0, 0, 0); }, turn = (yaw, sec = .6) => { act.turn = { from: H().yaw, to: yaw, t: 0, d: sec }; };
@@ -37,7 +37,7 @@ export default K => {
   };
   // ---- he stands with his back to them, hands on his hips
   const up = { at: [534, 8.5, 5], col: '#cfe0ff', r: 9, k: 1.3 }, warm = [lamp(-.8, 1.9, .5, .8)];
-  const boss = {
+  const boss = introduce(K, {
     lines: LINES.boss, light: warm,
     start() { go().boss(); put(523.5, 4.05, 0, E); hob.watch(v(543, 10, 0)); },
     shots: [
@@ -49,7 +49,7 @@ export default K => {
       { t: 1.9, light: [up], go: () => go().roar(), mood: 'wide', cam: { at: [521.6, 5.2, -1.7], look: [543, 9.4, 0], mm: 24, hand: 1, f: 9 }, do: [[.15, () => hob.gesture('startle')]] },
     ],
     end() { hob.watch(null); },
-  };
+  }, { name: 'The Stacker', sub: 'Everything goes in a box', col: '#2f8f9d', foe: () => act.boss, back: 4, cam: { a: .24, r: 13, y: 1.4, look: 4.7, mm: 26 }, light: [up], act: 'file' });
   // ---- the door rolls away and it is day outside
   const OUT = 552.9, day = (k = 1.2) => ({ at: () => { const h = H(); return [h.pos.x + 2.4, h.pos.y + 2.0, h.pos.z + 1.2]; }, col: '#e6f0ff', r: 6, k });
   // the way of the van: down from its shelf, over the floor, out through the round door and round to the train

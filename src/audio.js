@@ -63,6 +63,12 @@ export class Audio {
       case 'toast': { const b = S.bus(.6, p, .12); S.ping(b, 1250 * r, .3, .16); S.tone(b, 240, .07, .7, { f1: 520, type: 'triangle' }); break; }
       case 'cables': { const b = S.bus(.6, p, .15); S.hiss(b, 4200, .13, .7, { q: .4, type: 'highpass' }); S.tone(b, 100 * r, .14, .6, { type: 'sawtooth', f1: 85 }); S.tone(b, rnd(900, 2400), .05, .3, { type: 'square', f1: 400 }); break; }
       case 'flat': { const b = S.bus(.4, p, .1); S.tone(b, 330 * r, .13, .4, { type: 'triangle', f1: 440 }); S.hiss(b, 1900, .05, .5, { q: 3 }); break; }
+      // a big sheet of paper: rolls out, tears, is crumpled; and what becomes of it in somebody's belly
+      case 'unroll': { const b = S.bus(1, p, .2); S.hiss(b, 500, .34, 1, { f1: 3600, a: .10, q: .8 }); for (let i = 0; i < 9; i++) S.hiss(b, rnd(1500, 3200), .03, .5, { at: i * .035, q: 2 }); S.hiss(b, 900, .16, 1.2, { at: .36, f1: 220, q: .7 }); S.tone(b, 120, .14, .6, { at: .36, f1: 60 }); break; }
+      case 'rip': { const b = S.bus(1 * k, p, .15); for (let i = 0; i < 12; i++) S.hiss(b, 1400 + i * 230 * r, .045, .9, { at: i * .022, q: 1.6 }); break; }
+      case 'crumple': { const b = S.bus(.9 * k, p, .12); for (let i = 0; i < 8; i++) S.hiss(b, rnd(1200, 5200), rnd(.02, .06), rnd(.4, 1), { at: rnd(0, .16), q: 2.4 }); break; }
+      case 'gulp': { const b = S.bus(1.2, p, .1); S.tone(b, 150, .16, 1, { f1: 330 }); S.tone(b, 300, .22, .9, { at: .15, f1: 70 }); break; }
+      case 'burp': { const b = S.bus(1.2, p, .3); for (let i = 0; i < 9; i++) S.tone(b, (88 + 26 * sin2(i)) * r, .075, .8, { at: i * .055, f1: 60, type: 'sawtooth' }); S.hiss(b, 420, .5, .5, { f1: 180, q: 1 }); break; }
       case 'boxed': { const b = S.bus(.9, p, .2); for (let i = 0; i < 5; i++) S.hiss(b, 700 + i * 260, .06, .8, { at: i * .05, q: 2 }); S.tone(b, 600, .3, .4, { at: .26, f1: 1200, type: 'triangle' }); S.hiss(b, 3000, .18, .5, { at: .28, q: 1.5, f1: 5000 }); break; }
       case 'whistle': { const b = S.bus(.5, p, .3); S.tone(b, 1900, .9, .5, { f1: 520 }); break; }
       case 'piano': { const b = S.bus(1.1, p, .6); for (const m of [28, 35, 41, 44, 50, 53, 57, 60, 63, 66]) S.ping(b, midi(m) * rnd(.99, 1.01), .16, 1.8, { at: rnd(0, .03) }); S.tone(b, 90, .5, 1, { f1: 30 }); S.hiss(b, 900, .35, .9, { f1: 200 }); break; }
@@ -150,4 +156,5 @@ export class Audio {
     }
   }
 }
-const GAP = { chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };
+const sin2 = i => Math.sin(i * 1.1);
+const GAP = { crumple: .06, rip: .12, chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };
