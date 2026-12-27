@@ -150,7 +150,7 @@ def hut2(x, y, z, a, r=2.6, h=3.2, wall=None, roof=None, seed=0, shop=False, bra
         if sign: L = len(sign) * .30 + .55; W.box((0, h + .22, r + .80), (L, .62, .09), M('paintwood', '#2f4f4c', 1.2, wear=.3), bevel=.03); [W.box((0, h + .22 + e, r + .80), (L + .06, .05, .12), BRZ, bevel=.01) for e in (0, .57)]; text2(sign, (0, h + .56, r + .855), .36, M('plain', '#ffe2a0', 2, .40)); [W.pipe([(s * L * .4, h + .84, r + .80), (s * L * .3, h + 1.15, r * .72)], .02, IRN, 5) for s in (-1, 1)]; W.light(0, h + .5, r + 1.3, '#ffcf90', .7)
         if brackets:
             f = lambda t, d: (sin(math.radians(t)) * (r + d), 0, cos(math.radians(t)) * (r + d)); g_ = 58 if shop else 40; W.put('barrel2', *f(g_, .55), q.uniform(0, 360), .9); [W.put('sack', *f(g_ + 13 + i * 9, .5 + .1 * (i % 2)), i * 70, .95) for i in range(2)]; W.put(q.choice(['shrubA', 'shrubB', 'shrubC']), *f(-g_, .55), 0, 1.); [W.put('slat', *f(-g_ - 15, .6)[:1], .16 * i, f(-g_ - 15, .6)[2], -g_ - 15 + i * 6, 1.) for i in range(3)]; W.put(q.choice(['oranges', 'lemons', 'plums', 'limes', 'tomato']), f(-g_ - 15, .6)[0], .48, f(-g_ - 15, .6)[2], -g_ - 15, 1.)
-        if brackets: [W.pipe([(X, -2.9, -r * .7), (X, -1.3, -r * .02), (X, -.3, r * .6)], .13, lg, 9) for X in (-r * .55, r * .55)]
+        W.lathe((0, -.34, 0), [(.0001, 0), (r + .10, 0), (r + .10, .04)], OAKD, 30)        # its floor from below
 hut = redo(hut, hut2)
 # ---------------------------------------------------------------- felled wood, stumps, bridge boards
 _filmlog = filmlog

@@ -68,7 +68,8 @@ Part of the game in every place, about three to a place, well apart. A bolt on a
 - Flush while there is a fight, up when it is won (`after`, or on a lift when nobody is left round it). Never while somebody shoots at him: he can't fight back.
 - Two turns, about 4 s. Lifts three or four. Letting go stops it and loses nothing. No text beyond "Turn" and "Push".
 - The wrench button is held, never tapped (the user, 2026-12-26). On a bolt he stays for as long as it is held, also when it is done; a swing point takes him only from the air and lets him go with the button. On the ground, away from bolts, the button is always a blow.
-- To add one, in `more` of the place, no bake: `{ k: 'valve', id, p, a, turns }` and one of `opens: <door>`, `hook: <hook>`, `lift: <lift>`; `a` is the way the camera looks, `to` where the line of light ends. Needs 3 m of flat floor. Rules `bolt`, `boltStep`, `wind` in `src/sim/game.js`, drawing `src/gfx/bolt.js`, test `dev/bolt.mjs`. Add it to the place's walk test with `screw(id)`.
+- He takes a bolt with the beam (the user, 2026-12-27: "he should casually whip his plasma whip to wrap around the bolt"): from where he stands, an easy flick, twice round the bolt, tight, and it brings him along. Pose, line and times in `src/gfx/latch.js`; `BOLT.at` and `BOLT.lock` in hero.js go with them (.82 s in all). Film: `dev/film/bolt.js` with `dev/moves.mjs`.
+- To add one, in `more` of the place, no bake: `{ k: 'valve', id, p, a, turns }` and one of `opens: <door>`, `hook: <hook>`, `lift: <lift>`; `a` is the way the camera looks, `to` where the line of light ends. Needs 3 m of flat floor. Rules `bolt`, `boltStep`, `wind` in `src/sim/game.js`, drawing `src/gfx/bolt.js`, test `dev/bolt.mjs`. Add it to the place's walk test with `screw(id)`. On a lift it need not stand in the middle: it keeps its place `p` and only goes up and down with it. All bolts of a place in pictures: `P=hall node dev/moves.mjs out.jpg 480x320 dev/film/bolts.js 1 6`.
 
 ## Dialogue rules
 The user, 2026-12-26: "trying to be too clever and jam too many jokes at once ... if kids play this they'll be confused". A child of eight has to follow every line on the first hearing.
@@ -86,6 +87,12 @@ Never:
 - "not X, but Y". Quips after danger ("Well, that happened"). "Here's the thing", "trust me", "we've got company". Dashes.
 - whisper, hum, shimmer, tapestry, testament, ghost of a smile.
 Every changed line has to be recorded again, so agree on the words first.
+
+How talk plays (2026-12-27, "still a bit confusing and janky"; `dev/talk.mjs` tests it):
+- Nobody is cut off. A talk that comes while another plays waits its turn, and is dropped after 9 seconds, because its moment is over. Only a scene or a boss interrupts.
+- So a talk must fit the way to the next one: about 6 metres of running for each second of speech. Two talks close together: join them, drop one, or move one with `sayAt` in the place's file.
+- A line names what the player sees when it starts ("that ring on the crane"), so look at a picture taken at its trigger, and read it straight after the line before it. "That" and "it" need something on the screen or in the last line.
+- A hint comes before the place where it is needed, a remark about a thing after the thing has been seen.
 
 ## Room for ten places
 Every player loads what is shared (about 32 MB packed) and the first place at the start. Any other place is its own packets, fetched when he goes there (the next one a minute after he starts, in the background) and kept from then on for playing without a network. So the whole build may grow; what counts is the start and each place.

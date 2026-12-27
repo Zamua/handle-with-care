@@ -2,15 +2,15 @@
 export const WHO = { auction: ['The Auctioneer', 0, 150, 'cloud_face.webp', 4], plum: ['Mrs Plum', 1, 410, 'cloud_face.webp', 4], finch: ['Mr Finch', 2, 250, 'cloud_face.webp', 4], ambrose: ['Mrs Ambrose', 3, 470, 'cloud_face.webp', 4] };
 export const NAMES = { c_kite: 'Kite with a note on it', c_opera: 'One opera glass', c_hat: 'Hat, still tipping itself', c_bell: 'Doorbell, still ringing', c_keys: 'Keys to number nine', c_photo: 'Wedding photo', c_gnome: 'Garden gnome', c_slipper: 'Left slipper', c_brush: 'Toothbrush, wet', c_whistle: 'Bird whistle', c_wool: 'Half a scarf', c_ballet: 'One ballet shoe' };
 export const TALK = {
-  c_pier: [['dennis', 'Why does every house have a number on it?'], ['hob', 'So that people can pick the one they want to buy.']],
-  c_market: [['plum', 'Hello! Are you here to buy a house too? They\'re very cheap today.'], ['hob', 'They\'re only cheap because they\'re stolen.'], ['plum', 'Stolen? The sign says bargain!']],
+  c_pier: [['hob', 'They\'ve put a number on every house, so that people can pick one to buy.']],
+  c_market: [['plum', 'Hello! Are you here to buy a house too?'], ['hob', 'No, because these houses are stolen.'], ['plum', 'Stolen? The sign says bargain!']],
   c_nan: [['nan', 'Hello, love. They\'ve shut the stairs to the theatre, so you\'ll have to go up on the wind.']],
   c_wind: [['dennis', 'If we jump into that wind, I can glide us all the way up!']],
   c_shafts: [['hob', 'There\'s no floor under this one, so don\'t let go of the wind.']],
   c_deck: [['auction', 'Robots, throw that newt out of my sale!']],
   c_tilt: [['dennis', 'They\'ve let go of the ropes, and now the floor is tipping!']],
   c_fans: [['dennis', 'If you turn that bolt, the big fan will blow us up to the tower!']],
-  c_float: [['dennis', 'That robot is dropping boxes on us!'], ['hob', 'It won\'t for long if we pop its balloon.']],
+  c_float: [['dennis', 'That robot is dropping boxes on us!'], ['hob', 'Then let\'s pop its balloon.']],
   c_vane: [['dennis', 'I can see big nets full of houses under the town.'], ['hob', 'Those are the ones they\'ve already sold. Let\'s get down there.']],
   c_net: [['finch', 'Hob, it\'s me, Mr Finch! They sold my house while I was still in it!'], ['hob', 'We\'re going to stop the sale, Mr Finch, and then you can all go home.'], ['finch', 'The theatre is right above us. Turn the bolt on my roof, and the house will take you up!']],
   c_rise: [['finch', 'Up we go, and mind the chimney!']],

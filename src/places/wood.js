@@ -19,8 +19,9 @@ const hall = { ...evening, el: 60, sun: [.7, .82, 1], sunI: .5, zen: [.02, .03, 
 const dark = { ...hall, gi: [.55, .7, 1.0], sunI: .05, exposure: 1.7 };
 const mix = (a, b, k) => { const o = {}; for (const n in a) o[n] = Array.isArray(a[n]) ? a[n].map((x, i) => x + (b[n][i] - x) * k) : a[n] + (b[n] - a[n]) * k; return o; };
 export default {
-  more, less,
+  more, less, sway: { a: [7.990, 17.5, 2.010], b: [22.777, 17.5, -12.777], sag: 1.1, w: 1.3 },
   id: 'wood', next: 'hall', name: 'Tall Acre', sub: 'Muchelm', first: 'land', sea: [-60, -160, 230, 130], water: { shallow: [.20, .19, .07], deep: [.022, .034, .026], calm: .35, mirror: [.66, .74, .56] }, models: 'wood_models.bin', saw: true, shutter: 'shutter2', swap: { cardboard: 'trunk', tiles: 'shingle' },
+  sayAt: { w_top: [150, 27.8, -120, 5] },
   env: evening, tough: 1.6, arena: 16.1, plan: [['hook', 'log'], ['log', 'charge', 'sweep', 'hook'], ['stamp', 'log', 'charge', 'load', 'hook']], boss: 'wood_boss', bossName: 'The Night Foreman', barge: [140, 118, -190], who: WHO, names: NAMES, talk: TALK, films,
   dark, end: { h: 'Locked in!', back: 'Back to Tall Acre' },
   title: { hob: [-1.4, 2.65, 66.4, 2.5], fill: [-.4, 4.8, 63.8], cam: (t, tall) => [[1.6 + sin(t) * 1.2, 4.0, 63.0 + cos(t * .8) * .5], [tall ? -2.2 : -4.4 + sin(t * .7) * .4, tall ? 3.3 : 4.0, 68.4], tall ? 52 : 42] },

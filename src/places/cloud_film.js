@@ -1,5 +1,5 @@
 // Fairweather's scenes as films. What the words mean: src/film.js. The words themselves: cloud_story.js
-import { LINES } from './cloud_story.js';
+import { duo } from '../film.js'; import { LINES } from './cloud_story.js';
 export default K => {
   const { act, snd, v, sm, ui, R } = K, { sin, cos, PI, min, max } = Math, H = () => K.G.hero, hob = K.hob, go = () => K.own.go, S = () => K.own.S, stage = K.stage;
   const put = (x, y, z, yaw) => { const h = H(); h.put(x, y, z, yaw); h.vel.set(0, 0, 0); h.st = 'ground'; h.lock = true; h.landT = 9; }, walk = (x, y, z, s, face) => { act.walk = { to: v(x, y, z), v: s, face }; }, stay = () => { act.walk = null; H().vel.set(0, 0, 0); }, turn = (yaw, sec = .6) => { act.turn = { from: H().yaw, to: yaw, t: 0, d: sec }; };
@@ -16,7 +16,7 @@ export default K => {
       { say: 1, pre: .4, post: .5, mood: 'ok', each: near, cam: { at: before(-.35, 1.7, -.05), look: ['hob', 0, -.10, 0], mm: 48, hand: .25, f: 3 }, light: [lamp(-.8)], do: [[.7, () => hob.gesture('open')]] },
       // the sale is on
       { say: 2, off: 1, pre: 1.0, post: .5, light: [], each: near, go() { snd('horn', v(-5.6, 24, 56)); }, cam: { at: [-3.4, 21.4, 60.6], look: [-5.4, 21.7, 56.4], to: { at: [-4.0, 21.5, 59.8], look: [-5.5, 21.8, 56.4] }, ease: 'lin', mm: 34, hand: .2, f: 6 }, do: [[3.4, () => { snd('metal', v(0, 50, -140)); K.shake(.3); }]] },
-      { say: 3, pre: .3, post: .4, mood: 'wide', each: near, cam: { at: before(PI + .7, 1.45, -.1), look: ['dennis', 0, .14, 0], mm: 40, hand: .3, f: 3, focus: 'dennis' }, light: [lamp(.5)], do: [[.1, () => hob.clock.set('panic', 1)]] },
+      { say: 3, pre: .3, post: .4, ...duo(H, .5, 1.8, { col: '#ffe0b4' }), mood: 'wide', each: near, do: [[.1, () => hob.clock.set('panic', 1)]] },
       { say: 4, pre: .4, post: .5, mood: 'ok', each: near, cam: { at: before(-.30, 1.55, -.04), look: ['hob', 0, -.08, 0], to: { at: before(-.28, 1.35, -.04) }, ease: 'lin', mm: 50, hand: .2, f: 2.8 }, light: [lamp(-.8)] },
       { say: 5, pre: .3, post: 1.6, light: [], each: near, cam: { at: [23.6, 31, 101.4], look: [6, 38, -60], to: { at: [22.6, 32, 99.6], look: [0, 48, -130], mm: 72 }, ease: 'io', mm: 28, hand: .15, f: 12 } },
     ],
@@ -63,7 +63,7 @@ export default K => {
       // evening on the pier
       { say: 10, pre: 2.2, post: .8, light: [lamp(-.9, 1.7, .3, .7, '#ffc890')], go() { if (act.stowe) act.stowe.B.on = false; act.st = null; put(0, 20.05, 69.4, 0); hob.watch(v(14, 34, 160)); go().home(); go().homeAt(4, -6, 230); }, cam: { at: [-1.5, 21.6, 64.2], look: [1.6, 23.2, 80], to: { at: [-1.2, 21.4, 65.4], look: [1.4, 23.0, 80] }, ease: 'lin', mm: 28, hand: .08, f: 9 } },
       { t: 3.4, mood: 'ok', light: [{ at: ['dennis', 0, .3, -.8], col: '#ffb878', r: 3, k: .8 }], cam: { at: ['dennis', .35, .25, -1.5], look: ['dennis', 0, .06, 0], to: { at: ['dennis', .22, .18, -1.05] }, ease: 'lin', mm: 50, hand: .08, f: 2.4, focus: 'dennis' }, do: [[1.9, () => { hob.clock.time = '0:06'; hob.clock.set('time', 0); snd('tick', H().pos); }]] },
-      { say: 11, pre: .7, post: .6, light: [lamp(-.6)], cam: { at: before(PI + .8, 1.5, -.1), look: ['dennis', 0, .14, 0], to: { at: before(PI + .75, 1.35, -.1) }, ease: 'lin', mm: 44, hand: .15, f: 2.8, focus: 'dennis' }, do: [[.1, () => hob.look1('lift', 1.4)]] },
+      { say: 11, pre: .7, post: .6, ...duo(H, .5, 1.6, { col: '#ffc890', k: .8 }), do: [[.1, () => hob.look1('lift', 1.4)]] },
       { say: 12, pre: .9, post: 2.2, mood: 'ok', light: [lamp(.7)], cam: { at: before(.34, 1.6, -.04), look: ['hob', 0, -.08, 0], to: { at: before(.30, 1.35, -.04) }, ease: 'lin', mm: 50, hand: .15, f: 2.6 } },
     ],
     end() { hob.watch(null); act.at = null; S().roof = undefined; go().gone(); go().set(undefined); },

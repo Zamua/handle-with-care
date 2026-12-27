@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { U, worldF, COMMON, SHADOW } from './shaders.js';
 import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F, NAMES, SLOTS } from './surface.js';
-import { Scatter } from './scatter.js';
+import { Scatter } from './scatter.js'; import { Sway } from './sway.js';
 import { mat } from './render.js'; import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier';
 const img = (b, o) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...o });
 let CV; const pixels = (im, keep) => { const c = keep ? CV ??= document.createElement('canvas') : document.createElement('canvas'); if (c.width !== im.width || c.height !== im.height || !keep) { c.width = im.width; c.height = im.height; } const x = c.getContext('2d', { willReadFrequently: true }); x.globalCompositeOperation = 'copy'; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; im.close(); if (!keep) c.width = c.height = 1; return d; };
@@ -75,8 +75,9 @@ export class WorldGfx {
     // plain, hills, glass; and the same three for what is close to the camera, where points drop out that hide him
     const K = [{}, { ROCK: 1, ...(J.snow && { SNOW: 1 }) }, { GLASS: 1 }], by = [this.mats[0], ...K.slice(1).map(d => mat(WORLD_V, F, { defines: d }))], fade = K.map(d => mat(WORLD_V, F, { defines: { ...d, FADE: 1 } })); this.mats.push(...by.slice(1), ...fade); this.by = by; this.fade = fade; for (const m of [...by, ...fade]) m.userData.rank = 1; this.mats[1].userData.rank = 3; R.r.setOpaqueSort(nearFirst);
     const mid = R.qn === 'high' || R.qn === 'mid';
-    for (const c of J.chunks) for (const [G, lo, hi] of quarter(shape(arr, c), c)) {
-      const kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]), u = m.userData; u.kinds = kinds; const N = kinds && mid && !c.far && farther(G, c, MID), Z = kinds && farther(N || G, c, FAR); if (N || Z) { u.lod = [G, N || G, Z || N]; m.L = [G, G]; } u.bulk = kinds && bulk(Z || N || G, c); u.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); u.small = !!c.small; u.big = hi[1] - lo[1] > 22; u.tower = c.tower; u.own = c.own; u.back = !!c.far; u.still = true; this.chunks.push(m);
+    this.sway = W.sway ? new Sway(W.sway) : null; const all = J.chunks.flatMap(c => { const G = shape(arr, c), loose = this.sway?.loosen(G, c); return [...quarter(G, c).map(q => [c, ...q]), ...loose ? [[loose[1], loose[0], loose[2], loose[3]]] : []]; });
+    for (const [c, G, lo, hi] of all) {
+      const kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]), u = m.userData; u.kinds = kinds; const live = c.own === 'bridge', N = kinds && !live && mid && !c.far && farther(G, c, MID), Z = kinds && !live && farther(N || G, c, FAR); if (N || Z) { u.lod = [G, N || G, Z || N]; m.L = [G, G]; } u.bulk = kinds && !live ? bulk(Z || N || G, c) : null; u.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); u.small = !!c.small; u.big = hi[1] - lo[1] > 22; u.tower = c.tower; u.own = c.own; u.back = !!c.far; u.still = true; this.chunks.push(m);
     }
     this.scatter = J.kinds ? new Scatter(R, W, this) : null; this.scatter?.mats.forEach((m, i) => { m.userData.rank = 2 + i * 2; });
     const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = t; U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;

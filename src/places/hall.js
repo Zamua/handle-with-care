@@ -14,7 +14,7 @@ for (const [who, x, y, z, a, act, id] of [['baker', 107, YB, .3, 0, 'sweep', 'ba
 more.push({ k: 'valve', id: 'hatch', opens: 'hatch', p: [-3.7, 30.02, -4.4], a: 60, to: [-.6, 0] }, { k: 'valve', id: 'cross', opens: 'bar2', after: 'cross', p: [184.6, YB + .02, -5], a: 90, to: [189.2, 0] }, { k: 'valve', id: 'sort', after: 'sort', p: [332.2, 12.02, -7.4], a: 90, to: [340.6, 0] }, { k: 'valve', id: 'van', lift: 'van', turns: 4, p: [501, 30, -1.6], a: 90 });
 export default {
   more, less: () => false,
-  id: 'hall', next: 'snow', name: 'The Storage Hall', sub: 'Unit 4118', first: 'room', sea: [-60, -160, 560, 160], water: { shallow: [.03, .04, .06], deep: [.01, .015, .025], calm: .1, mirror: [.2, .25, .35] }, models: 'hall_models.bin', shutter: 'shutter2',
+  sayAt: { h_bake: [102] }, id: 'hall', next: 'snow', name: 'The Storage Hall', sub: 'Unit 4118', first: 'room', sea: [-60, -160, 560, 160], water: { shallow: [.03, .04, .06], deep: [.01, .015, .025], calm: .1, mirror: [.2, .25, .35] }, models: 'hall_models.bin', shutter: 'shutter2',
   tough: 1.9, arena: [532, 0, 17.2], boss: 'hall_boss', bossName: 'The Stacker', barge: [140, 400, -190], who: WHO, names: NAMES, talk: TALK, near: NEAR, films, cast, rules,
   end: { h: 'The street is on a train', back: 'Back to the hall' },
   gifts: { door: 'cables' },

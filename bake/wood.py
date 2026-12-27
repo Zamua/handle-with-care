@@ -91,7 +91,6 @@ def hut(x, y, z, a, r=2.6, h=3.2, wall=None, roof=None, seed=0, shop=False, brac
         for t in ((-62, 62) if not shop else (-80, 80)):
             with W.at(sin(math.radians(t)) * (r - .02), 1.05, cos(math.radians(t)) * (r - .02), t): port(0, .55, .02, 0, .36, q.uniform() < .8)
         if sign: W.box((0, h + .28, r + .62), (len(sign) * .42 + .4, .62, .12), M('planks', '#3d5a56', 1.4), bevel=.03, solid=False); text(sign, (0, h + .59, r + .69), .38, M('plain', '#ffe6a8', 2, .45))
-        if brackets: [W.beam((X, -2.9, -r * .7), (X, -.3, r * .6), .2, .24, LOG, solid=False) for X in (-r * .55, r * .55)]
 def filmlog(x, y, z, a, r=1.1, L=9.):
     """a felled tree in cling film with a label on it"""
     with W.at(x, y + r, z, a): R = rot(0, 0, 90); W.lathe((L / 2, 0, 0), [(r * .92, 0), (r, .4), (r, L - .4), (r * .92, L)], BARK, 18, R=R); [W.lathe((L / 2 - q, 0, 0), [(r + .02, 0), (r + .05, .2), (r + .05, 1.1), (r + .02, 1.3)], FILM, 18, R=R) for q in np.arange(.8, L - 1.6, 1.75)]; [W.lathe((s * L / 2, 0, 0), [(r * .92, 0), (.0001, 0)], M('plain', '#e2bd86'), 18, R=rot(0, 0, 90 if s < 0 else -90)) for s in (-1, 1)]; W.box((0, r * .2, r + .03), (1.5, .8, .05), M('plain', '#ffffff'), solid=False); text('STOWE', (0, r * .2 + .4, r + .07), .34, STOWE)
@@ -269,20 +268,22 @@ bole(*GT, 17.6, YT + .55, -5, seed=80, flare=.20, foot=5., taper=.03, seg=132, n
 W.group = 'main'
 [root(*GT, t, 19, 15, i + 80, 2.6, 2.) for i, t in enumerate((10, 32, 118, 170, 205, 250, 290, 330))]
 G = lambda t, R: pol(GT, t, R); TR = 17.7
-def scaff(t0, t1, y, r2=23.6, under=6.):
-    ring(GT, TR - .3, r2, t0, t1, y, M('planks', '#d6b27e', 2.2), .22, False)
+def scaff(t0, t1, y, r2=23.6):
+    """a floor on beams that go into the trunk: nothing hangs or stands under it"""
+    ring(GT, TR - 2.2, r2, t0, t1, y, M('planks', '#d6b27e', 2.2), .22, False)
     for t in np.linspace(t0 + 1, t1 - 1, max(2, int((t1 - t0) / 9) + 1)):
-        for R in (TR + 1.4, r2 - .3): x, z = G(t, R); W.cyl((x, y - under, z), .085, under + (1.2 if R > TR + 2 else 0), YEL, 8, solid=False)
-        a, b = G(t, TR - .3), G(t, r2 - .1); W.beam((a[0], y - .34, a[1]), (b[0], y - .34, b[1]), .14, .16, IRON, solid=False); W.beam((a[0], y - 4.6, a[1]), (b[0], y - .4, b[1]), .12, .12, IRON, solid=False)
+        x, z = G(t, r2 - .3); W.cyl((x, y - .3, z), .085, 1.5, YEL, 8, solid=False)
+        a, b = G(t, TR - 2.4), G(t, r2 - .1); W.beam((a[0], y - .39, a[1]), (b[0], y - .39, b[1]), .2, .28, IRON, solid=False)
     p = [(*G(t, r2 - .3)[:1], G(t, r2 - .3)[1]) for t in np.linspace(t0 + 1, t1 - 1, max(2, int((t1 - t0) / 8) + 1))]
     for (x0, z0_), (x1, z1) in zip(p, p[1:]): [W.beam((x0, y + q, z0_), (x1, y + q, z1), .06, .06, YEL, solid=False) for q in (1.05, .55)]; WALLS.append((x0, z0_, x1, z1, y, 1.5))
     m = (t0 + t1) / 2; x, z = G(m, r2 - .22); W.box((x, y + .42, z), (3.4, .62, .05), STOWE, a=90 - m, solid=False); text('STOWE', (*(lambda q: (q[0], y + .74, q[1]))(G(m, r2 - .19)),), .4, M('plain', '#ffffff'), 90 - m)
-Y = 6.; ring(GT, TR - .5, 24.6, 46, 74, Y, DECK, .3); [W.cyl((*(lambda q: (q[0], -6, q[1]))(G(t, 23.8)),), .3, 12, LOG, 10, cap=False) for t in (47, 56, 64, 73)]; x, z = G(61, 21.6); E_('check', x, Y, z, 200, id='base', r=5); x, z = G(51, 20); E_('vendor', x, Y, z, 60, id='base'); x, z = G(69, 23.2); E_('npc', x, Y, z, 200, id='a3'); x, z = G(63, 22); E_('say', x, Y, z, id='w_base', r=4); x, z = G(47.6, 23.2); crates(x, Y, z, 40, (1, 1), 'aa'); x, z = G(71, 18.9); lpost(x, Y, z, 20)
+Y = 6.; ring(GT, TR - 2.2, 24.6, 46, 74, Y, DECK, .3); [W.cyl((*(lambda q: (q[0], -6, q[1]))(G(t, 23.8)),), .3, 12, LOG, 10, cap=False) for t in (47, 56, 64, 73)]; x, z = G(61, 21.6); E_('check', x, Y, z, 200, id='base', r=5); x, z = G(51, 20); E_('vendor', x, Y, z, 60, id='base'); x, z = G(69, 23.2); E_('npc', x, Y, z, 200, id='a3'); x, z = G(63, 22); E_('say', x, Y, z, id='w_base', r=4); x, z = G(47.6, 23.2); crates(x, Y, z, 40, (1, 1), 'aa'); x, z = G(71, 18.9); lpost(x, Y, z, 20)
 ropes(arc(GT, 24.4, 46.6, 56, Y)); ropes(arc(GT, 24.4, 68.5, 73.6, Y, 2))
 shelf(GT, 82.5, 20., 7.9, 2.1); shelf(GT, 95, 19.9, 9.9, 2.); scaff(106, 134, 12.); shelf(GT, 188, 19.9, 22., 2.); shelf(GT, 201, 19.9, 24., 2.); shelf(GT, 214, 19.9, 26., 2.); scaff(149, 177, 20.); scaff(225, 251, 28.); [shelf(GT, t, 18.2, y, r_) for t, y, r_ in ((40, 11, 1.6), (62, 14, 1.3), (75, 17, 1.8), (90, 22, 1.5), (120, 25, 1.7), (30, 19, 1.4), (55, 26, 1.9), (105, 31, 1.4), (160, 30, 1.7), (15, 28, 1.5), (190, 12, 1.8), (215, 9, 2.1), (240, 16, 1.6))]
 [glims(*(lambda q: (q[0], y, q[1]))(G(t, 17.9)), 90 - t, 8, t, 2.4) for t, y in ((66, 8.4), (86, 13), (100, 18), (116, 16.6), (140, 24), (170, 27), (196, 29), (232, 33), (44, 15), (25, 10))]
 x, z = G(141.5, 20.6); E_('lift', x, 11.7, z, id='u2', size=[3.4, .5, 3.2], to=[0, 8.4, 0], bob=0, sway=[0, 0, 0], T=8.); x, z = G(258.8, 20.4); E_('lift', x, 27.8, z, id='u3', size=[3.6, .5, 3.4], to=[0, 10.3, 0], bob=0, sway=[0, 0, 0], T=9.)
-for a, y0, y1 in ((137.4, 5, 24), (145.6, 5, 24), (254.4, 21, 42), (263.4, 21, 42)): x, z = G(a, TR + .8); W.beam((x, y0, z), (x, y1, z), .24, .24, YEL)
+for a, y0, y1 in ((137.4, 11.2, 24), (145.6, 11.2, 24), (254.4, 27.2, 42), (263.4, 27.2, 42)):      # the rails of the lifts, held by the trunk
+    x, z = G(a, TR + .8); W.beam((x, y0, z), (x, y1, z), .24, .24, YEL); u, v = G(a, TR - 2.2); [W.beam((u, h_, v), (x, h_, z), .16, .16, IRON, solid=False) for h_ in np.arange(y0 + .5, min(y1, YT - 1), 3.2)]
 for t, tt, R, y, zn in (('mover', 116, 21, 12, 's1'), ('mover', 128, 21, 12, 's1'), ('packer', 112, 20, 12, 's1'), ('packer', 120, 20, 12, 's1'), ('packer', 124, 22, 12, 's1'), ('drone', 160, 21, 20, 's2'), ('drone', 172, 21, 20, 's2'), ('mover', 170, 21, 20, 's2'), ('packer', 164, 20, 20, 's2'), ('drone', 205, 24, 24, 's3'), ('mover', 236, 21, 28, 's4'), ('mover', 246, 21, 28, 's4'), ('packer', 240, 20, 28, 's4'), ('packer', 232, 20, 28, 's4'), ('packer', 243, 22, 28, 's4')): x, z = G(tt, R); foe(t, x, y, z, 90 - tt, zn)
 for tt, R, y, n, k in ((131, 18.9, 12, (1, 1), 'wb'), (152, 18.9, 20, (1, 1), 'aw'), (174, 22, 20, (1,), 's'), (228, 18.9, 28, (1, 1), 'ws'), (247, 18.9, 28, (1, 1), 'aa')): x, z = G(tt, R); crates(x, y, z, 90 - tt, n, k)
 x, z = G(160, 20.4); E_('check', x, 20, z, 200, id='up', r=4); E_('say', x, 20, z, id='w_up', r=4); shelf(GT, 188, 24.6, 20.6, 1.4); x, z = G(188, 24.6); E_('lost', x, 20.7, z, id='plate')

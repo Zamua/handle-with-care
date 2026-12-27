@@ -11,7 +11,7 @@ export class Bolts {
     this.T += dt; for (const o of this.L.keys()) if (!G.valves.includes(o)) { this.clear(); break; } const T = this.T, cam = this.R.cam.position, f = this.fx, H = G.hero;
     for (const o of G.valves) {
       const B = this.L.get(o) || this.make(o), t = H.turn?.o === o ? H.turn : null, live = o.st === 'ready' || o.st === 'rise', want = live ? 1 : o.st === 'done' ? .30 : o.st === 'sink' ? 1.6 : .05, d = o.p.distanceTo(cam); B.glow += (want - B.glow) * min(1, dt * 6); const near = G.near?.v === o, beat = live && !t ? .72 + .28 * sin(T * (near ? 8 : 3.6)) : 1, g = B.glow * beat * (near ? 1.35 : 1); for (const q of [B.pad, B.bolt, ...B.line]) q.on = d < 90;
-      B.pad.mesh.position.y = o.p.y; B.bolt.mesh.position.y = o.p.y + o.y; B.bolt.mesh.rotation.y = o.rot; B.bolt.u.uGlowCol.value.set(.42 * g, .92 * g, 1.15 * g); const p = g * .8; B.pad.u.uGlowCol.value.set(.42 * p, .92 * p, 1.15 * p);
+      B.pad.mesh.position.copy(o.p); B.bolt.mesh.position.copy(o.p).y += o.y; B.bolt.mesh.rotation.y = o.rot; B.bolt.u.uGlowCol.value.set(.42 * g, .92 * g, 1.15 * g); const p = g * .8; B.pad.u.uGlowCol.value.set(.42 * p, .92 * p, 1.15 * p);
       // the pawl clicks, twelve times a turn; the gate rattles along
       const c = o.rot / (PI / 6) | 0; if (t && B.c !== undefined && c !== B.c) this.say('boltclick', o.p, sat(t.v / 3)); B.c = c;
       // the ring of the crane hangs on a rope of its own until it is up

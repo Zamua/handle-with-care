@@ -1,0 +1,16 @@
+// node dev/talk.mjs: what is said while he plays: nobody is cut off, talks wait their turn, one whose moment is over is dropped, small remarks only when it is quiet
+import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
+const D = fs.mkdtempSync('/tmp/talk'); await esbuild.build({ entryPoints: { app: 'src/main.js' }, bundle: true, format: 'esm', outdir: D, target: 'es2022', logLevel: 'warning', alias: { hearthsync: './vendor/hearthsync/src/index.ts' } });
+const s = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/') return r.setHeader('content-type', 'text/html'), r.end(fs.readFileSync('pwa/index.html')); const f = [D + u, `public${u}`, `pwa${u}`].find(f => fs.existsSync(f)); if (!f) { r.statusCode = 404; return r.end(); } if (u.endsWith('.js')) r.setHeader('content-type', 'text/javascript'); fs.createReadStream(f).pipe(r); }).listen(0);
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 320, height: 180 } }); let bad = 0; p.on('pageerror', e => { bad++; console.log('PAGE ERROR', e.message); });
+await p.goto(`http://localhost:${s.address().port}/?fps=0`); await p.waitForFunction(() => window.ready, null, { timeout: 90000 });
+const run = plan => p.evaluate(plan => {
+  window.HOLD = true; const g = window.game, heard = [], E = []; g.set.q = 'least'; g.newGame({}); g.begin(); for (let i = 0; g.scene() && i < 9; i++) { g.skip(); g.tick(1 / 60); } g.G.says.length = 0; for (const k of ['idle', 'idle2', 'idle3']) g.G.said.add(k); g.R.frame = () => { };
+  for (let i = 0; i < 900; i++) g.tick(1 / 60); const line = g.ui.line; let last = null; g.ui.line = function (w, t) { if (last && last.n < last.text.length) E.push('cut: ' + last.text); line.call(this, w, t); last = this.sp; heard.push(t); };
+  for (let i = 0, k = 0; i < 60 * 50; i++) { while (plan[k] && plan[k][0] <= i / 60) { const [, id] = plan[k++]; id === '+tacker' ? g.gifts.push({ arm: 'tacker' }) : g.say(id); } g.tick(1 / 60); if (g.scene()?.id === 'gun' && i % 240 === 239) { last = null; g.skip(); } } g.ui.line = line; return { heard, E };
+}, plan);
+const { TALK } = await import('../src/story.js'), all = (...k) => k.flatMap(i => TALK[i].map(l => l[1]));
+for (const [name, plan, want] of [['one after the other', [[0, 'gate'], [1, 'cable'], [9, 'solder']], all('gate', 'cable', 'solder')], ['in the last line', [[0, 'gap'], [4, 'light']], all('gap', 'light')], ['a small remark waits for nobody', [[0, 'cable'], [1, 'wet']], all('cable')], ['its moment is over', [[0, 'low'], [.1, 'gap'], [.2, 'cable'], [.3, 'solder'], [.4, 'gate'], [.5, 'light']], null], ['the tacker', [[0, '+tacker']], all('tacker')]]) {
+  const r = await run(plan), ok = !r.E.length && (want ? JSON.stringify(r.heard) === JSON.stringify(want) : r.heard.length > 2 && !r.heard.includes(TALK.light[0][1])); if (!ok) bad++; console.log(ok ? 'ok ' : 'BAD', name, ok ? r.heard.length + ' lines' : JSON.stringify(r));
+}
+console.log(bad ? bad + ' bad' : 'all good'); await b.close(); fs.rmSync(D, { recursive: true }); process.exit(bad ? 1 : 0);

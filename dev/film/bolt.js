@@ -1,0 +1,4 @@
+// he takes a bolt with the beam: SIDE = where he stands round it, EYE = own | side | front
+yard(); const G = game.G, H = G.hero, o = G.valves[0], a = window.SIDE ?? .4, r = window.FAR ?? 2.6, V = window.EYE; G.quiet = true; G.zones.market.fin = true; G.done.add('z:market'); G.foes = []; step(1.5);
+console.log(JSON.stringify(o.p), o.st, G.valves.length); put(o.p.x + Math.sin(a) * r, 11.1, o.p.z + Math.cos(a) * r, a + Math.PI); step(.6); console.log(JSON.stringify(H.pos), game.mode); const m = [(H.pos.x + o.p.x) / 2, 11.8, (H.pos.z + o.p.z) / 2];
+return { t: window.LONG ?? 1.35, keys: t => ({ grip: t > .1 && t < (window.LONG ? 2 : 9), ...(t > 1 ? { x: 1 } : {}) }), at: [[.1, { act: true }]], cam: V === 'own' ? () => null : () => { const q = a + (V === 'front' ? 2.4 : 1.35); return [[m[0] + Math.sin(q) * 3.6, 12.5, m[2] + Math.cos(q) * 3.6], m, 42]; } };
