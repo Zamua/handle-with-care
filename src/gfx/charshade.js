@@ -103,4 +103,4 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
 #endif
  // hit: the edge goes hot, the body warms a little
  if(uFlash>.001){float e=pow(1.-max(dot(N,V),0.),2.6);c+=uFlash*(vec3(6.5,3.,1.)*e+alb*vec3(.8,.4,.16));}
- c=air(c,vP);o=vec4(min(c,vec3(60.)),0.);}`;
+ c=air(c,vP);o=vec4(clamp(c,0.,60.),0.);}`;

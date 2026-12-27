@@ -37,7 +37,7 @@ class Run:
 RING, RINGY = 62., 128.       # the railway goes round the mountain here
 S1 = Run('s1', [(8, 106, 101), (-4, 103, 101), (-18, 98.8, 97), (-30, 96.4, 91), (-38, 96, 87)], 5.)
 part('snow_run.py')      # S2
-RUNS = [S1, S2]
+part('vast_snow.py'); RUNS = [S1, S2, S3]
 PADS = [(24, 101, 17, 10, 106.), (-58, 75, 23, 17, 96.), (-10, -121, 26, 18.5, 30.), (0, 4, 33, 40, 150.), (99, -124, 9, 8, 30.), (-82, 64, 7, 7, 96.), (PEAK[0], PEAK[2], 9, 8, PEAK[1])]       # x, z, half size, height: flat ground
 part('snow_climb.py')
 RR = [0, 44, 70, 100, 130, 172, 240, 330]; HH = [152, 150, 118, 84, 50, 6, -26, -40]
@@ -47,7 +47,7 @@ def ground(x, z):
     p = np.stack([x, np.zeros_like(x), z], -1); R = np.hypot(x, z); an = np.arctan2(x, z); h = np.interp(R + 7 * np.sin(an * 3 + 1) + 5 * np.sin(an * 7), RR, HH) + noise(p, .035) * 9 * np.clip((R - 44) / 20, 0, 1) + noise(p, .11) * 2.4 * np.clip((R - 44) / 20, 0, 1)
     v = np.hypot((x - 60) / 34, (z + 130) / 26); h = h - 46 * np.clip(1.25 - v, 0, 1) ** .7
     west = x < -120; h[west] = np.maximum(h[west], backridge(x[west], z[west]))
-    q, t = [], []
+    h = massif(x, z, h); q, t = land(x, z)
     for a, b, c, e, y in PADS: q.append(np.hypot(np.maximum(np.abs(x - a) - c + 4, 0), np.maximum(np.abs(z - b) - e + 4, 0)) - 4); t.append(np.full(np.shape(x), y))
     for r_ in RUNS: D, l, y = r_.top(x, z); q.append(np.maximum(D - r_.wide(l) * 1.35, 0)); t.append(y)
     q.append(np.maximum(np.abs(R - RING) - 3.6, 0)); t.append(np.full(np.shape(x), RINGY)); D, y = climb_near(x, z); q.append(np.maximum(D - 3.9, 0)); t.append(y)
@@ -58,9 +58,9 @@ def ground(x, z):
     return h
 def off(x, z):
     """how far from ground that is made to be walked on"""
-    return np.minimum.reduce([np.hypot(np.maximum(np.abs(x - a) - c, 0), np.maximum(np.abs(z - b) - e, 0)) for a, b, c, e, _ in PADS] + [(lambda n: np.maximum(n[0] - r_.wide(n[1]) * 1.3, 0))(r_.near(x, z)) for r_ in RUNS])
+    return np.minimum.reduce([np.maximum(q, 0) for q in land(x, z)[0]] + [np.hypot(np.maximum(np.abs(x - a) - c, 0), np.maximum(np.abs(z - b) - e, 0)) for a, b, c, e, _ in PADS] + [(lambda n: np.maximum(n[0] - r_.wide(n[1]) * 1.3, 0))(r_.near(x, z)) for r_ in RUNS])
 def icy(P):
-    k = np.zeros(len(P))
+    k = lakeice(P)
     for r_ in RUNS: D, l, a, y = r_.near(P[:, 0], P[:, 2]); k = np.maximum(k, np.clip((r_.wide(l) * .74 - np.abs(a)) / 1.2, 0, 1) * np.clip(l / 5, 0, 1) * np.clip((r_.len - l) / 6, 0, 1) * r_.ice(l, P))
     return k
 def patch(x0, z0, n, a):
@@ -75,6 +75,8 @@ def mountain(step=1.25):
         for z0 in range(-240, 240, 20):
             g = np.linspace(0, 20, 9); X, Z = np.meshgrid(x0 + g, z0 + g); d = min(float(off(X, Z).min()), float(np.abs(np.hypot(X, Z) - RING).min()) + 1, float(climb_near(X, Z)[0].min()) + 1); n = 16 if d < 5 else 8 if d < 26 else 4 if math.hypot(x0 + 10, z0 + 10) < 190 else 2
             W.group = 'main' if d < 60 else 'far'; patch(x0, z0, n, 20.)
+    for x0 in range(-240, 240, 20):
+        for z0 in range(240, 360, 20): W.group = 'far'; patch(x0, z0, 4 if z0 < 300 and x0 < 40 else 2, 20.)
     W.group = 'main'; westside(patch)
 gy = lambda x, z: float(ground(np.array([float(x)]), np.array([float(z)]))[0])
 
@@ -128,7 +130,7 @@ RQ = [(sin(t) * RING, RINGY, cos(t) * RING) for t in np.linspace(0, 2 * pi, 160)
 # ================================================================ A the snowdrift
 Y = 106.; E_('start', 22, Y + .1, 101, 270); E_('check', 22, Y, 101, 270, id='drift', r=4); E_('van', 30, Y - .5, 97, 250)
 # the drift that the van runs into is made in the game (src/gfx/snowbank.js): it gives way
-fence([(37, 109), (26, 110.4), (10, 109.5)]); E_('say', 14, Y, 101, id='s_drift', r=4); crates(18, Y, 95, 20, (3, 2), 'wwwaw'); crates(27, Y, 107, -10, (2, 1), 'wws')
+fence([(31, 109.8), (26, 110.4), (10, 109.5)]); E_('say', 14, Y, 101, id='s_drift', r=4); crates(18, Y, 95, 20, (3, 2), 'wwwaw'); crates(27, Y, 107, -10, (2, 1), 'wws')
 E_('slide', 0, 0, 0, id='s1', pts=np.round(S1.P[::4], 2).tolist(), w=S1.w, jumps=[])
 run_ents()
 # ================================================================ B the village
@@ -139,7 +141,7 @@ E_('vendor', -58.6, Y, 63.4, 20, id='village'); lamp(-56, Y, 72, 0); lamp(-68, Y
 for t, x, z in (('packer', -58, 78), ('packer', -61, 75), ('packer', -63, 80), ('mover', -66, 76), ('mover', -68, 71)): foe(t, x, Y, z, 90, 'green')
 foe('blower', -77, Y, 70, 90, 'alone'); E_('say', -72, Y, 73, id='s_blower', r=5)
 crates(-55, Y, 86, 10, (3, 2, 1), 'wwbwaw'); crates(-69, Y, 85, 40, (2, 2), 'wsww'); crates(-74, Y, 78, 80, (3, 1), 'wwmw'); crates(-60, Y, 69, 0, (2, 1), 'waw')
-fence([(-38, 92.5), (-55, 97), (-70, 96), (-83, 90), (-85.5, 78), (-88, 70), (-90, 62), (-86, 56), (-79, 55)]); E_('check', -78.6, Y, 67, 225, id='slide', r=3.4); E_('say', -78, Y, 68, id='s_slide', r=4)
+fence([(-47.5, 95), (-54, 96.8)]); fence([(-61, 96.6), (-70, 96), (-83, 90), (-85.5, 78), (-88, 70), (-90, 62), (-86, 56), (-79, 55)]); E_('check', -78.6, Y, 67, 225, id='slide', r=3.4); E_('say', -78, Y, 68, id='s_slide', r=4)
 # ================================================================ D the yard
 Y = 30.; CX, CZ = -10, -121; TZ = -124.
 E_('check', -31, Y, -117, 90, id='yard', r=5); E_('say', -30, Y, -117, id='s_yard', r=5); E_('zone', CX + 1, Y, CZ, id='yard', size=[21, 8, 15.5], music='fight')
@@ -211,13 +213,14 @@ for i in (16, 30, 44, 58): p = P_[i]; W.beam((p[0], -30, p[2] + 2.6), (p[0], p[1
 # ================================================================ F the train. It stands still, at 300, and runs to -z
 T0 = 300.; part('snow_train.py')
 # ================================================================ G the top
-part('snow_top.py'); part('snow_dress.py'); dress_run()
+part('snow_top.py'); part('snow_dress.py'); dress_run(); part('vast_whistle.py')
 
 ROUTE = [np.array([(24, 101), (8, 101)], float), S1.P[::8, [0, 2]], np.array([(-38, 87), (-58, 76), (-79, 66)], float), S2.P[::24, [0, 2]], np.array([(-34, -118), (-10, -121), (15, -124), (103, -124)], float), P_[:, [0, 2]]]
 def near(c):
     d = np.full(len(c), 1e9)
     for r_ in ROUTE:
         for a, b in zip(r_, r_[1:]): e = b - a; t = np.clip(((c[:, 0] - a[0]) * e[0] + (c[:, 2] - a[1]) * e[1]) / (e @ e + 1e-9), 0, 1); d = np.minimum(d, np.hypot(c[:, 0] - a[0] - e[0] * t, c[:, 2] - a[1] - e[1] * t))
+    d = np.minimum(d, 4 + np.minimum.reduce([np.maximum(q, 0) for q in land(c[:, 0], c[:, 2])[0]]))      # the new land: a little coarser than the way itself
     for a, b, k in ((VX, VZ, 20), (CX, CZ, 20), (0, 0, 20)): d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - a, c[:, 2] - b) - k))
     return np.where((c[:, 1] > 250) & (c[:, 0] > -300), np.maximum(np.abs(np.where(c[:, 1] > 390, (c[:, 0] + 50) % 100 - 50, c[:, 0])) - 6, 0) * 1.2, np.where(c[:, 0] > 400, 5., np.maximum(d - 7, 0) + np.maximum(0, 6 - c[:, 1]) * 4))
 if __name__ == '__main__':
@@ -225,4 +228,4 @@ if __name__ == '__main__':
     from PIL import Image
     Image.fromarray(np.zeros((8, 8), np.uint8)).save('public/snow_sea.png')
     W.extra = dict(snow=1)
-    W.finish('snow', fine=1.8 if quick else 1.5, coarse=12 if quick else 9., near=near, rays=16 if quick else 112, light=LIGHT, probe=((-124, 20, -144), (112, 164, 116), 6. if quick else 5.), always=('sand',))
+    W.finish('snow', fine=1.8 if quick else 1.5, coarse=12 if quick else 9., near=near, rays=16 if quick else 112, light=LIGHT, probe=((-168, 20, -204), (112, 164, 242), 7. if quick else 6.), always=('sand',))

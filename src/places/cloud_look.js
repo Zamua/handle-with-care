@@ -22,7 +22,7 @@ export class Lean {
   constructor(X) { this.X = X; this.T = new M4(); this.k = 0; this.on = false; }
   step(G, S) {
     const X = this.X, z = G.zones.deck, k = S?.tilt.k || 0; if (k < .001 && !this.on) return; this.on = k >= .001; const th = -k * .175, x = S.tilt.z, y = -S.tilt.x, p = z.p; q.setFromAxisAngle(a.set(x, 0, y).normalize(), this.on ? th : 0); this.q = q.clone();
-    this.T.makeRotationFromQuaternion(q).setPosition(b.copy(p).negate().applyQuaternion(q).add(p)); if (!this.on) this.T.copy(ID);
+    this.T.makeRotationFromQuaternion(q).setPosition(b.copy(p).negate().applyQuaternion(q).add(p)); if (!this.on) this.T.copy(ID); U.uLean.value.copy(this.T); U.uStay.value.set(p.x, p.z, 18.6);
     for (const m of X.world().chunks) if (!m.userData.tower) { m.matrix.compose(m.position, c0, m.scale).premultiply(this.T); m.matrixWorld.copy(m.matrix); } X.sky().quaternion.copy(q); this.X.sky().updateMatrixWorld(); return this.T;
   }
   // the part of it that is a roll of the picture; to pitch the camera would spoil his aim

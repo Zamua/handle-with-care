@@ -1,6 +1,6 @@
 // What only happens in the storage hall: belts that carry whoever stands on them (and let him keep that speed when he jumps off), parcels that ride on them, shelves that roll together, a shelf let down by its own bolt.
 // No drawing in here, it also runs in node. The place's file (hall.js) draws G.belts, G.squeeze and G.bells.
-import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { bigStep } from './hall_cast.js'; import { parkVan } from '../sim/van.js';
+import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { bigStep } from './hall_cast.js'; import { parkVan } from '../sim/van.js'; import { carts } from './hall_vast.js';
 // the three bolts that hold the round door, in any order
 export const LOCKS = ['works', 'houses', 'lock3'], locked = G => LOCKS.filter(id => !G.done.has('r:' + id));
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, PI } = Math, a = new V3(), DOWN = new V3(0, -1, 0), rad = PI / 180;
@@ -21,10 +21,10 @@ export default {
   },
   before(G, dt, I) {
     const H = G.hero; if (!G.set) init(G);
-    bigStep(G, dt);
-    // off the street there is only the rail down. Once he has been on the square he may fall as far as the road
-    const seen = G.said.has('locks'); G.floorY = seen || H.pos.x > 444 ? 1 : 22; if (!seen && !G.fight && H.pos.x > 452 && H.pos.y < 9 && H.st === 'ground' && !H.lock) { G.said.add('locks'); G.emit('say', { id: 'locks' }); }
-    for (const id of LOCKS) if (!G.done.has('r:' + id)) { const o = G.valves.find(o => o.id === id); if (o?.k >= 1) { G.done.add('r:' + id); G.emit('lock', { id, left: locked(G).length }); } }
+    bigStep(G, dt); carts(G, dt);
+    // off the street there is only the rail down, or the lift behind it: the yard and the racks under it are still shut. Once he has been on the square he may fall in there too
+    const seen = G.said.has('locks'); G.floorY = !seen && H.pos.z > -14 && H.pos.x > 359 && (H.pos.x < 404 && H.pos.z < 66 || H.pos.x < 444 && H.pos.z < 14) ? 22 : 1; if (!seen && !G.fight && H.pos.x > 452 && abs(H.pos.z) < 34 && H.pos.y < 9 && H.st === 'ground' && !H.lock) { G.said.add('locks'); G.emit('say', { id: 'locks' }); }
+    if (seen && !H.lock) for (const id of LOCKS) if (!G.done.has('r:' + id)) { const o = G.valves.find(o => o.id === id); if (o?.k >= 1) { G.done.add('r:' + id); G.emit('lock', { id, left: locked(G).length }); } }
     const o = G.valves.find(o => o.lift === 'van');
     for (const b of G.belts) {
       const o = b.flip && G.valves.find(o => o.id === b.flip); if (o && o.k >= 1 && !G.done.has('r:' + b.flip)) { G.done.add('r:' + b.flip); G.emit('flip', { id: b.flip }); } if (b.flip && G.done.has('r:' + b.flip)) b.dir = -1;

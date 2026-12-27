@@ -1,6 +1,6 @@
 // The storage hall as it is seen and heard: light, belts, racks that roll, the shelf with the van, the round door, who stands about. The rules are in hall_rules.js, the films in hall_film.js
 import { VAN as SOLID, LOCKS } from './hall_rules.js'; 
-import { Voice } from '../gfx/voice.js';
+import { Voice } from '../gfx/voice.js'; import * as VAST from './hall_vast.js';
 const { sin, cos, min, max, abs, PI, random, hypot, atan2, exp, floor } = Math, SH = 372, RD = 4, DOOR = { x: 552.9, y: 23.8, r: 21.6 }, VAN = SOLID.at;
 // the bolts on the round door: which one, where its case sits, how it lies (about x), and the way in to it: the gate on the square with its lamp
 const BARS = [['works', [550.7, 18, -23.5], 0, [500, 14.2, -33.7]], ['houses', [550.7, 18, 23.5], PI, [500, 14.2, 33.7]], ['lock3', [550.7, 47.4, 0], PI / 2, [447.8, 14.2, 0]]], RED = '#ff3a26', GREEN = '#52ff8a';
@@ -14,7 +14,7 @@ export default {
     const { THREE, R, act, snd, say, v, rnd, sm, damp } = X, M4 = THREE.Matrix4, M = new M4(), q = new THREE.Quaternion(), e = new THREE.Euler(), a = v(), b = v(), c = v(), UP = v(0, 1, 0), one = v(1, 1, 1);
     const G_ = Object.fromEntries(Object.entries({ slats: 220, ride0: 8, ride1: 8, ride2: 8, lockbar: 3, lockcase: 3, rack: 2, vanshelf: 5, hdoor: 1, rounddoor: 1, bakery: 1, bell: 1, wagon0: 4, wagon1: 4, wagon2: 4, flat: 1, engine: 1, outside: 1 }).map(([n, k]) => [n, new X.Gear(R, n, k)])), broom = new X.Prop(R, 'broom8'), bakers = [new X.Body(R, 'baker'), new X.Body(R, 'elder'), new X.Body(R, 'local')];
     const folk = ['child', 'fisher', 'elder', 'singer', 'clerk', 'local', 'sailor'].map(n => new X.Body(R, n)), FOLK = [[455.2, 15.4, -43.7], [457.0, 15.4, -44.0], [461.6, 15.4, -43.6], [449.6, 26.4, -43.8], [466.4, 26.4, -43.8], [444.4, 15.4, -43.8], [470.0, 15.4, -43.8]]; for (const B of folk) B.on = false;
-    const S = { k: -1, bell: 0, sweep: 0, bar: [0, 0, 0] }; broom.on = false; for (const B of bakers) B.on = false;
+    const vast = VAST.make(X), S = { k: -1, bell: 0, sweep: 0, bar: [0, 0, 0] }; broom.on = false; for (const B of bakers) B.on = false;
     const at = (g, x, y, z, yaw = 0, s = 1, col) => { G_[g].add(M.compose(a.set(x, y, z), q.setFromAxisAngle(UP, yaw), typeof s === 'number' ? c.setScalar(s) : c.set(...s)), ...(col || [1, 1, 1])); };
     const once = (id, wait = .5) => { const G = X.G; if (G.said.has(id)) return; G.said.add(id); G.later.push([wait, () => say(id)]); };
     // somebody waves from far off: one arm up, the whole body with it
@@ -40,6 +40,7 @@ export default {
       },
       won() { },
       on: {
+        'h:swing'() { vast.swing(); },
         bell(o) { S.bell = 1; snd('tink', o.p); X.G.later.push([.28, () => snd('tink', o.p)], [.5, () => snd('metal', o.p)]); once('bell', 1.5); },
         unfold({ f }) { snd('crate', f.pos, 2); snd('squeak', f.pos); X.fx.puff(f.pos, 5, '#cfc4b0', .3, 1.6, .5); once('h_legs', .5); },
         squeeze({ on }) { snd('siren', a.set(428, 9, 0)); snd('door', a); X.cam.hit(.4); }, flip() { snd('motor', X.G.hero.pos); snd('door', X.G.hero.pos); X.cam.hit(.3); },
@@ -54,7 +55,7 @@ export default {
         // out through the door, down the slope and round after the train
       },
       tick(dt, G) {
-        const fx = X.fx, C = R.cam.position, H = G.hero, T = X.T, far = (x, r, z = 0) => hypot(C.x - x, C.z - z) < r, G0 = G_; for (const k in G0) G0[k].begin(); light(); X.water().visible = false; X.stage.barge.on = false; X.stage.floats.mesh.visible = false;
+        const fx = X.fx, C = R.cam.position, H = G.hero, T = X.T, far = (x, r, z = 0) => hypot(C.x - x, C.z - z) < r, G0 = G_; for (const k in G0) G0[k].begin(); light(); X.water().visible = false; X.stage.barge.on = false; X.stage.floats.mesh.visible = false; vast.tick(dt);
         // ---- belts: slats from roller to roller, and what rides on them
         for (const o of G.belts || []) {
           if (!far(o.p.x, 120, o.p.z)) continue; const n = o.L, sg = o.v0 * o.dir < 0 ? PI : 0, r = ((o.run % 1) + 1) % 1; for (let i = -1; i < n; i++) { const s0 = max(-n / 2, i + r - n / 2), s1 = min(n / 2, i + 1 + r - n / 2), l = s1 - s0; if (l < .05) continue; const s = (s0 + s1) / 2; at('slats', o.p.x + o.dx * s, o.p.y, o.p.z + o.dz * s, o.yaw + sg, [o.w - .06, 1, l]); }

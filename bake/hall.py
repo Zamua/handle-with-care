@@ -103,10 +103,10 @@ TILES_ = M('concrete', '#9aa3ad', 3.4, wear=.3, dirt=.2)
 SH, HUBX, ZN = 372., 500., 35.
 row_ = lambda zc, xs, sd, x0=X0, x1=546., lv=LV: shelves(x0, x1, zc, lv, lambda x, y: any(a - 7 < x < b + 7 for a, b in xs), sd)
 with W.set(solid=False):
-    row_(-25, [(342, 560)], 1); row_(25, [(342, 560)], 2); row_(-49, [(384, 440), (484, 516)], 3, x1=532.); row_(49, [(356, 416), (468, 530)], 4, x1=532.)
-    row_(-118, [], 5, 330., 560.); row_(118, [], 6, 440., 560.); row_(82, [], 7, 330., 456.); [shelves(330., 372., z_, LV, seed=8 + i) for i, z_ in enumerate((-70, -94))]
+    row_(-25, [(292, 560)], 1); row_(25, [(292, 560)], 2); row_(-49, [(292, 446)], 3, x1=476., lv=LV[3:]); row_(49, [(292, 416), (468, 530)], 4, x1=532., lv=LV[1:]); row_(-49, [(292, 560)], 3); row_(49, [(292, 560)], 4)
+    row_(-118, [], 5, 126., 560.); row_(118, [], 6, 126., 560.); [row_(z_, [(292, 560)], 8 + i, 126., 300.) for i, z_ in enumerate((-70, -94, 70, 94))]
 # the road at the bottom
-with W.set(solid=False): box((225, RD - 1.4, 0), (640, 1, 270), ROADM, bevel=0); [box((x, RD - .4, z), (7, .01, .3), M('plain', '#d9b23a', 1), bevel=0) for x in range(-20, 340, 14) for z in (-14, 14)]
+with W.set(solid=False): box((95, RD - 1.4, 0), (400, 1, 270), ROADM, bevel=0); [box((x, RD - .4, z), (7, .01, .3), M('plain', '#d9b23a', 1), bevel=0) for x in range(-20, 290, 14) for z in (-14, 14)]
 for x in range(200, 440, 40): hang(x, 46 + (x * 7 % 5), -12.5 if x // 40 % 2 else 12.5, x % 4 > 0, 40)
 def slab(x0, x1, z0, z1, y=RD, m=None): box(((x0 + x1) / 2, y - 1, (z0 + z1) / 2), (x1 - x0, 1, z1 - z0), m or ROADM.but(tint='#747d88'), bevel=0)
 def climbhouse(x, y, z, c, roof='flat', seed=2, lit=.9):
@@ -210,10 +210,11 @@ end_wall()
 E_('things', 0, 0, 0, door=[WX - .2, RD + DR - 1.2, DR])
 with W.set(show=False): box((WX + .4, RD, 0), (.8, 40, 70), PANL)
 for s in (-1, 1):
-    for x0, x1 in ((446, 494), (506, 552)): box(((x0 + x1) / 2, RD - .5, s * 35.3), (x1 - x0, 9.5, .6), PANL)
-    box((446.3, RD - .5, s * 24.6), (.6, 9.5, 21.4), PANL)
+    # beside the gates there are ways out into the rest of the hall (bake/vast_hall.py): two in front, two at the back
+    for x0, x1 in ((446, 494), (506, 513.6), (520, 552)): box(((x0 + x1) / 2, RD - .5, s * 35.3), (x1 - x0, 9.5, .6), PANL)
+    box((516.8, RD + 6.4, s * 35.3), (6.4, 2.6, .6), PANL); box((446.3, RD - .5, s * 19.9), (.6, 9.5, 12.4), PANL); box((446.3, RD + 6.6, s * 30.7), (.6, 2.4, 9.4), PANL)
 lane('PARCELS', (492, -2), (HUBX, -10), (HUBX, -44)); lane('HOUSES', (492, 6), (HUBX, 14), (HUBX, 46)); lane('LIGHTHOUSE', (480, 2), (470, 0), (404, 0))
-trolley(474, -17, 80, 1); trolley(476, 25, 8, 4); trolley(511, -26, -12, 2); trolley(460, 30, 0, 3, s=.7); [pallet(x, z, a, n) for x, z, a, n in ((482, -28, 10, 7), (486, -30, 40, 4), (508, 28, 20, 8), (512, 27, -10, 5), (450.5, 9, 0, 6), (450.6, -11, 12, 8), (490, 24, 30, 3), (471, 11.5, 15, 2))]
+trolley(474, -17, 80, 1); trolley(476, 25, 8, 4); trolley(460, 30, 0, 3, s=.7); [pallet(x, z, a, n) for x, z, a, n in ((482, -28, 10, 7), (486, -30, 40, 4), (508, 28, 20, 8), (512, 27, -10, 5), (450.5, 9, 0, 6), (450.6, -11, 12, 8), (490, 24, 30, 3), (471, 11.5, 15, 2))]
 gate(HUBX, -34.6, 0, 'PARCELS'); gate(HUBX, 34.6, 180, 'HOUSES'); gate(446.8, 0, 90, 'LIGHTHOUSE')
 [container(521 + i * 7, RD, s * 24.5, 0 if i % 2 else 180, c) for s in (-1, 1) for i, c in enumerate(('#c9583e', '#3b6fd6', '#4f9f94', '#d98a3a'))]; [container(524 + i * 7, RD + 2.5, s * 24.7, 180, c) for s in (-1, 1) for i, c in enumerate(('#7d6fae', '#c9583e', '#3b6fd6'))]
 container(458, RD, 20, 20, '#4f9f94'); container(459, RD + 2.5, 20.4, 28, '#d98a3a'); container(464.5, RD, 24, -30, '#c9583e'); E_('lost', 459, RD + 5, 20.4, id='h_globe'); parcelbox(454, RD, 16.6, 1.8, 1.3, 1.8, 20)
@@ -227,7 +228,7 @@ with W.at(549.4, RD + 4.6, -28.5, -90):
 way(487, 4, 2); way(470, 4, -20); way(460, 4, 14); way(512, 4, 0); way(532, 4, 0); way(546, 6, 0)
 # the shelf with the van over the middle of the square
 deck(490.4, 497.6, -6.5, 6.5, YV, legs=False); wires(490.4, 497.6, -6.5, 6.5, YV); E_('check', 492.6, YV, 0, 90, id='vanside', r=4); E_('say', 494.6, YV, 0, id='h_van', r=3.6); crates(492.4, YV, -5.4, 0, (2, 1), 'awm')
-E_('lift', 504, YV, 0, id='van', size=[12.4, .5, 11], to=[0, RD + .3 - YV, 0], bob=0, sway=[0, 0, 0], T=9); E_('van', 506.4, YV, 2.6, 60); E_('valve', 501, YV, -1.6, 90, id='lock3', lift='van', turns=4)
+E_('lift', 504, YV, 0, id='van', size=[12.4, .5, 11], to=[0, RD + .3 - YV, 0], bob=0, sway=[0, 0, 0], T=9); E_('van', 506.4, YV, 2.6, 60); E_('valve', 501, YV, -1.6, 90, id='lock3', lift='van', after='racks', turns=4)
 with W.set(solid=False):
     for x in (497.9, 510.1):
         for z in (-5.7, 5.7): box((x, YV - 3, z), (.34, 9, .34), UPR, bevel=.03); W.pipe([(x, YV + 6, z), (x, YV + 34, z)], .06, DARK, 6, ends=False); box((x, YV + 6, 0), (.4, .5, 11.8), BEAM)
@@ -259,7 +260,7 @@ with W.at(HUBX, 0, -ZN - 48, 180):
     for s in (-1, 1): box((71.9, YS - .5, s * 9.7), (.6, 9.5, 14.2), PANL); box((85, YS - .6, s * 2.72), (26, 4.2, .24), PANL)
     box((71.9, YS + 3.5, 0), (.6, 5.5, 5.4), PANL); box((85, YS + 3.2, 0), (26, .3, 5.6), DARK); [W.lathe((75 + i * 5, YS + 3.12, 0), [(0, -.02), (.3, 0), (.3, .06)], LAMPC, 12, solid=False) for i in range(5)]; [W.light(75 + i * 5, YS + 2.7, 0, '#cfe2ff', .6) for i in range(5)]
     belt('b4', 85.5, YS + .32, 0, -90, 28, 9.2, w=4.8, flip='turn'); way(85, 12, 0); way(100, 12, 0)
-    deck(115, 133, -7, 7, 14.); E_('check', 118, 14, 0, 90, id='worksend', r=5); crates(118, 14, -5.4, 0, (2, 1), 'was'); house(128, 14, -4, 0, 7, 5, 3.6, SKYB, 'barrel', TILET, 'door', 21, foot=.2, lit=.9); E_('lost', 131.6, 14, 5.8, id='h_socks'); lamp(121, 14, 6, 180); E_('valve', 125, 14.02, 1.6, 90, id='works', turns=3, to=W.world(133, 0, 4)[::2]); way(118, 14, 0); way(128, 14, 0)
+    deck(115, 133, -7, 7, 14.); E_('check', 118, 14, 0, 90, id='worksend', r=5); crates(118, 14, -5.4, 0, (2, 1), 'was'); house(128, 14, -4, 0, 7, 5, 3.6, SKYB, 'barrel', TILET, 'door', 21, foot=.2, lit=.9); E_('lost', 131.6, 14, 5.8, id='h_socks'); lamp(121, 14, 6, 180); E_('valve', 125, 14.02, 1.6, 90, id='works', after='belts', turns=3, to=W.world(133, 0, 4)[::2]); way(118, 14, 0); way(128, 14, 0)
 rail_('home1', [(379.4, 15, -78.4), (380.4, 15.8, -72), (386, 17, -60), (400, 17, -46), (418, 14, -33), (436, 10.5, -25), (452, 7.4, -20), (460, 5.4, -13)])
 # ================================================================ E houses on houses, in the south: over the roofs, up to the top
 def ledge(x, z, y, w=3.6, d=3.6, L=30): deck(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y, legs=False); wires(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y, L)
@@ -278,7 +279,7 @@ with W.at(HUBX, 0, ZN, -90):
     E_('lift', 15.4, 18.6, -9, id='roofup', size=[5.6, .5, 5.6], to=[0, 11.4, 0], bob=0, sway=[0, 0, 0], T=9); E_('valve', 15.4, 18.6, -9, 90, id='roofup', lift='roofup', after='roofs', turns=4); way(0, 18.6, -4); way(15, 24, -9)
     deck(19.4, 33, -16, -3, 30., legs=False); wires(19.4, 33, -16, -3, 30.); house(27.4, 30, -12.6, 0, 9, 5, 4.6, CREAM, 'hip', TILET, 'door', 37, foot=.2, lit=.95); E_('check', 21.6, 30, -6, 90, id='top', r=3.6); crates(31.4, 30, -5, 0, (2, 1), 'wwm'); E_('lost', 20.8, 30, -14.6, id='h_cat'); way(27, 30, -6)
     ledge(37.4, -4, 31.8); ledge(42.6, -8.4, 33.6); ledge(47.6, -4, 35.2); way(42, 34, -6)
-    deck(52, 63, -6.5, 6.5, 36.4, legs=False); wires(52, 63, -6.5, 6.5, 36.4); E_('valve', 58, 36.42, 0, 90, id='houses', turns=3, to=W.world(52, 0, 3)[::2]); lamp(61.6, 36.4, 5.4, 180); crates(61, 36.4, -5, 0, (2, 1), 'was'); E_('lost', 62, 36.4, 0, id='h_glove'); E_('check', 53.6, 36.4, 0, 90, id='housesend', r=3); way(56, 36, 0)
+    deck(52, 63, -6.5, 6.5, 36.4, legs=False); wires(52, 63, -6.5, 6.5, 36.4); E_('valve', 58, 36.42, 0, 90, id='houses', after='roofs', turns=3, to=W.world(52, 0, 3)[::2]); lamp(61.6, 36.4, 5.4, 180); crates(61, 36.4, -5, 0, (2, 1), 'was'); E_('lost', 62, 36.4, 0, id='h_glove'); E_('check', 53.6, 36.4, 0, 90, id='housesend', r=3); way(56, 36, 0)
     rail_('home2', [(54.4, 37.4, 3.4), (51.4, 37.4, 4.6), (47, 37.6, 10), (38, 35, 18), (26, 29, 24), (12, 21.5, 26), (-2, 13.5, 25), (-14, 7.2, 20), (-19, 5.4, 13)])
 # ================================================================ F the lighthouse, in the west under the street: past the shelves that roll, and round it to its lamp
 CX, YB = 428., RD
@@ -288,10 +289,10 @@ with W.at(CX, 0, 0, 180):
     crates(-12, YB, -8.6, 30, (2, 1), 'waw'); crates(12, YB, 8.6, 30, (2, 1), 'wsw'); crates(0, YB, 9.6, 0, (3, 1), 'wbaw'); crates(1, YB, -9.8, 0, (3,), 'mbw')
     for w_, L in enumerate(([('packer', 7, -5), ('packer', 10, 0), ('packer', 7, 5), ('mover', 13, -3), ('mover', 13, 4)], [('packer', -7, -2), ('packer', -7, 2), ('packer', 9, -2), ('packer', 9, 2), ('mover', 13, 0)], [('lifter', 12, 0), ('drone', -6, -8), ('drone', -6, 8), ('mover', 9, 9)])): [foe(t, x, YB, z, -90, 'racks', w_) for t, x, z in L]
     E_('box', -10.5, YB, 0, 90, zone='racks', wave=2, foes=['packer', 'packer', 'sticker', 'sticker']); E_('valve', 13.6, YB + .02, -5, 90, id='gate3', opens='bar2', after='racks', to=W.world(18.2, 0, 0)[::2])
-    for s in (-1, 1): box((18.2, YB - .5, s * 5.2), (.7, 6.4, 1.), DARK, bevel=.05); box((18.2, YB - .5, s * 9.6), (.24, 3.2, 7.8), PANL)
-    box((18.2, YB + 4.7, 0), (.8, 1.1, 11.4), DARK, bevel=.05); E_('door', 18.2, YB, 0, 90, id='bar2', w=9.4, h=4.6); [hang(x, RD + 14, z, x > 0, 9) for x, z in ((-8, 4), (8, -4))]; way(-17, 4, 0); way(0, 4, 0); way(18, 4, 0)
+    for s in (-1, 1): box((18.2, YB - .5, s * 5.2), (.7, 6.4, 1.), DARK, bevel=.05); box((18.2, YB - .5, s * 9.6), (.24, 13, 7.8), PANL)
+    box((18.2, YB + 4.7, 0), (.8, 1.1, 11.4), DARK, bevel=.05); box((18.2, YB + 5.8, 0), (.24, 6.7, 11.4), PANL); E_('door', 18.2, YB, 0, 90, id='bar2', w=9.4, h=4.6); [hang(x, RD + 14, z, x > 0, 9) for x, z in ((-8, 4), (8, -4))]; way(-17, 4, 0); way(0, 4, 0); way(18, 4, 0)
 LX, LZ = 384., 40.
-slab(360, 404.2, -13.5, 66); [box((x, RD - .5, 26), (.4, 6, 80), PANL) for x in (359.8,)]; box((382, RD - .5, -13.7), (44, 6, .4), PANL); box((404.2, RD - .5, 40), (.4, 6, 52), PANL)
+slab(360, 404.2, -13.5, 66); [box((x, RD - .5, 26), (.4, 11.5, 80), PANL) for x in (359.8,)]; box((382, RD - .5, -13.7), (44, 11.5, .4), PANL); box((404.2, RD - .5, 40), (.4, 15, 52), PANL)
 trolley(398, 22, 90, 5, s=.7); trolley(376, -1, 4, 0, s=.75); pallet(401, 52, 20, 7); pallet(389, 8, 40, 3); pallet(365, 34, 10, 8); pallet(364, 48, 0, 5); E_('check', 397, RD, 3, 180, id='yard', r=5.5); E_('say', 392, RD, 12, id='h_lamps', r=8); lamp(400, RD, 10, -90); lamp(368, RD, 8, 90); house(368, RD, -6, 0, 9, 6, 5., MINT, 'hip', TILE, 'door', 41, foot=.2, lit=.9); house(367, RD, 22, 90, 9, 6, 4.4, BUTTER, 'barrel', TILET, 'door', 43, foot=.2, lit=.9); crates(376, RD, -8, 0, (2, 1), 'wwm'); crates(401, RD, 30, 0, (3, 1), 'waws'); crates(372, RD, 56, 0, (2, 1), 'wmw'); E_('lost', 363, RD, 62, id='h_alarm'); [foe('sticker', 380, RD, 14, 90, 'three', 0), foe('packer', 374, RD, 10, 90, 'three', 0), foe('mover', 390, RD, 22, 0, 'three', 0), foe('packer', 394, RD, 48, 0, 'three', 0)]
 way(400, 4, 0); way(388, 4, 16); way(396, 4, 40); way(372, 4, 50)
 with W.set(solid=False):
@@ -323,13 +324,15 @@ hang(500, 20, -48, True, 40)
 # where a shelf lies overhead, lamps hang under it
 [hang(x, 8.6, z, w, l, 3.) for x, z, w, l in ((497, 38, True, 9.6), (503, 38, True, 9.6), (493, 42, True, 9.6), (507, 43, True, 9.6), (491, 52, True, 9.6), (500, 0, False, 21), (494, -4, False, 21), (495, 4, False, 21), (440, -3, True, 21), (440, 4, True, 21), (431, 2, True, 21), (424, -2, True, 21), (416, 3, True, 21), (408, -3, True, 21), (400, 2, True, 21), (380, 3, True, 21), (390, -3, True, 21), (373, 6, True, 21), (366, 6, True, 14), (384, 48, True, 3.8), (378, 55, True, 3.8), (389, 57, True, 3.8))]
 
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vast_hall.py')).read(), 'vast_hall.py', 'exec'))
+
 RT = np.array(ROUTE, float)
 def near(c):
     d = np.full(len(c), 1e9)
     for a, b in zip(RT, RT[1:]): e = b - a; t = np.clip(((c - a) @ e) / (e @ e), 0, 1); d = np.minimum(d, np.linalg.norm((c - a - t[:, None] * e) * [1, .8, 1], axis=1))
-    d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - BX, c[:, 2]) - 17) + np.maximum(0, c[:, 1] - 14) * .6); return np.maximum(d - 8, 0)
+    d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - BX, c[:, 2]) - 17) + np.maximum(0, c[:, 1] - 14) * .6); return near2(c, np.maximum(d - 8, 0))
 if __name__ == '__main__':
     quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=200, el=72, sun=[.6, .8, 1.], sunI=.35, sky=[.16, .22, .34], glow=(3., 2.6, 2.))
     from PIL import Image
     Image.fromarray(np.zeros((64, 64), np.uint8)).save('public/hall_sea.png')
-    W.finish('hall', fine=1.8 if quick else 1.5, coarse=14 if quick else 9., near=near, rays=16 if quick else 128, light=LIGHT, probe=((352, 1, -100), (556, 49, 100), 9. if quick else 5.))
+    W.finish('hall', fine=1.8 if quick else 1.5, coarse=14 if quick else 9., near=near, rays=16 if quick else 128, light=LIGHT, probe=((294, 1, -112), (556, 56, 112), 11. if quick else 6.))

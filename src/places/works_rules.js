@@ -11,7 +11,7 @@ export const SIDES = { every: 4.2, off: 2.8, order: [1, 2, 3, 2] };
 export const DRILL = { calls: [2, 3, 4], beat: [1.35, 1.2, 1.05], reach: 8.2 };
 const ease = k => k * k * (3 - 2 * k), quad = (p, a, b, c, d) => p.push(...a, ...b, ...c, ...a, ...c, ...d);
 // a band of copper round an axis (x of the shape): r outside, r0 inside (0: no inside), w wide
-const band = (r, r0, w, n = 36) => { const p = [], P = (i, q, s) => { const a = i / n * PI * 2; return [s * w / 2, q * cos(a), q * sin(a)]; }; for (let i = 0; i < n; i++) { if (r) quad(p, P(i, r, -1), P(i, r, 1), P(i + 1, r, 1), P(i + 1, r, -1)); if (r0) quad(p, P(i, r0, -1), P(i, r0, 1), P(i + 1, r0, 1), P(i + 1, r0, -1)); if (r) for (const s of [-1, 1]) quad(p, P(i, r0, s), P(i, r, s), P(i + 1, r, s), P(i + 1, r0, s)); } return p; };
+const band = (r, r0, w, n = 36, more = 0) => { const p = [], P = (i, q, s) => { const a = i / n * PI * 2; return [s * w / 2 + (s > 0 ? more : 0), q * cos(a), q * sin(a)]; }; for (let i = 0; i < n; i++) { if (r) quad(p, P(i, r, -1), P(i, r, 1), P(i + 1, r, 1), P(i + 1, r, -1)); if (r0) quad(p, P(i, r0, -1), P(i, r0, 1), P(i + 1, r0, 1), P(i + 1, r0, -1)); if (r) for (const s of [-1, 1]) quad(p, P(i, r0, s), P(i, r, s), P(i + 1, r, s), P(i + 1, r0, s)); } return p; };
 // a wheel that lies flat, top at 0
 const disc = (r, h, n = 40) => { const p = [], P = (i, y) => { const a = i / n * PI * 2; return [r * sin(a), y, r * cos(a)]; }; for (let i = 0; i < n; i++) { p.push(0, 0, 0, ...P(i, 0), ...P(i + 1, 0), 0, -h, 0, ...P(i + 1, -h), ...P(i, -h)); quad(p, P(i, -h), P(i + 1, -h), P(i + 1, 0), P(i, 0)); } return p; };
 // the hall that turns, as bake/works_way.py draws it: four sides, a door low in front, one behind that only stands low once +x is down
@@ -28,7 +28,7 @@ export default {
     if (e.k === 'wheel') { m = new Mover('wheel:' + e.id, e.w, e.r * 2, e.r * 2, MAG, band(e.r, e.r0 || 0, e.w, e.r > 14 ? 72 : 48)); m.pos.set(...e.p); m.q = new Q4().setFromAxisAngle(Y, yaw); m.r = e.r + e.w; m.spin(X.clone().applyQuaternion(m.q), e.v, m.pos); }
     else if (e.k === 'plate') { m = new Mover('plate:' + e.id, e.size[0], e.size[1], e.size[2], MAG); m.pos.set(...e.p); m.q = new Q4(...e.q); }
     else if (e.k === 'spin') { m = new Mover('spin:' + e.id, e.r * 2, e.h, e.r * 2, 3, disc(e.r, e.h)); m.pos.set(...e.p); m.q = new Q4(); m.spin(Y, e.v, m.pos); }
-    else if (e.k === 'drum') { m = new Mover('drum', e.w, e.r * 2, e.r * 2, MAG, band(0, e.r, e.w, 48)); m.pos.set(...e.p); m.q = new Q4().setFromAxisAngle(Y, PI / 2); m.r = e.r + e.w; m.spin(Z, 0, m.pos); }
+    else if (e.k === 'drum') { m = new Mover('drum', e.w, e.r * 2, e.r * 2, MAG, band(0, e.r, e.w, 48, e.more)); m.pos.set(...e.p); m.q = new Q4().setFromAxisAngle(Y, PI / 2); m.r = e.r + e.w; m.spin(Z, 0, m.pos); }
     if (m) { add(G, m); G.copper.push({ id: e.id, k: e.k, m, e, on: true, t: 0, v: 0, p0: m.pos.clone() }); return true; }
     if (e.k === 'turnhall') { m = new Mover('turn', e.half * 2, e.half * 2, e.half * 2, 3, hall(e.half)); m.pos.set(...e.p); m.q = new Q4(); m.r = e.half * 1.8; m.spin(Z, 0, m.pos); add(G, m); G.turn = { e, m, k: 0, t: 0, p: m.pos.clone() }; return true; }
     if (e.k === 'dial') { m = new Mover('dial', e.r * 2, .4, e.r * 2, 11, disc(e.r - .1, .4).map((v, i, l) => i % 3 === 1 ? -l[i + 1] : i % 3 === 2 ? l[i - 1] : v)); m.pos.set(...e.p); m.yaw = 0; add(G, m); const g = new Mover('gate', e.r * 2, e.r * 2, .3, 11); g.pos.set(e.p[0], e.p[1] + e.r, e.p[2] + 28.2); add(G, g); G.dial = { e, m, gate: g, k: 0, up: 0, p: m.pos.clone() }; return true; }

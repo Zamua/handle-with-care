@@ -16,6 +16,8 @@ export const MORE = {
   run: { len: .7, v: 3.3, who: ['child'], mood: 'happy' },
   flee: { len: .6, v: 4.6, mood: 'wide', pose(A) { A[C.cx] += .18; A[C.nx] -= .1; B_({ ay: .62, ax: .42, az: .34, ex: 1, ey: -.2, ez: -.1, cu: .1, sp: 1, ab: 0 }, A); } },
   carry: { len: 1, v: 1.15, who: ['sailor', 'fisher', 'local', 'keeper'], prop: { box_carried: between }, pose(A) { put(A, CARRY); } },
+  // one long push after the other, hands behind the back
+  skate: { len: 1.9, round: 1, mood: 'happy', pose(A, p) { const q = p / 1.9 * TAU, k = sin(q); A[C.hy] -= .05; A[C.hx] += k * .05; A[C.cx] += .24; A[C.nx] -= .20; A[C.sz] += k * .07; for (const [s, i] of [['L', 1], ['R', -1]]) { const w = max(0, -k * i); A[C[s].fx] += w * .16; A[C[s].fz] += .04 - w * .26; A[C[s].fy] += w * .06; A[C[s].fp] += w * .5; } B_({ ax: .16, ay: -.52, az: -.34, ex: .7, ey: .1, ez: -.7, cu: .5, ab: .1 }, A); } },
   sweep: { len: TAU / 2.6, round: 1, who: ['baker', 'keeper'], prop: { broom: broomAt }, pose(A, p, g) { g.sw_ = p * 2.6; sweep(A, g.sw_); } },
   fish: { len: 5, who: ['fisher', 'sailor', 'elder'], prop: { rod: rodAt }, pose(A) { put(A, FISH); } },
   // elbows on a wall, looking out over the roofs
@@ -32,7 +34,7 @@ export const MORE = {
   hammer: { len: 3.2, round: 1, who: ['keeper', 'fisher', 'sailor'], pose(A, p) { const k = p < 2.1 ? max(0, cos(p / .7 * TAU)) : 0; A[C.rx] += .10; A[C.sx] += .08; A[C.nx] += .22; A[C.cy] += k * .12; R_({ ax: .18, ay: -.34 + k * .62, az: .52 - k * .12, ex: .8, ey: -.6, ez: -.3, cu: 1, wf: .5, ab: .1 }, A); put(A, P({ L: { ax: .04, ay: -.36, az: .56, ex: .8, ey: -.6, ez: -.2, cu: .7, wf: .4 } })); } },
   hop: { len: .8, round: 1, who: ['child'], mood: 'happy', pose(A, p) { const j = max(0, sin(p / .8 * TAU)); A[C.hy] += j * .10 - .02; for (const s of ['L', 'R']) { A[C[s].fy] += j * .10; A[C[s].fp] += j * .5; } B_({ ax: .5, ay: .1 + j * .3, az: .2, cu: .3, ab: 0 }, A); } },
 };
-const PROPS = { box_carried: 26, broom: 6, rod: 8, bobber: 8, fishline: 8, bucket: 8 }, MOVES = { walk: 1.35, run: 3.3, carry: 1.15, flee: 4.6 }, CALM = new Set(['walk', 'stand', 'talk', 'sit', 'gaze', 'lean', 'lookout', 'point', 'clap']);
+const PROPS = { box_carried: 26, broom: 6, rod: 8, bobber: 8, fishline: 8, bucket: 8 }, MOVES = { walk: 1.35, run: 3.3, carry: 1.15, flee: 4.6, skate: 3 }, CALM = new Set(['walk', 'stand', 'talk', 'sit', 'gaze', 'lean', 'lookout', 'point', 'clap']);
 const cache = new WeakMap();        // what the crowd has learnt stays when a game is begun again
 
 // ---------------------------------------------------------------- a way through town: up one side and back on the other, on the ground as it really is
@@ -95,7 +97,7 @@ export class People {
     this.R = R; this.D = D; this.ear = ear; const q = this.q = dice(D.seed || 5), pick = L => L[floor(q() * L.length)]; this.t = 0; this.loops = []; this.walk = []; this.stay = []; this.fear = 0; this.joy = 0;
     this.crowd = cache.get(R) || new Crowd(R, KINDS, 64, MORE); cache.set(R, this.crowd); this.kit = Object.fromEntries(Object.entries(PROPS).filter(([k]) => models[k]).map(([k, n]) => [k, new Many(R, k, n, k === 'box_carried')])); this.spots = new Spots(R, 200);
     const one = (who, o) => { const a = .86 + q() * .2; return { who, off: q(), ph: q(), size: who === 'child' ? .90 + q() * .12 : .95 + q() * .11, tint: [a + q() * .1, a + q() * .08, a + q() * .1], dice: q(), vis: 1, yaw: 0, x: 0, y: 0, z: 0, v: 0, side: 0, ...o }; }; this.one = one;
-    for (const w of D.ways) w.out.forEach((out, i) => { const L = new Loop(w, out), n = Math.round(w.n[i] ?? w.n); this.loops.push(L); L.W = []; for (let j = 0; j < n; j++) { const clip = q() < (w.carry || 0) ? 'carry' : 'walk', who = clip === 'carry' ? pick(MORE.carry.who) : pick(w.who || KINDS), v = clip === 'carry' ? .95 + q() * .25 : who === 'elder' ? .75 + q() * .15 : 1.1 + q() * .45, p = one(who, { L, clip, go: v, s: 0, at0: (j + .7 * q()) / n, clip0: clip }); L.W.push(p); this.walk.push(p); } });
+    for (const w of D.ways) w.out.forEach((out, i) => { const L = new Loop(w, out), n = Math.round(w.n[i] ?? w.n); this.loops.push(L); L.W = []; for (let j = 0; j < n; j++) { const clip = w.clip || (q() < (w.carry || 0) ? 'carry' : 'walk'), who = clip === 'carry' ? pick(MORE.carry.who) : pick(w.who || KINDS), v = clip === 'carry' ? .95 + q() * .25 : clip === 'skate' ? 2.4 + q() * 1.4 : who === 'elder' ? .75 + q() * .15 : 1.1 + q() * .45, p = one(who, { L, clip, go: v, s: 0, at0: (j + .7 * q()) / n, clip0: clip }); L.W.push(p); this.walk.push(p); } });
     // children after each other, round and round
     for (const c of D.chase || []) for (let i = 0; i < (c.n || 3); i++) this.walk.push(one('child', { chase: c, clip: 'run', clip0: 'run', go: 3.1, s: -i * 1.7 }));
     // who stays where he is. Whatever stands in a wall or in the air because the town was changed is left out

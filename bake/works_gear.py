@@ -88,6 +88,22 @@ def bomblet(w):
     for i in range(4):
         with w.at(0, 0, 0, 45 + 90 * i): w.mesh([(.095, -.02, 0), (.128, -.04, 0), (.185, -.15, 0), (.185, -.22, 0), (.15, -.22, 0), (.09, -.16, 0)] * 2, [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 5], [6, 8, 7], [6, 9, 8], [6, 10, 9], [6, 11, 10]], [(0, 0)] * 12, CRM)
 kind('bomblet', bomblet, 34)
+# ---- wheels that lie flat and that he walks on: the same wheel with boards between its spokes, because it is solid from rim to rim
+BOARD = M('planks', '#8f6238', .22, wear=.2)
+def floor(teeth, n, h, m, m2, **k):
+    f0 = cog(teeth, n, h, m, m2, **k)
+    def f(w):
+        R = teeth / 24; r0 = R - max(.13, R * .13); t = h / 2 - .004; f0(w); w.lathe((0, 0, 0), [(0, -t), (r0 + .01, -t), (r0 + .01, t), (0, t)], BOARD, 20 if w.low else 48)
+        for a in np.arange(n) / n * 360: q = math.radians(a); l = r0 - R * .2; w.box((sin(q) * (R * .2 + l / 2), t - .001, cos(q) * (R * .2 + l / 2)), (R * .035, .004, l), BRA, bevel=0, R=rot(y=a))
+    return f
+kind('floor24', floor(24, 5, .16, BRA, BRA), 46); kind('floor72', floor(72, 10, .17, BRA, GRN, band=COPP), 150)
+# ---- the grille behind the drum: shut until the Sergeant is beaten. y 0 is the lowest point of the drum, which is 16 in radius; its bars stand too close for Hob
+def grille(w):
+    r, top = 15.95, 20.5
+    for i in range(51): x = (i - 25) * .62; c = math.sqrt(r * r - x * x); y0 = 16 - c; w.box((x, y0, 0), (.13, min(top, 16 + c) - y0, .13), GRN, bevel=0)
+    for y in (1.6, 6.2, 10.8, 15.4, 20.): c = math.sqrt(r * r - (y - 16) ** 2); w.box((0, y - .16, 0), (2 * c, .32, .22), BRA, bevel=0)
+    [w.lathe((0, 8.5, z * .12), [(3.3, 0), (3.5, .10), (3.1, .10), (3.1, 0)], BRA, 20 if w.low else 48, R=rot(x=90 if z > 0 else -90)) for z in (-1, 1)]
+kind('grille', grille, 150)
 # ---- the Sergeant's armor: the case of a tall clock, legs, arms with fists like anvils, the key in his back. y 0 of the case is his hip
 WOOD, WOODD, GLS = M('planks', '#b5834f', 1.3, wear=.2), M('planks', '#7a5230', 1.3, wear=.2), M('plain', '#fff0cf', 1, .36)
 def scase(w):

@@ -100,6 +100,7 @@ export class Audio {
       case 'chest': { S.made(S.bus(1.1, p, .5), tank, (k < 0 ? .90 : 1.12) * rnd(.97, 1.03)); break; }
       case 'yell': { S.made(S.bus(1.7 * k, p, .6), yell, (k < 1 ? 1.14 : 1) * rnd(.98, 1.02)); const t = S.c.currentTime; S.duck.gain.cancelScheduledValues(t); S.duck.gain.setTargetAtTime(.45, t, .05); S.duck.gain.setTargetAtTime(1, t + 1.3, .3); break; }
 // high in the snow: a bell on the line, an engine's whistle, wind, ice
+      case 'key': { const b = S.bus(.8, p, .4), f = 262 * 2 ** (k / 12); S.tone(b, f, .7, .5, { type: 'triangle', a: .004 }); S.tone(b, f * 2, .4, .2, { a: .004 }); S.tone(b, f * 3, .2, .08); break; }
       // the bell of a clock tower
       case 'toll': { const b = S.bus(.9 * k, p, .6); for (const [f, v, d] of [[98, .55, 5.5], [196, .5, 4.2], [233, .34, 3.4], [294, .22, 2.6], [392, .26, 2.2], [523, .12, 1.4], [784, .08, .8]]) S.tone(b, f, d, v, { a: .006 }); S.hiss(b, 900, .12, .4); break; }
       case 'bell': { const b = S.bus(.75, p, .45); for (let i = 0; i < 7; i++) S.ping(b, 1046 * (i % 2 ? 1 : 1.19), .3, .28, { at: i * .20 }); break; }

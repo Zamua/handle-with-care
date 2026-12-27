@@ -1,9 +1,9 @@
 // Sliding along edges with the hoverboard: rails, benches, low walls, the edge of a roof. And ramps: anything flat that slopes up, which throws the board into the air at its upper edge. Nothing is drawn here.
 import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, sign, floor, PI } = Math, a = new V3(), clamp = (x, l, h) => min(h, max(l, x)), wrap = d => atan2(sin(d), cos(d)), ease = (x, to, k, dt) => x + (to - x) * (1 - Math.exp(-k * dt));
-// reach: how far beside a line it is still caught, up and down: how far over and under it, wide: from here on the way down he is drawn towards it, pull: how fast at most, along: how much of his way must go along it (cosine), slow: below this it does not hold, least: the pace it keeps, pop: the jump off, aside: how fast he leaves to the side he steers to, sink: how deep the board sits on it
+// reach: how far beside a line it is still caught, up and down: how far over and under it, wide: from here on the way down he is drawn towards it, pull: how fast at most, early: seconds he may be too early or too late for a line, turn: how much of his way must go along it for that, g: how he falls, along: how much of his way must go along it (cosine), slow: below this it does not hold, least: the pace it keeps, pop: the jump off, aside: how fast he leaves to the side he steers to, sink: how deep the board sits on it
 // hard: how much sideways pull (m/s2) counts as the full force of a bend, most: he brakes by himself before a bend that would pull more
 // lean: what the stick does to his balance, self: how much of a bend he leans into without being told, tip: how far off balance he gets, slip: seconds beyond it until he comes off
-export const GR = { hard: 34, most: 46, lean: .65, self: .7, tip: 1.3, slip: .85, reach: 1.5, up: .6, down: .55, wide: 3.2, pull: 9, along: .66, slow: 4.5, least: 10, go: 31, pop: 9.8, aside: 4.6, sink: .14, again: .45 };
+export const GR = { hard: 34, most: 46, lean: .65, self: .7, tip: 1.3, slip: .85, reach: 1.5, up: .6, down: .55, wide: 3.4, early: .40, turn: .84, g: 23, pull: 9, along: .66, slow: 4.5, least: 10, go: 31, pop: 9.8, aside: 4.6, sink: .14, again: .45 };
 const CELL = 12;
 // a row of points that bends in small steps becomes a round bend, with the way it goes at every point. Corners and long pieces stay as they are. The same is done to what is drawn (smooth_ in bake/city_parts/grind.py)
 export function round(P) {
@@ -17,7 +17,7 @@ export function round(P) {
 export class Lines {
   constructor(L) {
     this.L = L.map(([k, ...n]) => { const R = [], S = [0]; for (let i = 0; i < n.length; i += 3) R.push(new V3(n[i], n[i + 1], n[i + 2])); const [P, T] = round(R); for (let i = 1; i < P.length; i++) S.push(S[i - 1] + P[i].distanceTo(P[i - 1])); return { k, P, T, S, len: S.at(-1), loop: P.length > 3 && P[0].distanceTo(P.at(-1)) < .1 }; });
-    this.C = new Map(); this.L.forEach(l => { for (let i = 1; i < l.P.length; i++) { const p = l.P[i - 1], q = l.P[i], r = GR.wide; for (let x = floor((min(p.x, q.x) - r) / CELL); x <= floor((max(p.x, q.x) + r) / CELL); x++) for (let z = floor((min(p.z, q.z) - r) / CELL); z <= floor((max(p.z, q.z) + r) / CELL); z++) { const k = x * 4096 + z; let c = this.C.get(k); if (!c) this.C.set(k, c = []); c.push([l, i]); } } });
+    this.C = new Map(); this.L.forEach(l => { for (let i = 1; i < l.P.length; i++) { const p = l.P[i - 1], q = l.P[i], r = 9; for (let x = floor((min(p.x, q.x) - r) / CELL); x <= floor((max(p.x, q.x) + r) / CELL); x++) for (let z = floor((min(p.z, q.z) - r) / CELL); z <= floor((max(p.z, q.z) + r) / CELL); z++) { const k = x * 4096 + z; let c = this.C.get(k); if (!c) this.C.set(k, c = []); c.push([l, i]); } } });
   }
   // the place s metres along, and which way it goes there
   at(l, s, p, d) { if (l.loop) s = (s % l.len + l.len) % l.len; let i = 1, b = l.P.length - 1; while (i < b) { const m = i + b >> 1; if (l.S[m] < s) i = m + 1; else b = m; } const A = l.P[i - 1], n = l.S[i] - l.S[i - 1], k = clamp((s - l.S[i - 1]) / n, 0, 1); d.copy(l.T[i - 1]).lerp(l.T[i], k).normalize(); return p.copy(A).lerp(l.P[i], k); }
@@ -31,14 +31,18 @@ export class Lines {
   }
 }
 const P = new V3(), D = new V3(), U = new V3(), F = new V3();
-// a near miss: coming down beside a line and along it, he drifts over to it, unless he steers away
+// in the air he drifts over to the line he is going to come down beside, and flies a little further or less far to meet a short one, unless he steers away. All of it is worked out from where he will be when he has fallen to its height
 function drawn(B, not) {
-  const p = B.pos, v = B.vel, o = B.lines.near(p, v, not, GR.wide, 3.5, .86); if (!o) return false; B.lines.at(o.l, o.s, P, D); const dx = P.x - p.x, dz = P.z - p.z, e = hypot(dx, dz), side = -dx * cos(B.yaw) + dz * sin(B.yaw); if (e < .3 || B.steer * side < 0 && abs(B.steer) > .35) return false;
-  const left = max(.08, (p.y - P.y + GR.sink) / max(4, -v.y + 3)), k = min(e, GR.pull * DT, e * DT / left) / e; a.set(p.x + dx * k, p.y + .6, p.z + dz * k); const x = a.x, z = a.z; if (B.ph.push(a, .30) && hypot(a.x - x, a.z - z) > .02) return false; p.x = x; p.z = z; return false;
+  const p = B.pos, v = B.vel, sp = hypot(v.x, v.z); if (sp < GR.slow) return false; const fall = y => { const q = v.y * v.y + 2 * GR.g * (p.y - y); return q < 0 ? -1 : (v.y + Math.sqrt(q)) / GR.g; }; let best = null, bd = 9;
+  let t = fall(p.y - .3); for (let n = 0; n < 2; n++) { best = null; bd = 9; const x = p.x + v.x * t, z = p.z + v.z * t; for (const [l, i] of B.lines.C.get(floor(x / CELL) * 4096 + floor(z / CELL)) || []) {
+    if (l === not || l.off) continue; const A = l.P[i - 1], C = l.P[i], dx = C.x - A.x, dz = C.z - A.z, m = hypot(dx, dz); if (m < .05) continue; const c = (v.x * dx + v.z * dz) / m / sp; if (abs(c) < GR.turn) continue;
+    const k = clamp(((x - A.x) * dx + (z - A.z) * dz) / m, 0, m), u = (x - A.x - dx / m * k) * dx / m + (z - A.z - dz / m * k) * dz / m, w = (x - A.x) * dz / m - (z - A.z) * dx / m, y = A.y + (C.y - A.y) * k / m - GR.sink, h = fall(y); if (h < 0 || p.y < y - .3 && v.y < 0) continue; const e = abs(w) + abs(u) * .4 + abs(h - t) * sp * .1; if (abs(w) > (l.len < 4 ? 2.2 : GR.wide) || abs(u) > min(9, sp * GR.early) || e > bd) continue; bd = e; best = { l, h, u, w, dx: dx / m, dz: dz / m, dir: sign(c) }; } if (!best) return false; t = best.h; }
+  const { w, u, h, dx, dz, dir } = best, side = (dz * cos(B.yaw) + dx * sin(B.yaw)) * w; if (abs(w) > .3 && B.steer * side < 0 && abs(B.steer) > .35) return false; const left = max(.06, h), kw = -sign(w) * min(abs(w), GR.pull * DT, abs(w) * DT / left), ku = -sign(u) * min(abs(u), sp * .40 * DT, abs(u) * DT / left);
+  a.set(p.x + dz * kw + dx * ku, p.y + .6, p.z - dx * kw + dz * ku); const x = a.x, z = a.z; if (B.ph.push(a, .30) && hypot(a.x - x, a.z - z) > .02) return false; p.x = x; p.z = z; const to = atan2(dx * dir, dz * dir), o = wrap(to - atan2(v.x, v.z)) * (1 - Math.exp(-3 * DT)), co = cos(o), si = sin(o), vx = v.x; v.x = vx * co + v.z * si; v.z = v.z * co - vx * si; B.yaw += o; return false;
 } const DT = 1 / 60;
 // in the air: is there something to slide along?
 export function caught(B) {
-  const v = B.vel; if (!B.lines || !B.rider || B.back || !B.up || B.air < .1 || v.y > 1.5) return false; const not = B.t < (B.freeT || 0) ? B.last : null, o = B.lines.near(B.pos, v, not); if (!o) return drawn(B, not);
+  const v = B.vel; if (!B.lines || !B.rider || B.back || B.up && B.air < .1) return false; const not = B.t < (B.freeT || 0) ? B.last : null; if (B.up && v.y > 1.5) return drawn(B, not); const o = B.up ? B.lines.near(B.pos, v, not) : B.inc ? null : B.lines.near(B.pos, v, not, .55, .25, .93); if (!o) return B.up && drawn(B, not);
   B.lines.at(o.l, o.s, P, D); const w = o.dir > 0 ? atan2(D.x, D.z) : atan2(-D.x, -D.z), nose = wrap(B.yaw + B.tail + B.spin - w), across = abs(nose) > .5 || abs(B.steer) > .6;
   B.on = { ...o, v: max(GR.least, abs(v.x * D.x + v.z * D.z) * 1.02), t: 0, off: B.pos.clone().sub(P), tail: across ? (nose || -B.steer) > 0 ? 1.42 : -1.42 : 0, k: o.l.k, e: 0, c: 0, b: clamp((v.x * D.z - v.z * D.x) * -.03 * o.dir, -.4, .4), bv: 0, slip: 0, seed: B.t * 7 % 6, way: B.yaw, fall: clamp(-v.y / 14, 0, 1) }; B.on.off.y += GR.sink; B.up = false; B.air = 0; B.airT = 0; B.hop = false; v.y = 0; B.wobV += (across ? 3.4 : 2) * (B.n = -(B.n || 1)); B.bobV -= .5 + B.on.fall * 1.4; if (B.rider) { B.rider.landT = 0; B.rider.landV = .25 + B.on.fall * .4; } B.on.side = B.on.tail; B.slid = B.on; return true;
 }
