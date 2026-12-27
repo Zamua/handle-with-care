@@ -8,7 +8,7 @@ const make = (name, L) => { const G = mergeGeometries(L.map(g => g.toNonIndexed(
 export class Fence {
   constructor(R, G, edges, snow) {
     const { posts, rails } = layout(edges, G.ph), P = posts.map(p => new V3(...p)), B = rails.map(L => L.map(p => new V3(...p))); if (!P.length) return; make('fencepost', post(snow)); make('fencerail', rail(snow));
-    this.p = new Many(R, 'fencepost', P.length); this.b = new Many(R, 'fencerail', B.length); this.p.begin(); P.forEach((p, i) => { const w = Math.sin(i * 12.9) * .05; this.p.add(m.compose(p, q.set(w, Math.sin(i * 7) * .7, w * .7, 1).normalize(), new V3(1, 1, 1))); }); this.p.end();
+    this.p = new Many(R, 'fencepost', P.length, true, .02); this.b = new Many(R, 'fencerail', B.length, true, .02); this.p.begin(); P.forEach((p, i) => { const w = Math.sin(i * 12.9) * .05; this.p.add(m.compose(p, q.set(w, Math.sin(i * 7) * .7, w * .7, 1).normalize(), new V3(1, 1, 1))); }); this.p.end();
     this.b.begin(); for (const [a, b] of B) { const d = b.clone().sub(a), l = d.length(); this.b.add(m.lookAt(b, a, UP).scale(new V3(1, 1, l * 1.03)).setPosition(a.add(b).multiplyScalar(.5))); } this.b.end();
   }
   dispose() { this.p?.dispose(); this.b?.dispose(); }

@@ -273,7 +273,7 @@ def fr_yard():
             with W.set(show=False, solid=True): W.quad(*P, WOOD); W.quad(*[P[i] - V(0, .15, 0) for i in (1, 0, 3, 2)], WOOD)
             with W.at(x1 + .12 if s > 0 else x0 - .12, G, zm, s * 90): W.mesh([(-L, h, 0), (L, h, 0), (0, h + H, 0)], [[0, 1, 2]], [(-L, h), (L, h), (0, h + H)], m); W.mesh([(-L, h, -.1), (L, h, -.1), (0, h + H, -.1)], [[0, 2, 1]], [(-L, h), (L, h), (0, h + H)], n_)
         W.beam((x0 - .4, G + h + H + .05, zm), (x1 + .9, G + h + H + .05, zm), .3, .16, TILEN, bevel=0)
-        with W.at(x1 + .16, G, zm, 90): W.box((0, 5.0, .02), (7.4, 1.1, .1), WHTP, bevel=.02); text2('BOATS MENDED', (0, 5.55, .08), .72, M('plain', '#1f3c46', 1)); port2(0, 7.2, 0, 0, .5, True); W.beam((0, 8.1, 0), (0, 8.1, 1.5), .16, .2, OAKD); W.pipe([(0, 8.1, 1.4), (0, 6.9, 1.4)], .015, IRN, 3)
+        with W.at(x1 + .16, G, zm, 90): W.box((0, 5.0, .02), (7.4, 1.1, .1), WHTP, bevel=.02); text2('BOATS MENDED', (0, 5.55, .08), .78, M('plain', '#1f3c46', 1), room=6.6, shade='#d79a54'); port2(0, 7.2, 0, 0, .5, True); W.beam((0, 8.1, 0), (0, 8.1, 1.5), .16, .2, OAKD); W.pipe([(0, 8.1, 1.4), (0, 6.9, 1.4)], .015, IRN, 3)
         for s in (-1, 1):       # the doors, wide open
             with W.at(x1 + .2, G, zm + s * 3.5, 90 + s * 8): W.box((-s * 1.75, 0, .1), (3.4, 4.5, .1), PAINT('#2f5f5a', .5), bevel=0); W.beam((-s * .2, .3, .2), (-s * 3.3, 4.2, .2), .03, .2, WHTP, bevel=0); W.box((-s * 1.75, 2.1, .16), (3.4, .2, .04), WHTP, bevel=0)
         # a boat that is still only ribs
@@ -334,7 +334,7 @@ def fr_ferry():
     # across to it, and what holds it
     W.box((-17.7, G + .02, 53.7), (2.6, .1, 1.7), OAK, bevel=0); rails([(-18.9, 52.85), (-16.8, 52.85)], G + .1, .9, IRG); rails([(-18.9, 54.55), (-16.8, 54.55)], G + .1, .9, IRG)
     with W.set(solid=False): [W.pipe([a, tuple((V(*a) + V(*b)) / 2 - V(0, .35, 0)), b], .05, M('wicker', '#c9b07a', .3), 5) for a, b in (((-18.9, G + .4, 38), (-14.6, 3.9, 39.6)), ((-18.9, G + .4, 58.4), (-16, 3.5, 58.6)), ((-18.9, G + .4, 45), (-16.9, 3.5, 47)))]; [W.put('f_post', -18.9, G, z, 0) for z in (38, 45, 58.4)]; [tyre((-17.6, 2.1, z), .5, .26, R=rot(0, 0, 90)) for z in (43, 48.5)]
-    with W.set(solid=False), W.at(-20.6, G, 56.4, 90): [slim((X, 0, 0), (.1, 2.3, .1), OAKD) for X in (-1., 1.)]; W.box((0, 1.1, 0), (2.4, 1.1, .08), PAINT('#1f3c46'), bevel=0); text2('NO FERRY', (0, 1.85, .05), .36, M('plain', '#ffe7ae', 1)); text2('TODAY', (0, 1.4, .05), .36, M('plain', '#ffe7ae', 1))
+    with W.set(solid=False), W.at(-20.6, G, 56.4, 90): [slim((X, 0, 0), (.1, 2.3, .1), OAKD) for X in (-1., 1.)]; W.box((0, 1.1, 0), (2.4, 1.1, .08), PAINT('#1f3c46'), bevel=0); [(text2('NO FERRY', (0, 1.87, s * .045), .36, M('plain', '#fff0c4', 1, .8), z_, style='slab', room=1.66), text2('TODAY', (0, 1.4, s * .045), .36, M('plain', '#fff0c4', 1, .8), z_, style='slab')) for s, z_ in ((1, 0), (-1, 180))]
 # ---------------------------------------------------------------- piers and mole
 def deck(pts, w, y=2.75, piles=3.2):
     """a wooden pier along points (x, z)"""

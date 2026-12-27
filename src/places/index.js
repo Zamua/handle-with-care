@@ -1,11 +1,13 @@
 import { KIND, Foe } from '../sim/foes.js';
-import quay from './quay.js'; import wood from './wood.js'; import hall from './hall.js'; import snow from './snow.js'; import cloud from './cloud.js'; import city from './city.js'; import works from './works.js'; import home from './home.js'; import ship from './ship.js'; import { hide } from './lost.js'; import NUDGE from './nudge.json';
+import quay from './quay.js'; import wood from './wood.js'; import hall from './hall.js'; import snow from './snow.js'; import cloud from './cloud.js'; import city from './city.js'; import works from './works.js'; import home from './home.js'; import ship from './ship.js'; import { hide } from './lost.js'; import NUDGE from './nudge.json'; import { CALLS, WHEN } from './when.js';
 // in the order of the story. A place that is not built yet exports null: it is left out, and the one before it ends with "To be continued"
 export const PLACES = Object.fromEntries(Object.entries({ quay, wood, hall, snow, cloud, city, works, home, ship }).filter(([, P]) => P));
 // draft: true: one can visit it by link (?place=), but no level leads there, and nothing of it is fetched ahead
 export const after = P => { const N = PLACES[P?.next]; return N && !N.draft ? N : null; };
 // who works only there: cast: { name: { kind, step(dt, d, to, H), draw(dt, t, f, b, fx, game, LX, LZ, TW) } }. kind as in KIND, step as the methods of Foe, draw as those of FoeGfx (joined in main.js)
 for (const P of Object.values(PLACES)) for (const [n, c] of Object.entries(P.cast || {})) { if (KIND[n]) throw new Error('two of ' + n); KIND[n] = c.kind; Foe.prototype[n] = c.step; Object.assign(Foe.prototype, c.more); }
+// when each line fits
+for (const [id, P] of Object.entries(PLACES)) { P.when = WHEN[id]; P.calls = CALLS[id]; }
 // the lost things, where they are hard to get to
 for (const [id, P] of Object.entries(PLACES)) hide(id, P);
 // crates moved out of what they stuck in, by their number: how far [x, y, z], and where [x, z] it was then; a crate that a new bake put elsewhere stays there (dev/check/nudge.mjs writes it)

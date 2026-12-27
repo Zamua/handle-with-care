@@ -84,7 +84,7 @@ def post_sign(x, y, z, a, t, c='#3d5a56', w=None, h=3.4):
 # ================================================================ the stairs to the theatre: shut. The first flight is drawn up behind its gate, and what is left begins thirty metres further on
 with W.at(0, 22, -6.9):
     for s in (-1, 1): W.box((s * 4.4, -.4, 0), (1.5, 8.4, 1.5), M('plaster', '#a8463f', 3.2), bevel=.12); W.box((s * 4.4, 8., 0), (1.9, .4, 1.9), GOLD, bevel=.08); W.lathe((s * 4.4, 8.4, 0), [(.6, 0), (.7, .5), (.2, 1.2), (0, 1.3)], GOLD, 14)
-    W.box((0, 6.2, 0), (7.4, 1.9, .9), M('plaster', '#a8463f', 3.2), bevel=.08); text2('THEATRE', (0, 7.15, .47), 1.1, M('plain', '#ffe6a8', 2, .3), style='stage', edge='#5e1f1c', room=6.4); W.box((0, -.2, -.05), (7.4, 6.4, .3), M('planks', '#7d4238', 1.6), bevel=.03)
+    W.box((0, 6.2, 0), (7.4, 1.9, .9), M('plaster', '#a8463f', 3.2), bevel=.08); text2('THEATRE', (0, 7.15, .47), 1.15, M('plain', '#fff0c4', 2, 1.), style='stage', room=6.4); W.box((0, -.2, -.05), (7.4, 6.4, .3), M('planks', '#7d4238', 1.6), bevel=.03)
     for y in (.7, 3., 5.3): W.box((0, y, .14), (7.3, .34, .1), IRON, bevel=.02, solid=False)
     for s in (-1, 1): W.beam((s * 3.3, .9, .24), (-s * 3.3, 5.3, .24), .42, .10, LOG, solid=False)
     W.box((0, 2.35, .36), (3.7, 1.5, .12), WHITEP, bevel=.04, solid=False); text2('SHUT', (0, 3.1, .44), 1.05, M('plain', '#d23a2c'))
@@ -100,7 +100,7 @@ with W.at(0, 39.2, -83.6): W.box((0, -.5, 0), (9, .5, 8.), FLOORR, bevel=.04); W
 with W.at(16.1, 22, 1.4, -51):
     for s in (-1, 1): W.cyl((s * 2.5, -.2, 0), .24, 5., REDP, 14); W.lathe((s * 2.5, 4.8, 0), [(.34, 0), (.42, .3), (.1, .8), (0, .85)], GOLD, 12)
     t = np.linspace(0, pi, 15); W.pipe([(cos(k) * 2.5, 4.7 + sin(k) * 1.9, 0) for k in t], .22, YEL, 9, solid=False); [W.lathe((cos(k) * 2.5, 4.7 + sin(k) * 1.9, .2), [(0, 0), (.13, .08), (0, .22)], WARM.but(glow=.8), 8, R=rot(90), solid=False) for k in t[1:-1]]
-    W.box((0, 4.35, 0), (3.3, 1.25, .16), WHITEP, bevel=.05, solid=False); text2('UP', (-.62, 5., .1), .95, M('plain', '#d23a2c')); W.mesh([(.55, 4.95, .11), (1.35, 4.95, .11), (.95, 5.5, .11), (.8, 4.55, .11), (1.1, 4.55, .11), (1.1, 4.96, .11), (.8, 4.96, .11)], [[0, 1, 2], [3, 4, 5], [3, 5, 6]], [(0, 0)] * 7, M('plain', '#d23a2c'), solid=False)
+    W.box((0, 4.35, 0), (3.3, 1.25, .16), WHITEP, bevel=.05, solid=False); text2('UP', (-.58, 4.98, .1), .84, M('plain', '#d23a2c'), room=1.3); W.mesh([(.55, 4.95, .11), (1.35, 4.95, .11), (.95, 5.5, .11), (.8, 4.55, .11), (1.1, 4.55, .11), (1.1, 4.96, .11), (.8, 4.96, .11)], [[0, 1, 2], [3, 4, 5], [3, 5, 6]], [(0, 0)] * 7, M('plain', '#d23a2c'), solid=False)
 garland((.4, 26.2, 13.6), (14.7, 26.6, -.2), .7, 9); garland((3.6, 25.1, 31), (.4, 26.2, 14.4), .7, 9)
 with W.at(-1.9, 22, 17.6):       # which way is what
     W.cyl((0, 0, 0), .11, 3.7, LOG, 9); W.lathe((0, 3.7, 0), [(.16, 0), (.2, .16), (0, .4)], BRASS, 10, solid=False)
@@ -225,7 +225,7 @@ fence([(50.2, 39.2), (50.2, 55.8)], YF); fence([(50.2, 60.2), (50.2, 62), (58, 6
 hoist(76, YF, 26.2, 76, 17, 7.4, 18, 61); hoist(94, YF, 48, 103, 48, 8., 17, 62); hoist(90, YF, 66, 97, 73, 7., 18, 63); hoist(66, YF, 69.8, 66, 79, 7.4, 18, 64); hoist(54, YF, 30, 47, 23.6, 5.4, 19, 65)
 with W.at(51.8, YF, 37.2, 90):
     for s in (-1, 1): W.cyl((s * 2.7, -.2, 0), .22, 4.6, RIBBON[0].but(layer='panel'), 12); W.lathe((s * 2.7, 4.4, 0), [(.5, 0), (.6, .4), (.3, .9), (0, 1.1)], GOLD, 12, solid=False)
-    W.box((0, 3.7, 0), (5.2, 1.3, .16), WHITEP, bevel=.05, solid=False); [(signs.frame(W, (0, 4.35, 0), 4.9, 1.06, M('paintwood', '#e2a33a', 1.7, wear=.3), z_, .09), text2('FUN FAIR', (0, 4.36, s * .1), .72, M('plain', '#d23a2c'), z_, room=4.4)) for s, z_ in ((1, 0), (-1, 180))]; [W.lathe((X, 5.02, 0), [(0, 0), (.12, .1), (0, .24)], WARM.but(glow=.8), 8, solid=False) for X in np.linspace(-2.4, 2.4, 9)]
+    W.box((0, 3.7, 0), (5.2, 1.3, .16), WHITEP, bevel=.05, solid=False); [(signs.frame(W, (0, 4.35, 0), 4.9, 1.06, M('paintwood', '#e2a33a', 1.7, wear=.3), z_, .09), text2('FUN FAIR', (0, 4.36, s * .1), .66, M('plain', '#d23a2c'), z_, room=3.8)) for s, z_ in ((1, 0), (-1, 180))]; [W.lathe((X, 5.02, 0), [(0, 0), (.12, .1), (0, .24)], WARM.but(glow=.8), 8, solid=False) for X in np.linspace(-2.4, 2.4, 9)]
 WC, WR = (81., 34.5, 52.), 10.          # the wheel: 8 cabins, each a piece of its own
 for s in (-1, 1): [W.beam((WC[0] + s * 3., YF - .2, WC[2] + e * 6.4), (WC[0] + s * 2.1, WC[1], WC[2]), .5, .5, WHITEP.but(tint='#e5533d')) for e in (-1, 1)]; W.beam((WC[0] + s * 2.62, 27, WC[2] - 3.9), (WC[0] + s * 2.62, 27, WC[2] + 3.9), .26, .26, WHITEP, solid=False)
 W.beam((WC[0] - 2.6, WC[1], WC[2]), (WC[0] + 2.6, WC[1], WC[2]), .5, .5, IRON, solid=False); W.group = 'own:wheel'

@@ -40,13 +40,15 @@ export class Chain {
   constructor(bones, tip, o) { this.o = { k: 160, d: 12, air: 1, g: 3, lim: 1, soft: 1, ...o }; this.L = bones.map((b, i) => ({ b, e: (bones[i + 1] ? bones[i + 1].l : tip).clone(), len: (bones[i + 1] ? bones[i + 1].l : tip).length(), p: new V3(), v: new V3(), t: new V3(), base: new Q4() })); this.fresh = true; }
   reset() { this.fresh = true; }
   // P, Q: where the first joint is and how its parent is turned, in the world. base(i, q): the pose it would like
-  step(dt, P, Q, base, s = 1) {
+  // off(p, from, length, rest, most, joint): moves the end of a joint out of what it must not go through
+  step(dt, P, Q, base, s = 1, off) {
     const o = this.o, n = Math.min(4, Math.max(1, Math.ceil(dt * 110))), h = dt / n; if (dt < 1e-5) return; const jump = this.at && this.at.distanceToSquared(P) > 2.2; (this.at ??= new V3()).copy(P); if (jump) this.fresh = true;
     j.copy(P); qp.copy(Q); this.L.forEach((c, i) => {
       base(i, c.base); qt.copy(qp).multiply(c.base); t.copy(c.e).multiplyScalar(s).applyQuaternion(qt).add(j); const len = c.len * s, k = o.k * o.soft ** i;
       if (this.fresh) { c.p.copy(t); c.v.set(0, 0, 0); c.t.copy(t); } r.copy(t).sub(c.t).divideScalar(dt); const f = Math.min(1, 40 / (r.length() + 1e-6)); r.multiplyScalar(f);
       for (let q = 1; q <= n; q++) { const a = q / n, tx = c.t.x + (t.x - c.t.x) * a, ty = c.t.y + (t.y - c.t.y) * a, tz = c.t.z + (t.z - c.t.z) * a, v = c.v, p = c.p; v.x += ((tx - p.x) * k + (r.x - v.x) * o.d - v.x * o.air) * h; v.y += ((ty - p.y) * k + (r.y - v.y) * o.d - v.y * o.air - o.g) * h; v.z += ((tz - p.z) * k + (r.z - v.z) * o.d - v.z * o.air) * h; p.addScaledVector(v, h); }
-      c.t.copy(t); u.copy(c.p).sub(j); w.copy(t).sub(j).normalize(); if (u.lengthSq() < 1e-8) u.copy(w); u.normalize(); let g = Math.acos(clamp(u.dot(w), -1, 1)); qd.setFromUnitVectors(w, u); if (g > o.lim) { qd.slerp(q3.identity(), 1 - o.lim / g); u.copy(w).applyQuaternion(qd); const out = c.v.dot(k_.copy(c.p).sub(j).normalize()); c.v.addScaledVector(k_, -out * .5); c.v.multiplyScalar(.96); }
+      if (off && off(c.p, j, len, t, o.lim * 2.2, c)) c.v.multiplyScalar(.7);
+      c.t.copy(t); u.copy(c.p).sub(j); w.copy(t).sub(j).normalize(); if (u.lengthSq() < 1e-8) u.copy(w); u.normalize(); let g = Math.acos(clamp(u.dot(w), -1, 1)); qd.setFromUnitVectors(w, u); if (g > o.lim * (off ? 2.2 : 1)) { qd.slerp(q3.identity(), 1 - o.lim * (off ? 2.2 : 1) / g); u.copy(w).applyQuaternion(qd); const out = c.v.dot(k_.copy(c.p).sub(j).normalize()); c.v.addScaledVector(k_, -out * .5); c.v.multiplyScalar(.96); }
       c.p.copy(j).addScaledVector(u, len); c.v.addScaledVector(u, -c.v.dot(u) + r.dot(u)); qd.multiply(qt); c.b.q.copy(q3.copy(qp).invert()).multiply(qd); qp.copy(qd); j.copy(c.p);
     }); this.fresh = false;
   }

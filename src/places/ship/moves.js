@@ -1,11 +1,14 @@
 // From the coats to the clocks: what is solid in the rooms that a bolt brings, the big lamp that looks for him and calls robots, doors that fly open before the board, robots that are busy carrying furniture until they notice him. And how all of it is drawn, with every belt, every fan and all copper that lets go in the ship.
 // The rules run without a page. What stands there: bake/ship_parts/moves.py, loose things: bake/ship_gears/moves.py
-import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { pose } from '../../gfx/hover.js'; import { Lines, ramps } from '../../sim/grind.js'; import grind from '../city/grind.js';
+import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { pose } from '../../gfx/hover.js'; import { Lines, ramps } from '../../sim/grind.js'; import grind from '../city/grind.js'; import { Ironing } from '../../gfx/ironing.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, clamp = (x, a, b) => max(a, min(b, x)), rad = PI / 180, UP = new V3(0, 1, 0), Z1 = new V3(0, 0, 1), a = new V3(), b = new V3(), c = new V3();
 // the lamp: how fast its light walks, how wide it is, how long he may stand in it, how long it holds on to him, when it may call again, and how often in all
 export const LAMP = { v: 5, r: 2.3, seen: .5, hold: 3.2, rest: 10, calls: 3, call: .8 };
 // how near he is when a door flies open, and how far behind him it falls shut
 const DOOR = { on: 16, off: 26 };
+// the ironing board leans in the snow at the top of the slide. He takes it with him (hire in ../snow_rules.js), and at the bottom it slides on without him and stays there
+export const more = [{ k: 'hire', p: [50.6, 22, -58.4], a: 230 }, { k: 'block', p: [-88.6, 28.6, 6.8], size: [10.8, .4, 7.6] }];       // block: the upper side of the two plates that let go, should somebody glide down on to it
+const BOTTOM = { x: -46.1, y: 8.05, edge: -36 };
 const state = G => G.moves9 ??= { lifts: [], doors: [], eye: null };
 // what the board slides along and jumps from is felt, seen and heard as in the city. Its events get names of their own here, because `slide` is the ironing board's in the snow
 const asCity = G => ({ city: { board: G.ship.board }, emit: (n, e) => G.emit('board_' + n, e) });
@@ -44,11 +47,13 @@ function employ(G) {
     f.to('work'); }
 }
 export default {
-  id: 'moves',
+  id: 'moves', more,
   ent(G, e) {
     const S = state(G);
     if (e.k === 'roomfit') { if (e.lift) S.lifts.push({ id: e.id, p: new V3(...e.p), M: solids(G, e.id, e.L) }); else { const r = G.ship.rooms.find(r => r.id === e.id); r.M.push(...solids(G, e.id, e.L)); r.put(0); } return true; }
     if (e.k === 'grinds') { S.lines = new Lines(e.L); return true; } if (e.k === 'ramps') { S.ramps = ramps(e.L); return true; }
+    if (e.k === 'block') { const m = new Mover('block', ...e.size, 3); m.pos.set(e.p[0], e.p[1] + e.size[1], e.p[2]); G.ph.movers.push(m); return true; }
+    if (e.k === 'hire') { const Q = G.snow ??= { slides: [], ice: [], winds: [], men: [], disc: { a: 0, w: 0 }, t: 0 }; Q.hire = { p: new V3(...e.p), yaw: e.a * rad }; Q.iron = false; G.said.add('s_drift'); return true; }
     if (e.k === 'lamp9') { S.eye = new Eye(G, e); return true; }
     if (e.k === 'doors9') { S.doors = e.L.map(([x, y, z, w]) => ({ p: new V3(x, y, z), yaw: w * rad, k: 0, v: 0, open: false })); return true; }
     return false;
@@ -57,7 +62,7 @@ export default {
     const S = state(G), H = G.hero; if (!S.set) { S.set = true; for (const f of S.lifts) f.l = G.lifts.find(l => l.id === f.id); } if ((S.jobT = (S.jobT || 0) - dt) < 0) { S.jobT = 1; employ(G); }
     for (const { l, M } of S.lifts) for (const m of M) { m.pos.copy(l.m.pos).add(m.at0); m.vel.copy(l.m.vel); }
     const B = G.ship.board; if (B && !B.lines) { B.lines = S.lines; B.ramps = S.ramps; }
-    if (S.eye) S.eye.step(G, dt);
+    if (S.eye) S.eye.step(G, dt); const Q = G.snow; if (Q?.hire) { if (S.rode && !H.board && !Q.wipe) { Q.iron = false; S.left = true; } S.rode = !!H.board; if (S.left && H.pos.distanceTo(Q.hire.p) < 40) S.left = false; }
     for (const d of S.doors) { const l = d.p.distanceTo(H.pos), was = d.open; d.open = l < (was ? DOOR.off : DOOR.on); if (d.open && !was && dt > 0 && G.time > .5) G.emit('bang', { p: d.p, v: G.ship.board?.rider ? 1 : .4 }); if (d.open) { d.v += ((1 - d.k) * 420 - d.v * 24) * dt; d.k = min(1.12, d.k + d.v * dt); } else { d.v = 0; d.k = max(0, d.k - dt * 1.6); } }
     const r2 = G.ship.rooms.find(r => r.id === 'room2'); if (r2 && r2.k > .15 && r2.k < .98) tell(G, 'k9_room2'); const r3 = S.lifts[0]?.l; if (r3 && r3.wound > .12 && r3.wound < .95) tell(G, 'k9_room3');
   },
@@ -65,6 +70,7 @@ export default {
   make(X) {
     const slides = grind.make(X);
     const { R, fx, snd } = X, M = new M4(), N = new M4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), s1 = new V3(), one = new V3(1, 1, 1), rnd = (x, y) => x + random() * (y - x), COUNT = { mv_slats: 150, mv_ride0: 10, mv_ride1: 10, mv_ride2: 10, mv_fan: 8, mv_leaf: 12, mv_eye: 1, mv_board: 1, mv_iron: 1, mv_load0: 6, mv_load1: 6, mv_load2: 6 };
+    const iron = new Ironing(X.hob), stand = new M4(); let slip = null;
     let W = null; const trail = [[], []], S = { red: 0 };
     const at = (g, x, y, z, yaw = 0, s = one, pitch = 0, roll = 0, col = [1, 1, 1]) => W[g].add(M.compose(a.set(x, y, z), q.setFromEuler(e.set(pitch, yaw, roll)), s === one ? one : s1.set(...s)), ...col);
     const near = (p, r) => hypot(p.x - R.cam.position.x, p.y - R.cam.position.y, p.z - R.cam.position.z) < r, CO = [[1, 1, 1], [.62, .82, .78], [.95, .72, .45], [.62, .68, .90], [.86, .50, .44], [.74, .82, .56]];
@@ -81,9 +87,13 @@ export default {
     const copper = (dt, G) => { for (const c of G.copper || []) { if (c.k !== 'plate' || !c.e.on) continue; c.k0 = (c.k0 ?? 1) + ((c.on ? 1 : 0) - (c.k0 ?? 1)) * min(1, dt * 14); a.set(0, -(1 - c.k0) * .16 + (c.soon ? sin(G.time * 60) * .012 : 0), 0).applyQuaternion(c.m.q); X.own.move(c.id, M.makeTranslation(a.x, a.y, a.z)); X.own.move(c.id + '_l', M, c.on && !(c.soon && sin(G.time * 28) < 0)); } };
     const eye = (dt, G) => { const E = state(G).eye; if (!E) return; const d = c.copy(E.aim).sub(E.p).normalize(); W.mv_eye.add(M.compose(E.p, q.setFromUnitVectors(Z1, d), one)); if (E.k < .02) return; const hot = E.st === 'seen' ? 1 : E.see / LAMP.seen; S.red += (hot - S.red) * min(1, dt * 12); const o = b.copy(E.p).addScaledVector(d, .7).clone(), L = E.aim.distanceTo(o), end = G.ph.ray(o, d, L + 12, true), t = o.clone().addScaledVector(d, end ? min(L + 12, end.d) : L + 6);
       X.stage.fleet.beam(t, LAMP.r, o, .95, E.k * (.5 + .35 * S.red + (hot === 1 ? .15 * sin(X.T * 24) : 0))); fx.fill(0, t.addScaledVector(d, -1), S.red > .5 ? '#ffb08a' : '#bfe4ff', 6.5, E.k * (1.1 + S.red * .6)); };
-    const board = (dt, G) => { const B = G.ship?.board, H = G.hero, T = X.T; if (H.board) { W.mv_iron.add(N.multiplyMatrices(X.hob.B.root, M.makeTranslation(0, .015, 0))); if (H.st !== 'air' && !H.board.up && random() < dt * 40) fx.puff(b.set(H.pos.x - sin(H.yaw) * .8, H.pos.y + .08, H.pos.z - cos(H.yaw) * .8), 1, '#f2f8ff', .4, 1.8, .6, .5); X.audio.grind?.set(H.board.up ? 0 : .05, 700); }
+    const board = (dt, G) => { const B = G.ship?.board, H = G.hero, T = X.T; if (H.board) { if (H.st !== 'air' && !H.board.up && random() < dt * 40) fx.puff(b.set(H.pos.x - sin(H.yaw) * .8, H.pos.y + .08, H.pos.z - cos(H.yaw) * .8), 1, '#f2f8ff', .4, 1.8, .6, .5); X.audio.grind?.set(H.board.up ? 0 : .05, 700); }
       if (!B || !near(B.pos, 130)) return; if (!B.pose) B.pose = pose(B); const r = B.rider, on = !!r && B.t > .2, P = B.pos; if (r && B.t > .30) W.mv_board.add(X.hob.B.root); else at('mv_board', P.x, P.y + .26 + (B.bob || 0) * .6 + sin(T * 2.3) * .025, P.z, B.yaw, one, sin(T * 1.7) * .02, sin(T * 1.3 + 1) * .02);
       const s = sin(B.yaw), k = cos(B.yaw); fx.lamp(a.set(P.x, P.y + .35, P.z), '#2fd8ff', 3.4, .55 + .3 * min(1, B.v / 20), .06); trail.forEach((L, i) => { const d = i ? 1 : -1; if (on && B.v > 6) { const n = new V3(P.x - s * .62 + k * d * .15, P.y + .22, P.z - k * .62 - s * d * .15), l = L.at(-1); if (!l || l.distanceToSquared(n) > .16) L.push(n); while (L.length > 46) L.shift(); } else if (L.length) L.splice(0, 2); if (L.length > 2) fx.rib.strip(L, u => .012 + .05 * u, i ? '#ff4f9a' : '#38dcff', u => u * u * .85 * min(1, B.v / 16), R.cam.position); }); if (r) X.audio.jet?.set(.035 + .10 * min(1, B.v / 30), 240 + B.v * 24 + (B.up ? 160 : 0)); };
+    // where the ironing board is: leaning at the slide, in his hands, on his back, under his feet, or on its way over the floor at the bottom
+    const ironing = (dt, G) => { const Q = G.snow, o = Q?.hire, H = G.hero; if (!o) return; stand.compose(a.copy(o.p).setY(o.p.y + .62), q.setFromEuler(e.set(-PI / 2 - .10, o.yaw, .06)), one); const left = state(G).left, m = iron.step(dt, H.board ? 'feet' : Q.show < .6 ? 'hands' : Q.iron ? 'back' : left ? null : 'stand', stand, X.mode === 'scene'); if (!left) slip = null;
+      if (m) { if (iron.mode === 'stand' ? near(o.p, 90) : X.hob.show) W.mv_iron.add(N.multiplyMatrices(m, M.makeTranslation(0, .06, 0))); }
+      else if (slip) { const l = slip; l.t = min(l.T, l.t + dt); const k = l.t / l.T, d = l.d * k * (2 - k), x = l.p.x + l.x * d, z = l.p.z + l.z * d; if (x < BOTTOM.edge) { l.vy -= 20 * dt; l.y = max(BOTTOM.y, l.y + l.vy * dt); if (l.y === BOTTOM.y && l.vy < -1) { snd('clack', b.set(x, l.y, z)); fx.puff(b, 3, '#f2f8ff', .25, 1.4, .4); l.vy = 0; } } else l.y = l.p.y - d * .16; if (near(b.set(x, l.y, z), 90)) at('mv_iron', x, l.y + .05, z, l.yaw + 1.9 * k * k, one, l.y > BOTTOM.y ? .16 : 0); } };
     const doors = G => { for (const d of state(G).doors) { if (!near(d.p, 110)) continue; const s = sin(d.yaw), k = cos(d.yaw), w = d.k * 1.72; for (const n of [-1, 1]) { const x = d.p.x + k * n * 3.32, z = d.p.z - s * n * 3.32; at('mv_leaf', x, d.p.y, z, n < 0 ? d.yaw - w : d.yaw + PI + w, one, 0, 0, CO[(d.p.x * 3 | 0) & 3]); } } };
     // it snows in the kitchen, most of it in through the open window
     const snow = (dt, G) => { const C = R.cam.position; if (C.x < 34 || C.x > 84 || C.z > -32 || C.z < -78 || C.y < 16 || C.y > 36) return; for (let i = dt * 70; i > random(); i--) { const x = rnd(44, 74), z = rnd(-66, -44); fx.p({ x, y: 22 + rnd(4, 7), z, vx: rnd(-.6, .6), vy: rnd(-1.6, -1), vz: rnd(.1, .8), life: rnd(3, 4.6), s0: .035, s1: .035, sway: 3, c: [.92, .96, 1], k: 1.1, kind: 5, spin: 2 }, false); } for (let i = dt * 26; i > random(); i--) fx.p({ x: rnd(48, 52), y: rnd(23.6, 26.6), z: -65.8, vx: rnd(-1, 2), vy: rnd(-1, .3), vz: rnd(3, 6), life: rnd(1, 1.8), s0: .045, s1: .03, sway: 2, c: [.95, .98, 1], k: 1.2, kind: 5 }, false); };
@@ -92,15 +102,17 @@ export default {
     return {
       on: {
         ...Object.fromEntries(Object.entries(slides.on).map(([n, f]) => ['board_' + n, f])),
+        iron({ p }) { snd('solder', p); fx.puff(p, 12, '#eef4fb', .5, 2.6, .7); X.G.later.push([.3, () => { X.hob.look1('glee', 1.2); fx.sparks(a.copy(X.G.hero.pos).setY(X.G.hero.pos.y + 1.2), 14, '#ffe39a', 5); }], [.62, () => snd('toss', X.G.hero.pos)]); },
+        slideend({ L }) { X.audio.grind?.set(0, 600); snd('land', X.G.hero.pos, .5); const p = X.G.hero.pos.clone(), v = L.dir(L.len - 4, new V3()).setY(0).normalize(), d = max(1, (BOTTOM.x - p.x) / v.x), w = max(9, hypot(X.G.hero.vel.x, X.G.hero.vel.z)); slip = { p, x: v.x, z: v.z, d, T: 2 * d / w, t: 0, y: p.y, vy: 0, yaw: atan2(v.x, v.z) }; },
         tick({ c }) { if (by(c.p0, 30)) snd('tick', c.p0); }, plateoff({ c }) { if (by(c.p0, 30)) snd('clack', c.p0, .7); }, plateon({ c }) { if (by(c.p0, 30)) snd('fit', c.p0, .5); },
         spotted({ p }) { snd('alert', X.G.hero.pos); X.cam.hit(.15); }, calls({ p }) { snd('siren', X.G.hero.pos); },
         bang({ p, v }) { snd('slam', p, v); X.cam.hit(.32 * v); fx.puff(b.copy(p).setY(p.y + 1), 8, '#d8c8a8', .5, 4 * v, .6); fx.scrap(b.copy(p).setY(p.y + 2), v > .5 ? 10 : 4, ['#d8b27a', '#a87342', '#f1e6cd'], true, 6 * v, .5); },
         dropped({ p, k }) { snd(k === 2 ? 'glass' : 'crate', p); fx.scrap(b.copy(p).setY(p.y + 1.1), k === 2 ? 14 : 8, k === 2 ? ['#f4efe4', '#7fb0c8', '#e0a08c'] : ['#a87342', '#d8ad72', '#e4c274'], k !== 2, 4, .45); },
-        slide() { snd('whoosh', X.G.hero.pos); }, slideend() { X.audio.grind?.set(0, 600); snd('land', X.G.hero.pos, .5); }, pop() { snd('jump', X.G.hero.pos); },
+        slide() { snd('whoosh', X.G.hero.pos); }, pop() { snd('jump', X.G.hero.pos); },
         hoverup() { snd('high', X.G.hero.pos); }, hoverdown({ k }) { snd('land', X.G.hero.pos, k); X.cam.hit(.12 + k * .4); }, bump({ k }) { snd('metal', X.G.hero.pos); X.cam.hit(min(.6, k * .03)); },
       },
-      tick(dt, G) { if (!G?.ship) return; W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); winds(dt, G); copper(dt, G); eye(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
-      reset() { trail[0].length = trail[1].length = 0; S.red = 0; }, leave() { slides.leave(); if (W) for (const k in W) W[k].dispose(); W = null; },
+      tick(dt, G) { if (!G?.ship) return; W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); winds(dt, G); copper(dt, G); eye(dt, G); ironing(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
+      reset() { slip = null; iron.free(); trail[0].length = trail[1].length = 0; S.red = 0; }, leave() { slides.leave(); if (W) for (const k in W) W[k].dispose(); W = null; },
     };
   },
 };

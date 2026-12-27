@@ -5,6 +5,8 @@ const more = [];
 for (const [who, x, y, z, a, act, id] of [['baker', 429, 30, .3, 0, 'sweep', 'baker'], ['elder', 387.2, 30, -.9, 20, 'lean'], ['child', 410.4, 35.2, -2.2, 60, 'sit'], ['fisher', 434.4, 30, 4.4, 0, 'lean'], ['clerk', 370, 14, -84.6, 180, 'sweep'], ['local', 365.4, 4, -1.6, 10, 'chat'], ['singer', 367, 4, -1.2, -60, 'chat'], ['sailor', 509.6, 30, 61, -90, 'lean']]) more.push({ k: 'folk', who, id, p: [x, y, z], a, act });
 more.push(...VAST.more);      // always last: a saved game knows crates by their number
 export default {
+  rides: VAST.rides, recast: VAST.recast,
+  cores: Array.from({ length: 12 }, (_, i) => [515.44 + i, 3.5, 72.76, 516.38 + i, 4.24 + i * .588, 75.24]),   // the stairs up to the ship are hollow in the bake
   more, less: () => false,
   id: 'hall', next: 'snow', name: 'The Storage Hall', sub: 'Unit 4118', first: 'room', sea: [-60, -160, 560, 160], water: { shallow: [.03, .04, .06], deep: [.01, .015, .025], calm: .1, mirror: [.2, .25, .35] }, models: 'hall_models.bin', shutter: 'shutter2',
   crateAs: [[448.13, 12, -71.4, 'w'], [428, 4, -9.6, 'w'], [427, 4, 9.8, 'w'], [516.64, 4, 15.3, 'b']],

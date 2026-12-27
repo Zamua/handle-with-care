@@ -31,9 +31,16 @@ export class Lines {
   }
 }
 const P = new V3(), D = new V3(), U = new V3(), F = new V3();
+// a held jump that would carry him over the whole of a rail he is lined up with ends early, just so that he still comes down on it
+function short(B, not, fall) {
+  const p = B.pos, v = B.vel, sp = hypot(v.x, v.z); if (!B.hop || v.y <= 0 || abs(B.steer) > .35) return; for (const [l, i] of B.lines.C.get(floor((p.x + v.x * .35) / CELL) * 4096 + floor((p.z + v.z * .35) / CELL)) || []) {
+    if (l === not || l.off || l.loop || l.len < 6) continue; const A = l.P[i - 1], C = l.P[i], dx = C.x - A.x, dz = C.z - A.z, m = hypot(dx, dz); if (m < .05) continue; const c = (v.x * dx + v.z * dz) / m / sp, w = (p.x - A.x) * dz / m - (p.z - A.z) * dx / m; if (abs(c) < .97 || abs(w) > 1.6) continue;
+    const E = l.P[c > 0 ? l.P.length - 1 : 0], left = ((E.x - p.x) * dx + (E.z - p.z) * dz) / m * sign(c), y = E.y - GR.sink, now = fall(y) * sp; if (now > 0 && left > 0 && now > left - 4 && now < left + min(9, sp * GR.early)) { B.hop = false; return; }
+  }
+}
 // in the air he drifts over to the line he is going to come down beside, and flies a little further or less far to meet a short one, unless he steers away. All of it is worked out from where he will be when he has fallen to its height
 function drawn(B, not) {
-  const p = B.pos, v = B.vel, sp = hypot(v.x, v.z); if (sp < GR.slow) return false; const fall = y => { const q = v.y * v.y + 2 * GR.g * (p.y - y); return q < 0 ? -1 : (v.y + Math.sqrt(q)) / GR.g; }; let best = null, bd = 9;
+  const p = B.pos, v = B.vel, sp = hypot(v.x, v.z); if (sp < GR.slow) return false; const fall = y => { const q = v.y * v.y + 2 * GR.g * (p.y - y); return q < 0 ? -1 : (v.y + Math.sqrt(q)) / GR.g; }; short(B, not, fall); let best = null, bd = 9;
   let t = fall(p.y - .3); for (let n = 0; n < 2; n++) { best = null; bd = 9; const x = p.x + v.x * t, z = p.z + v.z * t; for (const [l, i] of B.lines.C.get(floor(x / CELL) * 4096 + floor(z / CELL)) || []) {
     if (l === not || l.off) continue; const A = l.P[i - 1], C = l.P[i], dx = C.x - A.x, dz = C.z - A.z, m = hypot(dx, dz); if (m < .05) continue; const c = (v.x * dx + v.z * dz) / m / sp; if (abs(c) < GR.turn) continue;
     const k = clamp(((x - A.x) * dx + (z - A.z) * dz) / m, 0, m), u = (x - A.x - dx / m * k) * dx / m + (z - A.z - dz / m * k) * dz / m, w = (x - A.x) * dz / m - (z - A.z) * dx / m, y = A.y + (C.y - A.y) * k / m - GR.sink, h = fall(y); if (h < 0 || p.y < y - .3 && v.y < 0) continue; const e = abs(w) + abs(u) * .4 + abs(h - t) * sp * .1; if (abs(w) > (l.len < 4 ? 2.2 : GR.wide) || abs(u) > min(9, sp * GR.early) || e > bd) continue; bd = e; best = { l, h, u, w, dx: dx / m, dz: dz / m, dir: sign(c) }; } if (!best) return false; t = best.h; }

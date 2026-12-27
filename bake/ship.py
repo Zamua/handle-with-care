@@ -120,7 +120,7 @@ def middle():
 shell(); middle()
 
 # ================ 1 the hatch
-HY = 10.; floor(-18, 18, 64, 96, HY); E_('start', 0, HY + .05, 82, 180); E_('check', 0, HY, 82, 180, id='hatch', r=5); E_('van', 9, HY, 88, 205); bar([(-18, 96), (-18, 64), (-3, 64)], HY); bar([(3, 64), (18, 64)], HY)
+HY = 10.; floor(-18, 18, 64, 96, HY); E_('start', 0, HY + .05, 82, 180); E_('check', 0, HY, 82, 180, id='hatch', r=5); E_('van', 9, HY, 88, 205); bar([(-18, 96), (-18, 73.6)], HY); bar([(-18, 70.4), (-18, 64), (-3, 64)], HY); bar([(3, 64), (18, 64)], HY)
 wind(0, 0, 58, 3., 12.4); [drop(x, HY + 16, z, 8.) for x, z in ((-11, 72), (11, 72), (0, 88))]
 E_('vendor', -9, HY, 91, 160, id='hatch'); crates(-14, HY, 68, 20, (3, 2, 1), 'wwwsaw'); crates(13.6, HY, 79, 90, (2, 1), 'wwa'); crates(-6, HY, 93, 0, (3,), 'wsw')
 # ================ 2 the hall of coats
@@ -178,7 +178,19 @@ if not part('stowe'): E_('zone', 0, HALL_Y, 0, id='boss', size=[23, 14, 23], rou
 if not part('belly'):
     [foe(t, x, 0, z, 0, 'belly') for t, x, z in (('packer', 30, 60), ('packer', 34, 58), ('mover', 52, 40), ('sticker', -36, 56), ('sticker', -40, 52), ('packer', -60, 30), ('winder', -62, -20), ('winder', -58, -24), ('mover', 60, -30))]
     [crates(sin(t) * 66, 0, cos(t) * 66, math.degrees(t), (3, 1), 'wwaw') for t in np.radians((25, 70, 115, 160, 205, 250, 300, 340))]; [W.light(sin(t) * 64, 7, cos(t) * 64, '#ffb870', 5., 30.) for t in np.arange(12) * pi / 6]; [way(sin(t) * r, 1, cos(t) * r) for t in np.arange(24) * pi / 12 for r in (44, 66, 88)]
-E_('elevator', 86, 0, -14, 90, id='east', to=22, by='room1'); E_('elevator', -96, 0, 32, 270, id='west', to=20, by='room2')
+def cage(id, x, z, a, to, by=None):
+    """a lift out of somebody's block of flats: it stands at the edge of a floor and goes down to the belly. The game moves the cabin (src/places/ship_make.js); the rails it hangs on stay"""
+    E_('elevator', x, 0, z, a, id=id, to=to, **({'by': by} if by else {})); BR = M('panel', '#c98b3a', 1.4, wear=.35, dirt=.2)
+    with W.set(group='own:lift_' + id, solid=False), W.at(x, 0, z, a):
+        box((0, -.16, 0), (2.9, .16, 2.9), WOODD, top=WOOD, bevel=.03); box((0, 2.75, 0), (2.96, .15, 2.96), BR, bevel=.05); box((0, 2.9, 0), (1.5, .16, 1.5), WOODD, bevel=.04); [box((x_, 0, z_), (.10, 2.75, .10), BR, bevel=0) for x_ in (-1.4, 1.4) for z_ in (-1.4, 1.4)]
+        for p, q in (((-1.4, 1.4), (1.4, 1.4)), ((-1.4, -1.4), (-1.4, 1.4)), ((1.4, -1.4), (1.4, 1.4))): W.pipe([(p[0], 1.08, p[1]), (q[0], 1.08, q[1])], .05, BR, 8); W.pipe([(p[0], .12, p[1]), (q[0], .12, q[1])], .03, BR, 6); [W.pipe([(p[0] + (q[0] - p[0]) * t, .12, p[1] + (q[1] - p[1]) * t), (p[0] + (q[0] - p[0]) * t, 1.08, p[1] + (q[1] - p[1]) * t)], .02, BR, 6) for t in np.linspace(.12, .88, 7)]
+        W.lathe((0, 2.44, 0), [(.30, 0), (.30, .10), (.12, .22), (.12, .31)], LITW, 16)
+    with W.set(solid=False), W.at(x, 0, z, a):
+        for s in (-1, 1): W.beam((s * .9, 0, 1.75), (s * .9, to + 4.2, 1.75), .16, .20, RIB)
+        [W.beam((-.9, y, 1.75), (.9, y, 1.75), .10, .12, RIB) for y in np.arange(1.2, to + 4.2, 2.4)]; W.beam((-1.2, to + 4.2, 1.75), (1.2, to + 4.2, 1.75), .34, .34, RIB)
+    t = math.radians(a); [W.light(x - sin(t) * 2.4, y + 3, z - cos(t) * 2.4, '#ffcf96', 4.5, 13.) for y in (0, to)]; way(x - sin(t) * 3, 1, z - cos(t) * 3)
+cage('east', 86, -14, 90, 22, 'room1'); cage('west', -96, 32, 270, 20, 'room2')
+cage('home', -19.6, 72, 270, HY)       # this one always goes: whoever falls down here before the other two come has a way back to the start
 part('base'); part('lost')
 W.box_, W.high_ = 36., 18.; E_('hides', 0, 0, 0, own=1, L=[b for b in HIDES if (b[1] - b[0]) * (b[5] - b[4]) > 90] + [[18.4, 55.6, HY + 8.05, HY + 8.45, 60.4, 77.6], [-18.5, 18.5, HALL_Y - .7, HALL_Y - .1, -18.5, 18.5]])
 

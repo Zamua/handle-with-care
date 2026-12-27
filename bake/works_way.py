@@ -74,7 +74,7 @@ box((23, LY, 262), (26, 2.6, 2.4), SCON, bevel=.08); belt('b1', 16.4, LY + 1.1, 
 # arms with a brush: whoever stands under one is red for a while
 [E_('arm', x, LY + 1.1, z, a, id=f'a{i}', at=i * .7) for i, (x, z, a) in enumerate(((20.4, 274, 90), (25.6, 283, -90), (20.4, 292, 90), (25.6, 300, -90)))]; box((23, LY, 285), (3.6, 2.2, 42), SYL, bevel=.08)
 E_('hanging', 0, 0, 0, id='bombs', pts=[[23, LY + 13, 250], [23, LY + 13, 312], [46, LY + 15, 312], [46, LY + 15, 250]], n=36, v=1.4)
-with W.set(solid=False): W.pipe([(23, LY + 13.4, 250), (23, LY + 13.4, 312), (46, LY + 15.4, 312), (46, LY + 15.4, 250), (23, LY + 13.4, 250)], .09, SYL, 6); [text(t, (x, y, z), h, WHTM, a) for t, x, y, z, h, a in (('KEEP SMILING', 23, LY + 1.0, 260.7, .8, 180), ('NO TEA', 39.5, LY + 5, 300, 1., -90))]
+with W.set(solid=False): W.pipe([(23, LY + 13.4, 250), (23, LY + 13.4, 312), (46, LY + 15.4, 312), (46, LY + 15.4, 250), (23, LY + 13.4, 250)], .09, SYL, 6); [text(t, (x, y, z), h, WHTM.but(glow=.9), a) for t, x, y, z, h, a in (('KEEP SMILING', 23, LY + 1.0, 260.7, .8, 180),)]; signs.made(W, 'NO TEA', (39.3, LY + 5.2, 300), .95, '#8e2f22', '#fff0c4', -90, style='plate', kind='round', glow=1.); [W.cyl((39.42, LY + 3.3, 300 + s * 1.9), .09, 1.6, IROND, 8) for s in (-1, 1)]
 [drop(x, LY, z, 11, 2.4) for x, z in ((14, 262), (32, 262), (23, 274), (23, 296), (14, 308), (32, 308))]; [foe(t, x, LY, z, 180) for t, x, z in (('packer', 17, 257), ('packer', 29, 258), ('mover', 23, 310), ('packer', 30, 311), ('packer', 16, 310))]; crates(9, LY, 255, 0, (2, 2), 'wwwm'); crates(37, LY, 314, 0, (2, 1), 'wwa')
 # ---- the hall that turns by a quarter: 28 each way inside, its middle at QY. The way out is in the far wall, halfway up on the left: only a door once that side is the floor
 QX, QY, QZ, QH = 23., LY + 14, 333.4, 14.
@@ -99,7 +99,7 @@ train(QX, QY - QH * 1.56 - 7.9, QZ - 11, 8., ['cog24g', 'cog36'], [84], (0, 0, 1
 # ================ 6 the school
 SZ = QZ + QH + .6; deck(6, 40, SZ, 396, LY, his=False); E_('check', 23, LY, SZ + 5, 0, id='school', r=5); rail3([(6, SZ), (6, 366)], LY); rail3([(6, 378), (6, 396)], LY)
 box((40.4, LY, (SZ + 396) / 2), (.8, 9, 396 - SZ), M('plaster', '#e6d5ae', 3., dirt=.15), bevel=.05); box((23, LY, 396.6), (34, 11, .8), M('plaster', '#e6d5ae', 3., dirt=.15), bevel=.05)
-with W.set(solid=False): box((23, LY + 2, 396), (13, 5.4, .24), PLKD, bevel=.05); W.quad((29.2, LY + 2.3, 395.86), (16.8, LY + 2.3, 395.86), (16.8, LY + 7.1, 395.86), (29.2, LY + 7.1, 395.86), M('plain', '#1f3a33', 2)); text('LEFT  RIGHT', (23, LY + 6, 395.8), 1., WHTM, 180, style='chalk', room=10); text('BANG', (23, LY + 3.9, 395.8), 1.8, WHTM, 180, style='chalk'); box((23, LY, 391), (4, 1.1, 1.4), PLKD, bevel=.05)
+with W.set(solid=False): box((23, LY + 2, 396), (13, 5.4, .24), PLKD, bevel=.05); W.quad((29.2, LY + 2.3, 395.86), (16.8, LY + 2.3, 395.86), (16.8, LY + 7.1, 395.86), (29.2, LY + 7.1, 395.86), M('plain', '#1f3a33', 2)); text('LEFT  RIGHT', (23, LY + 6, 395.8), 1., WHTM, 180, style='chalk', room=10); text('Bang!', (23, LY + 4.1, 395.8), 1.4, WHTM, 180, style='chalk'); box((23, LY, 391), (4, 1.1, 1.4), PLKD, bevel=.05)
 with W.set(show=False, solid=True): box((23, LY, 391), (4, 1.1, 1.4), PLKD, bevel=0)
 E_('pupils', 23, LY, 376, 180, id='class', rows=6, cols=8, dx=2.3, dz=2.2)
 with W.set(solid=False): [box((23 + (c_ - 3.5) * 2.3, LY, 376 + (r_ - 2.5) * 2.2 + .5), (1.9, .34, .5), PLK, bevel=.03) for r_ in range(6) for c_ in range(8)]

@@ -2,6 +2,10 @@
 import * as THREE from 'three'; import { MeshBVH } from 'three-mesh-bvh';
 const V3 = THREE.Vector3, ray = new THREE.Ray(), t1 = new V3(), t2 = new V3(), qi = new THREE.Quaternion(), Q4 = THREE.Quaternion, box = new THREE.Box3(), DOWN = new V3(0, -1, 0);
 const QUADS = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]], filled = ([x0, y0, z0, x1, y1, z1]) => [0, .3, .6].flatMap(k => { const d = k * Math.min(x1 - x0, y1 - y0, z1 - z0) / 2, X = [x0 + d, x1 - d], Y = [y0 + d, y1 - d], Z = [z0 + d, z1 - d], v = i => [X[i & 1], Y[i >> 1 & 1], Z[i >> 2]]; return QUADS.flatMap(([a, b, c, e]) => [a, c, b, a, e, c].flatMap(v)); });
+const swap = (p, l, L) => {
+  const P = [], T = [], gone = new Set(); for (const [C, tag, form] of L) { let n = 0; for (let i = 0; i < p.length; i += 9) { let all = true; for (let j = i; j < i + 9 && all; j += 3) all = C.some(c => Math.abs(c[0] - p[j]) < .07 && Math.abs(c[1] - p[j + 1]) < .07 && Math.abs(c[2] - p[j + 2]) < .07); if (all) { gone.add(i / 9); n++; } } if (n) { P.push(...form); for (let i = 0; i < form.length; i += 9) T.push(tag); } }
+  const q = new Float32Array(p.length - gone.size * 9 + P.length), t = new Uint8Array(q.length / 9); let k = 0; for (let i = 0; i < l.length; i++) if (!gone.has(i)) { q.set(p.subarray(i * 9, i * 9 + 9), k * 9); t[k++] = l[i]; } q.set(P, k * 9); t.set(T, k); return [q, t];
+};
 class Solid { constructor(pos, tags) { const g = new THREE.BufferGeometry(), n = pos.length / 3, ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(ix, 1)); this.bvh = new MeshBVH(g, { maxLeafSize: 6 }); this.tags = tags; } }
 // a box that may move: lifts, doors, crates that stand in the way. pos is the middle of its top. shape: other corners than those of the box, three to a triangle
 export class Mover {
@@ -14,7 +18,8 @@ export class Mover {
 }
 export class Phys {
   // cores: boxes [x0, y0, z0, x1, y1, z1] that fill something hollow in the bake, so that nobody slips through its skin and stays inside. With a seventh entry the box is not filled, but puts whoever gets into it out on the nearer side in z
-  constructor(W, cores = []) { const p = W.arr(Float32Array, W.J.col.p), l = W.arr(Uint8Array, W.J.col.l), c = cores.filter(b => !b[6]).flatMap(filled), P = new Float32Array(p.length + c.length), L = new Uint8Array(l.length + c.length / 9); P.set(p); P.set(c, p.length); L.set(l); this.st = new Solid(P, L); this.out = cores.filter(b => b[6]); this.movers = []; }
+  // recast: [[eight corners], tag, triangles]: a box of the bake that doesn't fit what is drawn there makes way for a better form. Where the bake has no such box, nothing changes
+  constructor(W, cores = [], recast = []) { let p = W.arr(Float32Array, W.J.col.p), l = W.arr(Uint8Array, W.J.col.l); if (recast.length) [p, l] = swap(p, l, recast); const c = cores.filter(b => !b[6]).flatMap(filled), P = new Float32Array(p.length + c.length), L = new Uint8Array(l.length + c.length / 9); P.set(p); P.set(c, p.length); L.set(l); this.st = new Solid(P, L); this.out = cores.filter(b => b[6]); this.movers = []; }
   // the nearest thing along a line: where, which way it faces, which surface
   ray(o, d, far, statics) {
     let best = null; ray.origin.copy(o); ray.direction.copy(d); const h = this.st.bvh.raycastFirst(ray, THREE.DoubleSide, 0, far); if (h) best = { d: h.distance, p: h.point.clone(), n: h.face.normal.clone(), tag: this.st.tags[h.face.a / 3 | 0], mover: null };

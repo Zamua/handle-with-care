@@ -11,8 +11,8 @@ STYLES = dict(
     shop=dict(f='chonburi', how='shade', wear=.25, shade='#a83a28'), slab=dict(f='alfaslab', how='shade', wear=.3, shade='#1d2b3c'), script=dict(f='oleo', how='shade', title=True, wear=.2, shade='#8e2f22'),
     boat=dict(f='bevan', how='shade', wear=.35, shade='#a83a28'), wood=dict(f='bevan', how='cut', wear=.3), tin=dict(f='elsie', how='cut', wear=.15, metal=True),
     stencil=dict(f='stencil', how='flat', wear=.55), number=dict(f='alfaslab', how='flat', wear=.35), carve=dict(f='ribeye', how='carve', wear=.2), hill=dict(f='germania', how='cut', wear=.3),
-    burn=dict(f='ribeye', how='flat', wear=.15), circus=dict(f='rye', how='shade', wear=.2, shade='#2c4a66'), bulbs=dict(f='alfaslab', how='bulbs', wear=.15), stage=dict(f='limelight', how='bulbs', wear=.1),
-    lit=dict(f='bowlby', how='lit'), deco=dict(f='limelight', how='lit'), chalk=dict(f='chalk', how='flat', wear=.5), brush=dict(f='rammetto', how='flat', wear=.3), plate=dict(f='staat', how='flat', wear=.35), poster=dict(f='rye', how='shade', wear=.15, shade='#1f3550'))
+    burn=dict(f='ribeye', how='flat', wear=.15), circus=dict(f='rye', how='shade', wear=.2, shade='#2c4a66'), bulbs=dict(f='alfaslab', how='bulbs', wear=.15), stage=dict(f='alfaslab', how='shade', wear=.12, shade='#3a1210'),
+    lit=dict(f='bowlby', how='lit'), deco=dict(f='limelight', how='lit'), chalk=dict(f='chalk', how='flat', skin='plain'), brush=dict(f='rammetto', how='flat', wear=.3), plate=dict(f='staat', how='flat', wear=.35), poster=dict(f='rye', how='shade', wear=.15, shade='#1f3550'))
 PLACES = dict(quay='shop', home='shop', dawn='shop', wood='carve', hall='lit', hall_gear='number', snow='hill', cloud='circus', works='plate', ship='tin')
 WORDS = {'STOWE': 'stencil', 'WE MOVE HOMES': 'stencil', 'PQ': 'number', 'SHUT': 'brush', 'OFFICE': 'deco', 'CAFE': 'deco', 'HATS': None, 'SCHOOL': 'lit', 'ENGINES': 'tin'}
 PLACE = os.path.basename(sys.argv[0]).replace('.py', '') if sys.argv else ''
@@ -88,7 +88,7 @@ def put(W, t, c, h, m, a=0, out=.02, style=None, room=None, **k):
     """middle at c, capitals h high, reading along +x as seen from +z. m: its paint, and with glow how much of it shines by itself"""
     n = style or (WORDS.get(t.strip()) or ('number' if t.replace(' ', '').isdigit() else PLACES.get(PLACE, 'shop'))); S = {**STYLES[n], **k}; room = room or max(len(t) * .86 * h, .8 * h); t = ' '.join(t.split()) if S['how'] != 'flat' else t; g, h = word(t.title() if S.get('title') else t, S['f'], h, room)
     if W.show and not W.low: LOG.append((t, n, W.world(*c), W.yaw(a), round(h, 3), W.group))
-    p = lambda tint, glow=0., wear=S.get('wear', 0.): M('paintwood', tint, 2.1, glow, wear=wear, dirt=.1); hx = lambda q: '#%02x%02x%02x' % tuple(int(round(min(1, max(0, v)) * 255)) for v in q); own = hx(m.tint); dark = hx(m.tint * .42); how = S['how']
+    p = lambda tint, glow=0., wear=S.get('wear', 0.): M(S.get('skin', 'paintwood'), tint, 2.1, glow, wear=wear, dirt=.1); hx = lambda q: '#%02x%02x%02x' % tuple(int(round(min(1, max(0, v)) * 255)) for v in q); own = hx(m.tint); dark = hx(m.tint * .42); how = S['how']
     with W.at(*c, a):
         if W.low: return lay(W, g.simplify(h * .03), out, M('plain', own, 2, m.glow * .5))
         if how == 'flat': lay(W, g, out, p(own, m.glow * .4))

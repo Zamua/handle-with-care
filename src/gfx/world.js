@@ -5,23 +5,39 @@ import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F, NAMES, SLOTS } from './
 import { Scatter } from './scatter.js'; import { Sway } from './sway.js';
 import { mat } from './render.js'; import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier';
 const img = (b, o) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...o });
-let CV; const pixels = (im, keep) => { const c = keep ? CV ??= document.createElement('canvas') : document.createElement('canvas'); if (c.width !== im.width || c.height !== im.height || !keep) { c.width = im.width; c.height = im.height; } const x = c.getContext('2d', { willReadFrequently: true }); x.globalCompositeOperation = 'copy'; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; im.close(); if (!keep) c.width = c.height = 1; return d; };
+// once the card has it, the page need not keep it as well: for shapes (what is read later must not come through here) and for pictures of plain numbers
+const let_go = function () { this.array = null; }; export const free = G => { for (const a of [G.index, ...Object.values(G.attributes)]) (a.data || a).onUpload(let_go); return G; };
+export const sent = t => { t.onUpdate = () => { t.source.data = { data: null, width: t.image.width, height: t.image.height, depth: t.image.depth }; t.onUpdate = null; }; return t; };
+const pixels = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.globalCompositeOperation = 'copy'; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data; im.close(); c.width = c.height = 1; return d; };
 // surf.bin holds every surface there is (bake/surf.py). A place names those it uses; swap puts one in the stead of another
 let have = '';
+// three pictures of a surface become a layer in each of two textures: colour and C.g, B and C.r
+function weaver(gl, S) {
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, '#version 300 es\n' + s); gl.compileShader(x); return x; }, p = gl.createProgram(), V = sh(gl.VERTEX_SHADER, `void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,0.,1.);}`), F = sh(gl.FRAGMENT_SHADER, `precision highp float;precision highp sampler2D;uniform sampler2D A,B,C;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec4 c=texelFetch(C,q,0);a=vec4(texelFetch(A,q,0).rgb,c.g);b=vec4(texelFetch(B,q,0).rgb,c.r);}`);
+  gl.attachShader(p, V); gl.attachShader(p, F); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('weaver ' + gl.getProgramInfoLog(p) + gl.getShaderInfoLog(F)); const fb = gl.createFramebuffer(), va = gl.createVertexArray(), T = [0, 1, 2].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, S, S); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t; });
+  return {
+    put(im, ids, l) {
+      gl.useProgram(p); gl.bindVertexArray(va); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); im.forEach((x, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, T[k]); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, x); gl.uniform1i(gl.getUniformLocation(p, 'ABC'[k]), k); });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb); ids.forEach((id, k) => gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + k, id, 0, l)); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); for (const c of [gl.BLEND, gl.DEPTH_TEST, gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.CULL_FACE]) gl.disable(c); gl.colorMask(true, true, true, true); gl.viewport(0, 0, S, S); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    },
+    end() { T.forEach(t => gl.deleteTexture(t)); gl.deleteFramebuffer(fb); gl.deleteVertexArray(va); gl.deleteProgram(p); gl.deleteShader(V); gl.deleteShader(F); }
+  };
+}
 export async function loadSurfaces(R, buf, noise, used = NAMES.slice(0, 16), swap = {}) {
-  if (!U.uNoise.value) { const N = pixels(await img(noise)), n = new THREE.DataTexture(new Uint8Array(N), 512, 512, THREE.RGBAFormat); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.minFilter = THREE.LinearMipmapLinearFilter; n.magFilter = THREE.LinearFilter; n.generateMipmaps = true; n.needsUpdate = true; U.uNoise.value = n; }
+  if (!U.uNoise.value) { const N = pixels(await img(noise)), n = new THREE.DataTexture(new Uint8Array(N), 512, 512, THREE.RGBAFormat); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.minFilter = THREE.LinearMipmapLinearFilter; n.magFilter = THREE.LinearFilter; n.generateMipmaps = true; n.needsUpdate = true; U.uNoise.value = sent(n); }
   const S = R.q.tex || (R.qn === 'high' || R.qn === 'mid' && !matchMedia('(pointer:coarse)').matches ? 1024 : 512), L = [...new Set(['plaster', ...used])].filter(n => NAMES.includes(n)), key = S + L.join() + JSON.stringify(swap); if (key === have) return; have = key; for (const u of [U.uTexA, U.uTexB]) { u.value?.dispose(); u.value = null; }
   const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = J.at, pic = (l, k) => img(new Blob([new Uint8Array(buf, 4 + n + at[l][k][0], at[l][k][1])], { type: 'image/webp' }), { resizeWidth: S, resizeHeight: S, resizeQuality: 'medium', imageOrientation: 'flipY' });
-  const mk = () => { const t = new THREE.DataArrayTexture(null, S, S, L.length); t.format = THREE.RGBAFormat; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = R.q.aniso; t.generateMipmaps = false; return t; }, tA = mk(), tB = mk(), gl = R.r.getContext(), a = new Uint8Array(S * S * 4), b = new Uint8Array(S * S * 4), lay = new Array(SLOTS).fill(0);
-  // sent up one by one, so that a phone never holds them all twice
+  const mk = () => { const t = new THREE.DataArrayTexture(null, S, S, L.length); t.format = THREE.RGBAFormat; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = R.q.aniso; t.generateMipmaps = false; return t; }, tA = mk(), tB = mk(), gl = R.r.getContext(), weave = weaver(gl, S), lay = new Array(SLOTS).fill(0);
+  // woven on the card, one after the other: read back into the page they were 800 MB of waste at every new place, and Safari was slow to clear that away
   const ids = [tA, tB].map(t => { const id = gl.createTexture(), lv = Math.log2(S) + 1; gl.bindTexture(gl.TEXTURE_2D_ARRAY, id); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, lv, gl.RGBA8, S, S, L.length); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const e = R.r.extensions.get('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D_ARRAY, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(R.q.aniso, R.r.capabilities.getMaxAnisotropy())); return id; });
   for (let l = 0; l < L.length; l++) {
-    const src = swap[L[l]] || L[l], [A, B, C] = (await Promise.all([0, 1, 2].map(k => pic(src, k)))).map(x => pixels(x, true).slice()); for (let i = 0; i < a.length; i += 4) { a[i] = A[i]; a[i + 1] = A[i + 1]; a[i + 2] = A[i + 2]; a[i + 3] = C[i + 1]; b[i] = B[i]; b[i + 1] = B[i + 1]; b[i + 2] = B[i + 2]; b[i + 3] = C[i]; }
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); ids.forEach((id, k) => { gl.bindTexture(gl.TEXTURE_2D_ARRAY, id); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, l, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, k ? b : a); }); lay[NAMES.indexOf(L[l])] = l;
+    const src = swap[L[l]] || L[l], [A, B, C] = await Promise.all([0, 1, 2].map(k => pic(src, k)));
+    R.r.resetState(); weave.put([A, B, C], ids, l); R.r.resetState(); for (const x of [A, B, C]) x.close(); lay[NAMES.indexOf(L[l])] = l;
   }
-  [tA, tB].forEach((t, k) => { gl.bindTexture(gl.TEXTURE_2D_ARRAY, ids[k]); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); const p = R.r.properties.get(t); p.__webglTexture = ids[k]; p.__webglInit = true; p.__version = t.version; t.addEventListener('dispose', () => gl.deleteTexture(ids[k])); }); R.r.resetState(); U.uTexA.value = tA; U.uTexB.value = tB; U.uLay.value = lay;
+  weave.end(); [tA, tB].forEach((t, k) => { gl.bindTexture(gl.TEXTURE_2D_ARRAY, ids[k]); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); const p = R.r.properties.get(t); p.__webglTexture = ids[k]; p.__webglInit = true; p.__version = t.version; t.addEventListener('dispose', () => gl.deleteTexture(ids[k])); }); R.r.resetState(); U.uTexA.value = tA; U.uTexB.value = tB; U.uLay.value = lay;
 }
-export function readWorld(buf) { const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n; return { J, arr: (T, [at, len, s]) => s ? thick(T, buf, o + at, len, s) : new T(buf, o + at, len) }; }
+// slim(): the place stands, only what is solid is still asked for (every new game reads it again), and the file can go
+export function readWorld(buf) { const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n, kept = new Map(); return { J, arr: (T, q) => { if (kept.has(q)) return kept.get(q); const [at, len, s] = q; return s ? thick(T, buf, o + at, len, s) : new T(buf.slice(o + at, o + at + len * T.BYTES_PER_ELEMENT)); }, slim() { for (const [T, q] of [[Float32Array, J.col.p], [Uint8Array, J.col.l]]) kept.set(q, this.arr(T, q)); buf = null; } }; }
 // a corner is told as the step from the one before it, high and low bytes apart (thin in bake/worldkit.py)
 function thick(T, buf, at, len, s) {
   const a = new T(len), w = a.BYTES_PER_ELEMENT, x = new { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array }[w](a.buffer), b = new Uint8Array(buf, at, len * w), n = len / s; let q = 0;
@@ -41,9 +57,10 @@ export function sortKinds(G) {
 }
 // the same chunk with far fewer triangles, never more than 7 cm off, for when it is far away. Light and tint count too, so that nothing changes color; the edges stay, so that no gap opens to its neighbor
 export const farReady = MS.ready;
-const corners = new WeakMap(); function cornersOf(G, c) {
-  const key = G.attributes.position; if (corners.has(key)) return corners.get(key); const Q = key.data.array, g = G.attributes.gi.array, t = G.attributes.tint.array, N = G.attributes.normal.data.array, uv = G.attributes.uv.array, n = Q.length / 4, P = new Float32Array(n * 3), A = new Float32Array(n * 11), k = .4 / 255;
-  for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) { P[i * 3 + j] = Q[i * 4 + j] / 65535 * c.e; A[i * 11 + j] = g[i * 4 + j] * k; A[i * 11 + 3 + j] = t[i * 4 + j] * k / 2; A[i * 11 + 6 + j] = N[i * 4 + j] / 127; } A[i * 11 + 9] = uv[i * 2] / 1023.97; A[i * 11 + 10] = uv[i * 2 + 1] / 1023.97; } const o = { P, A }; corners.set(key, o); return o;
+// (big: only those of the chunk at hand are kept)
+let corners = [], pool = []; function cornersOf(G, c) {
+  const key = G.attributes.position; if (corners[0] === key) return corners[1]; const Q = key.data.array, g = G.attributes.gi.array, t = G.attributes.tint.array, N = G.attributes.normal.data.array, uv = G.attributes.uv.array, n = Q.length / 4, k = .4 / 255; if (n * 14 > pool.length) pool = new Float32Array(n * 14); const P = pool.subarray(0, n * 3), A = pool.subarray(n * 3, n * 14);
+  for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) { P[i * 3 + j] = Q[i * 4 + j] / 65535 * c.e; A[i * 11 + j] = g[i * 4 + j] * k; A[i * 11 + 3 + j] = t[i * 4 + j] * k / 2; A[i * 11 + 6 + j] = N[i * 4 + j] / 127; } A[i * 11 + 9] = uv[i * 2] / 1023.97; A[i * 11 + 10] = uv[i * 2 + 1] / 1023.97; } const o = { P, A }; corners = [key, o]; return o;
 }
 const FAR = [.2, .07, [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0]], MID = [.25, .022, [1, 1, 1, 1, 1, 1, .055, .055, .055, .3, .3]];       // how many stay at least, how far off they may be, what a change of light, tint, direction and picture counts for
 function farther(G, c, [part, off, W]) {
@@ -68,6 +85,7 @@ function quarter(G, c) {
 const nearFirst = (a, b) => { const p = a.material.userData, q = b.material.userData; return a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || (p.rank || 0) - (q.rank || 0) || (p.rank ? (a.object.userData.off || 0) - (b.object.userData.off || 0) : 0) || a.material.id - b.material.id || a.z - b.z || a.id - b.id; };
 // a piece that stands behind a house: nothing to see, but still a shadow
 const NONE = new THREE.BufferGeometry(); NONE.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0); NONE.setDrawRange(0, 0);
+const b1 = new THREE.Box3(), dir = new THREE.Vector3(), way = new THREE.Ray(), hit = new THREE.Vector3();
 export class WorldGfx {
   constructor(R, W) {
     this.R = R; const { J, arr } = W, F = worldF(SURFACE), two = { side: THREE.DoubleSide }, D = [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, two), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, two)]; this.chunks = []; this.small = [];
@@ -79,19 +97,22 @@ export class WorldGfx {
     const mid = R.qn === 'high' || R.qn === 'mid';
     this.sway = W.sway ? new Sway(W.sway) : null; const all = J.chunks.flatMap(c => { const G = shape(arr, c), loose = this.sway?.loosen(G, c); return [...quarter(G, c).map(q => [c, ...q]), ...loose ? [[loose[1], loose[0], loose[2], loose[3]]] : []]; });
     for (const [c, G, lo, hi] of all) {
-      const kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]), u = m.userData; u.kinds = kinds; const live = c.own === 'bridge' || W.live && !!c.own, N = kinds && !live && mid && !c.far && farther(G, c, MID), Z = kinds && !live && farther(N || G, c, FAR); if (N || Z) { u.lod = [G, N || G, Z || N]; m.L = [G, G]; } u.bulk = kinds && !live ? bulk(Z || N || G, c) : null; u.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); u.small = !!c.small; u.big = hi[1] - lo[1] > 22; u.tower = c.tower; u.own = c.own; u.back = !!c.far; u.still = true; this.chunks.push(m);
+      const kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]), u = m.userData; u.kinds = kinds; const live = c.own === 'bridge' || W.live && !!c.own, N = kinds && !live && mid && !c.far && farther(G, c, MID), Z = kinds && !live && farther(N || G, c, FAR); if (N || Z) { u.lod = [G, N || G, Z || N]; m.L = [G, G]; } u.bulk = kinds && !live ? bulk(Z || N || G, c) : null; u.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); u.small = !!c.small; u.big = hi[1] - lo[1] > 22; u.tower = c.tower; u.own = c.own; u.back = !!c.far; u.still = true; this.chunks.push(m); if (c.own !== 'bridge') for (const g of new Set([G, ...u.lod || [], u.bulk])) if (g) free(g);
     }
+    corners = []; pool = [];
     { const h = J.ents?.find(e => e.k === 'hides'); this.eye = new THREE.Vector3(1e9, 0, 0); this.hides = h ? new Hides(h.L) : null; this.loose = !!h?.own;   // own: pieces that move about are never taken for hidden
     if (h) for (const m of this.chunks) if (!m.L) m.L = [m.geometry, m.geometry]; } this.scatter = J.kinds ? new Scatter(R, W, this) : null; this.scatter?.mats.forEach((m, i) => { m.userData.rank = 2 + i * 2; });
-    const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = t; U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
+    const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = sent(t); U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
   }
+  // does a piece reach into the way from the camera to him? Only there points drop out, and a shader that drops points keeps the card from passing over what is hidden
+  between(box, p) { const h = U.uHero.value; if (h.w < -.5) return false; b1.copy(box).expandByScalar(.8); dir.set(h.x, h.y, h.z).sub(p); const l = dir.length(); if (l > 9.2) return false; if (b1.containsPoint(p)) return true; way.set(p, dir.divideScalar(l)); return !!way.intersectBox(b1, hit) && hit.distanceTo(p) < l; }
   // once a picture, before it is drawn
   step(focus) {
     const qn = this.R.qn, p = this.R.cam.position, edge = { high: 60, mid: 34, low: 24, least: 18 }[qn] || 42, full = { high: 11, mid: 9 }[qn] || 12, far = { high: 48, mid: 32, low: 24, least: 18 }[qn] || 38;
     const O = this.hides; O?.see(p); let turn = 0; const cut = this.eye.distanceToSquared(p) > 16; this.eye.copy(p);   // after a cut everything is looked at anew at once, or walls are missing for a few pictures
     for (const m of this.chunks) {
       if (O) { const u = m.userData, b = u.box; u.own_ ??= m.L[0]; if (cut) u.off = b.distanceToPoint(p); if ((turn++ + O.n) % (u.hid ? 2 : 5) === 0 || cut || O.off) u.hid = u.off > 6 && !u.back && !(this.loose && u.own) && O.box(b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z); }
-      const u = m.userData, k = u.kinds, e = u.off = u.box.distanceToPoint(p), n = e < 9; if (O && !u.lod) m.geometry = m.L[0] = u.hid ? NONE : u.own_; if (!k) continue;
+      const u = m.userData, k = u.kinds, e = u.off = u.box.distanceToPoint(p), n = e < 1.3 || e < 9 && this.between(u.box, p); if (O && !u.lod) m.geometry = m.L[0] = u.hid ? NONE : u.own_; if (!k) continue;
       if (u.lod) { const w = u.away || 0, f = u.back || e > edge * (w > 1 ? .92 : 1) ? 2 : e > full * (w > 0 ? .85 : 1) ? 1 : 0; if (f !== u.away) { u.away = f; m.geometry = m.L[0] = u.lod[f]; } m.L[1] = u.lod[u.back || e > 9 ? 2 : 1]; if (O) m.geometry = m.L[0] = u.hid ? NONE : u.lod[f]; }
       if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); }
     }

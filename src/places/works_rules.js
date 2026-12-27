@@ -56,7 +56,7 @@ export default {
     for (const b of G.belts || []) b.run += b.v * dt;
     // arms with paint: a second of brushing, then a rest. He is red for a while when he stands under one
     for (const o of G.arms_ || []) { o.t = (G.time + o.at) % 3.2; o.spray = o.t < 1.3 ? 1 : 0; if (o.spray && !H.dead) { a.set(o.p.x + sin(o.yaw) * 3.4, 0, o.p.z + cos(o.yaw) * 3.4); if (hypot(H.pos.x - a.x, H.pos.z - a.z) < 1.5 && abs(H.pos.y - o.p.y) < 2) { if (!(H.red > 3)) G.emit('painted', { p: H.pos }); H.red = 6; } } } if (H.red > 0) H.red -= dt;
-    if (!H.dead && !F) for (const s of G.tells || []) if (!G.said.has(s.id) && G.done.has('z:' + s.after) && s.p.distanceTo(H.pos) < s.r) { G.said.add(s.id); G.emit('say', { id: s.id }); }
+    if (!H.dead && !F) for (const s of G.tells || []) if (!G.said.has(s.id) && G.done.has('z:' + s.after) && s.p.distanceTo(H.pos) < s.r && G.fits(s)) { G.said.add(s.id); G.emit('say', { id: s.id, s }); }
     // the very first Winder has almost run down
     for (const f of G.foes) if (f.t === 'winder' && f.run === undefined && f.pos.z < 114) f.run = 2.5;
   },

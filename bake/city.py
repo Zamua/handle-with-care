@@ -402,6 +402,11 @@ def isle(x, z, a, L, n, seed):
 # what the life of the city is made of (src/places/city_life.js): the blocks it walks and drives round, the track, where one can sit
 def spots(name): return [[round(float(x), 2) for x in (*t, math.degrees(math.atan2(Q[0, 2], Q[2, 2])))] for Q, t, _ in W.kinds[name]['at']]
 E_('streets', 0, Y, 0, blocks=[[round(q, 2) for q in (x, z, w, d)] + [PLAN[j][i]] for j in range(6) for i in range(6) for (x, w), (z, d) in [(mid(AX, i), mid(AZ, j))]], ax=AX, az=AZ, mono=[[round(a, 2), round(b, 2)] for a, b in MONO], my=MY)
+# a lamp that would stand in a lamp post goes, tables in front of a post or a bench move aside
+W.kinds['lampB']['at'] = [o for o in W.kinds['lampB']['at'] if math.hypot(o[1][0] - 177.2, o[1][2] - 19) > .3]
+for x, z, dx, dz in ((166.2, -14., 0, -.3), (239., -195.1, 0, .3), (261., -86.6, 0, .2), (296.4, 228.5, -.45, -.15), (331., -234.4, -.5, .35)):
+    for o in W.kinds['cafe']['at']:
+        if math.hypot(o[1][0] - x, o[1][2] - z) < .15: o[1][0] += dx; o[1][2] += dz
 E_('hides', 0, 0, 0, L=HIDES); E_('spots', 0, Y, 0, bench=spots('benchC'), cafe=spots('cafe'), stall=spots('stallC'))
 E_('check', 58.4, Y + .2, 60, 180, id='street', r=4); E_('check', -9, Y + 1, -160 + 24, 0, id='park', r=4); E_('check', 95, Y + 1.2, -20, 180, id='clock', r=4); E_('check', 0, Y, 367, 0, id='sea', r=4); E_('check', 95, Y + .2, 80, 180, id='market', r=4)
 # how the light is spread: fine where people walk, coarse high up

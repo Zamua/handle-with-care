@@ -1,7 +1,7 @@
 // Boats (bake/boats.py): sloops that sail long rounds with the wind in their sails, smacks and rowing boats that rock where they are tied up, and who is on them.
 // What they do with the water is up to the sea: seaY says how high it stands, HULLS tells it where to draw foam and a wake: eight numbers a boat, x, z, sin and cos of where its bow looks, half its length, half its beam on the water, metres a second, 0.
 import * as THREE from 'three'; import { Gear } from './gear.js'; import { HULLS, seaY } from './world.js';
-const { sin, cos, abs, min, max, hypot, atan2, sign, PI } = Math, M = new THREE.Matrix4(), N = new THREE.Matrix4(), Q = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), F = new THREE.Vector3(), rad = PI / 180, wrap = a => atan2(sin(a), cos(a));
+const { sin, cos, abs, min, max, hypot, atan2, sign, PI } = Math, M = new THREE.Matrix4(), N = new THREE.Matrix4(), Q = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), rad = PI / 180, wrap = a => atan2(sin(a), cos(a));
 const col = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const SIZE = { sloop: [3.55, 1.08], smack: [3.5, 1.24], dory: [1.7, .62] }, MAST = .62, OUT = 14 * rad, WIND = [.80, -.60];        // where the wind blows to
 const SAILS = ['#f1e4c6', '#c4553c', '#3f8f94', '#e2a63a'].map(col), PAINT = ['#2f5f86', '#ece2cc', '#a83c2e', '#2f6f62'].map(col);
@@ -29,7 +29,7 @@ export class Boats {
     if (this.people === people) return; this.people = people; for (const b of this.L) { b.crew = []; CREW[b.t].forEach(([p, a, clip, who], j) => { if (b.t === 'sloop' ? j && (b.i + j) % 2 : (b.i * 5 + j * 3) % (b.t === 'dory' ? 3 : 4)) return; const q = people.one(who, { clip, clip0: clip, boat: b, size: who === 'child' ? .92 : 1, x: b.x || 0, y: -50, z: b.z || 0 }); q.home = [q.x, q.y, q.z]; q.yaw0 = 0; b.crew.push([q, p, a * rad]); people.stay.push(q); people.all.push(q); }); }
   }
   step(dt, people) {
-    if (people) this.man(people); this.t += dt; const T = this.t, C = this.R.cam.position, o = this.o ??= {}, G = this.G; this.R.cam.getWorldDirection(F); for (const k in G) G[k].begin();
+    if (people) this.man(people); this.t += dt; const T = this.t, C = this.R.cam.position, o = this.o ??= {}, G = this.G; for (const k in G) G[k].begin();
     for (const b of this.L) {
       const [hl, hw] = SIZE[b.t], w = b.i * 1.7;
       if (b.W) { b.W.at(b.d, o); b.v += (b.go * (1 - .35 * o.turn) - b.v) * min(1, dt * .6); b.d = (b.d + b.v * dt) % b.W.len; b.x = o.x; b.z = o.z; b.yaw = o.yaw + sin(T * .31 + w) * .03; const to = this.side(b.yaw); b.k += max(-dt * .8, min(dt * .8, to - b.k)); }
@@ -38,7 +38,7 @@ export class Boats {
       // it lies on the water: bow, stern and both sides each want to be where the waves are
       const s = sin(b.yaw), c = cos(b.yaw), l = hl * b.s * .8, m = hw * b.s, f = seaY(b.x + s * l, b.z + c * l), a = seaY(b.x - s * l, b.z - c * l), r = seaY(b.x + c * m, b.z - s * m), q = seaY(b.x - c * m, b.z + s * m), soft = b.W ? .8 : .55, y = (f + a + r + q) / 4, e = b.first ? min(1, dt * 5) : 1; b.first = 1;
       b.y = (b.y || 0) + (y * .85 - (b.y || 0)) * e; const pitch = -atan2(f - a, 2 * l) * soft + sin(T * .9 + w) * .012, heel = atan2(r - q, 2 * m) * soft * .5 + sin(T * .75 + w * 2) * (b.W ? .018 : .014) - (b.W ? b.k * (.085 + .02 * sin(T * .43 + w)) * (1 - .5 * o.turn) : 0); b.pitch = (b.pitch || 0) + (pitch - (b.pitch || 0)) * e; b.heel = (b.heel || 0) + (heel - (b.heel || 0)) * e;
-      M.makeRotationFromEuler(E.set(b.pitch, b.yaw, b.heel)).scale(P.setScalar(b.s)).setPosition(b.x, (b.y0 || 0) + b.y, b.z); b.seen = !this.gone && ((b.x - C.x) * F.x + (b.z - C.z) * F.z > -30 || b.far < 40);
+      M.makeRotationFromEuler(E.set(b.pitch, b.yaw, b.heel)).scale(P.setScalar(b.s)).setPosition(b.x, (b.y0 || 0) + b.y, b.z); b.seen = !this.gone;
       if (b.crew) for (const [p, at, a] of b.crew) { P.set(...at).applyMatrix4(M); p.x = P.x; p.y = P.y - (p.clip === 'sit' ? .47 * p.size : 0); p.z = P.z; p.yaw = wrap(b.yaw + a); p.vis = b.seen ? 1 : 0; }
       if (!b.seen) continue; G[b.t + '_paint'].add(M, ...b.c); G[b.t + '_fit'].add(M);
       if (b.W) { const k = (b.k < 0 ? -1 : 1) * max(.07, abs(b.k)) * (1 + .05 * sin(T * 1.9 + w) * abs(b.k)); N.makeTranslation(0, 0, MAST); Q.multiplyMatrices(M, N); G.sloop_spar.add(N.makeRotationY(-OUT * k).premultiply(Q)); G[b.k < 0 ? 'sloop_sail_l' : 'sloop_sail_r'].add(N.makeScale(abs(k), 1, 1).premultiply(Q), ...b.sail); }

@@ -38,6 +38,16 @@ class Lump:
                 b = -d[i, j] / r[i, j][:, None]; h = _cast(s.S, x[i] + b * .016 / np.maximum((b * s.N[u[i]]).sum(1), .1)[:, None], b * .3); f = s.hard[np.maximum(h['primID'], 0)]; i = i[~((h['primID'] >= 0) & ((s.N[f] * b).sum(1) < 0))]
             out[u[i]] = True
         return out
+    def doubled(s, ix, there, w=-1):
+        """of the triangles ix: whose back is there already, since another face lies in the same plane, or up to 3 cm before it, and looks that way (all of it, some of it). Two of them would flicker. w=1: whose front is there already"""
+        full, some = np.zeros(len(s.C), bool), np.zeros(len(s.C), bool)
+        if not len(ix): return full, some
+        half = s.N @ np.array([.531, .623, .574]) > 0; t, X = s.dots(ix, 60)
+        for h in (False, True):
+            o = np.nonzero(((half == h) == (w > 0)) & there & (s.area > 1e-7) & ~s.flat)[0]; k = half[t] == h
+            if not len(o) or not k.any(): continue
+            u, x = t[k], X[k]; r = _cast(_scene(s.C[o]), x + s.N[u] * .004 * (1 if w < 0 else -1), s.N[u] * (-.034 if w < 0 else .008)); hit = (r['primID'] >= 0) & ((s.N[o[np.maximum(r['primID'], 0)]] * s.N[u]).sum(1) * w > .99); n = np.bincount(u, minlength=len(s.C)); c = np.bincount(u, hit, len(s.C)); full |= (n > 0) & (c >= .97 * n); some |= (c > 0) & (c < .97 * n)
+        return full, some
     def free(s, eyes):
         """eyes that are not inside of something: from in there one mostly sees backs"""
         if not len(eyes): return eyes
@@ -62,14 +72,16 @@ def backs(L, front, back, name=''):
     keep = whole(front) | ~L.maybe; mass = np.bincount(L.comp, L.area * back, len(L.size))[L.comp]; back = back & (mass > .1) & ~L.flat & ~L.maybe
     full = np.bincount(L.comp, L.area, len(L.size)); part = np.bincount(L.comp, L.area * back, len(L.size)); back = back | ((part > .3 * full) & (L.size <= WHOLE))[L.comp] & ~L.flat & ~L.maybe
     for _ in range(1): v = np.zeros(L.vid.max() + 1, bool); v[L.vid[back & big]] = True; back = back | big & v[L.vid].any(1)
-    none = np.bincount(L.comp, front, len(L.size))[L.comp] == 0; hit = np.bincount(L.comp, back, len(L.size))[L.comp] > 0; back = (whole(back) | hit & none & (L.size[L.comp] <= WHOLE)) & ~L.flat & ~L.maybe & (L.area > 1e-8); turned = back & none & (L.size[L.comp] <= WHOLE); twin = back; keep &= ~turned; out = []; order = np.argsort(L.of, kind='stable'); cut = np.searchsorted(L.of[order], np.arange(len(L.P) + 1)); n0 = int((~L.maybe).sum())
+    none = np.bincount(L.comp, front, len(L.size))[L.comp] == 0; hit = np.bincount(L.comp, back, len(L.size))[L.comp] > 0; back = (whole(back) | hit & none & (L.size[L.comp] <= WHOLE)) & ~L.flat & ~L.maybe & (L.area > 1e-8); turned = back & none & (L.size[L.comp] <= WHOLE); twin = back; keep &= ~L.doubled(np.nonzero(L.maybe & keep)[0], keep & ~L.maybe, 1)[0]; full, some = L.doubled(np.nonzero(twin)[0], keep & ~turned); twin = twin & ~full; keep &= ~turned; out = []; order = np.argsort(L.of, kind='stable'); cut = np.searchsorted(L.of[order], np.arange(len(L.P) + 1)); n0 = int((~L.maybe).sum())
     for k, p in enumerate(L.P):
         i = order[cut[k]:cut[k + 1]]; a, b = keep[i], twin[i]
         if a.all(): out.append(p)
         elif a.any() or p['solid']:
             if p['solid']: out.append(dict(p, show=False))        # what is solid stays what it was
             if a.any(): out.append(dict(p, t=p['t'][L.at[i[a]]], solid=False))
-        if b.any(): t = p['t'][L.at[i[b]]]; u, q = np.unique(t, return_inverse=True); T = p['tint']; T = T[u] if np.ndim(T) > 1 and len(T) == len(p['v']) else T; out.append(dict(p, v=p['v'][u], n=-p['n'][u], uv=p['uv'][u], tint=T, t=q.reshape(-1, 3)[:, ::-1], solid=False))
+        for b, deep in ((b & ~some[i], 0.), (b & some[i], .02)):
+            if not b.any(): continue
+            t = p['t'][L.at[i[b]]]; u, q = np.unique(t, return_inverse=True); T = p['tint']; T = T[u] if np.ndim(T) > 1 and len(T) == len(p['v']) else T; out.append(dict(p, v=p['v'][u] + p['n'][u] * deep, n=-p['n'][u], uv=p['uv'][u], code=p['code'][u] if np.ndim(p['code']) else p['code'], tint=T, t=q.reshape(-1, 3)[:, ::-1], solid=False))
     if os.environ.get('SEAL') == name:
         m = np.nonzero(twin & ~turned)[0]; ly = np.array([p['layer'] for p in L.P])[L.of]; from collections import Counter; print(Counter(ly[m].tolist()).most_common(8), 'shape sizes', np.percentile(L.size[L.comp[m]], [5, 25, 50, 75, 95]), 'area', np.percentile(L.area[m], [5, 25, 50, 75, 95]).round(4)); w = Counter(L.of[m].tolist()).most_common(14); print([(n, int(L.P[k]['layer']), len(L.P[k]['t']), L.P[k]['v'].mean(0).round(1).tolist(), np.ptp(L.P[k]['v'], 0).round(1).tolist()) for k, n in w])
     print('seal', name, 'of', n0, 'triangles: undersides', int((L.maybe & keep).sum()), 'backs', int((twin & ~turned).sum()), 'turned round', int(turned.sum()), flush=True); return out

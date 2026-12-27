@@ -1,0 +1,12 @@
+[{"n":"01-hire","hob":[22,106.1,101,-90],"cam":[25.4,107.9,101.9],"at":[16,107.0,100.8],"fov":60},
+{"n":"02-hands","hob":[22,106.1,101,-90],"cam":[16.0,107.6,103.4],"at":[19.4,106.9,101],"fov":50,"do":"const H=G.hero;if(i<31){G.snow.iron=false;G.snow.show=undefined;H.lock=false;G.done.delete('iron');H.pos.set(22,106,101)}else if(i==31)H.pos.set(19.4,106,101)"},
+{"n":"03-hands-behind","hob":[22,106.1,101,-90],"cam":[23.2,107.7,101.9],"at":[19.2,106.9,101],"fov":54,"do":"const H=G.hero;if(i<31){G.snow.iron=false;G.snow.show=undefined;H.lock=false;G.done.delete('iron');H.pos.set(22,106,101)}else if(i==31)H.pos.set(19.4,106,101)"},
+{"n":"04-back","hob":[14,106.6,101,-90],"cam":[16.8,107.8,101.2],"at":[14,107.4,101],"fov":44,"do":"G.snow.iron=true;G.snow.show=undefined;G.hero.lock=false"},
+{"n":"05-back-side","hob":[14,106.6,101,-90],"cam":[15.6,107.7,103.4],"at":[14,107.3,101],"fov":44,"do":"G.snow.iron=true"},
+{"n":"06-back-front","hob":[14,106.6,101,-90],"cam":[11.4,107.6,102.4],"at":[14,107.3,101],"fov":44,"do":"G.snow.iron=true"},
+{"n":"07-back-other","hob":[14,106.6,101,-90],"cam":[15.4,107.9,98.4],"at":[14,107.3,101],"fov":44,"do":"G.snow.iron=true"},
+{"n":"08-rail","hob":[99,30.1,-124.4,90],"cam":[95.6,32.4,-125],"at":[108,30.9,-123],"fov":60,"do":"G.snow.iron=true"},
+{"n":"09-rail-side","hob":[104.5,30.1,-120,150],"cam":[103,32.2,-115.6],"at":[108,30.7,-123.4],"fov":60,"do":"G.snow.iron=true"},
+{"n":"10-rail-out","hob":[107,30.1,-125,90],"cam":[117,31.4,-119],"at":[108.5,30.8,-123.2],"fov":60,"do":"G.snow.iron=true"},
+{"n":"11-south-fence","hob":[-62,70,276,180],"cam":[-52,66,272],"at":[-78,58,296],"fov":66,"do":"G.snow.iron=true"},
+{"n":"12-south-fence-far","hob":[-62,70,276,180],"cam":[-66,80,262],"at":[-62,60,298],"fov":66,"do":"G.snow.iron=true"}]

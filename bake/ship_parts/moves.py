@@ -203,7 +203,7 @@ def ceil_(z0, y0, z1, y1):
         for i in range(n):
             zz, hh = z0 + (i + .5) * (z1 - z0) / n, y0 + (i + (1 if d > 0 else 0)) * (y1 - y0) / n; hh = min(y0 + i * (y1 - y0) / n, y0 + (i + 1) * (y1 - y0) / n) + .02; box((CX, hh, zz), (CWD, .7, abs(z1 - z0) / n + .01), COP, bevel=0); box((CX, hh - .012, zz), (3., .03, abs(z1 - z0) / n + .02), RUGR, bevel=0)
         for s in (-1, 1): W.beam((CX + s * (CWD / 2 + .1), y0 + .3, z0), (CX + s * (CWD / 2 + .1), y1 + .3, z1), .3, 1.1, SKIRT); W.beam((CX + s * (CWD / 2 - .16), y0 - .03, z0), (CX + s * (CWD / 2 - .16), y1 - .03, z1), .08, .05, LINE)
-        W.beam((CX, y0 + .8, z0), (CX, y1 + .8, z1), CWD + .2, .3, IRONG)
+    W.beam((CX, y0 + .8, z0), (CX, y1 + .8, z1), CWD + .2, .3, IRONG)       # its upper side has a body, should somebody glide down on to it
     [way(CX, y0 + (y1 - y0) * t - 1, z0 + (z1 - z0) * t) for t in (.25, .75)]
 [ceil_(*a, *b) for a, b in zip(CE, CE[1:]) if not (a[1] == 28. == b[1])]
 [lets(f'st{i}', (CX, 28.22, 3.2 + (i + .5) * 3.6), (0, -1, 0), (0, 0, 1), CWD, 3.5, on=3.0, off=1.4, at=i * 2.2) for i in (0, 1)]; [way(CX, 27, z) for z in (5, 9)]
@@ -256,8 +256,8 @@ for i, (a, b) in enumerate(zip(Q_, Q_[1:])):
         with W.set(solid=False): W.lathe(tuple(a + UP_ * 5.2), [(.42, 0), (.3, .4), (.04, .5), (.03, .8)], paper(i), 10); W.lathe(tuple(a + UP_ * 5.16), [(0, 0), (.26, .06), (.2, .2)], LITW, 10)
     way(*(a + UP_))
 # what the board can slide along here, and what it can jump from (src/sim/grind.js). Nobody needs it to get through
-smooth9 = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1., max(0., (x - a) / (b - a)))); GRINDS9, RAMPS9 = [], []; line_ = lambda i0, i1, u, h: [Q_[i] + N_[i] * (u + (2.55 * np.sign(u) - u) * smooth9(i1 - 4., i1 - .5, i)) + UP_ * h for i in range(i0, i1 + 1)]       # their ends lead away from the wall and to the next door
-P = line_(23, 40, 3.55, 1.02); GRINDS9.append(['r', P])       # a handrail along the windows and on to the next door
+smooth9 = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1., max(0., (x - a) / (b - a)))); GRINDS9, RAMPS9 = [], []; line_ = lambda i0, i1, u, h, to=2.55, e=None: [Q_[i] + N_[i] * (u + (to * np.sign(u) - u) * smooth9(*(e or (i1 - 4., i1 - .5)), i)) + UP_ * h for i in range(i0, i1 + 1)]       # their ends lead away from the wall and to the next door
+P = line_(23, 46, 3.55, 1.02, 2.1, (35.5, 41.5)); GRINDS9.append(['r', P])       # a handrail along the windows, through the next door and round the bend, so that he comes off it in line with the last door
 W.pipe([tuple(p) for p in P], .06, BRASS_, 8); [W.pipe([tuple(p - UP_ * 1.02), tuple(p)], .035, BRASS_, 6, solid=False) for p in P]; [W.dome(tuple(p), .10, .10, BRASS_, 10, 4, solid=False) for p in (P[0], P[-1])]
 with W.set(show=False): [W.beam(tuple(p - UP_ * .52), tuple(q - UP_ * .52), .08, 1.0, WOOD) for p, q in zip(P, P[1:])]
 q_ = np.random.RandomState(31)

@@ -100,5 +100,5 @@ for x in np.arange(x0, x1, 1.15):
         p = sg_.Point(x + hq.uniform(-.4, .4), z + hq.uniform(-.4, .4))
         if strip.contains(p): W.put(hq.choice(['bush', 'grassA', 'bushB', 'weed', 'grassB']), p.x, 23.3, p.y, hq.uniform(0, 360), hq.uniform(.8, 1.3))
 HB = 19.; back_ = sg_.Polygon([B.xz(u, -B.hw + .2) for u in np.linspace(0, B.T, 120)] + [B.xz(u, -HB) for u in np.linspace(B.T, 0, 120)]).buffer(0).union(sg_.box(-174.4, -30, -148, 23)).union(B.l.buffer(HB, cap_style=2, single_sided=True).buffer(0) if B.l.buffer(1, single_sided=True).contains(sg_.Point(*B.xz(100, -.5))) else sg_.Polygon())
-terrace(back_.difference(ALL_), 29.9, 5., None, .5)
+terrace(back_.difference(ALL_), 29.9, 14., ASHL, .5)      # its walls reach down to the ground: nobody walks in under it
 HILL['back'] = [[round(float(v), 1) for v in B.xz(u, -HB + .5)] for u in (0, 42.5, 88.9, 118, 178, 188.9, 237.2, 280.5, 320, 356.4, B.T)]

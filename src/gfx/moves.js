@@ -144,7 +144,7 @@ export const DEAD = full({ hy: -.36, hz: .02, rx: 1.35, rz: .15, sx: .15, cx: .1
 
 // ---- moves with a beginning and an end. Each channel runs through its own keys; one that is not named stays with what the body is doing. '+': on top of it
 export class Clip {
-  constructor(len, keys, o = {}) { this.len = len; this.in = o.in ?? .10; this.out = o.out ?? .16; this.hold = o.hold; this.feet = !!o.feet; const T = {}; this.plus = !!o.plus; for (const [t, q] of keys) for (const [i, v] of P(q)) (T[i] ??= []).push([t, v]); this.T = Object.entries(T).map(([i, r]) => [+i, curve(r)]); }
+  constructor(len, keys, o = {}) { this.keys = keys; this.o = o; this.len = len; this.in = o.in ?? .10; this.out = o.out ?? .16; this.hold = o.hold; this.feet = !!o.feet; const T = {}; this.plus = !!o.plus; for (const [t, q] of keys) for (const [i, v] of P(q)) (T[i] ??= []).push([t, v]); this.T = Object.entries(T).map(([i, r]) => [+i, curve(r)]); }
   put(A, t, len = this.len, w = 1) { const k = min(1, t / this.in) * (this.hold ? 1 : min(1, max(0, (len - t) / this.out))) * w, e = k * k * (3 - 2 * k), s = t * this.len / len, o = Clip.o; if (e <= 0) return; for (const [i, f] of this.T) { f(s, o); if (this.plus) A[i] += o[0] * e; else A[i] += (o[0] - A[i]) * e; } }
 }
 Clip.o = [0];
@@ -216,3 +216,6 @@ export const OTHER = [.12, .2, 0, 0, .2];
 export const TUMBLE = full({ hy: .02, rx: -.30, sx: -.16, cx: -.18, nx: .30, level: .2, L: { fx: .09, fy: .26, fz: .24, fp: .2, fk: .3, arm: [.5, 2.15, .30], cu: 0, sp: 1, ku: .35 }, R: { fx: .10, fy: .16, fz: .16, fp: .5, fk: .3, arm: [.6, 2.05, .45], cu: 1, ku: .35 } });
 export const SLUNG = full({ hy: 0, rx: -.10, sx: .06, cx: .04, nx: .12, level: .6, L: { fx: .02, fy: .04, fz: .10, fp: .7, fk: .2, arm: [2.75, .30, .50], cu: 1, ku: .4 }, R: { fx: .03, fy: .10, fz: .02, fp: .9, fk: .2, arm: [2.65, .42, .60], cu: 1, ku: .4 } });
 export const STUMBLE = new Clip(.80, [[0, { rx: 0, sx: 0, cx: 0, nx: 0, rz: 0, hz: 0 }], [.10, { rx: .30, sx: .10, cx: .12, nx: -.20, hz: .05, L: { ay: .1 } }], [.24, { rx: .42, cx: .10, nx: -.34, rz: .10, hz: .09, L: { ax: .30, ay: .55, az: .25, ku: .2 }, R: { ax: .20, ay: .30, az: -.35 } }], [.42, { rx: -.16, sx: -.06, cx: -.10, nx: .05, rz: -.09, hz: -.04, L: { ax: .25, ay: .25, az: -.35 }, R: { ax: .30, ay: .60, az: .20, ku: .2 } }], [.62, { rx: .05, cx: .02, nx: .02, rz: .02, hz: .01, L: { ax: .05, ay: .05, az: 0, ku: 0 }, R: { ax: .05, ay: .06, az: 0, ku: 0 } }], [.80, { rx: 0, cx: 0, nx: 0, rz: 0, hz: 0, L: { ax: 0, ay: 0 }, R: { ax: 0, ay: 0 } }]], { plus: true, in: .03, out: .16 });
+
+// the same pose with another weapon: each is held up where it has room, from the first moment, because on the way down and up again it would go through him. R: his right arm and wrist, more: what the rest of him does for it from second t on
+export const shown = (c, t, R, more = {}, o = {}) => new Clip(c.len, c.keys.map(([u, q]) => [u, { ...q, ...(u < t ? {} : more), R: { ...q.R, ...R, ay: R.ay + (u < t ? -.05 : u > t ? .03 : 0) } }]), { ...c.o, ...o });

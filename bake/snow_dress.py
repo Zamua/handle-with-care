@@ -9,6 +9,7 @@ for k in range(5200):
     if climb_near(np.array([x]), np.array([z]))[0][0] < 7.5: continue
     if gy(x, z) < 14 or steep(x, z) > 1.15 or len(PINES) >= 330: continue
     PINES.append((x, z)); s = q.uniform(.8, 1.9)
+    if any(math.hypot(x - a, z - b) < 1.5 for a, b in ((-108.9, 86.7), (28.3, 135.3))): continue        # a chalet stands there now (vast_whistle.py)
     y = gy(x, z); W.put(f'pine{k % 4}', x, y, z, k * 77 % 360, s, ('#ffffff', '#e8f4ea', '#f4ecdc')[k % 3])
     if d < 45: tree(x, y, z, s)
 print('pines', len(PINES), flush=True)

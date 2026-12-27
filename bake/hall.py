@@ -119,7 +119,7 @@ def gate(x, z, a, n):
     c = COL3[n]; P = M('panel', c, 2.6, wear=.4, dirt=.15)
     with W.at(x, RD, z, a):
         for s in (-1, 1): box((s * 5.6, 0, 0), (1.3, 7.2, 1.5), P, bevel=.08); box((s * 5.6, 0, 0), (1.7, .7, 1.9), DARK, bevel=.05)
-        box((0, 7.2, 0), (13.4, 2.4, 1.5), P, bevel=.1); box((0, 7.5, .72), (12, 1.8, .16), DARK, bevel=.04); text(n, (0, 7.85, .82), 1.15, M('plain', '#fff0c8', 1, .9)); W.light(0, 6.4, 1.6, c, 2.2)
+        box((0, 7.2, 0), (13.4, 2.4, 1.5), P, bevel=.1); box((0, 7.5, .72), (12, 1.8, .16), DARK, bevel=.04); text(n, (0, 8.4, .82), 1.15, M('plain', '#fff0c8', 1, .9)); W.light(0, 6.4, 1.6, c, 2.2)
 def lane(n, *P):
     """a painted line on the floor, with arrows, in the colour of its gate"""
     m = M('plain', COL3[n], 1.)
@@ -238,7 +238,7 @@ E_('vendor', 468, RD, -27, 0, id='hall'); lamp(464, RD, -25, 180); lamp(472, RD,
 with W.at(549.4, RD + 4.6, -28.5, -90):
     box((0, 0, 0), (7.4, .4, 3.6), DARK, bevel=.05); box((0, 3.9, 0), (7.8, .5, 4.), M('steel', '#eec06a', 1.), bevel=.08); box((0, .4, -1.7), (7.4, 3.6, .2), M('plaster', '#c9546a', 2.6)); [box((s * 3.6, .4, 0), (.25, 3.6, 3.6), M('plaster', '#8f86b8', 3.2)) for s in (-1, 1)]; box((0, .4, 1.6), (7.2, .75, .2), M('steel', '#eec06a', 1.)); [box((s * 2.4, 1.1, 1.6), (.12, 2.9, .12), M('steel', '#eec06a', 1.)) for s in (-1, 1)]; box((0, .4, .55), (2.2, .55, 1.4), M('planks', '#8f6a45', 1.6))
     with W.set(solid=False): W.dome((0, 3.85, .2), .34, -.24, M('plain', '#ffe2b0', 1, 1.), 14, 4)
-    text('OFFICE', (0, 3.98, 2.03), .42, M('plain', '#fff0c8', 1, .8)); W.light(0, 3.2, .4, '#ffdcae', 2.6); W.light(0, 2, 4.4, '#ffdcae', 1.6)
+    text('OFFICE', (0, 4.15, 2.03), .36, M('plain', '#fff0c8', 1, .8)); W.light(0, 3.2, .4, '#ffdcae', 2.6); W.light(0, 2, 4.4, '#ffdcae', 1.6)
 way(487, 4, 2); way(470, 4, -20); way(460, 4, 14); way(512, 4, 0); way(532, 4, 0); way(546, 6, 0)
 # the shelf with the van over the middle of the square
 deck(490.4, 497.6, -6.5, 6.5, YV, legs=False); wires(490.4, 497.6, -6.5, 6.5, YV); E_('check', 492.6, YV, 0, 90, id='vanside', r=4); E_('say', 494.6, YV, 0, id='h_van', r=3.6); crates(492.4, YV, -5.4, 0, (2, 1), 'awm')

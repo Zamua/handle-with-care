@@ -89,7 +89,7 @@ export default {
         if (!S.open && shut() && C.x < 548) { const d = DOOR.x - C.x, k = .55 + .45 * sm(500, 200, d), r = DOOR.r - 1.0; S.ring ??= [...Array(49)].map((_, i) => v(550.4, DOOR.y + cos(i * PI / 24) * r, sin(i * PI / 24) * r)); fx.rib.strip(S.ring.filter(p => p.y > 4), max(.32, d * .0035), '#dcecff', .9 * k, C); fx.rib.strip(S.ring.filter(p => p.y > 4), max(2.2, d * .016), '#9cc4ff', .16 * k, C); }
         if (random() < dt * 8) { const w = rnd(0, 6.28), r = rnd(3, 18); fx.p({ x: C.x + cos(w) * r, y: C.y + rnd(-3, 5), z: C.z + sin(w) * r, vx: rnd(-.2, .2), vy: rnd(-.25, -.05), vz: rnd(-.2, .2), life: rnd(3, 5), s0: .035, s1: .025, c: [.7, .82, 1], k: 1.1, kind: 0 }); }
         // ---- who talks when he comes near
-        if (X.mode === 'play') { const n = G.vendors[0]; if (n && !G.fight && hypot(H.pos.x - n.p.x, H.pos.z - n.p.z) < 5.5 && abs(H.pos.y - n.p.y) < 3) once('h_nan', .1); const B = town('baker'); if (B) B.g.line(X.ui.who === 'baker' ? 'me' : null, X.ui.who === 'baker' ? X.ui.sp : null); }
+        if (X.mode === 'play') { const n = G.vendors[0]; if (n && X.fits('h_nan') && hypot(H.pos.x - n.p.x, H.pos.z - n.p.z) < 5.5 && abs(H.pos.y - n.p.y) < 3) once('h_nan', .1); const B = town('baker'); if (B) B.g.line(X.ui.who === 'baker' ? 'me' : null, X.ui.who === 'baker' ? X.ui.sp : null); }
         for (const k in G0) G0[k].end();
       },
     };

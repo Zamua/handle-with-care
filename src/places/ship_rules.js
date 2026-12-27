@@ -35,8 +35,8 @@ export default {
     if (e.k === 'slide') { const Q = G.snow ??= { slides: [], ice: [], winds: [], men: [], disc: { a: 0, w: 0 }, t: 0 }; Q.slides.push(new Slide(e)); return true; }
     if (e.k === 'belt') return hall.ent(G, e); if (e.k === 'wind' || e.k === 'gust' || e.k === 'tell') return cloud.ent(G, e); return ['wheel', 'plate', 'spin', 'turnhall'].includes(e.k) && works.ent(G, e);
   },
-  // a fall of more than one floor of the ship is over; whoever glides down may look around below
-  low(G) { const H = G.hero, p = H.pos; if (H.lock || H.rail || H.hook || H.tilt) return -14; return H.st === 'air' && !H.gliding && H.vel.y < -15 && p.y < H.safe.y - 14 ? p.y + 1 : -14; },
+  // a long fall with nothing below it is over. Wherever there is a floor he lands and looks for the way up
+  low(G) { const H = G.hero, p = H.pos; if (H.lock || H.rail || H.hook || H.tilt) return -14; return H.st === 'air' && !H.gliding && H.vel.y < -15 && p.y < H.safe.y - 14 && !G.ph.ray(p.clone(), new V3(0, -1, 0), 60, true) ? p.y + 1 : -14; },
   before(G, dt, I) {
     if (!G.set) init(G); const S = state(G), H = G.hero; G.copper ??= []; G.belts ??= []; G.bells ??= []; for (const o of G.valves) if (o.k >= 1 && !G.done.has('r:' + o.id)) { G.done.add('r:' + o.id); G.emit('starts', { id: o.id }); }
     hall.before(G, dt, I); cloud.before(G, dt, I); const B = G.belts; G.belts = []; works.before(G, dt, I); G.belts = B; if (G.snow) { G.snow.t += dt; if (!H.seat) ride(G, G.snow, dt, I); }

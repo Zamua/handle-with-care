@@ -37,7 +37,7 @@ void main(){vec3 V=normalize(uCam-vP),N=normalize(vN);if(!gl_FrontFacing)N=-N;ve
   float on=smoothstep(.10,.22,P.a),lt=0.;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)on=0.;if(k==6){ao*=mix(1.,.55,(1.-on)*smoothstep(.0,.14,texture(uPaint,u+vec2(-.003,.007)).a));vec4 T=texture(uName,(vP.xy-uAt.xy)/uAt.zw*vec2(uAt.z/6.4,uAt.w/3.2)+.5);alb=mix(alb,vec3(.95,.90,.80)*(.90+.12*grain),smoothstep(.45,.6,T.b)*uShine);lt=T.b;}
   if(on>0.){vec3 T=k==2?vec3(1,0,0):vec3(1,0,0),B=k==2?vec3(0,0,-1):vec3(0,1,0);alb=mix(alb,P.rgb*mix(1.,.38,smoothstep(.02,.36,lt)),on);vec3 m=normalize(N-(T*ed+B*et)*1.15);n=normalize(mix(n,m,on));ro=mix(ro,.09,on);}}
  #endif
- float sh=shadowAt(vP,N,1.)*smoothstep(0.,.1,dot(N,uSun)+.03);{vec3 a=vP-uSpot.xyz,x=a-uSun*dot(a,uSun);sh*=smoothstep(uSpot.w,uSpot.w*.72,length(x))+uSpot2.w;}
+ float sh=sunOn(vP,N,1.);{vec3 a=vP-uSpot.xyz,x=a-uSun*dot(a,uSun);sh*=smoothstep(uSpot.w,uSpot.w*.72,length(x))+uSpot2.w;}
  vec3 c=lit(alb,n,vP,V,ro,me,sh,1.,vec3(0.),ao)+em;o=vec4(min(c,vec3(40.)),0.);if(!(o.r+o.g+o.b<1e4))o=vec4(0.);}`;
 const quad = 'out vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', full = (fs, uniforms, o = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms, vertexShader: quad, fragmentShader: fs, depthTest: false, depthWrite: false, ...o });
 // ---- shapes: many small ones become one
@@ -85,7 +85,7 @@ void main(){vec4 T=texture(uAtlas,vU);float e=.004;vec2 g;bool face=abs(vL.z)>.4
  else if(uLook==4){float d=bread(vL.xy),br=smoothstep(.2,.85,texture(uNoise,w*.9+vC.a*3.).r*.7+texture(uNoise,w*4.).b*.35);vec3 cr=mix(vec3(.86,.56,.24),vec3(.62,.30,.09),br);float k=smoothstep(.35,.62,T.r+(b-.5)*.25);alb=face?mix(cr,vec3(.055,.022,.010),k):vec3(.40,.17,.05);alb=mix(alb,vec3(.30,.12,.035),smoothstep(-.040,-.012,d));ro=.85;if(face)n=normalize(n+vec3(texture(uNoise,w*5.).rg-.5,0.)*.5);}
  else if(uLook==6){alb=mix(vec3(.018,.018,.022)*(.9+.3*a),vC.rgb,smoothstep(.35,.65,T.r));alb*=mix(.25,1.,smoothstep(.0,.010,abs(vL.y)));ro=.38;}
  else{ro=.9;}
- n=normalize(spin(vQ,n));vec3 V=normalize(uCam-vP);if(!face)ao=.75;float sh=shadowAt(vP,n,1.)*smoothstep(0.,.1,dot(n,uSun)+.03);{vec3 q=vP-uSpot.xyz,x=q-uSun*dot(q,uSun);sh*=smoothstep(uSpot.w,uSpot.w*.72,length(x))+uSpot2.w;}
+ n=normalize(spin(vQ,n));vec3 V=normalize(uCam-vP);if(!face)ao=.75;float sh=sunOn(vP,n,1.);{vec3 q=vP-uSpot.xyz,x=q-uSun*dot(q,uSun);sh*=smoothstep(uSpot.w,uSpot.w*.72,length(x))+uSpot2.w;}
  vec3 c=lit(alb,n,vP,V,ro,me,sh,1.,vec3(0.),ao);o=vec4(min(c,vec3(40.)),0.);if(!(o.r+o.g+o.b<1e4))o=vec4(0.);}`;
 class Letters {
   // w: how wide it may get, y: its middle, h: how tall a line at most

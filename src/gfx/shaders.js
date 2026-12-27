@@ -43,6 +43,10 @@ float shTap(sampler2DShadow t,vec3 s,float r){vec2 a=vec2(r,0.),b=vec2(0.,r),c=v
 // a sharp map round the hero, a wide one round that, and beyond it what was baked
 float shadowAt(vec3 p,vec3 n,float baked){vec4 q=uShadowM*vec4(p+n*uShadowP.y,1.);float e=max(max(abs(q.x),abs(q.y)),abs(q.z));float near=1.;if(e<1.){near=shTap(uShadow,q.xyz*.5+.5,uShadowP.x*1.9);if(e<.85)return near;}
  vec4 w=uShadowM2*vec4(p+n*uShadowP2.y,1.);float f=max(max(abs(w.x),abs(w.y)),abs(w.z));float far=f<1.?mix(shTap(uShadow2,w.xyz*.5+.5,uShadowP2.x*1.3),baked,smoothstep(.85,1.,f)):baked;return e<1.?mix(near,far,smoothstep(.85,1.,e)):far;}
+// how much sun a face gets: what looks away from it needs no look into the maps
+float sunOn(vec3 p,vec3 n,float baked){float k=smoothstep(0.,.1,dot(n,uSun)+.03);return k>0.?shadowAt(p,n,baked)*k:0.;}
+// one look only, for what is made soft afterwards
+float shadowOnce(vec3 p){vec4 q=uShadowM*vec4(p,1.);if(max(max(abs(q.x),abs(q.y)),abs(q.z))<.98)return texture(uShadow,q.xyz*.5+.5);q=uShadowM2*vec4(p,1.);return max(max(abs(q.x),abs(q.y)),abs(q.z))<.98?texture(uShadow2,q.xyz*.5+.5):1.;}
 `;
 export const LIGHT = /* glsl */`
 uniform sampler2D uScreen; uniform float uScreenOn,uEnvOn; uniform samplerCube uEnv;
@@ -74,7 +78,7 @@ void main(){
  if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<9.&&vN.y<.75)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
  Surf s=surface(V,dist,Ng);vec3 gi=vG.rgb;if(uWave.w<1.){float q=smoothstep(uWave.z,uWave.z-9.,distance(vP.xz,uWave.xy));s.emit*=mix(uWave.w,1.,q);gi*=mix(.72,1.,q);}
- float sh=shadowAt(vP,Ng,vT.a)*smoothstep(0.,.1,dot(Ng,uSun)+.03),ao=s.ao;
+ float sh=sunOn(vP,Ng,vT.a),ao=s.ao;
  // where he stands
  {vec2 h=vP.xz-uHero.xz;float dy=uHero.y-.7-vP.y;if(dy>-.35&&Ng.y>.4){float r=length(h);float bl=smoothstep(.55,.05,r)*exp(-max(dy,0.)*.35)*smoothstep(-.35,-.05,dy);ao*=1.-bl*.7;if(uHero.w>.5&&dy>.4)sh*=1.-.75*smoothstep(.42,.30,r);}}
  vec3 c=lit(s.alb,s.n,vP,V,s.rough,s.metal,sh,s.sky,gi*gi*2.*uGi,ao);

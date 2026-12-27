@@ -1,4 +1,4 @@
-// node dev/ground.mjs <places>: is there a floor to be seen that has no body? No page needed
-import { load } from './check/load.mjs'; import check from './check/ground.mjs';
-let bad = 0; for (const id of process.argv.slice(2)) { const C = load(id), L = await check({ id, J: C.J, P: C.P, buf: Buffer.from(C.buf), game: C.game }); bad += L.length; console.log(L.length ? 'BAD' : 'ok ', id); for (const q of L) console.log('    ', q.at.map(v => v.toFixed(1)).join(' '), q.what); }
+// node dev/ground.mjs <places> [air]: is there a floor to be seen that has no body, or a driven house whose body is not where it is drawn? With "air" also solid ground of the place itself where nothing is drawn (looked at so far: hall). No page needed
+import fs from 'fs'; import { load } from './check/load.mjs'; import check from './check/ground.mjs';
+const args = process.argv.slice(2), air = args.includes('air'), known = JSON.parse(fs.readFileSync('dev/check/known.json')); let bad = 0; for (const id of args.filter(a => a !== 'air')) { const C = load(id); C.air = air; const L = (await check(C)).filter(q => !(known[id]?.air || []).some(k => Math.hypot(k[0] - q.at[0], k[1] - q.at[1], k[2] - q.at[2]) < 1.5)); bad += L.length; console.log(L.length ? 'BAD' : 'ok ', id); for (const q of L) console.log('    ', q.at.map(v => v.toFixed(1)).join(' '), q.what); }
 console.log(bad ? bad + ' WRONG' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

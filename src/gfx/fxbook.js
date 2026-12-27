@@ -1,6 +1,6 @@
 // Smoke, dust and fire that were simulated once (bake/fx_sim.py) and are played back as pictures.
 // A picture knows how much light comes through from each of six sides, so the clouds are lit by the sun, the sky and every lamp near them.
-import * as THREE from 'three'; import { mat, PRE } from './render.js'; import { COMMON, SHADOW, U } from './shaders.js'; import BOOKS from './books.json';
+import * as THREE from 'three'; import { mat, PRE } from './render.js'; import { COMMON, SHADOW, U } from './shaders.js'; import BOOKS from './books.json'; import { sent } from './world.js';
 export { BOOKS }; const NAMES = Object.keys(BOOKS), tex = {}, blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true;
 export const BOOK_FILES = NAMES.map(n => `fx_${n}.webp`);
 const slot = i => (tex[i] ??= [{ value: blank }, { value: blank }]);
@@ -10,7 +10,7 @@ export async function loadBooks(R, blobs) {
   await Promise.all(blobs.map(async (b, i) => {
     const im = await createImageBitmap(b, { colorSpaceConversion: 'none' }), w = im.width / 4, h = im.height / 2, W = half ? w >> 1 : w, H = half ? h >> 1 : h, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; const D = [new Uint8Array(W * H * 4), new Uint8Array(W * H * 4)];
     for (let k = 0; k < 8; k++) { x.drawImage(im, k % 4 * w, (k >> 2) * h, w, h, 0, 0, W, H); const p = x.getImageData(0, 0, W, H).data, d = D[k >> 2]; for (let j = 0, o = k & 3; j < p.length; j += 4) d[j + o] = p[j]; } im.close();
-    slot(i).forEach((u, k) => { const t = new THREE.DataTexture(D[k], W, H); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; R.r.initTexture(t); if (u.value !== blank) u.value.dispose(); u.value = t; });
+    slot(i).forEach((u, k) => { const t = new THREE.DataTexture(D[k], W, H); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; R.r.initTexture(sent(t)); if (u.value !== blank) u.value.dispose(); u.value = t; });
   }));
 }
 const Z = NAMES.map(n => { const z = BOOKS[n].z; return z.map(q => new THREE.Vector4(...q, 0)); });

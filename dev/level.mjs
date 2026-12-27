@@ -1,9 +1,9 @@
 // node dev/level.mjs <places|all> [-v]: everything a level has to pass before it is handed over, without a page, one process for each check. The checks are the files dev/check/{CHECKS}.mjs: default async ({ id, J, P, buf, arr, fresh, seen, game }) => [{ at: [x, y, z], what }]
 // dev/check/known.json: { place: { check: [[x, y, z, 'why it may stay'], ...] } }. "bake: ..." waits for the next bake and is counted by itself. A fault within a metre and a half of such a spot is let through
 import fs from 'fs'; import { spawn } from 'child_process'; import { cpus } from 'os';
-const CHECKS = ['clip', 'rails', 'people', 'ground', 'under', 'resets'].filter(c => fs.existsSync(`dev/check/${c}.mjs`)), args = process.argv.slice(2);
+const CHECKS = ['clip', 'rails', 'people', 'ground', 'under', 'twice', 'resets'].filter(c => fs.existsSync(`dev/check/${c}.mjs`)), args = process.argv.slice(2);
 if (args[0] === '--one') {
-  const [, c, id, out] = args, { load } = await import('./check/load.mjs'), C = load(id); C.buf = Buffer.from(C.buf); let L; try { L = await (await import(`./check/${c}.mjs`)).default(C); } catch (e) { L = [{ at: [0, 0, 0], what: 'the check broke: ' + e.stack.split('\n').slice(0, 3).join(' ') }]; }
+  const [, c, id, out] = args, { load } = await import('./check/load.mjs'), C = load(id); C.jumps = 100; let L; try { L = await (await import(`./check/${c}.mjs`)).default(C); } catch (e) { L = [{ at: [0, 0, 0], what: 'the check broke: ' + e.stack.split('\n').slice(0, 3).join(' ') }]; }
   fs.writeFileSync(out, JSON.stringify(L.map(({ at, what, kind }) => ({ at, what, kind })))); process.exit(0);
 }
 const all = fs.readFileSync('src/places/index.js', 'utf8').match(/entries\(\{ ([^}]+) \}/)[1].split(', '), full = args.includes('-v'), only = args.find(a => a.startsWith('only='))?.slice(5).split(','), ids = args.includes('all') ? all : args.filter(a => all.includes(a)), known = JSON.parse(fs.readFileSync('dev/check/known.json'));

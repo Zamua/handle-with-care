@@ -167,7 +167,7 @@ for k, (x, z, s) in enumerate(((10.5, 80.5, 1.7), (13.6, 72, 1.1), (-11, 73.5, 1
 # broken branches where the van came through
 for a, b in (((9.8, Y, 79), (5, 5.4, 82)), ((2.6, Y, 79.6), (7, 4, 81.4))): limb([a, tuple((V(*a) + V(*b)) / 2 + V(0, .5, 0)), b], .24, .10, BARK, 8, solid=False)
 hut(-7.6, Y, 72, 100, 2.4, 3., None, SHINGT, 1, False, False); lpost(-3.6, Y, 63, 30); lpost(4, Y, 57.4, -30); W.box((-8.4, Y, 65.6), (2.2, .5, .7), DECK, a=70)
-with W.at(3.4, Y, 60.4, -24): [W.cyl((q, -.3, 0), .09, 2.5, LOG, 8) for q in (-1.5, 1.5)]; W.box((0, 1.15, 0), (3.7, 1.05, .12), M('planks', '#3d5a56', 1.4), bevel=.03); text('TALL ACRE', (0, 1.86, .07), .40, M('plain', '#ffe6a8', 2, .4)); text('MIND THE EDGE', (0, 1.36, .07), .20, M('plain', '#f0dfc2'))
+with W.at(3.4, Y, 60.4, -24): [W.cyl((q, -.3, 0), .09, 2.5, LOG, 8) for q in (-1.5, 1.5)]; W.box((0, 1.0, 0), (4.1, 1.3, .12), M('planks', '#3d5a56', 1.4), bevel=.03); text('TALL ACRE', (0, 1.92, .07), .46, M('plain', '#fff0c4', 2, 1.6), room=2.75); text('MIND THE EDGE', (0, 1.32, .07), .30, M('plain', '#fff0c4', 2, 1.6), style='slab', room=2.75)
 crates(5.6, Y, 64, -30, (3, 2, 1), 'wwwwmw'); crates(-9.8, Y, 67.6, 80, (2, 1), 'wws'); crates(-5.4, Y, 77.6, 10, (2,), 'wa'); [glims(x, Y, z, a, 6, i, 1.4) for i, (x, z, a) in enumerate(((-12, 70, 70), (9.4, 58.6, 200), (13, 76, 250), (2, 80, 180)))]
 # the boardwalk, with a hole in it
 def walk(x0, z0, x1, z1, y, w=3.):

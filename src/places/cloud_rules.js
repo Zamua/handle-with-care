@@ -48,7 +48,7 @@ export default {
     for (const f of G.foes) { if (f.t === 'floater' && f.dead && !f.fell) { f.fell = true; if (!f.lastHit?.sea) { S.falls.push({ p: f.pos.clone(), v: 1, t: 0, yaw: f.yaw }); G.emit('pop', { p: f.pos.clone() }); } } if (f.t === 'auction' && !f.guard) guard(G, f); }
     for (const q of [...S.falls]) { q.t += dt; q.v += 26 * dt; const y = q.p.y, h = G.ph.ray(q.p.clone(), new V3(0, -1, 0), q.v * dt + .7); q.p.y -= q.v * dt; if (h || q.p.y < 2) { S.falls.splice(S.falls.indexOf(q), 1); if (h) { q.p.y = h.p.y + .3; G.blast(q.p.clone(), 2.7, 46, { push: 8, hero: 7, big: true }); } } }
   },
-  after(G) { const H = G.hero; if (!H.dead && !G.fight) for (const s of sky(G).tells) if (!G.said.has(s.id) && fin(G, s.after) && s.p.distanceTo(H.pos) < s.r) { G.said.add(s.id); G.emit('say', { id: s.id }); } },
+  after(G) { const H = G.hero; if (!H.dead && !G.fight) for (const s of sky(G).tells) if (!G.said.has(s.id) && fin(G, s.after) && s.p.distanceTo(H.pos) < s.r && G.fits(s)) { G.said.add(s.id); G.emit('say', { id: s.id, s }); } },
 };
 // while he holds a house before him nothing gets through from the front
 function guard(G, f) { f.guard = true; const hit = f.hit; f.hit = function (n, from, o = {}) { if (this.shield && from && abs(Math.atan2(sin(atan2(from.x - this.pos.x, from.z - this.pos.z) - this.yaw), cos(atan2(from.x - this.pos.x, from.z - this.pos.z) - this.yaw))) < 1.15) { G.emit('housed', { f: this, p: o.p }); return 0; } return hit.call(this, n, from, o); }; }

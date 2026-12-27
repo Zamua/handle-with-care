@@ -121,7 +121,7 @@ def chalet(x, y, z, a, w=7., d=6., h=3.4, c='#d9a877', roof=REDR, seed=0, sign=N
         window(0, h + .4, d / 2, 0, .9, .9, True)
         for sg, A in ((1, 90), (-1, -90)): [window(sg * w / 2, 1.3, Z, A, .9, 1., q.uniform() < .7, False, '#3f8f94') for Z in (-d * .22, d * .22)]
         W.box((w * .24, h + H * .3, -d * .2), (.8, H * .9 + .5, .8), STONEW); W.box((w * .24, h + H * 1.2 + .5, -d * .2), (.95, .22, .95), SNOWP)
-        if sign: signs.made(W, sign, (0, h - .22, d / 2 + .14), .42, ('#2f5a50', '#8e2f22', '#33476b')[sum(map(ord, sign)) % 3], '#ffe6a8', kind='arch', wood='#d9a771')
+        if sign: signs.made(W, sign, (0, h - .22 + (.1 if len(sign) > 9 else 0), d / 2 + .14), .62 if len(sign) > 9 else .5, ('#2f5a50', '#8e2f22', '#33476b')[sum(map(ord, sign)) % 3], '#ffe6a8', kind='arch', wood='#d9a771', glow=.8)
 def rock(x, z, s, seed=0): W.blob((x, gy(x, z) + s * .1, z), (s, s * .8, s), M('rock', '#9aa0b0', 5.), seed, .35, 1.4, 12)
 def icicle(x, y, z, foot): E_('icicle', x, y, z, foot=foot)
 
@@ -130,7 +130,18 @@ RQ = [(sin(t) * RING, RINGY, cos(t) * RING) for t in np.linspace(0, 2 * pi, 160)
 # ================================================================ A the snowdrift
 Y = 106.; E_('start', 22, Y + .1, 101, 270); E_('check', 22, Y, 101, 270, id='drift', r=4); E_('van', 30, Y - .5, 97, 250)
 # the drift that the van runs into is made in the game (src/gfx/snowbank.js): it gives way
-fence([(31, 109.8), (26, 110.4), (10, 109.5)]); E_('say', 14, Y, 101, id='s_drift', r=4); crates(18, Y, 95, 20, (3, 2), 'wwwaw'); crates(27, Y, 107, -10, (2, 1), 'wws')
+fence([(31, 109.8), (26, 110.4), (10, 109.5)]); crates(18, Y, 95, 20, (3, 2), 'wwwaw'); crates(27, Y, 107, -10, (2, 1), 'wws')
+def hire(x, y, z):
+    """the snowboard hire: a gate over the way to the ice, its racks empty. The one board that is left, for ironing, is put there by the game"""
+    with W.at(x, y, z, 90):
+        for s_ in (-1, 1): W.box((s_ * 2.45, -.3, 0), (.26, 4.5, .26), TIMB, bevel=.03); W.beam((s_ * 2.4, 3.15, 0), (s_ * 1.75, 3.85, 0), .12, .12, TIMB, solid=False); W.box((s_ * 1.9, 4.0, -.06), (.12, .95, .10), TIMB, bevel=.02, solid=False)
+        with W.set(solid=False):
+            W.box((0, 3.82, 0), (5.7, .24, .28), TIMB, bevel=.03); [W.box((s_ * 2.5, 4.06, 0), (.7, .12, .42), SNOWP, bevel=.05) for s_ in (-1, 1)]; W.box((0, 4.10, .05), (4.3, .72, .10), M('planks', '#3d5a56', 1.4), bevel=.03); W.box((0, 4.81, .03), (4.5, .13, .34), SNOWP, bevel=.05); text('SNOWBOARDS', (0, 4.45, .115), .42, M('plain', '#ffe6a8', 2, .45))
+        # an empty rack on the far side: pegs, and the shapes of the boards that used to hang there
+        with W.set(solid=False):
+            for i in range(5): k = -3.15 - i * .50; W.box((k, .50, -.10), (.34, 1.30, .02), M('plain', '#e9dcc0'), bevel=0); [W.cyl((k + d_, 1.42, .0), .025, .22, IRON, 6, R=rot(90)) for d_ in (-.09, .09)]
+        W.box((-4.15, .22, -.18), (2.9, 1.86, .10), M('planks', '#c79a6a', 1.4), bevel=.02); W.box((-4.15, 2.08, -.14), (3.1, .12, .42), SNOWP, bevel=.05, solid=False); [W.box((k, -.3, -.28), (.16, 2.4, .12), TIMB, bevel=.02) for k in (-2.95, -5.35)]
+hire(18.2, Y, 101)
 E_('slide', 0, 0, 0, id='s1', pts=np.round(S1.P[::4], 2).tolist(), w=S1.w, jumps=[])
 run_ents()
 # ================================================================ B the village
@@ -170,7 +181,7 @@ W.group = 'own:wagon'; WX, WY = 900., 100.; WOOD_, IRON_ = M('planks', '#b98a56'
 with W.set(solid=False):
     W.box((WX, WY + .62, 0), (2.3, .16, 5.), WOOD_, bevel=.03); [W.box((WX + s_ * .55, WY + .40, 0), (.2, .24, 4.9), IRON_, bevel=.02) for s_ in (-1, 1)]
     for s_ in (-1, 1): W.box((WX + s_ * 1.12, WY + .78, 0), (.09, .46, 5.), M('planks', '#c8402c', 1.4), bevel=.02); W.box((WX, WY + .78, s_ * 2.46), (2.2, .46, .09), M('planks', '#c8402c', 1.4), bevel=.02); [W.box((WX + s_ * 1.18, WY + .70, k), (.07, .62, .14), IRON_, bevel=.01) for k in (-2.2, -.75, .75, 2.2)]; W.box((WX, WY + .42, s_ * 2.72), (.18, .16, .55), IRON_, bevel=.02); [W.lathe((WX + k, WY + .50, s_ * 2.5), [(.16, 0), (.16, .05), (.05, .06), (.05, .26), (.0, .26)], IRON_, 12, R=rot(90 * s_)) for k in (-.7, .7)]
-    text('STOWE', (WX + 1.17, WY + 1.12, 0), .30, M('plain', '#ffe6a8', 2, .3), 90); text('STOWE', (WX - 1.17, WY + 1.12, 0), .30, M('plain', '#ffe6a8', 2, .3), -90)
+    text('STOWE', (WX + 1.17, WY + 1.12, 0), .26, M('plain', '#ffe6a8', 2, .3), 90); text('STOWE', (WX - 1.17, WY + 1.12, 0), .26, M('plain', '#ffe6a8', 2, .3), -90)
 W.group = 'own:axle'
 with W.set(solid=False):
     W.cyl((WX + 50, WY, 0), .001, .001, IRON_, 6)
@@ -208,8 +219,21 @@ HX = (G0 + G1) / 2; E_('hook', HX, Y + 9.6, TZ, id='arm', len=6.2); E_('arm', G0
 crates(27, Y, TZ + 2.4, 0, (2, 1), 'aws'); crates(40, Y, TZ - 2.6, 0, (2, 1), 'wwm'); crates(80, Y, TZ - 2.6, 0, (2, 1), 'wsa'); foe('drone', 82, Y, TZ, 270, 'cabin'); foe('mover', 85, Y, TZ, 270, 'cabin'); foe('packer', 87, Y, TZ - 1, 270, 'cabin')
 CAB = [(103, Y + 1.3, -124), (124, 28.4, -120), (150, 24, -104), (172, 19.4, -76), (186, 15, -44), (196, 11, -10), (200, 8, 20)]
 E_('rail', pts=[list(map(float, p)) for p in CAB], id='cable'); E_('say', 98, Y, TZ, id='s_cable', r=4)
-P_ = through(CAB); W.pipe(P_ - V(0, .1, 0), .10, M('panel', '#ffc93f', 1.), 8, solid=False); [W.box((103, Y - 1, TZ + s * 1.6), (.5, 5., .5), TIMB) for s in (-1, 1)]; W.box((103, Y + 4, TZ), (.7, .5, 4.4), TIMB, solid=False)
-for i in (16, 30, 44, 58): p = P_[i]; W.beam((p[0], -30, p[2] + 2.6), (p[0], p[1] + 3.4, p[2] + 2.6), .5, .5, TIMB, solid=False); W.beam((p[0], p[1] + 3.1, p[2] + 2.8), (p[0], p[1] + 3.1, p[2] - .4), .3, .3, TIMB, solid=False)
+P_ = through(CAB); W.pipe(P_ - V(0, .1, 0), .10, M('panel', '#ffc93f', 1.), 8, solid=False); [W.box((103, Y - 1, TZ + s * 1.6), (.5, 6.2, .5), TIMB) for s in (-1, 1)]; W.box((103, Y + 5.2, TZ), (.7, .5, 4.4), TIMB, solid=False)
+# what holds the start of the rail, and the opening in the end fence (edges in src/places/snow.js) that it goes out through: two tall posts, and a striped bar on each side that comes down to the rail, so that this is a way for whoever rides and for nobody else
+def trestle(x, foot):
+    i = int(np.searchsorted(P_[:, 0], x)) - 1; d_ = P_[i + 1] - P_[i]; p = P_[i] + d_ * (x - P_[i][0]) / d_[0] - V(0, .1, 0); d_ /= np.linalg.norm(d_); e_ = V(-d_[2], 0, d_[0]); W.pipe([tuple(p - d_ * .11), tuple(p + d_ * .11)], .16, IRON_, 10, solid=False); [W.beam(tuple(V(p[0], foot - .3, p[2]) + e_ * k * .55), tuple(p + e_ * k * .10 - V(0, .08, 0)), .13, .13, TIMB, solid=False) for k in (-1, 1)]; h_ = p[1] - foot
+    if h_ > .7: W.beam(tuple(V(p[0], foot + h_ * .38, p[2]) - e_ * .38), tuple(V(p[0], foot + h_ * .38, p[2]) + e_ * .38), .09, .09, TIMB, solid=False)
+    return p
+p = trestle(103.3, Y); W.pipe([(102.86, Y + 1.2, TZ - .02), (103.02, Y + 1.2, TZ)], .19, M('plain', '#d8452f'), 12, solid=False); trestle(107., Y); p = trestle(110.5, 29.85); YEL, BLK = M('plain', '#ffc93f'), M('plain', '#22242a')
+for k in (-1, 1):
+    z = p[2] + k * 1.4; W.box((110.5, 29.3, z), (.24, 2.75, .24), TIMB, bevel=.03, solid=False); W.box((110.5, 32.05, z), (.36, .12, .36), SNOWP, bevel=.04, solid=False); W.box((110.5, 31.55, z), (.27, .30, .27), YEL, bevel=.02, solid=False); W.box((110.5, 31.05, z), (.27, .16, .27), BLK, bevel=.02, solid=False)
+    bar = [V(110.5, p[1] - .06, p[2] + k * .14), V(110.5, p[1] - .06, p[2] + k * .62), V(110.5, 30.80, z)]
+    for a_, b_ in zip(bar, bar[1:]): n_ = max(1, round(np.linalg.norm(b_ - a_) / .2)); [W.beam(tuple(a_ + (b_ - a_) * i / n_), tuple(a_ + (b_ - a_) * (i + 1) / n_), .07, .11, (YEL, BLK)[i % 2], solid=False, bevel=0) for i in range(n_)]
+# masts beside the rail: each carries it from below on an arm, and nothing of them is over the rail, where he rides and jumps
+for i in (16, 30, 44, 58):
+    p = P_[i] - V(0, .1, 0); d_ = P_[i + 1] - P_[i - 1]; d_ /= np.linalg.norm(d_); e_ = V(-d_[2], 0, d_[0]) / math.hypot(d_[0], d_[2]); m_ = p + e_ * 2.6
+    W.beam((m_[0], -30, m_[2]), (m_[0], p[1] + .15, m_[2]), .5, .5, TIMB, solid=False); W.box((m_[0], p[1] + .13, m_[2]), (.62, .12, .62), SNOWP, bevel=.04, solid=False); W.beam(tuple(m_ - V(0, .34, 0)), tuple(p - e_ * .25 - V(0, .34, 0)), .26, .26, TIMB, solid=False); W.beam(tuple(m_ - V(0, 2.3, 0)), tuple(p + e_ * .7 - V(0, .44, 0)), .18, .18, TIMB, solid=False); W.pipe([tuple(p - d_ * .16), tuple(p + d_ * .16)], .17, IRON_, 10, solid=False); W.beam(tuple(p - V(0, .40, 0)), tuple(p - V(0, .05, 0)), .14, .14, IRON_, solid=False)
 # ================================================================ F the train. It stands still, at 300, and runs to -z
 T0 = 300.; part('snow_train.py')
 # ================================================================ G the top

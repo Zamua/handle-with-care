@@ -31,7 +31,7 @@ def khouse(x, y, z, a, k, s=1., foot=0., solid=True):
             W.box((w_ * .24, h_ + H * .3, -d_ * .2), (.8, H * .9 + .7, .8), TIMB)
             if h_ > 5: W.box((0, 3.1, d_ / 2 + .55), (w_ - .4, .14, 1.1), TIMB); W.box((0, 3.24, d_ / 2 + 1.04), (w_ - .4, .86, .1), TIMB)
 def sign(x, y, z, a, t, c='#3d5a56', h=.38):
-    with W.at(x, y, z, a), W.set(solid=False): signs.made(W, t, (0, 0, 0), h * 1.08, c, '#ffe6a8', kind='arch' if len(t) < 9 else 'notch', wood='#d9a771')
+    with W.at(x, y, z, a), W.set(solid=False): signs.made(W, t, (0, 0, 0), h * 1.25, c, '#ffe6a8', kind='arch' if len(t) < 9 else 'notch', wood='#d9a771', glow=.8)
 # ---- small things
 def _pile(w): [w.lathe(((i - (4 - j) / 2) * .46, .23 + j * .40, -1.1), [(0, 0), (.22, .0), (.23, 2.2), (0, 2.2)], M('bark', '#9a7a5e', 1.) if (i + j) % 3 else M('planks', '#c79a6a', 1.), 7 if w.low else 10, R=rot(90)) for j in range(4) for i in range(5 - j)]; w.box((0, 1.72, 0), (1.5, .16, 2.1), SNOWP, bevel=.05)
 def _sled(w): [w.pipe([(s * .28, .06, -.6), (s * .28, .05, .45), (s * .28, .16, .68), (s * .28, .34, .74)], .03, IRONB, 5) for s in (-1, 1)]; [w.box((x, .24, 0), (.13, .04, 1.2), M('planks', '#c8402f', 1.2), bevel=.01) for x in (-.24, -.08, .08, .24)]; [w.box((0, .06, z), (.5, .18, .07), TIMB, bevel=0) for z in (-.4, .35)]
@@ -81,7 +81,7 @@ def giant(x, z):
     # steps: up round him, each a jump from the last
     for i in range(11): t = radians(200 + i * 33); r_ = 5.6 - i * .22; h_ = 1.3 + i * 1.32; W.box((x + sin(t) * r_, y + h_ - .5, z + cos(t) * r_), (2.1, .5, 1.9), SNOWP, a=math.degrees(t), bevel=.12); W.beam((x + sin(t) * (r_ - .4), y + h_ - .7, z + cos(t) * (r_ - .4)), (x + sin(t) * 2.2, y + h_ - 1.5, z + cos(t) * 2.2), .26, .26, TIMBD, solid=False)
 giant(giantX, giantZ)
-khouse(60, YM, 97, 0, 5); sign(60, YM + 3.0, 101.5, 0, 'COCOA'); khouse(74, YM, 96.6, -8, 1); khouse(91, YM, 98.6, -30, 0)
+khouse(60, YM, 97, 0, 5); sign(60, YM + 2.85, 101.75, 0, 'COCOA'); khouse(74, YM, 96.6, -8, 1); khouse(91, YM, 98.6, -30, 0)
 [bench(x, z, a) for x, z, a in ((56, 103.6, 180), (64, 103.6, 180), (92, 112, 90), (92, 119, 90), (72, 124.6, 0))]; [sled(x, z, a) for x, z, a in ((60, 121.5, 230), (57.4, 120, 200), (62.4, 123.6, 260), (66, 101.6, 40), (47, 107, 90))]; skis(67, 100.4, 0); skis(52, 99.6, 10); [pile(x, z, a) for x, z, a in ((80.4, 96, 4), (68.4, 94.6, 90))]
 low([(50.5, 94), (52, 92.6), (96, 92.6), (97.4, 95), (97.4, 125.6), (94, 127.4), (64, 127.4)]); [lamp(x, YM, z, a) for x, z, a in ((54, 107, 90), (69, 103, 180), (88, 103, 200), (70, 121, 0), (90, 123, 250), (60, 116.6, 90))]
 # a fort of snow blocks for children
@@ -197,7 +197,7 @@ def shed(x, z, y):
         [W.box((X, -.5, 0), (1.4, 7.6, 15), BR, bevel=.05) for X in (-13.3, -4.6, 4.6, 13.3)]; W.box((0, -.5, -7.), (28, 7.6, 1.), BR, bevel=.05); W.box((0, 6.2, 7), (28, 2.4, 1.2), BR, bevel=.05); W.box((0, 7.1, 0), (29, .4, 16.4), M('panel', '#4d5a68', 2.4), top=SNOW, bevel=.08)
         for X in (-8.95, 0, 8.95):
             [W.quad((X + sg * 4.4, 7.5, z_ * 8.3), (X + sg * 4.4, 7.5, -z_ * 8.3), (X, 10.6, -z_ * 8.3), (X, 10.6, z_ * 8.3), M('corrugated', '#7f95a8', 2.6)) for sg, z_ in ((1, 1), (-1, -1))]; [W.mesh([(X - 4.4, 7.5, e), (X + 4.4, 7.5, e), (X, 10.6, e)], [[0, 1, 2] if e > 0 else [0, 2, 1]], [(0, 0), (8.8, 0), (4.4, 3)], M('panel', '#5f7f86', 2.)) for e in (8.2, -8.2)]; W.quad((X + 2.6, 8.9, 8.3), (X + 2.6, 8.9, -8.3), (X, 10.72, -8.3), (X, 10.72, 8.3), SNOW, solid=False); W.lathe((X, 9.1, 8.25), [(.9, 0), (0, .02)], WARM, 20, R=rot(90), solid=False); W.light(X, 4.5, 1, '#ffbf78', 10.); W.box((X, 5.9, 3), (.8, .3, .8), IRONB, solid=False); W.blob((X, 5.8, 3), .22, M('plain', '#ffe0a0', 1., 1.2), 1, 0, 1, 8, solid=False)
-        text('ENGINES', (0, 6.65, 7.72), .9, M('plain', '#ffd98a', 2, .4)); [W.box((X, -.06, 0), (7.4, .08, 14), M('concrete', '#8f8a86', 3.), bevel=0) for X in (-8.95, 0, 8.95)]
+        signs.made(W, 'ENGINES', (0, 6.62, 7.7), .6, '#1f3c4a', '#ffe6a8', style='slab', w=6.6, hb=1.15, glow=1.); [W.box((X, -.06, 0), (7.4, .08, 14), M('concrete', '#8f8a86', 3.), bevel=0) for X in (-8.95, 0, 8.95)]
         track([(-8.95, 0, -6), (-8.95, 0, 7)], 1.64); track([(8.95, 0, -6), (8.95, 0, 7)], 1.64)
 shed(-34, -184.6, YS)
 # an old engine in the left stall, cold, with a lid off

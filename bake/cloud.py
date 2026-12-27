@@ -48,7 +48,7 @@ def lot(x, y, z, a, n, w=7, d=6, h=6, R=5.2, seed=0, roof='dome', c=None, near_=
     house(x, y, z, a, w, d, h, c or q.choice([CREAM, CORAL, SKYB, BUTTER, MINT, ROSE]), roof, None, 'door', seed, foot=.2); W.low = low
     with W.at(x, y, z, a):
         W.lathe((0, -2.6, 0), [(.3, 0), (w * .42, 1.2), (max(w, d) * .62, 2.45), (max(w, d) * .6, 2.6), (0, 2.6)], M('rock', '#cdb294', 4.), 14)
-        W.box((w * .28, h * .62, d / 2 + .22), (1.7, 1.3, .1), M('panel', '#ffffff', 2), bevel=.03, solid=False); text2(str(n), (w * .28, h * .62 + .65, d / 2 + .28), .8, REDP)
+        ny = 3.55 if h >= 6 else h * .62 + .55; W.box((w * .28, ny - .53, d / 2 + .22), (1.5, 1.06, .1), M('panel', '#ffffff', 2), bevel=.03, solid=False); text2(str(n), (w * .28, ny, d / 2 + .28), .72, REDP)
     top = {'dome': h + min(w, d) * .5 + 1.6, 'hip': h + 2.6, 'barrel': h + w * .3 + .8, 'flat': h + .6}[roof]; t = math.radians(a); C = [(x + cos(t) * u * w / 2 + sin(t) * v * d / 2, z - sin(t) * u * w / 2 + cos(t) * v * d / 2) for u in (-1, 1) for v in (-1, 1)]
     balloon(x, y + top + 2.2, z, R, seed + 3); [W.pipe([(p, y + h * .98, q_), (x + (p - x) * .9, y + top + .8, z + (q_ - z) * .9), (x + (p - x) * .22, y + top + 2.3, z + (q_ - z) * .22)], .04, ROPE, 5, ends=False, solid=False) for p, q_ in C]
 def tent(x, y, z, a, c, w=3.4, sign=None, goods=None):
@@ -59,7 +59,7 @@ def tent(x, y, z, a, c, w=3.4, sign=None, goods=None):
         for i in range(3): X = (i - 1) * (w - .6) / 3; W.box((X, .95, .1), (.8, .2, .85), DECK, bevel=.02, skip='Y'); [W.blob((X + q.uniform(-.26, .26), 1.1 + q.uniform(0, .08), .1 + q.uniform(-.28, .28)), .13, M('plain', (goods or ['#d8483a', '#f4d34a', '#8fc04f'])[i]), k, .08, 1, 6, solid=False) for k in range(8)]
         if sign: k_ = sum(map(ord, sign)) % 4; signs.made(W, sign, (0, 3.2, .24), .40, *((c, '#fff1d0') if k_ % 2 else ('#fff1d0', signs.deep(c))), style=('circus', 'script', 'shop', 'slab')[k_], kind=('notch', 'round', 'arch', 'notch')[k_], shade='#2a3350' if k_ % 2 else '#d9b777')
 def board_(x, y, z, a, lines, w=3.4, h=2.):
-    with W.at(x, y, z, a): [W.cyl((q, -.2, 0), .09, h + 1.2, LOG, 8) for q in (-w / 2 + .3, w / 2 - .3)]; W.box((0, .9, 0), (w, h - .5, .12), M('panel', '#fff4dc', 2), bevel=.03); [text2(t, (0, y_, .06), s, M('plain', c), 0) for t, y_, s, c in lines]
+    with W.at(x, y, z, a): [W.cyl((q, -.2, 0), .09, h + 1.2, LOG, 8) for q in (-w / 2 + .3, w / 2 - .3)]; W.box((0, .9, 0), (w, h - .5, .12), M('panel', '#fff4dc', 2), bevel=.03); [text2(t, (0, y_, .06), s, M('plain', c), 0, room=w - 1.) for t, y_, s, c in lines]
 
 # ================================================================ A the pier: the last balloon comes up here
 Y = 20.; raft(oct_(0, 62, 11, 9), Y); hang(-13.4, Y, 62, 6.4, 13, [(-10.6, 56), (-10.6, 68), (-8, 70.6)], 1); hang(13.4, Y, 64, 6.4, 14, [(10.6, 58), (10.6, 68), (8, 70.6)], 2)
@@ -169,7 +169,7 @@ def arch():
     for s in (-1, 1): W.box((s * 12.8, Y - .5, -140), (9.6, 16.5, 1.6), c, bevel=.12); W.box((s * 8.2, Y - .3, -139.2), (1.2, 16, 1.4), P, bevel=.1); W.box((s * 17.4, Y - .5, -139.6), (1.6, 19, 2.2), P, bevel=.12); W.lathe((s * 17.4, Y + 18.5, -139.6), [(1.3, 0), (1.3, .4), (.5, .9), (.9, 1.8), (.2, 2.8), (0, 2.9)], P, 16)
     W.box((0, Y + 12.4, -140), (16.6, 3.6, 1.6), c, bevel=.1); W.box((0, Y + 12.1, -139), (17.6, .7, 1.6), P, bevel=.08); W.box((0, Y + 16, -139.8), (36.4, .9, 2.4), P, bevel=.1)
     t = np.linspace(0, pi, 17); v = [(0, Y + 16.9, -139.6)] + [(cos(k) * 13, Y + 16.9 + sin(k) * 8.4, -139.6) for k in t]; W.mesh(v, [[0, i, i + 1] for i in range(1, 17)], [(a[0], a[1]) for a in v], c, solid=False); W.mesh([(a, b, -140.4) for a, b, _ in v], [[0, i + 1, i] for i in range(1, 17)], [(a[0], a[1]) for a in v], c, solid=False); W.pipe([(cos(k) * 13.2, Y + 16.9 + sin(k) * 8.6, -139.8) for k in t], .5, P, 8, solid=False)
-    text('FAIRWEATHER', (0, Y + 19.6, -139.5), 1.7, M('plain', '#ffe6a8', 2, .6), style='bulbs', edge='#5e1f1c'); text('HOUSE SALE', (0, Y + 14.2, -139.1), 1.5, M('plain', '#ffe6a8', 2, .5), style='stage', edge='#5e1f1c')
+    text('FAIRWEATHER', (0, Y + 19.6, -139.5), 1.9, M('plain', '#fff0c4', 2, 1.), style='stage'); text('HOUSE SALE', (0, Y + 14.2, -139.1), 1.35, M('plain', '#fff0c4', 2, 1.), style='stage')
     [W.beam((s * 2.2, Y + 25, -139.6), (s * 1.4, Y + 30, -139.6), .3, .3, P, solid=False) for s in (-1, 1)]; W.box((0, Y + 29.8, -139.6), (4.2, .5, .8), P, bevel=.05, solid=False)
 arch(); E_('door', 0, Y, -140.4, 0, id='curtain', w=15.2, h=12.2); E_('valve', 0, Y + .02, -146.4, 0, id='curtain', opens='curtain', after='back', turns=3, to=[0, -140]); E_('tell', 0, Y, -148, id='c_curtain', r=3.4, after='back')
 

@@ -105,7 +105,6 @@ walkway(372.2, 375.8, -12.1, -6.9, Y); walkway(435.4, 439.4, -12.1, -6.9, Y); wa
 steps(396, Y, -21, 90, 4, 2, 9, .45, DECK); steps(420, Y, -21, -90, 4, 2, 9, .45, DECK); [sol(x, Y - 1, -21, 4, .9, 4) for x in (398, 418)]
 walkway(420.2, 424.4, -33.1, -27.9, Y); walkway(435.6, 439.6, -33.1, -27.9, Y)
 house(377.4, Y, -24.6, 0, 8, 5.4, 6., BUTTER, 'hip', TILE, 'door', 61, foot=.2, lit=.9); W.kinds['fan']['at'].pop(); house(387, Y, -24.8, 0, 8.6, 5, 3.8, SKYB, 'dome', TILET, 'shop', 62, foot=.2, lit=1.); house(424.2, Y, -24.6, 0, 5.4, 5, 4.2, ROSE, 'barrel', TILET, 'shop', 63, foot=.2, lit=1.); house(438.6, Y, -24.4, 0, 8.4, 5.4, 6.4, CREAM, 'hip', TILE, 'door', 64, foot=.2, lit=.9)
-text('CAFE', (387, Y + 3.36, -22.2), .5, M('plain', '#fff0c8', 1, .8)); text('HATS', (424.2, Y + 3.36, -22), .5, M('plain', '#fff0c8', 1, .8))
 def cafe(x, y, z, n=3, seed=0, r_=2.9):
     q = np.random.RandomState(seed)
     for i in range(n):
@@ -127,7 +126,7 @@ with W.at(386.4, Y + 14.6, -38.4, 120): W.cyl((0, 0, 0), .07, 1.25, IRON, 8); W.
 [shine((a + b) / 2, (c + d) / 2, y, b - a, d - c) for a, b, c, d, y in ((418, 422, -44, -40, Y + 6.4), (393, 396.8, -43.4, -39.4, Y + 13.4))]
 laundry((400, Y + 11, -34), (414, Y + 11, -34), 71); laundry((377, Y + 5, -12.6), (394, Y + 5, -12.6), 72); laundry((421, Y + 5.6, -12.4), (443, Y + 5.6, -12.4), 73); laundry((417, Y + 4.6, -33.6), (430, Y + 4.6, -33.6), 74); [W.pipe([(x, Y, z), (x, Y + 5.7, z)], .05, IRON, 6, solid=False) for x, z in ((377, -12.6), (394, -12.6), (421, -12.4), (443, -12.4), (417, -33.6), (430, -33.6))]
 # the lift between the market and this neighborhood
-E_('lift', 430, F, -30.5, id='shelflift', size=[4.6, .5, 4.4], to=[0, Y - F, 0], bob=0, sway=[0, 0, 0], T=22); [box((x, F - 1, -30.5), (.3, Y - F + 7, .3), UPR, solid=False) for x in (427.4, 432.6)]; box((430, Y + 5.8, -30.5), (5.5, .3, .3), UPR, solid=False); [box((x, F + 1 + i * 2.2, -30.5 + s_ * .17), (.16, .5, .05), M('plain', '#ffc65a', 1, .95), bevel=0, solid=False) for x in (427.4, 432.6) for i in range(13) for s_ in (-1, 1)]
+E_('lift', 430, F, -30.5, id='shelflift', size=[4.4, .5, 4.4], to=[0, Y - F, 0], bob=0, sway=[0, 0, 0], T=22); [box((x, F - 1, -30.5), (.3, Y - F + 7, .3), UPR, solid=False) for x in (427.4, 432.6)]; box((430, Y + 5.8, -30.5), (5.5, .3, .3), UPR, solid=False); [box((x, F + 1 + i * 2.2, -30.5 + s_ * .17), (.16, .5, .05), M('plain', '#ffc65a', 1, .95), bevel=0, solid=False) for x in (427.4, 432.6) for i in range(13) for s_ in (-1, 1)]
 def longrail(id, P):
     n = len(ROUTE); rail_(id, P); W.ents[-1]['free'] = True; del ROUTE[n:]
 longrail('garden', [(386.4, Y + 15.8, -45), (391, Y + 15.4, -50), (401, Y + 14, -57), (425, 40, -60.4), (455, 32.6, -60.4), (485, 25, -60.4), (505, 18.2, -61.6), (519, 12, -66), (528, 7.6, -70.4), (531.6, 5.4, -72.6)])
@@ -196,7 +195,7 @@ stripe([(326, -17), (326, 38)], 2.6, '#8f4a40'); hang(326, F + 9, 0, True, 50, 1
 BD_ = [(309, 0, 0, 0), (311.4, 3.2, 40, 1), (308.4, 6, 90, 3), (305.2, 3.4, 10, 5), (307.4, .2, 80, 7), (310.6, 2.2, 20, 9)]
 for i, (x, z, a, n) in enumerate(BD_):
     for j in range(n + 2): furn('bed', x, z, a + (j % 2) * 5, SOF[(i + j) % 6], F + j * .78)
-W.light(308.6, F + 10.2, 2.6, '#ffc98a', 1.6); furn('stand', 307.6, 6.6, 0, y=F + .0)
+W.light(308.6, F + 10.2, 2.6, '#ffc98a', 1.6); furn('stand', 306.9, 6.6, 0, y=F + .0)
 # three pianos and a stage, bathtubs, a wall of wardrobes
 W.box((309, F, 24), (11, .5, 7), WOOD, bevel=.05); [furn('piano', x, 22.6, 0, c, F + .5) for x, c in ((305.4, '#6b4630'), (309, '#2c2a30'), (312.6, '#f0e6d2'))]; W.box((309, F + .5, 20.8), (11, 4.4, .2), CLOTH('#a83f3a')); [W.dome((304.6 + i * 1.46, F + .55, 27.2), .11, .14, WARM.but(glow=.9), 8, 3, solid=False) for i in range(7)]; W.light(309, F + 3, 25.4, '#ffd9a0', 3.)
 for i in range(14): a = i * 2.4; d = 1.35 * math.sqrt(i); furn('tub', 309 + cos(a) * d, 44 + sin(a) * d, i * 40, y=F + (1.4 if i < 4 else 0) if i else F + 1.4); furn('tub', 309 + cos(a) * d, 44 + sin(a) * d, i * 40) if i < 4 else None
@@ -209,7 +208,7 @@ arch(326, -20.6, 0, 'FURNITURE', '#5f7fb0', 9); spot_(298, 356, -22, 64)
 # ================================================================ the school and its yard
 SX_, SZ_ = 426., 62.
 house(SX_, F, SZ_ - 2.6, 180, 18, 8, 6.2, '#e8b08a', 'hip', TILE, 'door', 91, foot=.2, lit=1.); W.box((SX_, F + 7, SZ_ - 2.6), (2.6, 3.6, 2.6), M('planks', '#f0e6d2', 1.6), bevel=.05); W.dome((SX_, F + 10.6, SZ_ - 2.6), 1.7, 1.7, TILET, 18, 6); W.lathe((SX_, F + 8.4, SZ_ - 4.1), [(.0, .7), (.2, .66), (.32, .3), (.5, 0)], BRASS, 16, solid=False); W.cyl((SX_, F + 12.2, SZ_ - 2.6), .04, 1.2, BRASS, 6)
-with W.at(SX_, F + 4.4, SZ_ - 6.7, 180): text('SCHOOL', (0, 0, 0), .8, M('plain', '#fff0c8', 1, .8))
+signs.made(W, 'SCHOOL', (SX_, F + 6.95, SZ_ - 7.3), .7, '#2f5f4a', '#fff0c8', 180, style='slab', kind='arch', glow=.6)
 YD_ = M('slabs', '#c99a7a', 3.2); W.box((425.4, F, 43), (38, .03, 20), YD_, bevel=0); up4 = np.tile(V(0, 1, 0), (4, 1))
 for i, (x, z) in enumerate(((411, 36), (411, 37), (410.4, 38), (411.6, 38), (411, 39), (410.4, 40), (411.6, 40), (411, 41))): W.box((x, F + .03, z), (.92, .012, .92), M('plain', ('#f4e6c0', '#f0a08a', '#a8d4c8')[i % 3], 1), bevel=0, solid=False)
 # swings, a climbing frame, a slide, a see-saw, a ball court
@@ -363,7 +362,7 @@ with W.at(HUBX, 0, -ZN, 90):
         for x in (7.7, 38.8): [box((x, RD, -6.65 + i * .7), (.44, .02, .7), M('plain', '#e8b72c' if i % 2 else '#22252a', 1), bevel=0) for i in range(20)]
         [box((x, -2, s * 2.6), (.24, 5.8, .24), DARK, bevel=0) for x in range(13, 39, 5) for s in (-1, 1)]
         for s in (-1, 1): box((10.3, 8.75, s * 3.4), (1.5, .5, 5.2), GLOWR, bevel=.05); W.pipe([(10.6, 11, s * 4.6), (10.6, 27, s * 4.6)], .62, SOOT, 14); W.pipe([(10.6, 26.6, s * 4.6), (10.6, 27.05, s * 4.6)], .7, M('plain', '#ff7a2a', 1, .9), 14)
-        text('INCINERATOR', (9.32, 9.75, 0), .95, M('plain', '#ffd9a0', 1, 1.), a=-90)
+        text('INCINERATOR', (9.32, 10.2, 0), .95, M('plain', '#ffd9a0', 1, 1.), a=-90)
     for s in (-1, 1): box((10.4, -2, s * 6.5), (1.4, 13, 1.), YEL.but(wear=.6, dirt=.4), bevel=.06)
     box((10.4, 9.2, 0), (2., 2., 14.4), SOOT, bevel=.08)
     for x in np.arange(10, 38.5, 4.6): [W.light(x, .4, z, '#ff6a24', 5. if x < 15 else 3.) for z in (-4.8, 4.8)]

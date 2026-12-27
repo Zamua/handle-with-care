@@ -238,6 +238,8 @@ export function introduce(K, film, { name, col, foe, go, act, light = [] }) {
   // as wide as the picture and a little more, wherever the camera stands when it comes
   const size = () => { const s = A.shots.find((s, i) => (s.t0 = A.shots.slice(0, i).reduce((n, q) => n + q.t, 0)) + s.t > A.at), k = (A.at - s.t0) / s.t, d = s.at(k, A.at)[2] - A.z; if (A.size) return A.size; const h = tan(angle(num(s.mm, A.at), asp()) * PI / 360) * d; return [h * asp() * A.wide, h * A.tall]; };
   const print = () => { if (!flag || Math.abs(wide - asp()) < .01) return; wide = asp(); const [w, h] = size(); flag.write(name, col, w / h, .5, A.size ? A.room : A.room / A.wide); flag.cut(w, h); K.R.r.compile(flag.mesh, K.R.cam, K.R.scene); };
+  // painted and cut behind the loading picture already (R.ahead, gfx/rehearse.js): in play it would stop the picture
+  let ready = null; const make = () => { flag?.end(); flag = A.sheet ? A.sheet(K.R) : new Flag(K.R, { hole: A.hole, r: A.r }); wide = 0; print(); }; K.R.ahead = () => { make(); ready = flag; return () => { if (ready) flag.end(); ready = flag = null; }; };
   const cam = (s, t0) => { const at = f => () => { const u = min(1, max(0, (c.t - t0) / s.t)), p = typeof f === 'function' ? f(u, c.t) : f; return loc(...p); }; return { at: at(s.at), look: at(s.look), mm: () => num(s.mm, c.t), roll: () => num(s.roll, c.t) || 0, blur: () => num(s.blur, c.t) || 0, hand: s.hand, f: s.f, focus: () => loc(...(s.focus || [0, 4.8, A.z - .8])) }; };
   const begin = () => { K.slow = 1; const f = foe(); go?.(); K.hob.on = false; const g = K.foes.get(f); c = { K, f, g, flag, t: 0, was: -1, yaw: f.yaw, home: f.pos.clone(), fwd: new V3(sin(f.yaw), 0, cos(f.yaw)), loc, bone: (n, x, y, z) => g.B.at(n, new V3(), x === undefined ? undefined : new V3(x, y, z)), near: p => (p.x - c.home.x) * c.fwd.x + (p.z - c.home.z) * c.fwd.z, once: (s, fn) => { if (c.t >= s && c.was < s) fn(); } }; print(); A.start(c); };
   const each = (_, dt) => {
@@ -250,5 +252,5 @@ export function introduce(K, film, { name, col, foe, go, act, light = [] }) {
   let t0 = 0; const shots = A.shots.map((s, i) => { const q = { t: s.t, light, on: i ? 1 : undefined, each, cam: cam(s, t0) }; if (!i) q.go = begin; t0 += s.t; return q; });
   const tidy = () => { K.slow = 1; const f = foe(); if (f && c) { f.show = null; f.yaw = c.yaw; f.pos.copy(c.home); } K.hob.on = true; c = null; }, off = () => { tidy(); flag?.end(); flag = null; wide = 0; }, { card, ...rest } = last;
   // tidy: for whoever leaves the scene without ending it
-  return { ...film, tidy: off, after, shots: [...film.shots.slice(0, -1), ...shots, { ...rest, go() { tidy(); flag?.gone(); last.go?.(); } }], start() { flag?.end(); flag = A.sheet ? A.sheet(K.R) : new Flag(K.R, { hole: A.hole, r: A.r }); wide = 0; print(); start0?.(); }, end() { off(); end0?.(); } };
+  return { ...film, tidy: off, after, shots: [...film.shots.slice(0, -1), ...shots, { ...rest, go() { tidy(); flag?.gone(); last.go?.(); } }], start() { if (ready !== flag || !flag) make(); ready = null; print(); start0?.(); }, end() { off(); end0?.(); } };
 }

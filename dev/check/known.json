@@ -5,7 +5,8 @@
     [-150.7, 30.8, -25.4, "stands on a sloping roof or sill"],
     [-127.5, 38.4, -38.4, "stands on a sloping roof or sill"],
     [-73.4, 8.4, 41.6, "grazes a window sill nobody sees from the street"],
-    [-80.3, 11.2, -71.4, "only touches, no room beside it"]
+    [-80.3, 11.2, -71.4, "only touches, no room beside it"],
+    [-67.4, 11.4, -15.6, "a window frame touches the pipe beside it"]
   ],
   "people": [
     [-114.0, 30.0, -101.9, "leans in the doorway of the tower"]
@@ -34,7 +35,10 @@
     [-30.9, 13.8, -62.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
     [-29.4, 5.3, 43.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
     [-30.4, 6.2, 42.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
-    [-30.9, 6.5, 38.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"]
+    [-30.9, 6.5, 38.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-49.9, 33.1, -113.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-51.4, 4.1, 72.1, "work bench in the boathouse"],
+    [-30.9, 6.5, 40.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"]
   ]
 },
 "wood": {
@@ -62,6 +66,14 @@
   ]
 },
 "hall": {
+  "air": [
+    [542.6, 8.4, -81.4, "a hedge, its leaves reach that high"],
+    [542.1, 8.4, -102.4, "a hedge, its leaves reach that high"],
+    [542.1, 8.4, -95.4, "a hedge, its leaves reach that high"],
+    [544.1, 8.4, -78.4, "a hedge, its leaves reach that high"],
+    [552.1, 44.0, -23.4, "top of the end wall, 40 m up, no way there"],
+    [551.6, 44.0, 23.6, "top of the end wall, 40 m up, no way there"]
+  ],
   "clip": [
     [453.2, 12.4, -66.4, "rides on a belt through the opening of a machine"],
     [500.0, 4.6, -73.6, "rides on a belt through the opening of a machine"],
@@ -73,7 +85,25 @@
     [442.9, 12.4, -100.1, "rides on a belt through the opening of a machine"],
     [461.9, 12.4, -100.1, "rides on a belt through the opening of a machine"],
     [499.1, 4.4, -73.7, "rides on a belt through the opening of a machine"],
-    [358.6, 24.2, 1.2, "chair or bench up against its house, touches by a hand"]
+    [358.6, 24.2, 1.2, "chair or bench up against its house, touches by a hand"],
+    [427.9, 4.0, -28.4, "the lift rests in the floor, only its underside is met"]
+  ],
+  "under": [
+    [438.4, 34.6, -21.9, "eye in the wall behind the balcony"],
+    [492.6, 4.9, 51.6, "eye in the wall beside the door"]
+  ],
+  "twice": [
+    [133.0, 15.4, 49.1, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [133.0, 15.4, -48.5, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [132.4, 4.4, -117.5, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [133.3, 4.4, 93.6, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [132.8, 15.4, -93.7, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [132.8, 15.4, -118.1, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [506.8, 3.5, 34.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [494.8, 3.5, 34.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [500.9, 3.5, 34.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [501.0, 3.5, -34.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [495.4, 3.5, -34.8, "bake: lay so before release 46 too, nobody has seen it flicker"]
   ]
 },
 "snow": {
@@ -81,7 +111,10 @@
     [-43.8, 90.4, 117.7, "chair or bench up against its house, touches by a hand"],
     [-44.3, 92.1, 114.1, "only touches, no room beside it"],
     [-43.3, 82.8, 157.3, "only touches, no room beside it"],
-    [-142.6, 88.5, 145.4, "only touches, no room beside it"]
+    [-142.6, 88.5, 145.4, "only touches, no room beside it"],
+    [87.4, 23.8, -113.5, "fence up the side of the rock, he never gets behind it"],
+    [88.3, 28.0, -113.5, "fence up the side of the rock, he never gets behind it"],
+    [120.0, 89.0, 64.5, "fence over the seam of two slopes"]
   ],
   "rails": [
     [103.1, 31.3, -124.0, "bake: post, rope or beam in the way of the rail"],
@@ -106,6 +139,12 @@
     [14.1, 152.0, -15.4, "crest of the snow wall or rock round the top, its body is a little lower"],
     [20.6, 152.0, -1.9, "crest of the snow wall or rock round the top, its body is a little lower"],
     [5.1, 151.0, 23.1, "crest of the snow wall or rock round the top, its body is a little lower"]
+  ],
+  "twice": [
+    [-47.3, 33.1, -192.1, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [-20.7, 33.1, -192.1, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [-20.0, 33.0, -191.6, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [-48.0, 33.1, -191.6, "bake: lay so before release 46 too, nobody has seen it flicker"]
   ]
 },
 "cloud": {
@@ -124,17 +163,17 @@
     [-66.4, 31.5, 75.8, "bake: post, rope or beam in the way of the rail"],
     [-55.1, 25.0, 70.8, "bake: post, rope or beam in the way of the rail"],
     [-47.4, 21.6, 65.6, "bake: post, rope or beam in the way of the rail"]
+  ],
+  "twice": [
+    [-99.8, 33.3, 33.4, "bake: lay so before release 46 too, nobody has seen it flicker"]
+  ],
+  "resets": [
+    [-39.0, 25.4, 81.0, "deck of a moored airship: he falls off or the net fetches him after 20 s (47: a step back)"]
   ]
 },
 "city": {
   "clip": [
-    [177.4, 54.7, 18.8, "bake: cafe, lamp or bin too close together"],
-    [-159.2, 4.4, 172.1, "only touches, no room beside it"],
-    [167.1, 4.5, -12.9, "bake: cafe, lamp or bin too close together"],
-    [240.1, 4.5, -196.0, "bake: cafe, lamp or bin too close together"],
-    [331.9, 4.6, -235.0, "bake: cafe, lamp or bin too close together"],
-    [260.7, 4.5, -88.1, "bake: cafe, lamp or bin too close together"],
-    [297.9, 4.5, 228.7, "bake: cafe, lamp or bin too close together"]
+    [-159.2, 4.4, 172.1, "only touches, no room beside it"]
   ],
   "people": [
     [-67.9, 4.2, -239.0, "brushes a corner for less than two metres"],
@@ -179,6 +218,26 @@
     [21.1, 90.7, 442.6, "shelf board, too low to stand on"],
     [16.6, 90.7, 458.6, "shelf board, too low to stand on"],
     [21.1, 91.1, 390.6, "bake: table without a body"]
+  ],
+  "under": [
+    [15.0, 114.5, 516.4, "bake: small opening under the wheel w3, seen from ten spots"]
+  ],
+  "twice": [
+    [21.0, 90.0, 388.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [-107.7, -10.6, 109.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [-97.0, -9.7, -33.5, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [-107.5, -9.7, -1.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [26.1, 90.0, 388.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [21.0, 90.0, 390.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [26.1, 90.0, 390.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [37.4, 89.6, 333.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [8.6, 118.4, 333.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [37.4, 89.6, 339.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [8.6, 118.4, 339.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [8.6, 118.4, 327.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [37.4, 89.6, 327.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [37.4, 89.6, 344.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [8.6, 118.4, 344.8, "bake: lay so before release 46 too, nobody has seen it flicker"]
   ]
 },
 "home": {
@@ -212,7 +271,9 @@
     [-29.9, 12.6, -66.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
     [-30.9, 13.8, -62.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
     [-29.4, 5.3, 43.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
-    [-30.9, 6.5, 38.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"]
+    [-30.9, 6.5, 38.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-57.9, 6.2, 69.6, "loft of the boathouse, nobody gets in"],
+    [-88.9, 15.7, 75.1, "rock pile off the way, he sinks in by a hand"]
   ]
 },
 "ship": {
@@ -229,7 +290,6 @@
     [45.3, 15.3, 77.8, "hat on its hook"],
     [48.9, 15.3, 77.8, "hat on its hook"],
     [50.3, 15.3, 77.8, "hat on its hook"],
-    [74.5, 49.0, 74.9, "bake: dial half in the wall"],
     [19.2, 15.3, 60.2, "hat on its hook"],
     [30.4, 15.3, 60.2, "hat on its hook"],
     [28.1, 15.3, 77.8, "hat on its hook"],
@@ -247,10 +307,35 @@
     [67.0, 10.5, 35.9, "rides on a belt through the opening of a machine"],
     [63.0, 10.3, 36.0, "rides on a belt through the opening of a machine"]
   ],
+  "under": [
+    [97.5, 2.4, -30.2, "seen only from inside the thin wall of a room in the ring"],
+    [28.7, 2.9, -100.4, "seen only from inside the thin wall of a room in the ring"],
+    [42.2, 43.8, 30.0, "seen only from inside a wall that has a body"],
+    [-21.4, 3.8, 73.0, "seen only from inside the rail of the lift"],
+    [78.2, 43.9, 28.6, "seen only from inside a wall that has a body"],
+    [41.8, 43.6, 33.1, "seen only from inside a wall that has a body"],
+    [39.0, 13.1, 77.4, "inside of a coat"],
+    [96.8, 5.0, -29.9, "seen only from inside the thin wall of a room in the ring"],
+    [78.2, 45.4, 28.5, "seen only from inside a wall that has a body"],
+    [50.3, 46.2, -65.2, "seen only from inside a wall that has a body"],
+    [42.2, 44.0, 36.4, "seen only from inside a wall that has a body"],
+    [-24.6, 36.5, 79.1, "two sides at the same place, each looks its own way"],
+    [29.1, 38.8, 78.0, "two sides at the same place, each looks its own way"],
+    [26.3, 44.9, 78.5, "two sides at the same place, each looks its own way"],
+    [-15.9, 36.7, 88.3, "two sides at the same place, each looks its own way"],
+    [-39.2, 44.7, 72.2, "two sides at the same place, each looks its own way"]
+  ],
   "ground": [
-    [-87.4, 31.9, 15.6, "bake: ridge between two ramps without a body"],
     [-48.9, 7.3, -70.9, "inside of a tub, slide or wall, off the way"],
+    [-48.9, 7.3, -62.4, "inside of a tub, slide or wall, off the way"],
     [-2.9, 18.5, -0.4, "inside of a tub, slide or wall, off the way"]
+  ],
+  "twice": [
+    [45.9, 47.4, -66.8, "floor boards a centimetre apart in the house that hangs up there"],
+    [61.9, 40.0, 62.9, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [58.1, 40.0, 57.1, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [58.1, 40.0, 62.9, "bake: lay so before release 46 too, nobody has seen it flicker"],
+    [61.9, 40.0, 57.1, "bake: lay so before release 46 too, nobody has seen it flicker"]
   ]
 }
 }

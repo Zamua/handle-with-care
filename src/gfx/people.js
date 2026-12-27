@@ -73,12 +73,13 @@ export function ground(ph, x, y, z, far = 1.2) {
 }
 
 // ---------------------------------------------------------------- a soft dark spot under everybody who throws no real shadow
+let SPOT;      // kept for every new game: made again, its shader would stop the picture
 class Spots {
   constructor(R, most) { this.R = R; this.most = most; const G = this.G = new THREE.InstancedBufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, -1, 0, 1, 1, 0, 1, 1, 0, -1], 3)); G.setIndex([0, 1, 2, 0, 2, 3]); this.a = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); this.a.setUsage(THREE.DynamicDrawUsage); G.setAttribute('iP', this.a); G.instanceCount = 0;
-    this.m = mat(COMMON + `in vec4 iP; out vec2 u; out float k; void main(){u=position.xz;k=iP.w;gl_Position=projectionMatrix*viewMatrix*vec4(iP.xyz+position*.42,1.);}`, COMMON + `in vec2 u; in float k; out vec4 o; void main(){float a=smoothstep(1.,.1,length(u))*.55*k;if(a<.01)discard;o=vec4(uGnd*.12,a);}`, { transparent: true, own: true, depthWrite: false, extra: MIX, soft: 0 }); this.o = new THREE.Mesh(G, this.m); this.o.frustumCulled = false; R.scene.add(this.o); this.n = 0; }
+    this.m = SPOT ??= mat(COMMON + `in vec4 iP; out vec2 u; out float k; void main(){u=position.xz;k=iP.w;gl_Position=projectionMatrix*viewMatrix*vec4(iP.xyz+position*.42,1.);}`, COMMON + `in vec2 u; in float k; out vec4 o; void main(){float a=smoothstep(1.,.1,length(u))*.55*k;if(a<.01)discard;o=vec4(uGnd*.12,a);}`, { transparent: true, own: true, depthWrite: false, extra: MIX, soft: 0 }); this.o = new THREE.Mesh(G, this.m); this.o.frustumCulled = false; R.scene.add(this.o); this.n = 0; }
   add(x, y, z, k) { if (this.n >= this.most) return; const i = this.n++ * 4, a = this.a.array; a[i] = x; a[i + 1] = y + .04; a[i + 2] = z; a[i + 3] = k; }
   end() { this.G.instanceCount = this.n; this.o.visible = this.n > 0; this.a.clearUpdateRanges(); this.a.addUpdateRange(0, this.n * 4); this.a.needsUpdate = true; this.n = 0; }
-  dispose() { this.R.scene.remove(this.o); this.G.dispose(); this.m.dispose(); }
+  dispose() { this.R.scene.remove(this.o); this.G.dispose(); }
 }
 
 // ---------------------------------------------------------------- a whole body, lent to whoever is close
@@ -184,7 +185,7 @@ export class People {
     if (busy || this.hush > 0) return; this.hush = .3; const D = this.D;
     // two who stand together: the first talk of this part of town that these two can have
     let b = null, bd = 8; for (const p of this.stay) if (p.group && p.n === 0 && !p.told && !p.flee && !(p.up < .9) && abs(p.y - X.y) < 2.5) { const d = hypot(p.x - X.x, p.z - X.z); if (d < bd) { bd = d; b = p; } } if (b) { const i = D.heard.findIndex((t, i) => !this.heard.has('t' + i) && t.at === b.area && this.cast(b.group, t.L)); b.told = true; if (i >= 0) { this.heard.add('t' + i); const c = this.cast(b.group, D.heard[i].L); this.begin(D.heard[i].L.map(([k, s]) => [c[k], s]), 17); return; } }
-    if (this.hailT < 0) { this.hailT = 1; const at = D.area?.(X.x, X.y, X.z); if (this.say(D.hail.map((h, i) => ['h' + i, h.filter(Array.isArray), h.find(x => typeof x === 'string')]).filter(h => !h[2] || h[2] === at), G, 5)) this.hailT = 28; }
+    if (this.hailT < 0) { this.hailT = 1; const at = D.area?.(X.x, X.y, X.z); if (this.say(D.hail.map((h, i) => ['h' + i, h.filter(Array.isArray), h.find(x => typeof x === 'string')]).filter(h => (!h[2] || h[2] === at) && G.calling(h[1][0][1])), G, 5)) this.hailT = 28; }
   }
   // who of a group says whose lines, or null if somebody is missing
   cast(L, lines) { const c = {}; for (const [k] of lines) { c[k] ??= L.find(p => p.who === k); if (!c[k]) return null; } return c; }

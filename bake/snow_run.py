@@ -104,6 +104,9 @@ def dress_run():
     W.group = 'own:chair'
     with W.set(solid=False), W.at(560, 0, 0):
         W.cyl((0, -2.3, -.32), .035, 2.4, IRON, 8); W.box((0, .02, -.1), (.16, .22, .5), IRON); W.box((0, -2.42, -.02), (1.5, .09, .56), REDR.but(layer='planks'), bevel=.02); [W.box((0, -2.2 + i * .24, -.30), (1.5, .16, .06), REDR.but(layer='planks'), bevel=.02) for i in range(3)]; [W.box((s_ * .74, -2.36, -.02), (.05, .34, .5), IRON) for s_ in (-1, 1)]; W.box((0, -1.62, -.2), (1.5, .07, .1), SNOWP)
+    # two straps from his back to the board that hangs beside Dennis: where his chest is the middle (src/gfx/ironing.js)
+    W.group = 'own:boardstrap'
+    with W.set(solid=False), W.at(640, 0, 0): [W.beam((.10, y0, -.13), (.335, y1, -.475), .018, .055, M('plain', '#5a3420'), bevel=0) for y0, y1 in ((.13, .27), (-.10, .02))]
     W.group = 'own:board'
     with W.set(solid=False), W.at(620, 0, 0):
         u = np.linspace(-.80, .86, 27); hw = lambda t: .205 * np.sqrt(np.clip(1 - np.clip((np.abs(t + .05) - .42) / np.where(t > -.05, .50, .34), 0, 1) ** 2.2, 0, 1)) * np.where(t > .1, 1 - .30 * np.clip((t - .1) / .76, 0, 1), 1) + .012; hy = lambda t: .30 * np.clip((t - .60) / .26, 0, 1) ** 2 * .45 + .10 * np.clip((-t - .62) / .18, 0, 1) ** 2

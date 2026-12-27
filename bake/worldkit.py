@@ -315,7 +315,7 @@ def earcut(p):
 _S = {}
 def _scene(tris):
     from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
-    s = rs.EmbreeScene(); m = TriangleMesh(s, tris); return s, m
+    s = rs.EmbreeScene(); m = TriangleMesh(s, tris); s.run(np.zeros((1, 3), np.float32), np.array([[0, 1, 0]], np.float32)); return s, m        # one ray builds it here: embree's own threads don't come along into the workers
 def _dirs(n, seed): r = np.random.default_rng(seed); u = (np.arange(n) + r.uniform(0, 1, n)) / n; a = 2 * np.pi * ((np.arange(n) * .61803398875 + r.uniform()) % 1); return np.c_[np.sqrt(u) * np.cos(a), np.sqrt(u) * np.sin(a), np.sqrt(1 - u)]
 def _frame(n): s = np.where(n[:, 2] >= 0, 1., -1.); a = -1 / (s + n[:, 2]); b = n[:, 0] * n[:, 1] * a; return np.c_[1 + s * n[:, 0] ** 2 * a, s * b, -s * n[:, 0]], np.c_[b, s + n[:, 1] ** 2 * a, -n[:, 1]]
 def _sun(ix): S = _S; o = S['P'][ix] + S['N'][ix] * .02 + S['sun'] * .01; h = S['scene'].run(o.astype(np.float32), np.tile(S['sun'], (len(ix), 1)).astype(np.float32), query='OCCLUDED'); return np.asarray(h) < 0 if np.asarray(h).dtype != bool else ~np.asarray(h)
