@@ -80,6 +80,8 @@ export default {
         if (S.lit && act.stowe) { act.st = null; const W = act.stowe; W.B.root.compose(a.set(548.9, RD + 5.6, -28.5), q.setFromAxisAngle(UP, -PI / 2), one); W.step(dt, X.ui, { look: .2 }); }
         // ---- light that moves: his wrench in the dark, the lighthouse
         { const k = X.mode === 'load' ? 0 : inRoom(H.pos), q = X.scene; X.hob.torch.set(k * (q ? S.lift ?? 1 : 1), k * (q ? S.lamp ?? 1 : 1)); } if (far(384, 170, 40)) for (const w of [T * .5, T * .5 + PI]) { a.set(384, RD + 29.9, 40); b.set(a.x + cos(w) * 60, a.y - 1.5, a.z + sin(w) * 60); fx.rib.strip([a.clone(), a.clone().lerp(b, .5), b.clone()], 3.2, '#ffdf9a', x => .22 * (1 - x) ** 1.3, C); }
+        // where he plays the camera carries a little light of its own, or he is a black shape in front of anything bright
+        if (X.mode === 'play' && !inRoom(H.pos)) { b.copy(C).sub(H.pos).setY(0); const l = max(.1, b.length()); fx.fill(1, a.set(H.pos.x + b.x / l * 2.2, H.pos.y + 1.9, H.pos.z + b.z / l * 2.2), '#c4d6ff', 5, .30); }
         // every other lift is a small shelf of the same kind, with a lamp on each corner
         for (const o of G.lifts) if (o.id !== 'van') { const p = o.m.pos, d = C.distanceTo(p); if (d > 170) continue; at('vanshelf', p.x, p.y, p.z, 0, [o.size[0] / 12.4, 1, o.size[2] / 11], [1.35, 1.3, 1.2]); if (X.mode !== 'load') for (const s of [-1, 1]) for (const k of [-1, 1]) fx.flash(a.set(p.x + s * o.size[0] / 2, p.y + .08, p.z + k * o.size[2] / 2), max(.6, d * .016), '#ffc65a', .05); }
         // the round door is seen from everywhere: daylight comes in all round it

@@ -1,5 +1,5 @@
 // node dev/last.mjs: the scene of every weapon's last level, on its own: once to the end, once with a press at the start of the stage, once with a press while the parts still fly. Is the game back afterwards, is Hob safe for a moment, and how long did building and drawing take?
-import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
+import { chromium } from './chrome.mjs'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
 const mac = process.platform === 'darwin', D = fs.mkdtempSync('/tmp/last');
 await esbuild.build({ entryPoints: { app: 'src/main.js' }, bundle: true, format: 'esm', outdir: D, target: 'es2022', logLevel: 'warning', alias: { hearthsync: './vendor/hearthsync/src/index.ts' } });
 const s = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/') return r.setHeader('content-type', 'text/html'), r.end(fs.readFileSync('pwa/index.html')); const f = [D + u, `public${u}`, `pwa${u}`].find(f => fs.existsSync(f)); if (!f) { r.statusCode = 404; return r.end(); } if (u.endsWith('.js')) r.setHeader('content-type', 'text/javascript'); fs.createReadStream(f).pipe(r); }).listen(0);

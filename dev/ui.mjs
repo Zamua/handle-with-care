@@ -1,5 +1,5 @@
 // node dev/ui.mjs outdir WxH[t] [names]: pictures of every screen of the interface. INS=right,bottom gives the page the safe areas of a phone. Q: the quality of the picture behind it. FULL=1: every weapon at its last level, with the longest names. FLAT=1: no 3D at all, which is enough to judge the interface; the full pictures are made on the Mac
-import os from 'os'; import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
+import os from 'os'; import { chromium } from './chrome.mjs'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
 const mac = os.platform() === 'darwin', A = process.env.SRC ? process.env.SRC + '/' : ''; // SRC: another copy of src and pwa, to compare
 const [, , out, sz, ...only] = process.argv, touch = sz.endsWith('t'), [w, h] = sz.replace('t', '').split('x').map(Number), D = fs.mkdtempSync('/tmp/uishots'); fs.mkdirSync(out, { recursive: true });
 await esbuild.build({ entryPoints: { app: `${A}src/main.js` }, bundle: true, format: 'esm', outdir: D, target: 'es2022', logLevel: 'warning', alias: { hearthsync: './vendor/hearthsync/src/index.ts' } });

@@ -1,0 +1,27 @@
+window.at_=(x,y,z,yaw,t=.6)=>{put(x,y,z,yaw);step(t)}; g.newGame({at:{},place:'hall',check:'yard',said:[...Object.keys(g.place.talk),'locks'],arms:g.G.arms,money:52}); g.begin(); g.G.quiet=true; g.G.foes.length=0; at_(397,4.05,6,-.4,1)
+//SHOT
+at_(384,4.05,24,0,1)
+//SHOT
+at_(392.5,11.25,42.8,0,1)
+//SHOT
+at_(391,12.85,55,-1.57,1)
+//SHOT
+at_(379.4,12.85,53,3.0,1)
+//SHOT
+at_(373.6,16.45,46,3.14,1)
+//SHOT
+at_(373.6,16.45,46,3.14,3)
+//SHOT
+at_(374.6,26.65,35.6,2.3,1)
+//SHOT
+at_(389,32.05,32,1.57,1)
+//SHOT
+at_(455,4.05,0,-1.57,1)
+//SHOT
+at_(500,4.05,37,0,1)
+//SHOT
+at_(530,4.05,0,1.57,1)
+//SHOT
+at_(380,18.1,56,-2.2,1)
+//SHOT
+at_(500,18.65,36,0,1)

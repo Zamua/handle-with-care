@@ -2,13 +2,24 @@
 import * as THREE from 'three'; import { ledge, onCling, L as EDGE } from './ledge.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, sign } = Math;
 export const K = {
   run: 6.9, crawl: 2.6, aim: 5.2, acc: 62, dec: 58, turnAcc: 95, airAcc: 30, airDec: 7, up: 23, down: 32, jump: 9.6, dbl: 8.7, high: 14.6, longV: 7.4, longH: 12.6, flipV: 6.6, flipH: 9.8, dodgeH: 12.5, dodgeT: .34, ball: 11, sink: 2.3, glide: 6.6, coyote: .12, buffer: .14, r: .30, top: 1.28,
-  melee: [{ t: .34, hit: .10, dmg: 12, r: 1.75, step: 5.4, next: .19 }, { t: .34, hit: .10, dmg: 12, r: 1.75, step: 5.4, next: .19 }, { t: .52, hit: .17, dmg: 24, r: 2.2, step: 7, next: .42 }], slam: { dmg: 36, r: 2.6 }, throwDmg: 14,
+  slam: { dmg: 36, r: 2.6 }, throwDmg: 14,
 };
-// the third blow as the wrench grows: from the second level its weight carries him through whatever stands there (dash = m/s), at the fifth it splits the ground ahead
-const LUNGE = { t: .60, hit: .28, dmg: 24, r: 2.5, step: 0, next: .46, dash: 18 }, SPLIT = { t: .88, hit: .36, dmg: 24, r: 2.4, step: 2.6, next: .60, split: true };
+// the blows with the wrench: k = how he moves (HITS in gfx/moves.js), t = when he is free again, hit = when it lands (hit2 = a second time), next = when the next one may follow, r and at = how far round which point ahead of him, step = how fast he goes in, tail = how long its trail lasts after the hit
+const HIT = {
+  cross: { k: 'cross', t: .34, hit: .10, dmg: 12, r: 1.75, step: 5.4, next: .19, push: 5 }, back: { k: 'back', t: .34, hit: .10, dmg: 12, r: 1.75, step: 5.4, next: .19, push: 5, tail: .24 },
+  jab: { k: 'jab', t: .32, hit: .09, dmg: 14, r: 1.6, at: 1.35, step: 7, next: .18, push: 3 }, rise: { k: 'rise', t: .44, hit: .13, dmg: 15, r: 1.95, step: 5.6, next: .27, push: 1, lift: 7, tail: .13 },
+  whirl: { k: 'whirl', t: .58, hit: .12, hit2: .29, dmg: 10, r: 2.9, at: 0, step: 6, next: .42, push: 5, lift: 3, tail: .40 }, heave: { k: 'heave', t: .52, hit: .18, dmg: 22, r: 2.4, at: .9, step: 6.5, next: .36, push: 10, lift: 4 },
+  slam: { k: 'slam', t: .52, hit: .17, dmg: 24, r: 2.2, step: 7, next: .42, push: 11, lift: 5, last: true },
+};
+// the last one as the wrench grows: from the second level its weight carries him through whatever stands there (dash = m/s), at the fifth it splits the ground ahead
+const LUNGE = { ...HIT.slam, t: .60, hit: .28, r: 2.5, step: 0, next: .46, dash: 18 }, SPLIT = { ...HIT.slam, t: .88, hit: .36, r: 2.4, step: 2.6, next: .60, split: true };
+// every level of the wrench puts one more blow into the row
+export const ROW = [[HIT.cross, HIT.back, HIT.slam], [HIT.cross, HIT.back, HIT.rise, LUNGE], [HIT.cross, HIT.back, HIT.rise, HIT.whirl, LUNGE], [HIT.cross, HIT.back, HIT.jab, HIT.rise, HIT.whirl, LUNGE], [HIT.cross, HIT.back, HIT.jab, HIT.rise, HIT.whirl, HIT.heave, SPLIT]];
+// how far a thrown one flies, by level
+export const THROW = [11, 12, 13, 14, 15];
 // a fall that cannot be undone, and the way back: seconds until the picture is shut and he is put back, the same when it cost him his last health, how fast he drops, how high over the ledge the parachute lets him in and how long it carries him
 export const FALL = { shut: .62, dead: 1.15, max: 26, min: 9, high: 2.3, sec: .86, room: 2.75, hop: .30 };
-export const blow = (n, lvl) => n < 2 || !(lvl > 1) ? K.melee[n] : lvl > 4 ? SPLIT : LUNGE;
+export const blow = (n, lvl) => ROW[(lvl || 1) - 1][n];
 // the bolt that opens a gate: at = when the beam has it and he goes to it, lock = when the wrench sits in it. How often round, how fast (turns of the clock, rad/s), how high it stands and how far it sinks in one turn
 export const BOLT = { turns: 2, speed: 3.3, up: .47, down: -.41, pitch: .09, r: 1.06, arm: .36, back: .3, at: .54, go: .26, lock: .82, near: 3.4 };
 const RING = [[0, 0]]; for (let i = 0; i < 8; i++) RING.push([sin(i * PI / 4) * .2, cos(i * PI / 4) * .2]);
@@ -69,15 +80,19 @@ export class Hero {
     if (!this.has.crank) return; const v = this.vel, onG = this.st === 'ground'; let m = this.m;
     if (I.throw && !this.thrown && !m) { this.thrown = true; this.m = { throw: true, t: 0, len: .3, air: !onG }; if (I.face !== undefined) this.yaw = I.face; this.emit('throw', {}); return; }
     if (m) {
-      const ot = m.t; m.t += dt; if (m.slam) return; if (m.landed || m.throw) { if (m.t > m.len) this.m = null; return; } const q = blow(m.n, this.wlvl); if (q.dash) this.dash(m, q); if (ot < q.hit && m.t >= q.hit) this.emit('swing', { n: m.n, dmg: q.dmg, r: q.r }); if (!q.dash && m.t < q.hit + .06) { v.x = sin(this.yaw) * q.step * m.k; v.z = cos(this.yaw) * q.step * m.k; } m.done = m.t > q.next;
-      if (this.mBuf > 0 && m.t > q.next && m.n < 2) { this.swing(m.n + 1, I, wl); return; } if (m.t > q.t) this.m = null; return;
+      const ot = m.t; m.t += dt; if (m.slam) return; if (m.landed || m.throw) { if (m.t > m.len) this.m = null; return; } const q = m.q; if (q.dash) this.dash(m, q); for (const at of [q.hit, q.hit2]) if (ot < at && m.t >= at) this.emit('swing', { q, second: at !== q.hit }); if (!q.dash && m.t < q.hit + .06) { const s = this.edgy() ? 0 : q.step * m.k; v.x = sin(this.yaw) * s; v.z = cos(this.yaw) * s; } m.done = m.t > q.next;
+      if (this.mBuf > 0 && m.t > q.next && !q.last) { this.swing(m.n + 1, I, wl); return; } if (m.t > q.t) { this.m = null; this.row = q.last ? 0 : m.n + 1; this.rowT = .22; } return;
     }
+    // a little late with the next press: the row goes on all the same
+    if ((this.rowT = max(0, (this.rowT || 0) - dt)) <= 0) this.row = 0;
     if (this.thrown && (I.throw || I.melee)) this.emit('recall', {});
-    if (this.mBuf > 0 && !this.thrown && !this.dodge) { if (!onG && this.tAir > .1) { this.mBuf = 0; this.m = { slam: true, t: 0, air: false }; v.y = max(v.y * .3, 3.4); v.x *= .5; v.z *= .5; this.gliding = false; this.emit('windup', {}); } else if (onG) this.swing(0, I, wl); }
+    if (this.mBuf > 0 && !this.thrown && !this.dodge) { if (!onG && this.tAir > .1) { this.mBuf = 0; this.m = { slam: true, t: 0, air: false }; v.y = max(v.y * .3, 3.4); v.x *= .5; v.z *= .5; this.gliding = false; this.emit('windup', {}); } else if (onG) this.swing(blow(this.row, this.wlvl) ? this.row : 0, I, wl); }
   }
+  // nothing to stand on just ahead: no blow takes him there
+  edgy() { return !this.ph.ray(a.set(this.pos.x + sin(this.yaw) * .9, this.pos.y + .6, this.pos.z + cos(this.yaw) * .9), DOWN, 1.5, true); }
   // the lunge: straight ahead, never over an edge
-  dash(m, q) { const v = this.vel, on = m.t > .09 && m.t < q.hit, sx = sin(this.yaw), sz = cos(this.yaw); let k = on ? q.dash * m.k : 0; if (on && !this.ph.ray(a.set(this.pos.x + sx * .9, this.pos.y + .6, this.pos.z + sz * .9), DOWN, 1.5, true)) k = 0; if (on || m.t < q.hit + .06) { v.x = sx * k; v.z = sz * k; } m.dash = k > 1; }
-  swing(n, I, wl) { this.mBuf = 0; if (wl > .2) this.yaw = atan2(I.x, I.z); let k = wl > .2 || n ? 1 : .55; const t = this.near?.(this.pos, this.yaw); if (t) { this.yaw = atan2(t.x - this.pos.x, t.z - this.pos.z); k = min(1.6, max(0, (hypot(t.x - this.pos.x, t.z - this.pos.z) - .9) / (K.melee[n].step * .16))); } if (blow(n, this.wlvl).dash) k = t ? 1 : .42; this.m = { n, t: 0, k }; this.emit('whoosh', { n }); }
+  dash(m, q) { const v = this.vel, on = m.t > .09 && m.t < q.hit, sx = sin(this.yaw), sz = cos(this.yaw); let k = on ? q.dash * m.k : 0; if (on && this.edgy()) k = 0; if (on || m.t < q.hit + .06) { v.x = sx * k; v.z = sz * k; } m.dash = k > 1; }
+  swing(n, I, wl) { this.mBuf = 0; this.row = 0; const q = blow(n, this.wlvl) || blow(0, this.wlvl); if (wl > .2) this.yaw = atan2(I.x, I.z); let k = wl > .2 || n ? 1 : .55; const t = this.near?.(this.pos, this.yaw); if (t) { this.yaw = atan2(t.x - this.pos.x, t.z - this.pos.z); k = min(1.6, max(0, (hypot(t.x - this.pos.x, t.z - this.pos.z) - .9) / ((q.step || 7) * .16))); } if (q.dash) k = t ? 1 : .42; this.m = { n, q, t: 0, k }; this.emit('whoosh', { n }); }
   // ---- rails: a curve to slide along; jump to leave it or to clear what lies on it, left and right change to the next one
   ride(r, s) { this.cling = null; this.rail = { r, s, v: max(9, hypot(this.vel.x, this.vel.z)), y: 0, vy: 0, side: 0, lean: 0, off: null }; this.st = 'rail'; this.m = null; this.dodge = null; this.gliding = false; this.emit('rail', {}); }
   onRail(dt, I) {

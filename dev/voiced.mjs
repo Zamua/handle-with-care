@@ -1,5 +1,5 @@
 // node dev/voiced.mjs [places]: the built game in real time: every recording of a place decodes, and in each scene every recorded line starts once. Needs build.mjs first
-import { CHROME, GL } from './chrome.mjs'; import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs';
+import { CHROME, GL } from './chrome.mjs'; import { chromium } from './chrome.mjs'; import http from 'http'; import fs from 'fs';
 const T = { js: 'text/javascript', html: 'text/html', json: 'application/json' }, s = http.createServer((q, r) => { let u = q.url.split('?')[0]; if (u === '/') u = '/index.html'; const f = 'dist' + u; if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', T[u.split('.').pop()] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
 const V = JSON.parse(fs.readFileSync('src/voices.json')), S = { quay: ['intro', 'market', 'boss', 'ending'], wood: ['arrive', 'boss', 'ending'], hall: ['arrive', 'locks', 'boss', 'ending'], snow: ['arrive', 'boss', 'ending'], cloud: ['arrive', 'boss', 'ending'] }, want = process.argv.slice(2); let bad = 0;
 const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', ...GL, '--autoplay-policy=no-user-gesture-required'] });

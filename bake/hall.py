@@ -244,6 +244,7 @@ with W.at(HUBX, 0, -ZN, 90):
 with W.at(HUBX, 0, -ZN - 48, 180):
     # what goes up and down by itself
     E_('lift', 11.8, RD, 0, id='up1', size=[4.8, .5, 5.4], to=[0, YS - RD, 0], bob=0, sway=[0, 0, 0], T=9); [box((x, RD - 1, z), (.3, 20, .3), UPR, solid=False) for x in (9.2, 14.4) for z in (-3, 3)]
+    [box((x + s_ * .17, RD + .6 + i * 2.2, z), (.05, .5, .16), M('plain', '#ffc65a', 1, .95), bevel=0, solid=False) for x in (9.2, 14.4) for z in (-3, 3) for i in range(8) for s_ in (-1, 1)]; [W.light(11.8 + s_ * 3.4, RD + h, 0, '#ffc98a', 1.6) for h in (2.4, 6.4, 10.4) for s_ in (-1, 1)]
     way(11, 8, 0)
     with W.set(show=False): box((43, YS - 1, 0), (57, 1, 33), ROADM, bevel=0)
     with W.set(solid=False): [box((x, YS - 1, z), (5.62, 1, 5.44), TILES_.but(tint=np.clip(TILES_.tint * HR.uniform(.9, 1.06), 0, 1)), bevel=.03) for x in np.arange(17.4, 72, 5.7) for z in np.arange(-13.7, 14, 5.5)]
@@ -303,10 +304,18 @@ rnd_ = lambda th, r_=9.: (LX + r_ * sin(math.radians(th)), LZ - r_ * cos(math.ra
 for th, y in ((0, 5.8), (36, 7.6), (72, 9.4), (108, 11.2)): x, z = rnd_(th); deck(x - 1.8, x + 1.8, z - 1.8, z + 1.8, y); way(x, y, z)
 deck(374, 394.6, 51.6, 65, 12.8); E_('check', 392.4, 12.8, 54.6, -90, id='lightside', r=3.6)
 with W.at(383, 0, 58.6, 180): climbhouse(0, 12.8, 0, ROSE, seed=45)
-crates(380, 18., 61, 0, (2, 1), 'was'); way(390, 13, 56); way(383, 18.3, 58)
-E_('lift', 372.6, 18.2, 52, id='up2', size=[4.6, .5, 4.6], to=[0, 6.6, -9.4], bob=0, sway=[0, 0, 0], T=9); way(372, 22, 47)
+crates(380, 18., 61, 0, (2, 1), 'was'); way(390, 13, 56)
+# from the big deck the steps go on round the tower, and the lift stands beside the last of them
+for x, z, y in ((378.7, 47.4, 14.6), (373.6, 46, 16.4)): deck(x - 1.8, x + 1.8, z - 1.8, z + 1.8, y); way(x, y, z)
+E_('lift', 372.6, 16.6, 41.3, id='up2', size=[4.4, .5, 4.4], to=[0, 8.2, 0], bob=0, sway=[0, 0, 0], T=9); way(372, 20, 41)
+[box((x, RD - 1, 41.3), (.3, 24, .3), UPR, solid=False) for x in (370.1, 375.1)]; box((372.6, RD + 22.8, 41.3), (5.4, .3, .3), UPR, solid=False); [box((x, RD + 1 + i * 2.2, 41.3 + s_ * .17), (.16, .5, .05), M('plain', '#ffc65a', 1, .95), bevel=0, solid=False) for x in (370.1, 375.1) for i in range(10) for s_ in (-1, 1)]
 for x, z, y in ((374.6, 35.6, 26.6), (378.4, 30.6, 28.4), (384, 28.4, 30.2)): deck(x - 1.8, x + 1.8, z - 1.8, z + 1.8, y, legs=False); wires(x - 1.8, x + 1.8, z - 1.8, z + 1.8, y); way(x, y, z)
 deck(386.8, 396, 28.6, 36.6, 32., legs=False); wires(386.8, 396, 28.6, 36.6, 32.); W.box((LX, T_ + .7, LZ), (7.2, .3, 7.2), STONE); E_('check', 389, 32, 32, 90, id='lamp', r=3.4); crates(394.6, 32, 35, 0, (2,), 'aw'); E_('lost', LX, T_ + 1.0, LZ + 3.0, id='h_key'); way(391, 32, 32); way(384, 32, 40)
+# every step on the way up has edges that shine, so that the whole climb can be seen from the ground
+def shine(x, z, y, w=3.6, d=3.6):
+    with W.set(solid=False): [box((x + s * (w / 2 + .03), y - .16, z), (.07, .13, d + .13), M('plain', '#ffc65a', 1, .95), bevel=0) for s in (-1, 1)]; [box((x, y - .16, z + s * (d / 2 + .03)), (w, .13, .07), M('plain', '#ffc65a', 1, .95), bevel=0) for s in (-1, 1)]
+    W.light(x, y - 1.1, z, '#ffc98a', .9); W.light(x, y + 1.6, z, '#ffc98a', .7)
+[shine(*rnd_(th), y) for th, y in ((0, 5.8), (36, 7.6), (72, 9.4), (108, 11.2))]; [shine(*q) for q in ((378.7, 47.4, 14.6), (373.6, 46, 16.4), (374.6, 35.6, 26.6), (378.4, 30.6, 28.4), (384, 28.4, 30.2), (391.4, 32.6, 32., 9.2, 8), (384.3, 58.3, 12.8, 20.6, 13.4))]
 rail_('over', [(392.6, 33., 30.4), (396.8, 33., 31), (404, 32.4, 32), (418, 28, 34), (434, 25, 32), (452, 24.6, 25), (468, 26.4, 15), (480, 29, 5), (488.6, 31.2, 0)])
 E_('lost', 356.4, 24, -5.6, id='h_bag'); E_('lost', 11.6 + SH, 30, -.6, id='h_bowl'); E_('lost', HUBX + 6.4, YV, -4.4, id='h_cake')
 hang(500, 20, -48, True, 40)

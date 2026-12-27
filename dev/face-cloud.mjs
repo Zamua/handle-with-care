@@ -1,5 +1,5 @@
 // node dev/face-cloud.mjs: the faces beside the talk box in the clouds, four in a row -> public/cloud_face.webp
-import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
+import { chromium } from './chrome.mjs'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
 const src = fs.readFileSync('dev/icons.js', 'utf8').replace("'arms.bin']", "'arms.bin', 'wood_models.bin', 'cloud_models.bin']");
 await esbuild.build({ stdin: { contents: src, resolveDir: 'dev' }, bundle: true, format: 'esm', outfile: '/tmp/view/faces.js', target: 'es2022', logLevel: 'warning' });
 const s = http.createServer((q, r) => { const u = q.url; if (u === '/') return r.setHeader('content-type', 'text/html'), r.end('<body><script type="module" src="faces.js"></script>'); const f = [`/tmp/view${u}`, `public${u}`].find(f => fs.existsSync(f)); if (!f) { r.statusCode = 404; return r.end(); } if (u.endsWith('.js')) r.setHeader('content-type', 'text/javascript'); fs.createReadStream(f).pipe(r); }).listen(0);

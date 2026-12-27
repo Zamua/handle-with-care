@@ -5,7 +5,7 @@ Third-person shooter / platformer / light RPG in the browser, modelled on how Ra
 ## What we take from the real games (feel, not content)
 - You are never still: fire while running, jumping, gliding. Aim is generous (soft lock on what is near the middle of the screen), so the skill is which weapon, and where you stand.
 - Hold aim: camera locks, you strafe, jump becomes a side flip.
-- Double jump, held jump glides, crouch + jump is a high jump, running crouch + jump is a long jump. Melee: three-hit combo, jump slam, throw that comes back.
+- Double jump, held jump glides, crouch + jump is a high jump, running crouch + jump is a long jump. Melee: a combo of three hits at the wrench's first level and one more with each level (`ROW` in `src/sim/hero.js`, seven at the fifth), jump slam, throw that comes back. The throw goes where he aims, up and down too, like a gun (the user, 2026-12-27), 11 m at the first level, 15 m at the fifth; held, it goes again and again.
 - Every weapon must be funny, tactical and a spectacle, or it is cut. It levels V1 to V5 by being used; V5 changes its name and what it does.
 - A second currency buys small permanent weapon upgrades at the vendor.
 - Crates everywhere, stacks with rules: a stack stands beside the path, never on it; one exploding crate per stack at most, on the side you come from; ammo and soup before and after fights, never in the middle of one; a few crates only a jump or a thrown crank reaches.

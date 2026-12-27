@@ -1,5 +1,5 @@
 // node dev/fire.mjs [places]: every weapon and every wrench move is used on robots in the real page, at the first and the last level. A fault in what the page draws or plays shows up as BAD
-import { CHROME, GL } from './chrome.mjs'; import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
+import { CHROME, GL } from './chrome.mjs'; import { chromium } from './chrome.mjs'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
 const D = fs.mkdtempSync('/tmp/fire'); await esbuild.build({ entryPoints: { app: 'src/main.js' }, bundle: true, format: 'esm', outdir: D, target: 'es2022', logLevel: 'warning', alias: { hearthsync: './vendor/hearthsync/src/index.ts' } });
 const s = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/') return r.setHeader('content-type', 'text/html'), r.end(fs.readFileSync('pwa/index.html')); const f = [D + u, `public${u}`, `pwa${u}`].find(f => fs.existsSync(f)); if (!f) { r.statusCode = 404; return r.end(); } if (u.endsWith('.js')) r.setHeader('content-type', 'text/javascript'); fs.createReadStream(f).pipe(r); }).listen(0);
 const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', ...GL, '--ignore-gpu-blocklist'] }); let bad = 0; const say = (n, E) => { if (E.length) bad++; console.log(E.length ? 'BAD' : 'ok ', n, E.join('; ')); };
@@ -13,7 +13,7 @@ for (const pl of process.argv[2]?.split(' ') || ['quay', 'wood', 'hall', 'snow',
       try { for (let i = 0; i < sec * 60; i++) { add = f(i, H); H.hp = H.hpMax; H.yaw = i < 20 ? 0 : H.yaw; g.tick(dt); } } catch (e) { E.push(name + ': ' + e.stack.slice(0, 200)); } add = {}; if (hits && pl === 'quay' && F.every(f => f.hp === 4000)) E.push(name + ' hits nobody');
     };
     for (const arm of ['tacker', 'paint', 'horn', 'toast', 'phone', 'cables', 'flat', 'piano']) for (const l of [1, 5]) use(arm + ' ' + l, arm, l, 1, i => ({ fire: i > 25 && i % 60 < 45 }), 5, arm !== 'phone' && arm !== 'flat');
-    for (const w of [1, 2, 3, 4, 5]) { use('blows ' + w, 'tacker', 1, w, i => ({ melee: i > 20 && i % 16 === 0 }), 2.5); use('throw ' + w, 'tacker', 1, w, i => ({ throw: i === 25 }), 4); use('slam ' + w, 'tacker', 1, w, i => ({ jump: i === 25, held: i > 24 && i < 45, melee: i === 45 }), 2.5); }
+    for (const w of [1, 2, 3, 4, 5]) { use('blows ' + w, 'tacker', 1, w, i => ({ melee: i > 20 && i % 16 === 0 }), 4); use('throw ' + w, 'tacker', 1, w, i => ({ throw: i === 25 }), 4); use('slam ' + w, 'tacker', 1, w, i => ({ jump: i === 25, held: i > 24 && i < 45, melee: i === 45 }), 2.5); }
     return E;
   }, pl)); await p.close();
 }

@@ -60,7 +60,7 @@ export const CLIMB = full({ hy: -.185, hz: -.045, rx: .42, sx: .22, cx: .14, B: 
 export const DANGLE = full({ hy: .0, rx: -.04, sx: -.04, cx: -.06, nx: -.42, level: .6, B: { ex: .75, ey: -.45, ez: -.35, ku: .85, ab: 1, cu: 1 }, L: { fx: .01, fy: -.02, fz: -.06, fp: .85 }, R: { fx: .03, fy: .17, fz: .10, fp: .45, fk: .25 } });
 // the throw: wrench back over the shoulder, then the whole arm goes after it
 export const CAST = P({ cy: -.45, ry: -.20, cx: -.16, sx: -.10, nx: -.10, L: { ax: .35, ay: .10, az: .75, cu: .1, sp: .8 }, R: { ax: .28, ay: .55, az: -.55, ex: .8, ey: .1, ez: -.6, wx: -1.5, ku: .4 } });
-// ---- blows with the wrench. Times count from the press of the button; when a blow lands is up to K.melee, `at` is where that lies here.
+// ---- blows with the wrench. Times count from the press of the button; when a blow lands is up to HIT in sim/hero.js, `at` is where that lies here.
 // w: where the hand is: [round him, left is plus; up; how far out], then where the wrench points: [round, up] on top of the arm. The hips lead, the arm follows, the wrench comes last
 const G0 = { ex: .5, ey: -.5, ez: -.6, wf: 1, cu: 1, ab: 1 };
 export class Blow {
@@ -71,7 +71,7 @@ Blow.o = [0]; Blow.p = [];
 const FEETIN = { L: { fx: 0, fz: .02, fy: 0, fp: 0, fw: .3, fk: .3 }, R: { fx: 0, fz: -.04, fy: 0, fp: .1, fw: .4, fk: .3 } };
 const stuck = (t, k, o = {}) => [t, { hy: -.235 + k * .03, hz: .03, hx: 0, rx: .60 - k * .10, ry: -.10, rz: 0, sx: .30 - k * .06, sy: 0, cx: .26 - k * .06, cy: -.10, nx: -.16, L: { fx: .03, fz: .24, fy: 0, fp: 0, fw: .25, fk: .7, cu: 1, arm: [.7, .5, .8] }, R: { fx: .03, fz: -.24, fy: 0, fp: 1.0, fw: .3, fk: .7 }, w: [.02, -.40 + k * .06, .98, 0, .06], two: 1, ...o }];
 const pullout = t => [t, { hy: -.05, hz: -.01, hx: -.01, rx: .10, ry: -.22, rz: .02, sx: .06, sy: -.06, cx: .04, cy: -.12, nx: 0, L: { fx: .01, fz: .06, fy: 0, fp: 0, fw: .3, fk: .3, cu: .4, arm: [.1, .5, .9, .1] }, R: { fx: .01, fz: -.03, fy: .08, fp: .5, fw: .4, fk: .4 }, w: [-.55, -.42, .72, .1, 1.05], two: 0 }];
-export const BLOWS = [
+const BLOWS = [
   // one: a step in, the hips open, the wrench comes round from far behind and wraps itself round him on the other side
   new Blow(.70, .10, [
     [0, { hy: -.05, hz: -.03, hx: -.02, rx: .10, ry: -.50, rz: .06, sx: .06, sy: -.26, cx: .04, cy: -.34, nx: 0, L: { fx: .02, fz: .06, fy: .05, fp: .2, fw: .2, fk: .3, arm: [.9, .75, .9], cu: .3 }, R: { fx: .03, fz: -.12, fy: 0, fp: .05, fw: .5, fk: .4 }, w: [-1.75, .10, .92, -.35, .25] }],
@@ -96,7 +96,43 @@ export const BLOWS = [
     [.105, { hy: .20, hz: -.02, rx: -.16, ry: -.08, sx: -.22, cx: -.26, cy: 0, nx: .16, L: { fx: .02, fz: .16, fy: .33, fp: .2, fk: .7 }, R: { fx: .02, fz: -.08, fy: .30, fp: 1.0, fk: .6 }, w: [0, 2.35, .95, 0, .60], two: 1 }],
     [.17, { hy: -.10, hz: .05, rx: .46, ry: -.05, sx: .22, cx: .22, nx: -.05, L: { fx: .03, fz: .22, fy: .05, fp: .0, fk: .7 }, R: { fx: .03, fz: -.20, fy: .05, fp: .8, fk: .7 }, w: [.02, .12, 1.05, 0, -.05], two: 1 }],
     stuck(.205, -.5), stuck(.27, .55), stuck(.34, -.12), stuck(.42, .06), stuck(.52, .1), [.66, { hy: -.16, rx: .34, ry: -.16, sx: .20, cx: .14, nx: -.10, R: { fp: .7 }, w: [-.12, -.35, .92, 0, .25], two: .4 }], pullout(.86)])];
-export const BLOW3 = BLOWS[2], AIRUP = P({ hy: .02, rx: .10, sx: .20, cx: .16, nx: .2, L: { fx: 0, fy: .26, fz: .12, fp: .4, cu: 1 }, R: { fx: 0, fy: .28, fz: .02, fp: .7 } }), AIRDOWN = P({ hy: .04, rx: -.24, sx: -.20, cx: -.26, nx: .28, L: { fx: .03, fy: .12, fz: .12, fp: .2 }, R: { fx: .03, fy: .16, fz: -.16, fp: 1.1 } });
+// the blows a grown wrench adds to the row
+export const HITS = { cross: BLOWS[0], back: BLOWS[1], slam: BLOWS[2],
+  // a thrust: back to the hip, then the whole length of him behind the point
+  jab: new Blow(.62, .09, [
+    [0, { hy: -.13, hz: -.02, hx: -.02, rx: .12, ry: -.60, rz: .04, sx: .08, sy: -.28, cx: .06, cy: -.38, nx: 0, L: { fx: .02, fz: .10, fy: .06, fp: .1, fw: .1, fk: .4, arm: [.7, .8, 1.1], cu: .4 }, R: { fx: .03, fz: -.14, fy: 0, fp: .1, fw: .5, fk: .5 }, w: [-1.55, -.42, .62, 1.50, .40] }],
+    [.04, { hy: -.16, hz: -.07, hx: -.04, rx: .10, ry: -.80, rz: .06, sx: .08, sy: -.36, cx: .06, cy: -.46, nx: 0, L: { fx: .02, fz: .18, fy: .08, fp: -.15, fw: .1, fk: .4, arm: [.5, .9, 1.2], cu: .4 }, R: { fx: .03, fz: -.18, fy: 0, fp: .1, fw: .5, fk: .6 }, w: [-1.80, -.42, .60, 1.78, .40] }],
+    [.09, { hy: -.17, hz: .12, hx: .01, rx: .30, ry: .30, rz: -.04, sx: .16, sy: .22, cx: .10, cy: .32, nx: -.12, L: { fx: .03, fz: .27, fy: 0, fp: 0, fw: .2, fk: .7, arm: [-.7, .8, 1.1], cu: .9 }, R: { fx: .02, fz: -.24, fy: 0, fp: .9, fw: .2, fk: .3 }, w: [-.06, .02, 1.08, .06, .0] }],
+    [.15, { hy: -.18, hz: .14, hx: .02, rx: .32, ry: .52, rz: -.05, sx: .18, sy: .30, cx: .10, cy: .42, nx: -.14, L: { fx: .03, fz: .27, fy: 0, fp: 0, fw: .2, fk: .7, arm: [-1.0, .8, 1.2], cu: .9 }, R: { fx: .02, fz: -.25, fy: 0, fp: 1.05, fw: .1, fk: .3 }, w: [.02, .04, 1.08, -.02, .0] }],
+    [.25, { hy: -.16, hz: .10, hx: .01, rx: .26, ry: .36, rz: -.04, sx: .14, sy: .22, cx: .08, cy: .30, nx: -.08, L: { fx: .03, fz: .26, fy: 0, fp: 0, fw: .2, fk: .6, arm: [-.7, .7, 1.1], cu: .7 }, R: { fx: .02, fz: -.22, fy: 0, fp: .9, fw: .2, fk: .3 }, w: [-.10, -.08, .92, .10, .10] }], pullout(.54)]),
+  // from below: down into the knees, then up on his toes with the wrench over his head
+  rise: new Blow(.80, .13, [
+    [0, { hy: -.17, hz: .01, hx: 0, rx: .32, ry: -.45, rz: .04, sx: .18, sy: -.20, cx: .12, cy: -.28, nx: -.05, L: { fx: .03, fz: .14, fy: 0, fp: 0, fw: .2, fk: .6, arm: [.4, .8, 1.1], cu: .5 }, R: { fx: .03, fz: -.14, fy: 0, fp: .3, fw: .4, fk: .6 }, w: [-1.30, -.55, .88, -.15, -.10] }],
+    [.065, { hy: -.24, hz: .0, hx: -.02, rx: .44, ry: -.72, rz: .06, sx: .24, sy: -.32, cx: .16, cy: -.42, nx: -.18, L: { fx: .03, fz: .20, fy: 0, fp: 0, fw: .2, fk: .8, arm: [.7, .8, 1.0], cu: .5 }, R: { fx: .03, fz: -.18, fy: 0, fp: .6, fw: .4, fk: .8 }, w: [-1.95, -.80, .92, -.30, -.10] }],
+    [.13, { hy: -.05, hz: .06, hx: 0, rx: .06, ry: .05, rz: 0, sx: .02, sy: .05, cx: -.02, cy: .06, nx: .10, L: { fx: .03, fz: .20, fy: 0, fp: .3, fw: .2, fk: .5, arm: [.2, 1.0, 1.1], cu: .8 }, R: { fx: .03, fz: -.14, fy: 0, fp: .9, fw: .2, fk: .4 }, w: [-.15, .25, 1.06, 0, .10] }],
+    [.19, { hy: .10, hz: .04, hx: .01, rx: -.20, ry: .42, rz: -.04, sx: -.18, sy: .18, cx: -.22, cy: .26, nx: .22, L: { fx: .02, fz: .12, fy: .05, fp: .8, fw: .2, fk: .2, arm: [-.3, 1.2, 1.0], cu: .9 }, R: { fx: .02, fz: -.10, fy: .06, fp: 1.1, fw: .1, fk: .1 }, w: [.20, 1.35, 1.04, 0, .20] }],
+    [.27, { hy: .08, hz: .01, hx: .01, rx: -.24, ry: .50, rz: -.04, sx: -.20, sy: .20, cx: -.24, cy: .28, nx: .24, L: { fx: .02, fz: .11, fy: .03, fp: .8, fw: .2, fk: .2, arm: [-.4, 1.2, .9], cu: .9 }, R: { fx: .02, fz: -.10, fy: .04, fp: 1.1, fw: .1, fk: .1 }, w: [.35, 1.85, .98, 0, .45] }],
+    [.42, { hy: -.12, hz: .01, hx: 0, rx: .06, ry: .15, rz: 0, sx: .02, sy: .06, cx: -.02, cy: .08, nx: .04, L: { fx: .02, fz: .12, fy: 0, fp: 0, fw: .2, fk: .5, arm: [.1, .8, .9], cu: .6 }, R: { fx: .02, fz: -.12, fy: 0, fp: .3, fw: .3, fk: .5 }, w: [-.10, 1.40, .82, -.1, .55] }], pullout(.66)]),
+  // twice round, low, at the end of a long arm: whoever stands about him gets it
+  whirl: new Blow(1.0, .12, [
+    [0, { hy: -.12, hz: -.01, hx: 0, rx: .12, ry: .40, rz: 0, sx: .08, sy: .22, cx: .06, cy: .30, nx: 0, L: { fx: .02, fz: .10, fy: 0, fp: 0, fw: .3, fk: .5, arm: [-.5, 1.0, 1.0], cu: .6 }, R: { fx: .02, fz: -.10, fy: 0, fp: .5, fw: .1, fk: .5 }, w: [1.20, .45, .90, .40, .20], spin: 0 }],
+    [.055, { hy: -.20, hz: .01, hx: .02, rx: .20, ry: .62, rz: -.04, sx: .14, sy: .32, cx: .10, cy: .44, nx: -.04, L: { fx: .02, fz: .06, fy: 0, fp: 0, fw: .3, fk: .7, arm: [-.6, 1.0, 1.1], cu: .6 }, R: { fx: .03, fz: .04, fy: .08, fp: .4, fw: 0, fk: .5 }, w: [1.60, .10, .96, .55, .02], spin: .15 }],
+    [.12, { hy: -.20, hz: .02, hx: -.01, rx: .16, ry: -.20, rz: .08, sx: .08, sy: -.16, cx: .04, cy: -.20, nx: 0, L: { fx: .02, fz: -.12, fy: 0, fp: .5, fw: .2, fk: .6, arm: [.3, 1.4, .6], cu: .2, sp: .8 }, R: { fx: .03, fz: .18, fy: 0, fp: 0, fw: .1, fk: .6 }, w: [-.55, -.05, 1.07, -.10, .0], spin: -1.3 }],
+    [.20, { hy: -.17, hz: 0, hx: -.03, rx: .10, ry: -.42, rz: .13, sx: .04, sy: -.24, cx: .02, cy: -.32, nx: 0, L: { fx: .03, fz: .10, fy: .08, fp: .4, fw: .1, fk: .5, arm: [.2, 1.55, .4], cu: .1, sp: .9 }, R: { fx: 0, fz: 0, fy: 0, fp: .4, fw: 0, fk: .5 }, w: [-1.25, -.08, 1.08, -.20, .0], spin: -3.9 }],
+    [.29, { hy: -.16, hz: 0, hx: -.03, rx: .10, ry: -.45, rz: .14, sx: .04, sy: -.26, cx: .02, cy: -.34, nx: 0, L: { fx: .03, fz: -.08, fy: 0, fp: .5, fw: .1, fk: .5, arm: [.2, 1.55, .4], cu: .1, sp: .9 }, R: { fx: .02, fz: .10, fy: .08, fp: .2, fw: 0, fk: .5 }, w: [-1.35, -.04, 1.08, -.22, .0], spin: -6.9 }],
+    [.39, { hy: -.14, hz: 0, hx: -.02, rx: .10, ry: -.44, rz: .12, sx: .04, sy: -.26, cx: .02, cy: -.34, nx: 0, L: { fx: .03, fz: .08, fy: .08, fp: .4, fw: .1, fk: .5, arm: [.2, 1.5, .5], cu: .1, sp: .9 }, R: { fx: 0, fz: -.04, fy: 0, fp: .5, fw: .1, fk: .5 }, w: [-1.55, .04, 1.05, -.34, .04], spin: -10.0 }],
+    [.50, { hy: -.18, hz: -.01, hx: -.02, rx: .18, ry: -.42, rz: .06, sx: .10, sy: -.24, cx: .06, cy: -.30, nx: 0, L: { fx: .03, fz: .22, fy: 0, fp: 0, fw: .2, fk: .7, arm: [.7, 1.0, .8], cu: .3 }, R: { fx: .03, fz: -.18, fy: 0, fp: .3, fw: .5, fk: .6 }, w: [-1.80, -.02, .95, -.45, .08], spin: -12.2 }],
+    [.62, { hy: -.14, ry: -.36, rx: .14, w: [-1.55, -.20, .86, -.25, .35], spin: -Math.PI * 4 }], pullout(.86)]),
+  // a hop into it, both hands, flat from one side right through to the other
+  heave: new Blow(.98, .18, [
+    [0, { hy: -.18, hz: -.02, hx: -.02, rx: .18, ry: -.55, rz: .06, sx: .10, sy: -.28, cx: .08, cy: -.36, nx: 0, L: { fx: .02, fz: .10, fy: 0, fp: 0, fw: .2, fk: .7, cu: 1, arm: [.7, .5, 1.1] }, R: { fx: .03, fz: -.12, fy: 0, fp: .1, fw: .5, fk: .7 }, w: [-1.70, .10, .90, -.40, .20], two: .6 }],
+    [.07, { hy: .02, hz: -.04, hx: -.04, rx: .0, ry: -.95, rz: .10, sx: -.02, sy: -.40, cx: -.04, cy: -.52, nx: .06, L: { fx: .02, fz: .16, fy: .16, fp: .2, fw: .1, fk: .7, cu: 1, arm: [1.1, .5, .9] }, R: { fx: .03, fz: -.14, fy: .05, fp: .9, fw: .4, fk: .3 }, w: [-2.25, .42, .95, -.55, .35], two: 1 }],
+    [.12, { hy: .07, hz: -.02, hx: -.04, rx: .02, ry: -.90, rz: .10, sx: 0, sy: -.38, cx: -.02, cy: -.50, nx: .04, L: { fx: .02, fz: .24, fy: .17, fp: -.1, fw: .1, fk: .6, cu: 1, arm: [1.1, .5, .9] }, R: { fx: .03, fz: -.14, fy: .15, fp: 1.0, fw: .3, fk: .6 }, w: [-2.30, .40, .98, -.60, .30], two: 1 }],
+    [.18, { hy: -.15, hz: .08, hx: .01, rx: .28, ry: .15, rz: -.05, sx: .16, sy: .12, cx: .10, cy: .16, nx: -.05, L: { fx: .04, fz: .27, fy: 0, fp: 0, fw: .2, fk: .8, cu: 1, arm: [.3, .7, 1.1] }, R: { fx: .03, fz: -.22, fy: 0, fp: .6, fw: .4, fk: .5 }, w: [-.10, -.02, 1.06, -.08, -.04], two: 1 }],
+    [.24, { hy: -.21, hz: .10, hx: .05, rx: .32, ry: .88, rz: -.12, sx: .18, sy: .40, cx: .12, cy: .56, nx: -.05, L: { fx: .04, fz: .27, fy: 0, fp: 0, fw: .3, fk: .8, cu: 1, arm: [-.8, .8, 1.2] }, R: { fx: 0, fz: -.24, fy: 0, fp: 1.1, fw: 0, fk: .3 }, w: [1.55, -.10, .98, .40, .0], two: .5 }],
+    [.36, { hy: -.20, hz: .09, hx: .05, rx: .28, ry: 1.0, rz: -.12, sx: .16, sy: .44, cx: .10, cy: .60, nx: -.03, L: { fx: .04, fz: .27, fy: 0, fp: 0, fw: .3, fk: .8, cu: .9, arm: [-1.1, .8, 1.3] }, R: { fx: 0, fz: -.23, fy: 0, fp: 1.15, fw: 0, fk: .3 }, w: [1.90, .08, .90, .75, .08], two: 0 }],
+    [.52, { hy: -.14, hz: .04, hx: .03, rx: .18, ry: .66, rz: -.08, sx: .11, sy: .30, cx: .08, cy: .42, nx: -.02, L: { fx: .03, fz: .24, fy: 0, fp: 0, fw: .25, fk: .5, arm: [-.7, .7, 1.2], cu: .7 }, R: { fx: 0, fz: -.18, fy: 0, fp: .9, fw: .1, fk: .3 }, w: [1.45, .02, .82, .55, .10], two: 0 }], pullout(.84)]) };
+export const AIRUP = P({ hy: .02, rx: .10, sx: .20, cx: .16, nx: .2, L: { fx: 0, fy: .26, fz: .12, fp: .4, cu: 1 }, R: { fx: 0, fy: .28, fz: .02, fp: .7 } }), AIRDOWN = P({ hy: .04, rx: -.24, sx: -.20, cx: -.26, nx: .28, L: { fx: .03, fy: .12, fz: .12, fp: .2 }, R: { fx: .03, fy: .16, fz: -.16, fp: 1.1 } });
 // thrown: the whole length of him behind it, and the leg swings after
 export const HURL = new Blow(.55, .10, [
   [0, { hy: -.06, hz: -.03, rx: .02, ry: -.60, sx: 0, sy: -.25, cx: -.04, cy: -.35, nx: 0, L: { fx: .02, fz: .12, fy: .10, fp: -.1, fw: .1, fk: .3, cu: .1, sp: .8, arm: [1.3, .5, .3] }, R: { fx: .02, fz: -.14, fy: 0, fp: .1, fw: .5, fk: .4 }, w: [-2.0, .5, .9, -.2, .7] }],

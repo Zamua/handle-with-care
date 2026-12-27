@@ -1,6 +1,6 @@
 // node dev/sound.mjs log.json out.wav [voices.json]: plays what dev/cine.mjs wrote down (LOG=log.json) through the game's own sounds and music, faster than life.
 // voices.json: [[seconds, "file.mp3", loudness], ...]. Then: ffmpeg -i film.mp4 -i out.wav -c:v copy -c:a aac -shortest both.mp4
-import { chromium } from 'playwright-core'; import http from 'http'; import fs from 'fs'; import path from 'path'; import esbuild from 'esbuild';
+import { chromium } from './chrome.mjs'; import http from 'http'; import fs from 'fs'; import path from 'path'; import esbuild from 'esbuild';
 const [, , log, out, voices] = process.argv, { T, L } = JSON.parse(fs.readFileSync(log)), V = voices ? JSON.parse(fs.readFileSync(voices)) : [], mac = process.platform === 'darwin';
 const js = (await esbuild.build({ stdin: { contents: `export { Audio } from './src/audio.js'`, resolveDir: '.' }, bundle: true, format: 'esm', write: false })).outputFiles[0].text;
 const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url); if (u === '/') return r.setHeader('content-type', 'text/html'), r.end('<body>'); if (u === '/a.js') return r.setHeader('content-type', 'text/javascript'), r.end(js); const f = u.startsWith('/v/') ? V[+u.slice(3)][1] : path.join('public', u); fs.existsSync(f) ? fs.createReadStream(f).pipe(r) : (r.statusCode = 404, r.end()); }).listen(0);
