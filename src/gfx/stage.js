@@ -113,7 +113,7 @@ class Stage {
   get name() { if (!this.nm) { this.nm = new Name(this.e.name); this.u.uName.value = this.nm.tex; } return this.nm; }
   enter() { this.on = this.root.visible = true; for (const l of this.L) l.set(0, -999, 0, 1); for (const w of this.W) { w.u.uMelt.value = 0; w.mesh.visible = true; for (const q of w.u.uPo.value) q.set(0, 0, 0, 0); for (const q of w.u.uPq.value) q.set(0, 0, 0, 1); } this.step(1e-4); }
   // a press: first straight to the name, then on with the game
-  skip() { if (this.t > this.N0 + .5) this.t = this.T; else if (this.t > .5 && this.t < this.N0 - .1) { this.quiet = true; this.t = this.N0 - .04; this.play(this.t, 0); this.quiet = false; this.white = .7; } }
+  skip(now) { if (this.t > this.N0 + .5) this.t = this.T; else if ((now || this.t > .5) && this.t < this.N0 - .1) { this.quiet = true; this.t = this.N0 - .04; this.play(this.t, 0); this.quiet = false; this.white = .7; } }
   mesh(G, casts, defines = {}, to = {}) { const m = mat(SET_V, SET_F, { uniforms: this.u, defines: { ...defines, ...this.defs }, side: THREE.DoubleSide }), o = new THREE.Mesh(G, m); o.frustumCulled = false; o.layers.enable(1); if (!casts) o.layers.disable(1); this.root.add(o); this.M.push(o); if (casts) { const deep = mat(SET_D, DEPTH_F, { defines, side: THREE.DoubleSide }); this.things.push({ mesh: o, mat: m, deep }); this.kill.push(deep); } to.m = o; return o; }
   // the weapon: where its middle is, how it is turned (barrel along z), how long
   gun(p, q, s) { const S = s / this.r / 2, m = new M4(), off = this.c.clone().multiplyScalar(-S).applyQuaternion(q).add(p); m.compose(off, q, v(S, S, S)); this.at = m; for (const w of this.W) w.mesh.matrix.copy(m); }

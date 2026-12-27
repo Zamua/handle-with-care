@@ -56,14 +56,14 @@ export class Upgrade {
     const b = new THREE.Box3(); for (const w of this.W) b.union(w.M.G.boundingBox); this.c = b.getCenter(new V3()); this.r = b.getSize(new V3()).length() / 2; this.size = 1.42 / this.r; const c = rgb(e.lvl > 4 ? '#7a3cff' : e.col); this.tone ??= new V3(...c); this.to = new V3(...c); this.lo = b.min.z; this.hi = b.max.z;
     // when each part goes out and when it comes home: the biggest first, small ones after, what is new last
     const t0 = this.first ? .42 : .24, home = t0 + .62; let last = 0; for (const [j, w] of this.W.entries()) { const k = j >= old; const n = w.P.length; w.P.forEach((p, i) => { p.d.copy(p.c).sub(this.c); p.d.x += rnd(-.3, .3) * this.r; p.d.normalize(); const far = k ? 3.4 : rnd(.75, 1.45); p.d.multiplyScalar(this.r * far); p.t0 = k ? -9 : t0; p.in = k ? home + .74 + i / n * .5 : home + (i / n) ** .8 * .72; p.hit = false; last = max(last, p.in); }); w.u.uGilt.value = e.plain ? 0 : gilt(e.lvl - 1); w.u.uMelt.value = this.first ? 0 : 1; }
-    this.tF = last + .17; this.tO = this.tF + (this.last ? 2.05 : 1.35); this.done = false; this.shown = false; this.say('rise', e); const St = e.lvl > 4 && STAGES[e.arm]; if (St) this.F = new St(this, e, this.W);
+    this.tF = last + .17; this.tO = this.tF + (this.last ? 2.05 : 1.35); this.done = this.shown = this.quick = false; this.say('rise', e); const St = e.lvl > 4 && STAGES[e.arm]; if (St) this.F = new St(this, e, this.W);
   }
-  // a press: once the new weapon is there it may go
-  skip() { if (this.F?.on) return this.F.skip(); if (this.on && this.t > this.tF + .35 && this.t < this.tO) this.tO = this.t; }
+  // a press: while the parts still fly, the weapon is whole at once (and at its last level the name stands there); once it is there it may go. Not in the first moment: that press was meant for the fight
+  skip() { if (this.F?.on) return this.F.skip(); if (this.on && !this.done) { if (this.t < .7) return; for (const w of this.W) for (const p of w.P) p.hit = true; this.t = max(this.t, this.tF); this.quick = true; return; } if (this.on && this.t > this.tF + .35 && this.t < this.tO) this.tO = this.t; }
   hurry() { if (this.on) { this.i = this.list.length - 1; this.last = true; if (this.t < this.tF) this.t = this.tF; this.tO = min(this.tO, max(this.t, this.tF) + .01); } }
   clear() { this.leave(); for (const w of this.W || []) w.dispose(); this.W = []; }
   // the stage of the last level comes and goes; the picture in between is white
-  enter() { this.bits.L.length = 0; this.F.enter(); }
+  enter() { this.bits.L.length = 0; this.F.enter(); if (this.quick) this.F.skip(true); }
   leave() { const F = this.F, C = this.cam; if (!F) return; this.F = null; F.end(); this.R.lens = null; this.motes.L.length = this.bits.L.length = 0; this.motes.mesh.visible = false; C.position.set(0, 0, 8); C.quaternion.identity(); C.up.set(0, 1, 0); C.fov = 30; C.near = .5; C.updateProjectionMatrix(); }
   step(dt) {
     if (this.F?.on) { this.F.step(dt); this.bits.step(dt, this.cam.position); this.motes.step(dt, this.cam.position); if (this.F.t < this.F.T) return; this.leave(); this.tO = this.t; this.hot = 1.6; this.shown = true; }
