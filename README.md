@@ -2,8 +2,6 @@
 
 A 3D action platformer for the browser, on laptop and phone.
 
-Play: https://367csywk.hostthis.dev
-
 `DESIGN.md` holds the design and **every spoiler**.
 
 ## Build
