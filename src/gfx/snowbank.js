@@ -37,14 +37,16 @@ export class SnowBank {
       for (const [a, b, y, p, q] of L) { const ex = X < a ? X - a : X > b ? X - b : 0, ez = Z < p ? Z - p : Z > q ? Z - q : 0; if (!ex && !ez) { const Y = max(this.g[k] + .02, e[1] * X + e[5] * y + e[9] * Z + e[13]); this.in[k] = 1; far = 0; if (h[k] > Y) { V += h[k] - Y; h[k] = Y; } } else { const d = hypot(ex, ez); if (d < far) { far = d; nX = ex / d; nZ = ez / d; } } }
       if (far > 0 && far < R) { const wx = e[0] * nX + e[8] * nZ, wz = e[2] * nX + e[10] * nZ, f = wx * dx + wz * dz, w = exp(-far / spread) * (.10 + max(0, f) ** 1.5 + .35 * (1 - abs(f))) * this.rough[k]; ring.push(k, w); W += w; }
     }
-    if (V > 0 && W) for (let i = 0; i < ring.length; i += 2) if (!this.in[ring[i]]) h[ring[i]] += V * ring[i + 1] / W * .86; this.slide(i0, i1, j0, j1, 3); if (V > .2) this.soft(i0, i1, j0, j1); this.fresh = true; return V * c * c;
+    if (V > 0 && W) for (let i = 0; i < ring.length; i += 2) if (!this.in[ring[i]]) h[ring[i]] += V * ring[i + 1] / W * .86; this.slide(i0, i1, j0, j1, 3); if (V > .2) this.soft(i0, i1, j0, j1); this.mark(i0, i1, j0, j1); return V * c * c;
   }
   // the teeth are taken off where something has gone through
   soft(i0, i1, j0, j1) { const { h, nx } = this; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * nx + i; if (this.in[k]) continue; let s = 0, n = 0; for (const o of [1, nx, -1, -nx, nx + 1, nx - 1, 1 - nx, -1 - nx]) if (!this.in[k + o]) { s += h[k + o]; n++; } if (n > 3) h[k] += (s / n - h[k]) * .035; } }
+  // only what has changed is worked out again
+  mark(i0, i1, j0, j1) { const d = this.dirt ??= [1e9, -1, 1e9, -1]; d[0] = min(d[0], i0); d[1] = max(d[1], i1); d[2] = min(d[2], j0); d[3] = max(d[3], j1); }
   // too steep: it slides down, but not into what stands there
   slide(i0, i1, j0, j1, times) { const { h, g, nx, rough } = this, a = this.c * 1.05; for (let t = 0; t < times; t++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * nx + i; if (this.in[k]) continue; for (const o of [1, nx, -1, -nx]) { const q = k + o, d = h[k] - h[q] - a * rough[k]; if (d > 0 && !this.in[q]) { const w = min(d * .24, max(0, h[k] - g[k])); h[k] -= w; h[q] += w; } } } }
   // a round heap, or a hollow: k metres high in the middle
-  heap(x, z, r, k) { const { nx, nz, c } = this, n = Math.ceil(r / c * 1.6), a = Math.round((x - this.x0) / c), b = Math.round((z - this.z0) / c); for (let j = max(1, b - n); j <= min(nz - 2, b + n); j++) for (let i = max(1, a - n); i <= min(nx - 2, a + n); i++) { const d = hypot(this.x0 + i * c - x, this.z0 + j * c - z) / r, q = j * nx + i; if (d < 1.6 && !this.in[q]) this.h[q] = max(this.g[q], this.h[q] + k * exp(-d * d * 2.6) * (.6 + .4 * this.rough[q])); } this.fresh = true; }
+  heap(x, z, r, k) { const { nx, nz, c } = this, n = Math.ceil(r / c * 1.6), a = Math.round((x - this.x0) / c), b = Math.round((z - this.z0) / c); for (let j = max(1, b - n); j <= min(nz - 2, b + n); j++) for (let i = max(1, a - n); i <= min(nx - 2, a + n); i++) { const d = hypot(this.x0 + i * c - x, this.z0 + j * c - z) / r, q = j * nx + i; if (d < 1.6 && !this.in[q]) this.h[q] = max(this.g[q], this.h[q] + k * exp(-d * d * 2.6) * (.6 + .4 * this.rough[q])); } this.mark(a - n, a + n, b - n, b + n); }
   // a lump of snow in the air. on(p) when it comes down, else it makes a small heap
   toss(x, y, z, vx, vy, vz, s, on) { if (this.L.length >= this.most) this.L.shift(); this.L.push({ p: new V3(x, y, z), v: new V3(vx, vy, vz), s, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(this.rnd(0, 6), this.rnd(0, 6), 0)), w: new V3(this.rnd(-1, 1), this.rnd(-1, 1), this.rnd(-1, 1)).normalize(), r: this.rnd(1, 6), f: [this.rnd(.8, 1.2), this.rnd(.65, 1), this.rnd(.8, 1.2)], on }); return this.L.at(-1); }
   tick() {
@@ -52,8 +54,10 @@ export class SnowBank {
   }
   // once a picture
   draw() {
-    if (this.fresh) { this.fresh = false; const { h, g, P, N, nx, nz, c } = this; for (let k = 0; k < h.length; k++) { const d = h[k] - g[k]; P[k * 3 + 1] = h[k] - .09 * max(0, 1 - d / .05); }
-      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, a = P[(i ? k - 1 : k) * 3 + 1] - P[(i < nx - 1 ? k + 1 : k) * 3 + 1], b = P[(j ? k - nx : k) * 3 + 1] - P[(j < nz - 1 ? k + nx : k) * 3 + 1], l = 1 / sqrt(a * a + b * b + 4 * c * c); N[k * 3] = a * l; N[k * 3 + 1] = 2 * c * l; N[k * 3 + 2] = b * l; } this.G.attributes.position.needsUpdate = this.G.attributes.normal.needsUpdate = true; }
+    if (this.fresh || this.dirt) { const { h, g, P, N, nx, nz, c } = this, all = this.fresh, d = this.dirt || [0, 0, 0, 0], i0 = all ? 0 : max(0, d[0] - 2), i1 = all ? nx - 1 : min(nx - 1, d[1] + 2), j0 = all ? 0 : max(0, d[2] - 2), j1 = all ? nz - 1 : min(nz - 1, d[3] + 2); this.fresh = false; this.dirt = null;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * nx + i; P[k * 3 + 1] = h[k] - .09 * max(0, 1 - (h[k] - g[k]) / .05); }
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * nx + i, a = P[(i ? k - 1 : k) * 3 + 1] - P[(i < nx - 1 ? k + 1 : k) * 3 + 1], b = P[(j ? k - nx : k) * 3 + 1] - P[(j < nz - 1 ? k + nx : k) * 3 + 1], l = 1 / sqrt(a * a + b * b + 4 * c * c); N[k * 3] = a * l; N[k * 3 + 1] = 2 * c * l; N[k * 3 + 2] = b * l; }
+      for (const q of [this.G.attributes.position, this.G.attributes.normal]) { if (all) q.clearUpdateRanges(); else if (j1 >= j0) q.addUpdateRange(j0 * nx * 3, (j1 - j0 + 1) * nx * 3); else continue; q.needsUpdate = true; } }
     const [A, B, C] = this.LA.map(a => a.array); let n = 0; for (const l of this.L) { M1.compose(l.p, l.q, T.set(...l.f).multiplyScalar(l.s * .62)); if (l.M) M1.premultiply(l.M); const e = M1.elements, i = n++ * 4; for (let k = 0; k < 4; k++) { A[i + k] = e[k * 4]; B[i + k] = e[k * 4 + 1]; C[i + k] = e[k * 4 + 2]; } } this.LG.instanceCount = n; this.lmesh.visible = this.mesh.visible && n > 0; if (n) for (const a of this.LA) a.needsUpdate = true;
   }
   dispose() { for (const m of [this.mesh, this.lmesh]) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); } for (const m of this.mats) m.dispose(); }

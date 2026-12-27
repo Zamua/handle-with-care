@@ -1,10 +1,11 @@
 // What stands about by the hundred: pots, plants, goods, tiles of grass. One shape, many places; far away a simpler one, further away nothing.
 import * as THREE from 'three';
-import { mat } from './render.js'; import { worldF } from './shaders.js'; import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F } from './surface.js'; import { shape } from './world.js';
-const KEYS = ['iA', 'iB', 'iC', 'iT', 'iG'], fr = new THREE.Frustum(), M = new THREE.Matrix4(), box = new THREE.Sphere();
+import { mat } from './render.js'; import { U, worldF } from './shaders.js'; import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F } from './surface.js'; import { shape } from './world.js';
+const KEYS = ['iA', 'iB', 'iC', 'iT', 'iG'], fr = new THREE.Frustum(), M = new THREE.Matrix4(), box = new THREE.Sphere(), CROWN = /^crown/;
 export class Scatter {
   constructor(R, W, world) {
-    this.R = R; const F = worldF(SURFACE), two = { side: THREE.DoubleSide }, I = { INST: 1 }; this.mats = [mat(WORLD_V, F, { defines: { ...I } }), mat(WORLD_V, F, { ...two, defines: { ...I, CUT: 1 } })]; this.deep = [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: I }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: I })]; this.sets = []; this.at = new THREE.Vector3(1e9, 0, 0); this.dir = new THREE.Vector3();
+    this.R = R; const F = worldF(SURFACE), two = { side: THREE.DoubleSide }, both = f => [{ INST: 1, SINK: 1 }, { INST: 1 }].flatMap(f);      // each twice: what goes down with the ground, and the crown of a tree that is pulled out of it
+    this.mats = both(I => [mat(WORLD_V, F, { defines: { ...I } }), mat(WORLD_V, F, { ...two, defines: { ...I, CUT: 1 } })]); this.deep = both(I => [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: I }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: I })]); this.sets = []; U.uSink.value = 0; this.at = new THREE.Vector3(1e9, 0, 0); this.dir = new THREE.Vector3();
     for (const k of W.J.kinds) {
       const src = { m: W.arr(Float32Array, k.m), t: W.arr(Uint8Array, k.t), g: W.arr(Uint8Array, k.g) }, L = k.lods.map(c => this.make(c, k, W)); this.sets.push({ k, L, src, cells: k.cells.map(c => ({ from: c[0], n: c[1], s: new THREE.Sphere(new THREE.Vector3(c[2], c[3], c[4]), c[5]) })) });
     }
@@ -12,8 +13,10 @@ export class Scatter {
   // one step of nearness: a mesh whose list of places is filled as he walks
   make(c, k, W) {
     const g = shape(W.arr, c), G = new THREE.InstancedBufferGeometry(); for (const n in g.attributes) G.setAttribute(n, g.attributes[n]); G.setIndex(g.index); G.instanceCount = 0; const A = {}; for (const n of KEYS) { const col = n === 'iT' || n === 'iG', a = new THREE.InstancedBufferAttribute(col ? new Uint8Array(k.n * 4) : new Float32Array(k.n * 4), 4, col); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(n, a); A[n] = a; }
-    const m = new THREE.Mesh(G, this.mats[k.leaf ? 1 : 0]); m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.still = !!k.big; this.R.scene.add(m); if (k.cast) this.R.addCaster(m, this.deep[k.leaf ? 1 : 0]); return { m, G, A, n: 0, at: c.at };
+    const j = (k.leaf ? 1 : 0) + (CROWN.test(k.name) ? 2 : 0), m = new THREE.Mesh(G, this.mats[j]); m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.still = !!k.big; this.R.scene.add(m); if (k.cast) this.R.addCaster(m, this.deep[j]); return { m, G, A, n: 0, at: c.at };
   }
+  // the ground goes down by h, and all that grows on it (what lies higher than 100 is another room)
+  sink(h) { U.uSink.value = h; if (Math.abs(h - (this.h || 0)) > 3 || !h) { this.h = h; this.at.x = 1e9; } }
   step(cam, focus) {
     if (this.off) { if (this.at.x < 1e8) { this.at.x = 1e9; for (const s of this.sets) for (const l of s.L) l.m.visible = false; } return; }
     const p = cam.position; cam.getWorldDirection(this.dir); if (this.was && this.was.fov === cam.fov && this.at.distanceToSquared(p) < .25 && this.dir.dot(this.was) > .9995 && this.q === this.R.qn) return; this.at.copy(p); this.was = this.dir.clone(); this.was.fov = cam.fov; this.q = this.R.qn;
@@ -21,6 +24,7 @@ export class Scatter {
     for (const s of this.sets) {
       for (const l of s.L) l.n = 0; const k = s.k, end = k.far * far, step = k.near * far;
       for (const c of s.cells) {
+        if (this.h > 60 && c.s.center.y < 100 && !CROWN.test(k.name)) continue;
         const d = Math.max(0, p.distanceTo(c.s.center) - c.s.radius * .6); if (d > end) continue; box.copy(c.s); box.radius += .6; if (!fr.intersectsSphere(box) && !(k.cast && focus && focus.distanceTo(c.s.center) < 16 + c.s.radius)) continue;
         const l = s.L[Math.min(s.L.length - 1, (d < step ? 0 : 1) + (low && s.L.length > 1 && d > step * .25 ? 1 : 0))]; let n = c.n; if (k.thin && d > end * .5) n = Math.ceil(n * (1 - (d - end * .5) / (end * .55))); this.put(l, s.src, c.from, n);
       }

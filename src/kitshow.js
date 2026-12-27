@@ -1,0 +1,43 @@
+// What is seen and heard of the wrench's tricks and of the suit (sim/kit.js). K: the page's tools, as for the places
+import { WRENCH } from './sim/kit.js';
+const { sin, cos, PI, max } = Math;
+export function kitShow(K) {
+  const rings = [], lanes = [], bolts = [], zig = p => { const L = []; let x = rnd(-2.5, 2.5), z = rnd(-2.5, 2.5); for (let i = 0; i <= 11; i++) { const k = 1 - i / 11; L.push(v(p.x + x * k + rnd(-.55, .55) * (i < 11), p.y + 15 * k, p.z + z * k + rnd(-.55, .55) * (i < 11))); } return L; }, { snd, v, rnd } = K, hero = () => K.G.hero.pos, mid = (y = .8) => hero().clone().setY(hero().y + y);
+  // sparks and a flash where a piece has done its work
+  const flash = (p, col, n = 14) => { K.fx.star(p, .8, '#ffffff', .12); K.fx.sparks(p, n, col, 6); K.fx.lamp(p.clone(), col, 5, 1.4, .25); };
+  return {
+    on: {
+      quake({ p, r }) { const H = K.G.hero, q = v(p.x + sin(H.yaw) * 1.5, p.y + .5, p.z + cos(H.yaw) * 1.5); K.fx.star(q, 2, '#dff4ff', .18); K.fx.sparks(q, 26, '#bfe9ff', 9); K.fx.lamp(q, '#8fdcff', 9, 2.4, .25); K.fx.scrap(p, 7, ['#b9ae9c', '#8f8778', '#d8cdb8'], false, 6, 1); rings.push({ p, r, t: 0 }); snd('slam', p); K.shake(.3); K.fx.skirt(p, r * .55, '#cfc4b0', .4, 12); K.R.shock(p, r, .6); },
+      split({ p, v: d, len }) { const at = p.clone().addScaledVector(d, 1.6); snd('slam', p); snd('boom', at, .7); K.shake(.75); K.R.shock(at, 6, 1.1); K.fx.lamp(at.clone().setY(p.y + 1), '#8fdcff', 13, 3, .4); K.fx.star(at.clone().setY(p.y + .4), 2.4, '#ffffff', .2); for (let i = 1; i <= 7; i++) K.G.later.push([(i - 1) * .035, () => { const q = p.clone().addScaledVector(d, len * i / 7.4); q.y = K.fx.ground(q, 1.5, 4)?.p.y ?? q.y; K.fx.sparks(q, 9, '#bfe9ff', 8); K.fx.skirt(q, 1.1, '#cfc4b0', .5, 9); K.fx.scrap(q, 5, ['#b9ae9c', '#8f8778', '#d8cdb8'], false, 7, 1.2); }]); rings.push({ p: at.clone().setY(p.y), r: 3.6, t: 0 }); lanes.push({ p, d, len, t: 0, z: Array.from({ length: 13 }, () => rnd(-1, 1)) }); },
+      strike({ p }) { snd('crack', p); snd('cables', p); bolts.push({ p, t: 0, z: zig(p) }); K.fx.star(p, 1.8, '#dff6ff', .2); K.fx.sparks(p, 22, '#9fe6ff', 8); K.fx.lamp(p.clone(), '#8fdcff', 11, 3, .22); K.R.shock(p, 3, .6); K.shake(.35); },
+      saw({ q }) { snd('forge', q.p); snd('whoosh', q.p); K.fx.ringUp(q.p, 2.6, '#bfeaff', .3); K.shake(.25); },
+      sawn({ p }) { snd('clang', p); K.fx.sparks(p, 12, '#ffd27a', 8); K.fx.lamp(p.clone(), '#ffb04a', 5, 1.2, .1); K.shake(.12); },
+      sawend({ p }) { snd('slam', p); K.fx.ringUp(p, 3.4, '#ffffff', .3); K.R.shock(p, 6, 1); K.fx.skirt(p, 2, '#cfc4b0', .45, 14); K.shake(.4); },
+      bowl({ p }) { snd('clonk', p); K.fx.star(p, .7, '#fff2c8'); K.shake(.12); },
+      'h:ball'() { snd('dodge', hero()); snd('whoosh', hero()); K.fx.skirt(hero(), .8, '#cfc4b0', .4, 10); },
+      bat({ p }) { snd('clang', p); K.fx.star(p, 1.3, '#bff2ff', .2); K.fx.sparks(p, 16, '#8fe4ff', 9); K.fx.lamp(p.clone(), '#8fe4ff', 7, 1.8, .15); K.R.shock(p, 2, .5); K.shake(.2); },
+      dart({ p }) { snd('cables', p); K.fx.flash(p, .35, '#8fe4ff', .08); K.fx.lamp(p.clone(), '#8fe4ff', 4, 1, .1); },
+      burst({ p, r }) { const q = mid(.7); snd('horn', p); snd('slam', p); K.R.shock(q, r * 1.5, 1.2); K.fx.ringUp(q, r * 1.3, '#6ad4ff', .32); K.fx.lamp(q, '#6ad4ff', 11, 3, .35); K.fx.skirt(p, r * .5, '#cfc4b0', .5, 16); for (const s of [0, 1]) rings.push({ p: p.clone(), r: r * (1 + s * .35), t: -s * .06, c: '#6ad4ff' }); K.fx.sparks(q, 26, '#9fe6ff', 9); K.shake(.5); },
+      spared() { const p = hero().clone(), q = mid(.9); snd('boom', p); snd('fit'); K.R.white = max(K.R.white || 0, .55); K.R.shock(q, 11, 1.4); K.fx.lamp(q, '#ffd05a', 18, 4, .7); K.fx.sparks(q, 50, '#ffd05a', 12); K.fx.skirt(p, 3, '#cfc4b0', .6, 18); for (const s of [0, 1, 2]) rings.push({ p: p.clone(), r: 4 + s * 2.4, t: -s * .08, c: '#ffd05a' }); K.shake(1); },
+      worn() { K.hob.wear(K.G.suit); },
+    },
+    // each picture while play goes on
+    step(dt) {
+      const G = K.G, C = K.R.cam.position, rib = K.fx.rib; for (const q of [...rings]) { if ((q.t += dt) > .32) { rings.splice(rings.indexOf(q), 1); continue; } if (q.t < 0) continue; const k = q.t / .32, r = q.r * (1 - (1 - k) ** 2), P = []; for (let i = 0; i <= 36; i++) P.push(v(q.p.x + cos(i * PI / 18) * r, q.p.y + .16, q.p.z + sin(i * PI / 18) * r)); rib.strip(P, .34 * (1 - k) + .05, q.c || '#ffd890', 1.7 * (1 - k), C); rib.strip(P, .10, '#ffffff', 2 * (1 - k), C); }
+      // bolts from the shoulders and shots sent back: a bright line with a tail
+      for (const s of G.shots) if (s.k === 'ray' || s.k === 'back') { const d = s.v.clone().normalize(), w = s.k === 'ray' ? .6 : 1, n = 2.2; rib.strip([s.p.clone().addScaledVector(d, -n * w), s.p.clone()], x => .20 * w * x, '#6ad4ff', x => 2.2 * x, C); rib.strip([s.p.clone().addScaledVector(d, -n * .5), s.p.clone().addScaledVector(d, .12)], x => (.07 + .05 * x) * w, '#ffffff', 4, C); }
+      // the rolling ball: rings of light round him, dust behind
+      const D = G.hero.dodge; if (D?.ball) { const p = mid(.42), u = v(sin(D.d), 0, cos(D.d)), o = v(u.z, 0, -u.x); for (const w of [-.16, .16]) { const P = []; for (let i = 0; i <= 20; i++) { const a = i / 20 * 5.2 + D.t * 21; P.push(p.clone().addScaledVector(o, w).addScaledVector(u, cos(a) * .62).setY(p.y - sin(a) * .62)); } rib.strip(P, x => .11 * x, '#6ad4ff', x => 2.6 * x, C); } if (Math.random() < dt * 40) K.fx.puff(hero(), 1, '#cfc4b0', .3, 1, .5); if (Math.random() < dt * 30) K.fx.sparks(hero(), 2, '#ffd27a', 4); if ((D.snd = (D.snd || 0) - dt) < 0) { D.snd = .28; snd('whoosh', hero()); } }
+      // stood up again: gold all over for as long as it lasts
+      if (G.gold > 0) { const n = Math.random() < dt * 70 ? 2 : 1, p = hero(); for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), r = rnd(.25, .6); K.fx.p({ x: p.x + cos(a) * r, y: p.y + rnd(0, 1.2), z: p.z + sin(a) * r, vx: 0, vy: rnd(1, 2.6), vz: 0, life: rnd(.3, .6), s0: .10, s1: .01, c: [1, .72, .22], k: 4, kind: i ? 3 : 0 }); } K.fx.lamp(mid(.8), '#ffc64a', 6, 1.2, .08); for (let j = 0; j < 2; j++) { const P = []; for (let i = 0; i <= 16; i++) { const a = (G.gold * 9 + j * PI) + i * .14; P.push(v(p.x + cos(a) * .75, p.y + .2 + i * .06, p.z + sin(a) * .75)); } rib.strip(P, x => .09 * sin(x * PI), '#ffd05a', 2.4, C); } }
+      // the crack in the ground, full of light for a moment
+      for (const q of [...lanes]) { if ((q.t += dt) > .8) { lanes.splice(lanes.indexOf(q), 1); continue; } const k = 1 - q.t / .8, P = q.z.map((z, i) => { const l = q.len * i / 12, c = v(q.p.x + q.d.x * l + q.d.z * z * .3, q.p.y, q.p.z + q.d.z * l - q.d.x * z * .3); c.y = (K.fx.ground(c, 1.5, 4)?.p.y ?? q.p.y) + .06; return c; }); rib.strip(P, x => .55 * k * (.3 + x), '#3aa8ff', 2.4 * k, C); rib.strip(P, x => .20 * k * (.3 + x), '#eafaff', 5 * k, C); }
+      for (const q of [...bolts]) { if ((q.t += dt) > .24) { bolts.splice(bolts.indexOf(q), 1); continue; } if (q.t > .09 && !q.b) { q.b = 1; q.z = zig(q.p); } const k = 1 - q.t / .24; rib.strip(q.z, .34 * k + .06, '#3aa8ff', 2.6 * k, C); rib.strip(q.z, .11 * k + .02, '#f4fcff', 7 * k, C); }
+      // the turning saw: blades of light on a wheel, and dust that spirals in
+      const w = G.crank?.saw && !G.crank.saw.over && G.crank; if (w) { const s = w.saw, k = Math.min(1, s.t / .2), a0 = s.t * 23; for (let j = 0; j < 3; j++) { const P = []; for (let i = 0; i <= 14; i++) { const a = a0 + j * 2.094 - i * .13; P.push(v(w.p.x + cos(a) * 1.15 * k, w.p.y, w.p.z + sin(a) * 1.15 * k)); } rib.strip(P, x => .30 * (1 - x), '#6ad4ff', 1.8, C); rib.strip(P, x => .14 * (1 - x), '#ffffff', 4, C); } for (let j = 0; j < 4; j++) { const P = [], b = s.t * 5 + j * 1.571; for (let i = 0; i <= 14; i++) { const u = ((s.t * 1.7 + j * .25) % 1) * .8 + i * .014, r = 4.6 * (1 - u) + .6, a = b + u * 4.5; P.push(v(w.p.x + cos(a) * r, w.p.y - .5 + u * .4, w.p.z + sin(a) * r)); } rib.strip(P, x => .13 * sin(x * PI), '#cfeeff', .8, C); } }
+      // on the wrench in his hand: from the fourth level small sparks jump along it while he swings
+      const c = K.hob.crank; if (c?.on && G.wrench.lvl > 3 && G.hero.m && !G.hero.m.throw) { const M = c.mesh.matrixWorld, S = K.hob.crankS || 1.15, A = v(0, .22, .05).applyMatrix4(M), B = v(0, .62, .02).applyMatrix4(M), P = []; for (let i = 0; i <= 8; i++) { const u = i / 8, e = sin(u * PI) * .07 * S; P.push(A.clone().lerp(B, u).add(v(rnd(-e, e), rnd(-e, e), rnd(-e, e)))); } rib.strip(P, .030 * S, '#4ab8ff', 1.8, C); rib.strip(P, .010 * S, '#ffffff', 4, C); }
+    },
+  };
+}
+export const kitName = l => l > 4 ? WRENCH.best : WRENCH.name, kitMore = l => ['hit', '+' + Math.round((WRENCH.dmg[l - 1] / WRENCH.dmg[l - 2] - 1) * 100) + '%'];

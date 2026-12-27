@@ -6,7 +6,7 @@ export const SLOTS = 36;
 export const WORLD_V = /* glsl */`${COMMON}
 in float layer; in vec4 tint; in vec4 gi; in float glow; out vec3 vP; out vec3 vN; out vec2 vUv; flat out float vL; out vec4 vT; out vec4 vG; out float vE; out vec3 vW;
 #ifdef INST
-in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iT;
+in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iT; uniform float uSink;
 #ifdef AIR
 uniform highp sampler3D uProbe; uniform vec3 uProbeLo,uProbeSz;
 #else
@@ -15,7 +15,11 @@ in vec4 iG;
 #endif
 void main(){float q=floor(layer+.5);vL=mod(q,64.);q=floor(q/64.);vW.x=mod(q,8.);q=floor(q/8.);vW.y=mod(q,8.);vW.z=floor(q/8.);vW/=7.;vUv=uv*32.;vT=tint;vG=gi;vE=glow;
 #ifdef INST
- vec4 p=vec4(position,1.);vec4 w=vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);vN=normalize(vec3(dot(iA.xyz,normal),dot(iB.xyz,normal),dot(iC.xyz,normal)));vec3 o=vec3(iA.w,iB.w,iC.w);vT.rgb*=iT.rgb;
+ vec4 p=vec4(position,1.);vec4 w=vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);
+#ifdef SINK
+ if(iB.w<100.)w.y-=uSink;
+#endif
+vN=normalize(vec3(dot(iA.xyz,normal),dot(iB.xyz,normal),dot(iC.xyz,normal)));vec3 o=vec3(iA.w,iB.w,iC.w);vT.rgb*=iT.rgb;
 #ifdef AIR
  vec4 air_=textureLod(uProbe,(w.xyz+vN*.6-uProbeLo)/uProbeSz,0.);vG=vec4(min(air_.rgb*1.3,vec3(1.)),min(air_.a*1.2,1.)*gi.a);vT.a=smoothstep(.25,.6,air_.a);
 #ifdef LOOSE
@@ -33,11 +37,15 @@ void main(){float q=floor(layer+.5);vL=mod(q,64.);q=floor(q/64.);vW.x=mod(q,8.);
 export const DEPTH_WORLD_V = /* glsl */`precision highp float; precision highp int;
 in float layer; in vec4 tint; in float glow; out vec2 vUv; flat out float vL; uniform float uTime;
 #ifdef INST
-in vec4 iA; in vec4 iB; in vec4 iC;
+in vec4 iA; in vec4 iB; in vec4 iC; uniform float uSink;
 #endif
 void main(){vL=mod(floor(layer+.5),64.);vUv=uv*32.;
 #ifdef INST
  vec4 p=vec4(position,1.);vec4 w=vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);
+#ifdef SINK
+ if(iB.w<100.)w.y-=uSink;
+#endif
+
 #else
  vec4 w=modelMatrix*vec4(position,1.);
 #endif

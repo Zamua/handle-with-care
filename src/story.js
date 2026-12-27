@@ -23,7 +23,7 @@ export const TALK = {
   box: [['hob', 'That nearly squashed me!'], ['dennis', 'It missed by miles.']],
   roofmen: [['hob', 'There are more robots up on those containers!'], ['dennis', 'Then you\'ll have to aim a bit higher.']],
   ladder: [['hob', 'That\'s for Mrs Oakley\'s house!'], ['dennis', 'Careful, it\'s still on his back!']],
-  idle: [['dennis', 'Do you have ears? I\'ve been looking for them.'], ['hob', 'Mind your own business.']], idle2: [['hob', 'I left the kettle on.'], ['dennis', 'There\'s a hole in the roof, so the rain will put it out.']], idle3: [['hob', 'Are you ticking?'], ['dennis', 'Only when I\'m hungry.']],
+  idle: [['dennis', 'Do you have ears? I\'ve been looking for them.'], ['hob', 'Mind your own business.']], idle2: [['hob', 'I left the kettle on.'], ['dennis', 'There\'s a hole in the roof, so the rain will put it out.']],
 };
 // the scenes. A step: say [who, what], or t seconds; cam: from, to where it looks, how wide, and where it drifts to; go: what happens then
 // the words of scenes that are films (src/film.js). A line's name for a voice is scene.number, counted from 0
@@ -34,5 +34,5 @@ export const LINES = {
   ending: [['foreman', 'Mr Stowe is going to hear about this!'], ['hob', 'We got the house back, but now they\'ve taken the lighthouse.'], ['stowe', 'That\'s the lighthouse and the bakery done. Derek, we\'ll take the big trees next!'], ['stowe', 'Am I taller than the lighthouse now? Measure me again, Derek!'], ['stowe', 'Oh, it\'s you! Well, you\'re too late.'], ['hob', 'We have to follow that ship, but my van hasn\'t worked in years.'], ['dennis', 'What does it need?'], ['hob', 'A new motor.'], ['dennis', 'Hob, I\'ve got a motor!'], ['dennis', 'I\'ve never been a van before!']],
 };
 // what a player finds out alone: said only to one who has stayed near the spot for a while (main.js, `say`)
-export const HELP = new Set(['cable', 'cause', 'w_gate', 'h_dark', 'h_bolt', 'h_belt', 'h_against', 'h_rail', 'h_turn', 'h_van', 's_blower', 's_slide', 's_points', 's_wind', 's_gap', 's_couple', 'c_wind', 'c_shafts', 'c_fans', 'c_float']);
+export const HELP = new Set(['cable', 'cause', 'w_gate', 'h_dark', 'h_hot', 's_blower', 's_slide', 's_points', 's_wind', 's_gap', 's_couple', 'c_wind', 'c_shafts', 'c_fans', 'c_float']);
 export const TIPS = { move: ['W A S D', 'Run'], jump: ['Space', 'Jump twice'], glide: ['Hold Space', 'Glide'], crank: ['F', 'Wrench'], fire: ['Click', 'Fire'], wheel: ['Tab', 'Weapons'], high: ['Shift + Space', 'High jump'], strafe: ['Right click', 'Aim'], throw: ['R', 'Throw the wrench'], push: ['W A S D', 'Push'], swing: ['Space, hold E', 'Swing'] };

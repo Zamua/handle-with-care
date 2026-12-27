@@ -263,6 +263,32 @@ E_('say', bx, Y, z0 + 5.6, id='w_hook', r=4); foe('drone', bx - 7, Y + 1.5, z0 -
 # somebody left it on a stump nobody goes to
 stump(bx + 13, -4, z0 - 29., 1.3, Y + 5.2, 74); E_('lost', bx + 13, Y + 1.25, z0 - 29., id='kettle')
 
+# ---- what makes the big trunk a tree: a crown that stands round the saw cut like a wreath, more branches on the side where nobody climbs, huts of the people who live in it, a clod of earth with torn roots under it.
+# Round 0, 0, the ground at 0 and the saw cut at YT. It hangs in the sky, goes through the hatch and stands in unit 4118 at a smaller size, so nothing reaches further out than TREER. Over the cut nothing comes nearer to its middle than 20.
+# The way up is at 40 to 260 degrees: there the crown begins at 29, where nobody is, and leaves the lift at 259 free
+TREER = 36.5
+BOUGHS = [(272, 11, 24, 4.4, 5.2), (318, 9.5, 27, 5, 6.2), (0, 12, 26, 4.4, 5.6), (296, 18, 28, 5, 6.8), (342, 19, 28, 5, 6.8), (22, 20, 27, 4.6, 6.)]      # angle, height at the trunk, how far out, how much it climbs, size of its leaves
+CROWN = [(8, 26, 29, 12, 7.2), (30, 27, 29, 14, 7.), (52, 29, 29, 11, 7.), (74, 29, 29.5, 14, 6.8), (96, 29, 29, 11.5, 7.), (118, 29, 29.5, 14, 6.8), (140, 29.5, 29, 11, 7.), (162, 30, 29, 14, 6.8), (184, 31.5, 29, 11, 6.6), (206, 31.5, 29, 13, 6.6), (228, 32.5, 29, 11, 6.2), (276, 29, 29, 14, 7.), (298, 26.5, 29.5, 13, 7.2), (320, 27, 29, 15, 7.2), (344, 26, 29.5, 13.5, 7.2)]
+for k in range(3): W.kinds['crown%d' % k] = {**W.kinds['ball%d' % k], 'at': []}      # the same leaves under another name: these go up with the tree when the wood sinks away (src/gfx/scatter.js)
+def leaves(x, y, z, R, seed, n):
+    q = np.random.RandomState(seed)
+    for i in range(n): a = i * 2.39996 + q.uniform(-.3, .3); d = R * math.sqrt((i + .3) / n); W.put('crown%d' % q.randint(3), x + cos(a) * d * .82, y + (1 - d / R) * R * .62 + q.uniform(-.14, .12) * R, z + sin(a) * d * .82, q.uniform(0, 360), R * q.uniform(.34, .46), np.clip(np.array([1, 1, .92]) * q.uniform(.78, 1.05), 0, 1))
+def bough(t, y, r1, rise, c, seed, hall=False):
+    q = np.random.RandomState(seed); P = lambda t, r, y: (cos(math.radians(t)) * r, y, sin(math.radians(t)) * r); a = t + q.uniform(-3, 3); up = rise > 8; m = (21.5 if up else (18.4 + r1) / 2); w = (.5 + c * .11) * (1.35 if up else 1); y1 = y + rise * (.22 if up else .45); g = 7 if hall else 12
+    limb([P(t, 15.2, y - 2.4), P(t, 18.6, y - .2), P((t + a) / 2, m, y1), P(a, (m + r1) / 2, y + rise * .6), P(a, r1, y + rise)], w, w * .30, BARKG, g); leaves(*P(a, r1 - .3, y + rise - c * .1), c, seed, 11)
+    for k in (-1, 1): b = a + k * q.uniform(9, 12); u = y + rise * (.62 if up else .95); limb([P((t + a) / 2, m, y1), P((a + b) / 2, (m + r1) / 2, (y1 + u) / 2 + .4), P(b, r1 - .8, u)], w * .5, w * .16, BARKG, max(6, g - 4)); leaves(*P(b, r1 - 1., u), c * .74, seed + 50 + k, 7)
+def dress(hall=False):
+    q = np.random.RandomState(808); P = lambda t, r, y: (cos(math.radians(t)) * r, y, sin(math.radians(t)) * r)
+    with W.set(solid=False):
+        # in the hall the front of the crown hangs lower, so that one sees who stands on the cut
+        for i, b in enumerate(BOUGHS + CROWN):
+            if hall and 44 < b[0] < 140: b = (b[0], 20, 23.5, 3, 5.)
+            bough(*b, 9 + i, hall)
+        for t, y, c_ in ((290, 12.6, 1), (333, 14.4, 2), (13, 5.4, 3), (312, 21.6, 4), (4, 20.6, 5), (276, 20.4, 6)):      # a light in every window: people live here
+            x, _, z = P(t, 20.5, 0); ring((0, 0), 16.4, 22.9, t - 9.5, t + 9.5, y); ropes(arc((0, 0), 22.6, t - 9, t + 9, y, 5), wall=False); hut(x, y, z, 90 - t, 1.9, 2.7, None, None, 90 + c_); u, _, v = P(t + 7.4, 22.2, 0); lantern(u, y + 2.2, v, .2, 1.3)
+        # under the ground, until it is pulled out of it
+        low = -11.5 if hall else -99; W.lathe((0, 0, 0), [(.0001, -11.6), (6, -11.0), (12, -9.4), (17.4, -7.2), (20.6, -5.2), (19.4, -4.4), (.0001, -4.2)], M('plain', '#7a5638', 2, dirt=.3), 44)
+        for k in range(34): t = k * 360 / 34 + q.uniform(-4, 4); u = q.uniform(6, 19.4); y = -11.4 + 6.4 * (u / 20) ** 2; w = q.uniform(-16, 16); limb([P(t, u * .8, y + 1.2), P(t + w * .3, u + .6, y - .6), P(t + w * .7, min(u + 1.8, 21), max(low, y - q.uniform(1.6, 3))), P(t + w, min(u + 2.4, 21.6), max(low, y - q.uniform(3, 6.4)))], q.uniform(.3, .75), .05, BARKD, 7)
 # ================================================================ F round the big tree
 W.group = 'tower'
 bole(*GT, 17.6, YT + .55, -5, seed=80, flare=.12, foot=5., taper=.03, seg=132, n=34, m=BARKG, jag=.35)
@@ -280,14 +306,16 @@ def scaff(t0, t1, y, r2=23.6):
     m = (t0 + t1) / 2; x, z = G(m, r2 - .22); W.box((x, y + .42, z), (3.4, .62, .05), STOWE, a=90 - m, solid=False); text('STOWE', (*(lambda q: (q[0], y + .74, q[1]))(G(m, r2 - .19)),), .4, M('plain', '#ffffff'), 90 - m)
 Y = 6.; ring(GT, TR - 2.2, 24.6, 46, 74, Y, DECK, .3); [W.cyl((*(lambda q: (q[0], -6, q[1]))(G(t, 23.8)),), .3, 12, LOG, 10, cap=False) for t in (47, 56, 64, 73)]; x, z = G(61, 21.6); E_('check', x, Y, z, 200, id='base', r=5); x, z = G(51, 20); E_('vendor', x, Y, z, 60, id='base'); x, z = G(69, 23.2); E_('npc', x, Y, z, 200, id='a3'); x, z = G(63, 22); E_('say', x, Y, z, id='w_base', r=4); x, z = G(47.6, 23.2); crates(x, Y, z, 40, (1, 1), 'aa'); x, z = G(71, 18.9); lpost(x, Y, z, 20)
 ropes(arc(GT, 24.4, 46.6, 56, Y)); ropes(arc(GT, 24.4, 68.5, 73.6, Y, 2))
-shelf(GT, 82.5, 20., 7.9, 2.1); shelf(GT, 95, 19.9, 9.9, 2.); scaff(106, 134, 12.); shelf(GT, 188, 19.9, 22., 2.); shelf(GT, 201, 19.9, 24., 2.); shelf(GT, 214, 19.9, 26., 2.); scaff(149, 177, 20.); scaff(225, 251, 28.); [shelf(GT, t, 18.2, y, r_) for t, y, r_ in ((40, 11, 1.6), (62, 14, 1.3), (75, 17, 1.8), (90, 22, 1.5), (120, 25, 1.7), (30, 19, 1.4), (55, 26, 1.9), (105, 31, 1.4), (160, 30, 1.7), (15, 28, 1.5), (190, 12, 1.8), (215, 9, 2.1), (240, 16, 1.6))]
+W.group = 'tower'; shelf(GT, 82.5, 20., 7.9, 2.1); shelf(GT, 95, 19.9, 9.9, 2.); scaff(106, 134, 12.); shelf(GT, 188, 19.9, 22., 2.); shelf(GT, 201, 19.9, 24., 2.); shelf(GT, 214, 19.9, 26., 2.); scaff(149, 177, 20.); scaff(225, 251, 28.); [shelf(GT, t, 18.2, y, r_) for t, y, r_ in ((40, 11, 1.6), (62, 14, 1.3), (75, 17, 1.8), (90, 22, 1.5), (120, 25, 1.7), (30, 19, 1.4), (55, 26, 1.9), (105, 31, 1.4), (160, 30, 1.7), (15, 28, 1.5), (190, 12, 1.8), (215, 9, 2.1), (240, 16, 1.6))]
 [glims(*(lambda q: (q[0], y, q[1]))(G(t, 17.9)), 90 - t, 8, t, 2.4) for t, y in ((66, 8.4), (86, 13), (100, 18), (116, 16.6), (140, 24), (170, 27), (196, 29), (232, 33), (44, 15), (25, 10))]
+with W.at(GT[0], 0, GT[1]): dress()
 x, z = G(141.5, 20.6); E_('lift', x, 11.7, z, id='u2', size=[3.4, .5, 3.2], to=[0, 8.4, 0], bob=0, sway=[0, 0, 0], T=8.); x, z = G(258.8, 20.4); E_('lift', x, 27.8, z, id='u3', size=[3.6, .5, 3.4], to=[0, 10.3, 0], bob=0, sway=[0, 0, 0], T=9.)
 for a, y0, y1 in ((137.4, 11.2, 24), (145.6, 11.2, 24), (254.4, 27.2, 42), (263.4, 27.2, 42)):      # the rails of the lifts, held by the trunk
     x, z = G(a, TR + .8); W.beam((x, y0, z), (x, y1, z), .24, .24, YEL); u, v = G(a, TR - 2.2); [W.beam((u, h_, v), (x, h_, z), .16, .16, IRON, solid=False) for h_ in np.arange(y0 + .5, min(y1, YT - 1), 3.2)]
+W.group = 'main'
 for t, tt, R, y, zn in (('mover', 116, 21, 12, 's1'), ('mover', 128, 21, 12, 's1'), ('packer', 112, 20, 12, 's1'), ('packer', 120, 20, 12, 's1'), ('packer', 124, 22, 12, 's1'), ('drone', 160, 21, 20, 's2'), ('drone', 172, 21, 20, 's2'), ('mover', 170, 21, 20, 's2'), ('packer', 164, 20, 20, 's2'), ('drone', 205, 24, 24, 's3'), ('mover', 236, 21, 28, 's4'), ('mover', 246, 21, 28, 's4'), ('packer', 240, 20, 28, 's4'), ('packer', 232, 20, 28, 's4'), ('packer', 243, 22, 28, 's4')): x, z = G(tt, R); foe(t, x, y, z, 90 - tt, zn)
 for tt, R, y, n, k in ((131, 18.9, 12, (1, 1), 'wb'), (152, 18.9, 20, (1, 1), 'aw'), (174, 22, 20, (1,), 's'), (228, 18.9, 28, (1, 1), 'ws'), (247, 18.9, 28, (1, 1), 'aa')): x, z = G(tt, R); crates(x, y, z, 90 - tt, n, k)
-x, z = G(160, 20.4); E_('check', x, 20, z, 200, id='up', r=4); E_('say', x, 20, z, id='w_up', r=4); shelf(GT, 188, 24.6, 20.6, 1.4); x, z = G(188, 24.6); E_('lost', x, 20.7, z, id='plate')
+x, z = G(160, 20.4); E_('check', x, 20, z, 200, id='up', r=4); E_('say', x, 20, z, id='w_up', r=4); W.group = 'tower'; shelf(GT, 188, 24.6, 20.6, 1.4); W.group = 'main'; x, z = G(188, 24.6); E_('lost', x, 20.7, z, id='plate')
 
 # ================================================================ G the top
 W.group = 'tower'; Y = YT
@@ -336,7 +364,9 @@ for k in range(260):
     elif k % 9 == 4: s = q.uniform(.3, .8); W.blob((x, y, z), (s, s * .7, s), M('rock', '#b9bf98', 5.), k, .3, 1.4, 10, solid=False)
     else: fern(x, y, z, q.uniform(.8, 1.9), k)
 for c, R, y, n_ in ((T1, 11.3, YD - .3, 26), (MK, RM, YD - .3, 34)): [(lambda p, L: liana(p[0], y, p[1], L, int(L * 90)))(pol(c, t + q.uniform(-4, 4), R), q.uniform(.8, 3.2)) for t in np.linspace(0, 360, n_)]
+W.group = 'tower'
 for t in range(0, 360, 24): p = pol(GT, t, 18.3); liana(p[0], YT - 6 + q.uniform(-6, 5) if t not in (96, 120, 144, 264) else 33, p[1], q.uniform(3, 7), t)
+W.group = 'main'
 for i, t in enumerate((20, 72, 135, 200, 256, 320)): p, o = pol(MK, t, 17.7), pol(MK, t + 50, 17.7); bunting((p[0], YD + 3.6, p[1]), (o[0], YD + 3.6, o[1]), .9, 22)
 bunting((-3.6, 5.9, 63), (-7.6, 6.4, 70), .5, 10); p, o = pol(T1, 330, 10.7), pol(T1, 380, 10.7); bunting((p[0], YD + 3, p[1]), (o[0], YD + 3, o[1]), .6, 12)
 # more of the town: decks and lit huts on other trees, with bridges nobody can reach
@@ -347,23 +377,40 @@ for i, (x, z, y) in enumerate(((-34, -8, 20), (-30, 36, 14), (6, -58, 23), (64, 
 # ================================================================ I unit 4118: only the last scene goes there
 SY = 140.; SX, SZ = 60., -20.
 W.group = 'main'; HALL = M('concrete', '#b9b4ac', 4.); PAN = M('corrugated', '#8fa0b4', 3.)
-slab([(SX - 70, SZ + 40), (SX + 70, SZ + 40), (SX + 70, SZ - 16), (SX - 70, SZ - 16)], SY - 1, SY, HALL, CONCD); W.box((SX, SY, SZ - 16.5), (140, 34, 1), PAN); W.box((SX, SY + 34, SZ + 10), (140, 1, 60), NAVY); W.box((SX, SY, SZ + 41), (140, 34, 1), PAN)
-for s in (-1, 1): W.box((SX + s * 70, SY, SZ + 10), (1, 34, 60), PAN)
-for i in range(-3, 5): x = SX - 9 + i * 18; W.box((x, SY, SZ - 7), (.8, 30, 19), M('panel', '#3d5688', 3.), bevel=.05); W.box((x, SY, SZ + 3.2), (1.6, 30, 1.6), YEL, bevel=.1)
+# the tree has got smaller in the beam, as everything he takes. It stands on a pallet on the floor below, roots and all, and its cut looks over the edge of the gallery: this unit has no floor of its own, and only a thin catwalk in front, so that one sees the whole tree
+SK = 4. / 17.5; BY = SY + 2.2 - YT * SK; FY = BY - 11.6 * SK - .7; TX, TZ = SX, SZ - 4; EDGE = SZ + 13.5
+for x0, x1, z0, z1 in ((SX - 70, TX - 9, SZ - 22, EDGE), (TX + 9, SX + 70, SZ - 22, EDGE)): slab([(x0, z1), (x1, z1), (x1, z0), (x0, z0)], SY - 1, SY, HALL, CONCD)
+slab([(TX - 9, SZ + 10), (TX + 9, SZ + 10), (TX + 9, TZ + 6.9), (TX - 9, TZ + 6.9)], SY - .24, SY, HALL, CONCD)
+for k in range(10): W.box((TX - 8.1 + k * 1.8, SY - .25, TZ + 6.86), (1.8, .27, .1), YEL if k % 2 else IRON, bevel=0)
+for k in range(10): W.box((TX - 8.1 + k * 1.8, SY - .25, SZ + 10.04), (1.8, .27, .1), YEL if k % 2 else IRON, bevel=0)
+for k in range(70): W.box((SX - 69 + k * 2, SY - 1.02, EDGE + .06), (2, 1.04, .14), YEL if k % 2 else IRON, bevel=0) if not 30 <= k <= 38 else None
+slab([(SX - 70, SZ + 40), (SX + 70, SZ + 40), (SX + 70, SZ - 22), (SX - 70, SZ - 22)], FY - 1, FY, HALL, CONCD)
+W.box((SX, FY, SZ - 22.5), (140, SY + 34 - FY, 1), PAN); W.box((SX, SY + 34, SZ + 10), (140, 1, 60), NAVY); W.box((SX, FY, SZ + 41), (140, SY + 34 - FY, 1), PAN)
+for i in range(-3, 5): x = SX - 9 + i * 18; W.box((x, FY, SZ + 3.2), (1.6, SY - 1 - FY, 1.6), YEL, bevel=.1); [W.beam((x, SY - 1.3, SZ + 3.2 + k * 1.), (x, SY - 5.4, SZ + 3.2 + k * .5), .3, .3, YEL) for k in (1,)]
+for i in range(-3, 4):
+    if abs(i) > 1: W.box((SX + i * 18, FY, SZ - 10), (17.2, SY - 1 - FY, 23.6), M('panel', '#3d5688' if i % 2 else '#4a6a8c', 3.), bevel=.05); W.box((SX + i * 18, FY + .2, SZ + 1.9), (13, 10.6, .3), M('corrugated', '#c9803c' if i % 2 else '#8fa0b4', 2.4), bevel=.03)
+with W.set(solid=False): [W.box((SX + x, SY - 1.3, SZ + 8), (7, .2, .9), M('plain', '#e6f0ff', 2, .85)) for x in range(-54, 60, 18) if x]
+W.light(TX - 1.6, BY + 4.4, TZ + 10, '#ffe0b0', 62.); W.light(TX + 1.6, BY + 2.6, TZ + 9.6, '#ffe8c8', 34.); W.light(TX, SY + 9.6, TZ + 1, '#fff0d0', 90.); W.light(TX, SY + 7, TZ + 9, '#ffeacc', 45.)
+# the pallet, and chocks that hold the lump of earth
+for k in range(3): W.box((TX - 5.2 + k * 5.2, FY, TZ), (.9, .4, 11.6), LOG, bevel=.05)
+for k in range(9): W.box((TX, FY + .4, TZ - 5.2 + k * 1.3), (12., .3, 1.1), M('planks', '#c79c66', 2.2), bevel=.04)
+for s in (-1, 1): W.box((TX + s * 4.9, FY + .7, TZ), (.7, .8, 6.), YEL, bevel=.08); W.box((TX, FY + .7, TZ + s * 4.9), (6., .8, .7), YEL, bevel=.08)
+with W.at(TX, BY, TZ, 0, R=np.eye(3) * SK): bole(0, 0, 17.6, YT + .55, -5, seed=80, flare=.12, foot=5., taper=.03, seg=110, n=30, m=BARKG, jag=.35)
+with W.at(TX, BY, TZ, 0, R=np.eye(3) * SK): W.low = True; dress(True); W.low = False
+for s in (-1, 1): W.box((SX + s * 70, FY, SZ + 10), (1, SY + 34 - FY, 60), PAN)
+for i in range(-3, 5): x = SX - 9 + i * 18; W.box((x, SY, SZ - 9.7), (.8, 30, 24.4), M('panel', '#3d5688', 3.), bevel=.05) if i not in (3, 4) else None; W.box((x, SY, SZ + 3.2), (1.6, 30, 1.6), YEL, bevel=.1)
 W.box((SX, SY + 25, SZ + 2.8), (138, 5.4, 1.2), NAVY); [text(str(4118 + i), (SX + i * 18, SY + 27.7, SZ + 3.42), 2.2, M('plain', '#ffffff', 2, .5)) for i in range(-3, 4)]; [W.box((SX + x, SY + 33.6, SZ + 12), (9, .3, 1.2), M('plain', '#e6f0ff', 2, .85), solid=False) for x in range(-54, 60, 18)]
-bole(SX, SZ - 6, 7.2, SY + 2.2, SY - .5, 90, .1, BARKG, 60, 0, 4); rings((SX, SZ - 6), SY + 2.2, 7., 18, 5, 56)
+rings((TX, TZ), SY + 2.2, 17. * SK, 18, 5, 56)
 LX, LZ = SX - 18, SZ - 7      # the lighthouse next door, with its light on
 for i in range(4): y0, y1 = i * 4.4, (i + 1) * 4.4; rd = lambda y: 4.2 - y * .075; W.lathe((LX, SY, LZ), [(rd(y0), y0), (rd(y1), y1)], plaster('#e5533d' if i % 2 else WHITE), 32)
 T = SY + 17.6; W.lathe((LX, T, LZ), [(2.7, 0), (3.2, .4), (3.6, .6), (3.6, .9), (2.1, .9)], CONC, 32); W.lathe((LX, T + .9, LZ), [(1.65, 0), (1.65, 2.3)], M('plain', '#ffe9a8', 2, 1.), 24); W.lathe((LX, T + 3.2, LZ), [(2.1, 0), (2.1, .15), (1.5, .7), (.5, 1.5), (.2, 1.7), (.12, 2.4), (0, 2.6)], TILET, 24); door(LX, SY + .1, LZ + 4.2, 0, M('planks', '#3f8f94', 1.4), 1.4, 2.4)
-for Z_ in (-.28, .28): W.beam((SX + 7.7, SY, SZ - .6 + Z_), (SX + 8.55, SY + 5.4, SZ - .6 + Z_), .09, .09, M('plain', '#f2c14a'))
-for k in range(11): q_ = .45 + k * .45; W.beam((SX + 7.7 + q_ * .157, SY + q_, SZ - .9), (SX + 7.7 + q_ * .157, SY + q_, SZ - .3), .05, .05, M('plain', '#f2c14a'))
 house(SX + 18, SY, SZ - 7, 0, 9, 8, 5.6, ROSE, 'dome', TILET, 'door', 3, foot=.2); filmlog(SX + 36, SY, SZ - 5, 84, 2.2, 13); filmlog(SX + 40, SY, SZ - 6, 88, 1.9, 13); house(SX - 36, SY, SZ - 7, 0, 10, 8, 7., BUTTER, 'hip', TILE, 'shop', 2, foot=.2); [container(SX + 54 + (k % 2) * 3, SY + (k // 2) * 2.5, SZ - 7, 90, c) for k, c in enumerate(('#d94a35', '#3b6fd6', '#4f9f94', '#ef8a3a'))]; boat_ = SX - 54; W.dome((boat_, SY, SZ - 6), 5, 6.5, TILET, 24, 8)
 
 ROUTE = np.array([(0, 70), (0, 50), (3, 30), (-7, 14), (-6, 4), (8, 2), (36, -26), (66, -26), (80, -29), (98, -45), (116, -49), (129, -35), (123, -17), (112, -4), (117, 12), (133, 15), (150, 0), (178, -4), (168, -26), (168, -70), (164, -80), (148, -78), (133, -90), (132, -106), (146, -120), (154, -100)], float)
 def near(c):
     d = np.full(len(c), 1e9)
     for a, b in zip(ROUTE, ROUTE[1:]): e = b - a; t = np.clip(((c[:, 0] - a[0]) * e[0] + (c[:, 2] - a[1]) * e[1]) / (e @ e), 0, 1); d = np.minimum(d, np.hypot(c[:, 0] - a[0] - e[0] * t, c[:, 2] - a[1] - e[1] * t))
-    d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - MK[0], c[:, 2] - MK[1]) - 19)); d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - GT[0], c[:, 2] - GT[1]) - 18)); hi = np.where(np.hypot(c[:, 0] - GT[0], c[:, 2] - GT[1]) < 26, 42, 25); return np.where(c[:, 1] > 100, np.where(c[:, 2] < SZ + 4, 8, 22), np.maximum(d - 7, 0) + np.maximum(0, c[:, 1] - hi) * .8 + np.maximum(0, -c[:, 1]) * 6)
+    d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - MK[0], c[:, 2] - MK[1]) - 19)); d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - GT[0], c[:, 2] - GT[1]) - 18)); hi = np.where(np.hypot(c[:, 0] - GT[0], c[:, 2] - GT[1]) < 26, 42, 25); return np.where(c[:, 1] > 100, np.where(c[:, 1] < SY - 1.2, 20, np.where(c[:, 2] < SZ + 4, 8, 22)), np.maximum(d - 7, 0) + np.maximum(0, c[:, 1] - hi) * .8 + np.maximum(0, -c[:, 1]) * 6)
 def scatter():
     """what grows on the islands, thick at the edges and round the trunks, thin where one walks"""
     q = np.random.RandomState(77); cnt = 0

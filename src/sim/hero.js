@@ -1,13 +1,16 @@
 // How Hob moves. Everything a hand feels is a number in K.
 import * as THREE from 'three'; import { ledge, onCling, L as EDGE } from './ledge.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, sign } = Math;
 export const K = {
-  run: 6.9, crawl: 2.6, aim: 5.2, acc: 62, dec: 58, turnAcc: 95, airAcc: 30, airDec: 7, up: 23, down: 32, jump: 9.6, dbl: 8.7, high: 14.6, longV: 7.4, longH: 12.6, flipV: 6.6, flipH: 9.8, dodgeH: 12.5, dodgeT: .34, sink: 2.3, glide: 6.6, coyote: .12, buffer: .14, r: .30, top: 1.28,
+  run: 6.9, crawl: 2.6, aim: 5.2, acc: 62, dec: 58, turnAcc: 95, airAcc: 30, airDec: 7, up: 23, down: 32, jump: 9.6, dbl: 8.7, high: 14.6, longV: 7.4, longH: 12.6, flipV: 6.6, flipH: 9.8, dodgeH: 12.5, dodgeT: .34, ball: 11, sink: 2.3, glide: 6.6, coyote: .12, buffer: .14, r: .30, top: 1.28,
   melee: [{ t: .34, hit: .10, dmg: 12, r: 1.75, step: 5.4, next: .19 }, { t: .34, hit: .10, dmg: 12, r: 1.75, step: 5.4, next: .19 }, { t: .52, hit: .17, dmg: 24, r: 2.2, step: 7, next: .42 }], slam: { dmg: 36, r: 2.6 }, throwDmg: 14,
 };
-// the bolt that opens a gate: at = when the beam has it and he goes to it, lock = when the wrench sits in it. How often round, how fast (turns of the clock, rad/s), how high it stands and how far it sinks in one turn
-export const BOLT = { turns: 2, speed: 3.3, up: .47, down: -.41, pitch: .09, r: 1.06, arm: .36, back: .3, at: .54, go: .26, lock: .82, near: 3.4 };
+// the third blow as the wrench grows: from the second level its weight carries him through whatever stands there (dash = m/s), at the fifth it splits the ground ahead
+const LUNGE = { t: .60, hit: .28, dmg: 24, r: 2.5, step: 0, next: .46, dash: 18 }, SPLIT = { t: .88, hit: .36, dmg: 24, r: 2.4, step: 2.6, next: .60, split: true };
 // a fall that cannot be undone, and the way back: seconds until the picture is shut and he is put back, the same when it cost him his last health, how fast he drops, how high over the ledge the parachute lets him in and how long it carries him
 export const FALL = { shut: .62, dead: 1.15, max: 26, min: 9, high: 2.3, sec: .86, room: 2.75, hop: .30 };
+export const blow = (n, lvl) => n < 2 || !(lvl > 1) ? K.melee[n] : lvl > 4 ? SPLIT : LUNGE;
+// the bolt that opens a gate: at = when the beam has it and he goes to it, lock = when the wrench sits in it. How often round, how fast (turns of the clock, rad/s), how high it stands and how far it sinks in one turn
+export const BOLT = { turns: 2, speed: 3.3, up: .47, down: -.41, pitch: .09, r: 1.06, arm: .36, back: .3, at: .54, go: .26, lock: .82, near: 3.4 };
 const RING = [[0, 0]]; for (let i = 0; i < 8; i++) RING.push([sin(i * PI / 4) * .2, cos(i * PI / 4) * .2]);
 const a = new V3(), b = new V3(), UP = new V3(0, 1, 0), DOWN = new V3(0, -1, 0); export const wrap = d => atan2(sin(d), cos(d)); export const turn = (from, to, k) => from + wrap(to - from) * min(1, k);
 export class Hero {
@@ -30,7 +33,10 @@ export class Hero {
     const strafe = I.aim || this.shootT > 0; this.strafe = strafe; this.crouch = onG && !!I.crouch && !this.dodge && !this.m;
     // ---- dodge: a roll on the ground, on the spot of the crouch key
     if (I.dodge && onG && !this.dodge && !this.m) { const d = wl > .2 ? atan2(I.x, I.z) : strafe ? this.yaw + PI : this.yaw; this.dodge = { t: 0, d }; this.inv = max(this.inv, K.dodgeT * .8); this.emit('dodge', { rel: wrap(d - this.yaw) }); }
-    if (this.dodge) { const q = this.dodge; q.t += dt; const k = K.dodgeH * (q.t < K.dodgeT * .65 ? 1 : .45); v.x = sin(q.d) * k; v.z = cos(q.d) * k; if (q.t > K.dodgeT || !onG) this.dodge = null; }
+    // with the boots a held crouch at a run is a ball that rolls on for as long as it is held, and can be steered
+    this.crT = I.crouch && onG ? (this.crT || 0) + dt : 0; if (this.boots && this.crT > .03 && !this.dodge && !this.m && !strafe && wl > .5 && hypot(v.x, v.z) > 3.5) { this.dodge = { t: 0, d: atan2(I.x, I.z), ball: true, v: hypot(v.x, v.z) }; this.emit('ball', {}); }
+    if (this.dodge?.ball) { const q = this.dodge; q.t += dt; if (wl > .2) q.d = turn(q.d, atan2(I.x, I.z), dt * 6); q.v += (K.ball - q.v) * min(1, dt * 5); const s = hypot(v.x, v.z); q.stuck = q.t > .2 && s < q.v * .3 ? (q.stuck || 0) + dt : 0; v.x = sin(q.d) * q.v; v.z = cos(q.d) * q.v; this.yaw = q.d; if (!I.crouch || !onG || wl < .15 || q.stuck > .12) this.dodge = null; }
+    else if (this.dodge) { const q = this.dodge; q.t += dt; const k = K.dodgeH * (q.t < K.dodgeT * .65 ? 1 : .45); v.x = sin(q.d) * k; v.z = cos(q.d) * k; if (q.t > K.dodgeT || !onG) this.dodge = null; }
     // ---- along the ground
     else if (!this.m || this.m.air) {
       const long = this.kind === 'long' && !onG, flip = this.kind === 'flip' && !onG; let sp = this.crouch ? K.crawl : this.gliding ? K.glide : strafe ? K.aim + (I.aim ? 0 : .9) : K.run; if (long) sp = K.longH; if (flip) sp = K.flipH; if (this.stun > 0) sp *= .35;
@@ -63,12 +69,15 @@ export class Hero {
     if (!this.has.crank) return; const v = this.vel, onG = this.st === 'ground'; let m = this.m;
     if (I.throw && !this.thrown && !m) { this.thrown = true; this.m = { throw: true, t: 0, len: .3, air: !onG }; if (I.face !== undefined) this.yaw = I.face; this.emit('throw', {}); return; }
     if (m) {
-      const ot = m.t; m.t += dt; if (m.slam) return; if (m.landed || m.throw) { if (m.t > m.len) this.m = null; return; } const q = K.melee[m.n]; if (ot < q.hit && m.t >= q.hit) this.emit('swing', { n: m.n, dmg: q.dmg, r: q.r }); if (m.t < q.hit + .06) { v.x = sin(this.yaw) * q.step * m.k; v.z = cos(this.yaw) * q.step * m.k; } m.done = m.t > q.next;
+      const ot = m.t; m.t += dt; if (m.slam) return; if (m.landed || m.throw) { if (m.t > m.len) this.m = null; return; } const q = blow(m.n, this.wlvl); if (q.dash) this.dash(m, q); if (ot < q.hit && m.t >= q.hit) this.emit('swing', { n: m.n, dmg: q.dmg, r: q.r }); if (!q.dash && m.t < q.hit + .06) { v.x = sin(this.yaw) * q.step * m.k; v.z = cos(this.yaw) * q.step * m.k; } m.done = m.t > q.next;
       if (this.mBuf > 0 && m.t > q.next && m.n < 2) { this.swing(m.n + 1, I, wl); return; } if (m.t > q.t) this.m = null; return;
     }
+    if (this.thrown && (I.throw || I.melee)) this.emit('recall', {});
     if (this.mBuf > 0 && !this.thrown && !this.dodge) { if (!onG && this.tAir > .1) { this.mBuf = 0; this.m = { slam: true, t: 0, air: false }; v.y = max(v.y * .3, 3.4); v.x *= .5; v.z *= .5; this.gliding = false; this.emit('windup', {}); } else if (onG) this.swing(0, I, wl); }
   }
-  swing(n, I, wl) { this.mBuf = 0; if (wl > .2) this.yaw = atan2(I.x, I.z); let k = wl > .2 || n ? 1 : .55; const t = this.near?.(this.pos, this.yaw); if (t) { this.yaw = atan2(t.x - this.pos.x, t.z - this.pos.z); k = min(1.6, max(0, (hypot(t.x - this.pos.x, t.z - this.pos.z) - .9) / (K.melee[n].step * .16))); } this.m = { n, t: 0, k }; this.emit('whoosh', { n }); }
+  // the lunge: straight ahead, never over an edge
+  dash(m, q) { const v = this.vel, on = m.t > .09 && m.t < q.hit, sx = sin(this.yaw), sz = cos(this.yaw); let k = on ? q.dash * m.k : 0; if (on && !this.ph.ray(a.set(this.pos.x + sx * .9, this.pos.y + .6, this.pos.z + sz * .9), DOWN, 1.5, true)) k = 0; if (on || m.t < q.hit + .06) { v.x = sx * k; v.z = sz * k; } m.dash = k > 1; }
+  swing(n, I, wl) { this.mBuf = 0; if (wl > .2) this.yaw = atan2(I.x, I.z); let k = wl > .2 || n ? 1 : .55; const t = this.near?.(this.pos, this.yaw); if (t) { this.yaw = atan2(t.x - this.pos.x, t.z - this.pos.z); k = min(1.6, max(0, (hypot(t.x - this.pos.x, t.z - this.pos.z) - .9) / (K.melee[n].step * .16))); } if (blow(n, this.wlvl).dash) k = t ? 1 : .42; this.m = { n, t: 0, k }; this.emit('whoosh', { n }); }
   // ---- rails: a curve to slide along; jump to leave it or to clear what lies on it, left and right change to the next one
   ride(r, s) { this.cling = null; this.rail = { r, s, v: max(9, hypot(this.vel.x, this.vel.z)), y: 0, vy: 0, side: 0, lean: 0, off: null }; this.st = 'rail'; this.m = null; this.dodge = null; this.gliding = false; this.emit('rail', {}); }
   onRail(dt, I) {
@@ -99,5 +108,5 @@ export class Hero {
   onLost(dt) { const q = this.lost, p = this.pos, v = this.vel; q.t += dt; this.tAir += dt; if (q.stay || q.hid) { v.set(0, 0, 0); return; } v.y = max(v.y - K.down * dt, -FALL.max); v.x *= 1 - min(1, dt * 1.2); v.z *= 1 - min(1, dt * 1.2); p.addScaledVector(v, dt); if (q.end !== null && p.y <= q.end - q.deep) { q.hid = true; p.y = q.end - q.deep; } else if (q.end === null || p.y > q.end - .3) q.at.set(p.x, p.y + .6, p.z); }
   // ---- and back: under Dennis's parachute, or with a hop where the ceiling is too low for it (h is small then)
   onChute(dt) { const q = this.chute, p = this.pos, k = min(1, (q.t += dt) / q.sec); this.tAir += dt; p.y = q.y + q.h * (q.bare ? 1 - k * k : (1 - k) * (1 + .25 * k)); this.vel.set(0, q.bare ? -2 * q.h * k / q.sec : -q.h / q.sec, 0); if (k < 1) return; p.y = q.y + .02; const f = this.floor(.4, .5); this.chute = null; if (f) this.land(f); this.landV = q.bare ? .3 : .42; this.emit('touch', { bare: q.bare }); }
-  hurt(n, from, k = 1) { if (this.inv > 0 || this.dead || this.lock) return false; this.hp = max(0, this.hp - n); this.inv = 1.1; if (from && !this.rail && !this.hook) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z, l = hypot(dx, dz) || 1; this.vel.x = dx / l * 6 * k; this.vel.z = dz / l * 6 * k; if (k > 1.4) { this.vel.y = 6.5; if (this.st === 'ground') this.leave('fall'); this.jumps = 1; } this.stun = .22 * k; } this.m = null; if (this.cling) this.edgeT = EDGE.again; this.cling = null; this.turn = null; if (this.hp <= 0) { this.dead = true; this.rail = this.hook = this.board = this.seat = null; if (this.st === 'rail' || this.st === 'hook') this.st = 'air'; this.emit('dead', {}); } else this.emit('hurt', { n }); return true; }
+  hurt(n, from, k = 1) { if (this.inv > 0 || this.dead || this.lock) return false; this.hp = max(0, this.hp - n); this.inv = 1.1; if (from && !this.rail && !this.hook && !(this.steady && k < 2)) { const dx = this.pos.x - from.x, dz = this.pos.z - from.z, l = hypot(dx, dz) || 1; this.vel.x = dx / l * 6 * k; this.vel.z = dz / l * 6 * k; if (k > 1.4) { this.vel.y = 6.5; if (this.st === 'ground') this.leave('fall'); this.jumps = 1; } this.stun = .22 * k; } if (!this.steady || this.hp <= 0) this.m = null; if (this.cling) this.edgeT = EDGE.again; this.cling = null; this.turn = null; if (this.hp <= 0) { this.dead = true; this.rail = this.hook = this.board = this.seat = null; if (this.st === 'rail' || this.st === 'hook') this.st = 'air'; this.emit('dead', {}); } else this.emit('hurt', { n }); return true; }
 }

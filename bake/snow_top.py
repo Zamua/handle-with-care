@@ -22,4 +22,4 @@ def ridge(a0, a1, na=150):
     W.mesh(P, T_, np.c_[np.repeat(a * WR, m), np.tile(np.linspace(0, 8, m), na)], SNOW, n=N.reshape(-1, 3), solid=False)
 ridge(10.5, 169, 132); ridge(189, 349.5, 134); climb()       # between the two is the gate for the engine
 with W.set(show=False): W.lathe((0, Y, 0), [(WR, 0), (WR, 5)], CONC, 60, 10, 350); W.lathe((0, Y, 0), [(WR, 5), (WR, 0)], CONC, 60, 10, 350) if False else None
-for t in (40, 130, 220, 310): a_ = math.radians(t); W.blob((sin(a_) * 15.6, Y - .1, cos(a_) * 15.6), (1.7, 1.25, 1.7), SNOWP, t, .15, 1.4, 14); crates(sin(a_ + .3) * 16.6, Y, cos(a_ + .3) * 16.6, t, (2, 1), 'saa')
+for t in (40, 130, 220, 310): a_ = math.radians(t); crates(sin(a_ + .3) * 16.6, Y, cos(a_ + .3) * 16.6, t, (2, 1), 'saa')

@@ -19,7 +19,7 @@ for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(P
       return { lit: lt >= 0, hurt: log.some(([k]) => k === 'h:hurt'), fell: log.some(([k]) => k === 'splash') || H.pos.y < q.p.y - 2.5, from: g, to: H.pos.clone() };
     };
     const say = (what, i, r) => { if (process.env.V) console.log('     ', what, i, 'from', r.from.toArray().map(v => +v.toFixed(1)).join(' '), 'to', r.to.toArray().map(v => +v.toFixed(1)).join(' ')); };
-    for (let i = 0; i < 16; i++) { const r = run(i, null); if (!r) continue; ways++; if (!r.lit) continue; lit++; if (r.hurt) still++; if (r.fell) { off++; say('blown off', i, r); } if ([0, 1, -1, 1.7, -1.7].some(w => { const r = run(i, w); return !r.hurt && !r.fell; })) back++; else say('no way out', i, r); }
+    for (let i = 0; i < 16; i++) { const r = run(i, null); if (!r) continue; ways++; if (!r.lit) continue; lit++; if (r.hurt) still++; if (r.fell) { off++; say('blown off', i, r); } if ([0, 1, -1, 1.7, -1.7].some(w => { const r = run(i, w); return r && !r.hurt && !r.fell; })) back++; else say('no way out', i, r); }
     const wrong = near.length || !lit || back < lit || !still || off; if (wrong) bad++; console.log(wrong ? '!!' : '  ', c.id, c.p.toArray().map(v => +v.toFixed(1)).join(' '), `sides ${ways}, goes off ${lit}, gets clear ${back}, hurt if he stays ${still}, blown off ${off}`, near.join(', '));
   }
 }

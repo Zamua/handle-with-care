@@ -96,19 +96,17 @@ DAY = M('plain', '#e8f3ff', 1, 1.); kind('rounddoor', round_, 220)
 def bakery(w):
     global r; r = np.random.RandomState(4); _shop[0] = 1; house(0, 0, -.6, 0, 11, 5.6, 4.6, '#f3d3a0', 'hip', TILE, 'shop', 11, foot=.1, lit=1.)
 kind('bakery', bakery, 60)
-def ride(w):
-    w.box((0, -.5, 0), (13, .5, 8), DECK, bevel=.03); [w.box((0, -.62, s * 3.9), (13, .5, .2), BEAM, bevel=.03) for s in (-1, 1)]
-    for x in (-6.2, 6.2):
-        for z in (-3.7, 3.7): w.pipe([(x, -.1, z), (x * .18, 13, z * .18)], .04, DARK, 5, ends=False)
-    w.box((0, 12.8, 0), (3.4, .7, 2), BEAM, bevel=.08); w.pipe([(0, 13.4, 0), (0, 40, 0)], .07, DARK, 6, ends=False)
-kind('crane', ride, 90)
-# ---- small things: a doorbell on its bracket, a lampshade with a fringe (0 is its lower edge), a label that sticks
+# ---- one of the three bolts that hold the round door: it lies on the door's face (-x), slides along its own length (+z goes out over the door)
+def lockbar(w):
+    RED = M('panel', '#d4432f', 4., wear=.35, dirt=.1); w.box((-.9, -1.3, 0), (1.7, 2.6, 13), RED, bevel=.16); w.lathe((-.9, 0, 6.5), [(1.5, 0), (1.5, .5), (1.1, 1.5), (0, 1.7)], DARK, 14 if w.low else 32, R=rot(0, 90, 0) @ rot(0, 0, -90))
+    for i in range(6): z = -5.4 + i * 2.1; w.mesh([(-1.77, -1.28, z), (-1.77, -1.28, z + .9), (-1.77, 1.28, z + 1.9), (-1.77, 1.28, z + 1.0)], [[0, 1, 2], [0, 2, 3]], [(0, 0)] * 4, YEL, n=np.tile(V(-1, 0, 0), (4, 1)))
+def lockcase(w):
+    for z in (-2.3, 2.3): w.box((-1.0, -2.1, z), (2.5, .7, 1.2), BEAM, bevel=.08); w.box((-1.0, 1.4, z), (2.5, .7, 1.2), BEAM, bevel=.08); w.box((-2.1, -2.1, z), (.5, 4.2, 1.2), BEAM, bevel=.08)
+    w.box((-1.2, 2.1, 0), (1.8, 1.5, 3.6), DARK, bevel=.12); w.lathe((-2.1, 2.85, 0), [(.62, 0), (.6, .16), (.45, .2)], STEEL, 24, R=rot(0, 0, 90))
+kind('lockbar', lockbar, 160); kind('lockcase', lockcase, 160)
+# ---- small things: a doorbell on its bracket
 def bell(w): w.box((0, -.10, .02), (.16, .34, .04), DARK, bevel=.01); w.pipe([(0, .14, .03), (0, .20, .20), (0, .12, .27)], .018, IRN, 6); w.lathe((0, -.12, .27), [(.15, 0), (.135, .03), (.10, .10), (.07, .19), (0, .23)], M('steel', '#f0bb4a', 1), 22); w.lathe((0, -.17, .27), [(0, 0), (.035, .03), (0, .07)], DARK, 10); w.pipe([(0, -.15, .27), (0, -.55, .27)], .01, M('plain', '#c0392b', 1), 5)
-def shade(w):
-    w.lathe((0, 0, 0), [(.52, 0), (.50, .06), (.30, .46), (.26, .50), (.25, .50), (.29, .45), (.49, .05), (.51, 0)], M('canvas', '#e88f9c', .7), 12 if w.low else 36); w.lathe((0, .49, 0), [(.27, 0), (.28, .02), (.26, .04)], M('steel', '#eec06a', 1), 24)
-    if not w.low: [w.box((math.sin(a) * .51, -.11, math.cos(a) * .51), (.03, .12, .012), M('cloth', '#f4e3b0', .4), a=math.degrees(a), bevel=0) for a in np.linspace(0, 6.283, 41)[:-1]]
-def tag(w): Y = M('plain', '#f2bf2a', 1, .15); [(lambda P: w.quad(*(P if s > 0 else P[::-1]), Y))([(-.20, -.15, s * .003), (.20, -.15, s * .003), (.20, .15, s * .003), (-.20, .15, s * .003)]) for s in (1, -1)]; [w.quad((x0, y0, .006), (x1, y0, .006), (x1, y1, .006), (x0, y1, .006), INK) for x0, y0, x1, y1 in ((-.18, -.13, .18, -.12), (-.18, .12, .18, .13), (-.18, -.12, -.17, .12), (.17, -.12, .18, .12), (-.12, -.03, .04, .03))]; w.mesh([(.03, -.09, .006), (.13, 0, .006), (.03, .09, .006)], [[0, 1, 2]], [(0, 0), (1, 0), (0, 1)], INK)
-kind('bell', bell, 30); kind('shade', shade, 30); kind('tag', tag, 30)
+kind('bell', bell, 30); 
 # ---- the train, seen only from the door: engine, and a flat wagon with somebody's house on it
 def wheels(w, xs, r_=.55):
     for x in xs: [w.lathe((x, r_, s * .95), [(0, 0), (r_, 0), (r_, .10), (r_ * .86, .14), (r_ * .8, .05), (.18, .05), (.14, .16), (0, .18)], M('steel', '#5a6068', 1.), 12 if w.low else 24, R=rot(90 * s)) for s in (-1, 1)]

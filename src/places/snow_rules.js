@@ -1,9 +1,9 @@
 // What only happens on Whistle Mountain: slides, icicles, wind, a train that never stands still, a floor that turns. G.snow holds all of it, snow.js draws it
-import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js';
+import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { walkIn } from './snow_engine.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI } = Math, a = new V3(), b = new V3(), c = new V3(), DOWN = new V3(0, -1, 0), wrap = d => atan2(sin(d), cos(d)), clamp = (x, l, h) => min(h, max(l, x));
 // the train runs above this height. The long run is higher still, but far in the west
 export const aboard = p => p.y > TRAIN && p.x > -300;
-export const TRAIN = 250, DECK = 300, SNOW = 297.1, GAP = -40.4, WIND = { calm: 2.4, warn: .9, blow: 1.9 }, LINE = { every: 13, bell: 2.2, v: 11, cars: [0, -6.1, -11.8], floor: 1.28 };
+export const TRAIN = 250, DECK = 300, SNOW = 297.1, DEEP = -50, GAP = -40.4, WIND = { calm: 2.4, warn: .9, blow: 1.9 }, LINE = { every: 13, bell: 2.2, v: 11, cars: [0, -6.1, -11.8], floor: 1.28 };
 // measured on the map, as the bake does it
 export class Slide {
   constructor(e) { this.id = e.id; this.w = e.w; this.wide = e.wide; this.jumps = e.jumps; this.P = e.pts.map(p => new V3(...p)); this.L = [0]; for (let i = 1; i < this.P.length; i++) this.L.push(this.L[i - 1] + hypot(this.P[i].x - this.P[i - 1].x, this.P[i].z - this.P[i - 1].z)); this.len = this.L.at(-1); this.gates = e.checks || [2.2]; this.wash = []; }
@@ -15,6 +15,8 @@ export class Slide {
   // how far along, how far beside (left is positive), how high over the line. from: where he was, so that a bend further down is not taken for this one
   near(p, from) { let B = 1e9, s = 0; const lo = from === undefined ? 0 : this.seg(max(0, from - 8)), hi = from === undefined ? this.P.length - 2 : this.seg(min(this.len, from + 14)); for (let i = lo; i <= hi; i++) { const u = this.P[i], v = this.P[i + 1], x = v.x - u.x, z = v.z - u.z, t = clamp(((p.x - u.x) * x + (p.z - u.z) * z) / (x * x + z * z), 0, 1), d = (p.x - u.x - x * t) ** 2 + (p.z - u.z - z * t) ** 2; if (d < B) { B = d; s = this.L[i] + (this.L[i + 1] - this.L[i]) * t; } } const q = this.at(s, a), n = this.dir(s, b); return { s, d: Math.sqrt(B), side: (p.x - q.x) * n.z - (p.z - q.z) * n.x, up: p.y - q.y }; }
 }
+// said once, and only to somebody who has just found out the hard way
+const tell = (G, id) => { if (!G.said.has(id)) { G.said.add(id); G.emit('say', { id }); } };
 const state = G => G.snow ??= { slides: [], ice: [], winds: [], men: [], disc: { a: 0, w: 0 }, t: 0 };
 // ---------------------------------------------------------------- down the mountain on an ironing board
 const TRICK = 10;
@@ -47,7 +49,7 @@ function train(G, S, dt, I) {
   S.wind = 0; S.gust = 0; for (const w of S.winds) { const T = WIND.calm + WIND.warn + WIND.blow; if (abs(H.pos.z - w.p[2]) > w.size[2] + 1 || S.rear !== undefined) { w.t = 0; continue; } const o = w.t || 0; w.t = (o + dt) % T; const k = w.t - WIND.calm; if (k > 0 && o <= WIND.calm) G.emit('gust', { w }); S.gust = k > 0 ? min(1, k / WIND.warn) : 0; if (k > WIND.warn) { S.wind = min(1, (k - WIND.warn) / .25, (T - w.t) / .3 + .1); if (!H.rail && !H.hook && !H.turn && !H.lock) { const v = (H.st === 'air' ? 4.2 : H.crouch ? .5 : 2.7) * S.wind; H.pos.x += w.dir[0] * v * dt; H.pos.z += w.dir[2] * v * dt; } for (const f of G.foes) if (!f.dead && abs(f.pos.z - w.p[2]) < w.size[2]) f.pos.x += w.dir[0] * S.wind * dt * (f.k.fly ? 2 : 0); } }
   // tunnels, as long as he is up on the roofs
   const roof = H.pos.y > DECK + 4 && H.pos.z < 55 && H.pos.z > 20; if (!S.tun && roof && !H.dead && (S.tunT = (S.tunT ?? 1.2) - dt) < 0) { S.tun = { z: H.pos.z - 74, hit: false, bell: false }; }
-  if (S.tun) { const q = S.tun; q.z += 24 * dt; const l = (H.pos.z - q.z - 15) / 24; if (!q.bell && l < 1.7) { q.bell = true; G.emit('tunnel', { q }); } q.in = abs(H.pos.z - q.z) < 15; if (q.in && !q.hit && H.pos.y > DECK + 4.3 && !H.crouch && !H.rail) { q.hit = true; G.hurt(9, a.set(H.pos.x, H.pos.y, H.pos.z - 2).clone(), 1.6); } for (const f of [...G.foes]) if (!f.dead && f.pos.y + f.k.h > DECK + 6.2 && abs(f.pos.z - q.z) < 15) f.die({ flat: true }); if (q.z > 110) { S.tun = null; S.tunT = 3.4; } }
+  if (S.tun) { const q = S.tun; q.z += 24 * dt; const l = (H.pos.z - q.z - 15) / 24; if (!q.bell && l < 1.7) { q.bell = true; G.emit('tunnel', { q }); } q.in = abs(H.pos.z - q.z) < 15; if (q.in && !q.hit && H.pos.y > DECK + 4.3 && !H.crouch && !H.rail) { q.hit = true; tell(G, 's_tunnel'); G.hurt(9, a.set(H.pos.x, H.pos.y, H.pos.z - 2).clone(), 1.6); } for (const f of [...G.foes]) if (!f.dead && f.pos.y + f.k.h > DECK + 6.2 && abs(f.pos.z - q.z) < 15) f.die({ flat: true }); if (q.z > 110) { S.tun = null; S.tunT = 3.4; } }
   // robots come out of the van behind him until he has uncoupled it
   const o = G.valves.find(o => o.id === 'couple'), past = G.check && (G.check.id === 'front' || G.check.id === 'top'); if (past && S.rear === undefined) { S.rear = 99; if (o) { o.k = 1; o.st = 'done'; } }
   if (o && S.van && S.rear === undefined) { if (o.k >= 1) { S.rear = 0; G.emit('uncoupled', {}); for (const f of G.foes) if (f.pos.z > GAP - .4) { f.gone = true; G.emit('gone', { f }); } G.foes = G.foes.filter(f => !f.gone); } else if (H.pos.z < GAP + .5 && !H.dead) { S.vanT = (S.vanT ?? 1.2) - dt; if (S.vanT < 0 && G.foes.filter(f => f.boxcar && !f.dead).length < 3 && (S.vanN = (S.vanN || 0) + 1) < 13) { S.vanT = 2.3; const x = (Math.random() - .5) * 1.6, f = G.spawnAt('packer', x, DECK + .1, S.van.p[2] + .4, null, PI); f.drop = false; f.boxcar = true; f.vel.set(x, 6.4, -9.5); f.leap = true; f.gnd = false; G.emit('vandoor', { f }); } } }
@@ -78,7 +80,7 @@ function goods(G, S, dt) {
   if (q.st !== 'run') return;
   for (let i = 0; i < 3; i++) { const c = q.cars[i], n = sin(c.a), k = cos(c.a), L = i ? 2.75 : 3.3, w = i ? 1.25 : 1.55, up = i ? 1.7 : 3; if (!c.on) continue; const side = (p, r) => { const x = p.x - c.p.x, z = p.z - c.p.z, l = x * n + z * k, o = x * k - z * n; return abs(l) < L + r && abs(o) < w + r && p.y < q.y + up && p.y > q.y - 1 ? o || .01 : 0; };
     // off the rails with him: a knock, and never inside the engine
-    const o = H.lock ? 0 : side(H.pos, .32); if (o) { const u = Math.sign(o); if (q.t - q.hit > 1.2) { q.hit = q.t; G.hurt(16, a.set(H.pos.x - u * k, H.pos.y, H.pos.z + u * n).clone(), 2.2); } const d = min(dt * 14, w + .36 - abs(o)) * u; H.pos.x += k * d; H.pos.z -= n * d; }
+    const o = H.lock ? 0 : side(H.pos, .32); if (o) { const u = Math.sign(o); if (q.t - q.hit > 1.2) { q.hit = q.t; tell(G, 'plough1'); G.hurt(16, a.set(H.pos.x - u * k, H.pos.y, H.pos.z + u * n).clone(), 2.2); } const d = min(dt * 14, w + .36 - abs(o)) * u; H.pos.x += k * d; H.pos.z -= n * d; }
     for (const f of [...G.foes]) { if (f.dead || f.ride || f.leap || q.struck.has(f)) continue; const o = side(f.pos, f.k.r * .7); if (!o) continue; q.struck.add(f); if (f.k.heavy) f.hit(f.max * .5, a.set(f.pos.x - Math.sign(o) * k, f.pos.y, f.pos.z + Math.sign(o) * n).clone(), { splash: 1, push: 16 }); else f.die({ flat: true }); G.emit('goodshit', { p: f.pos }); }
   }
 }
@@ -96,7 +98,7 @@ export default {
   before(G, dt, I) {
     const S = state(G), H = G.hero, p = H.pos; S.t += dt; ride(G, S, dt, I); train(G, S, dt, I); boarders(G, S, dt); goods(G, S, dt);
     // how deep is too deep, here
-    let y = .25; if (!G.wet) { G.skin = aboard(p) && p.x > -110 && !H.board && !H.seat ? SNOW : null; if (H.board || H.seat || p.x < -110) y = -20; else if (p.y > TRAIN) y = S.rear > .5 && S.rear < 98 && p.z > GAP + .2 || S.rear > 98 && p.z > GAP + .2 ? 900 : SNOW + .1; else if (hypot(p.x, p.z) < 46) y = 140; else if (p.x > 14 && p.x < 104 && p.z < -110) y = 17; } G.floorY = y;
+    let y = .25; if (!G.wet) { G.skin = aboard(p) && p.x > -110 && !H.board && !H.seat ? SNOW : null; if (H.board || H.seat) y = -20; else if (p.x < -110) y = DEEP; else if (p.y > TRAIN) y = S.rear > .5 && S.rear < 98 && p.z > GAP + .2 || S.rear > 98 && p.z > GAP + .2 ? 900 : SNOW + .1; else if (hypot(p.x, p.z) < 46) y = 140; else if (p.x > 14 && p.x < 104 && p.z < -110) y = 17; } G.floorY = y;
     for (const q of S.ice) { q.t += dt; if (q.st === 'hang') { if (!H.dead && hypot(p.x - q.p.x, p.z - q.p.z) < 3.4 && p.y < q.p.y && p.y > q.foot - 2) { q.st = 'shake'; q.t = 0; G.emit('crack', { q }); } } else if (q.st === 'shake') { G.warn(q.at, 1.1, q.t / 1.1); if (q.t > .6) { q.st = 'fall'; q.v = 0; } } else if (q.st === 'fall') { G.warn(q.at, 1.1, 1); q.v += 30 * dt; q.y += q.v * dt; if (q.y >= q.p.y - q.foot - 1.2) { q.st = 'gone'; q.t = 0; G.emit('icefall', { p: q.at }); if (hypot(p.x - q.at.x, p.z - q.at.z) < 1.2 && abs(p.y - q.foot) < 2) G.hurt(8, q.at, 1.2); for (const f of [...G.foes]) if (!f.dead && !f.k.boss && f.pos.distanceTo(q.at) < 1.3 + f.k.r) f.hit(60, q.at, { push: 5, lift: 4 }); G.smash(q.at, 1); } } else if (q.t > 8) { q.st = 'hang'; q.y = 0; q.t = 0; } }
     for (const m of S.men) { if (m.on && m.p.distanceTo(p) < (H.board ? 1.6 : 1.25) * m.s) { m.on = false; m.t = G.time; G.emit('snowman', { m }); if (H.board) { G.money += 12; G.emit('coin', { v: 12, p: m.p }); } else G.pay(a.copy(m.p).setY(m.p.y + .8).clone(), 12); } else if (!m.on && G.time - m.t > 40 && m.p.distanceTo(p) > 30) m.on = true; }
     // the arm of the old signal brings the swing point round over the hole
@@ -105,7 +107,7 @@ export default {
     const D = S.disc; if (D.w) { D.a = wrap(D.a + D.w * dt); const go = q => { const x = q.x, z = q.z; if (hypot(x, z) < 13) { const s = sin(D.w * dt), k = cos(D.w * dt); q.x = x * k + z * s; q.z = z * k - x * s; } }; if (p.y > 145 && p.y < TRAIN) { if (H.st === 'ground' && !H.lock) go(p); for (const f of G.foes) if (!f.k.boss && f.gnd && !f.k.fly) go(f.pos); } }
   },
   after(G, dt, I) {
-    const S = state(G), H = G.hero; rideAfter(G, S, dt);
+    const S = state(G), H = G.hero; rideAfter(G, S, dt); walkIn(G, S, dt);
     // the cable goes into the cloud and comes out over the train
     if (H.rail?.r.id === 'cable' && H.rail.s > H.rail.r.len - 5) { const r = G.rails.find(r => r.id === 'line'); H.rail.r.off = G.time + 1; H.rail.r = r; H.rail.s = 1; H.rail.y = H.rail.vy = 0; r.at(1, H.pos); H.safe.set(0, DECK + .2, 76); H.safeYaw = PI; G.emit('train', {}); }
     const z = G.zones.flat; if (z?.fin && G.doors.bar3 && !G.doors.bar3.open) G.open('bar3');

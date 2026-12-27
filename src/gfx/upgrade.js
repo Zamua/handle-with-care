@@ -1,6 +1,6 @@
 // A weapon goes up a level: play stands still, the weapon comes up large out of the hand, falls into its parts, glows, is put together again and goes back. It has a scene and a camera of its own; the world behind it is the last picture that was taken.
 import * as THREE from 'three';
-import { mat } from './render.js'; import { U, COMMON, DEPTH_SKIN_V, DEPTH_F } from './shaders.js'; import { SKIN_V, SKIN_F } from './charshade.js'; import { models, look } from './model.js'; import { Heap, rgb, spark } from './fx.js';
+import { mat } from './render.js'; import { U, COMMON, DEPTH_SKIN_V, DEPTH_F } from './shaders.js'; import { SKIN_V, SKIN_F } from './charshade.js'; import { models, look } from './model.js'; import { Heap, rgb, spark } from './fx.js'; import { STAGES } from './finale.js'; import { darkness, warmUp } from './stage.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, { sin, cos, min, max, PI, random, hypot, exp, ceil } = Math, rnd = (a, b) => a + random() * (b - a), sat = x => min(1, max(0, x)), sm = x => { x = sat(x); return x * x * (3 - 2 * x); }, out3 = x => 1 - (1 - sat(x)) ** 3, MAX = 24;
 // ---- the parts of a model: what hangs together is one part, screws and other small things go with the nearest big one
 function cut(M) {
@@ -40,30 +40,35 @@ export class Upgrade {
   constructor(R) {
     this.R = R; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(30, 1, .5, 40); this.cam.position.set(0, 0, 8); this.on = false;
     this.back = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { ...U, kept: { value: null }, tone: { value: new V3() }, mid: { value: new THREE.Vector2() }, open: { value: 0 }, asp: { value: 1 }, hot: { value: 0 }, age: { value: 0 }, dark: { value: 0 } }, vertexShader: 'out vec2 v; void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: BACK, depthTest: false, depthWrite: false });
-    this.bits = new Heap({ scene: this.scene }, 700, true); const t = new THREE.Data3DTexture(new Uint8Array([120, 120, 120, 215]), 1, 1, 1); t.format = THREE.RGBAFormat; t.needsUpdate = true;
+    this.bits = new Heap({ scene: this.scene }, 700, true); this.motes = new Heap({ scene: this.scene }, 260, false); this.dark = darkness(U); this.F = null; const t = new THREE.Data3DTexture(new Uint8Array([120, 120, 120, 215]), 1, 1, 1); t.format = THREE.RGBAFormat; t.needsUpdate = true;
     // its own light: a lamp from over the shoulder, two behind
     this.light = { uSun: new V3(-.42, .50, .86).normalize(), uSunCol: new V3(7.5, 6.7, 5.7), uZen: new V3(.5, .58, .72), uHor: new V3(.85, .74, .62), uHaze: new V3(.2, .16, .12), uHazeSun: new V3(.5, .3, .12), uGnd: new V3(.30, .19, .12), uGi: new V3(1, 1, 1), uAmb: new V3(1.2, 1.2, 1.2), uFog: new THREE.Vector4(0, .05, 0, 0), uProbe: t, uProbeLo: new V3(-9, -9, -9), uProbeSz: new V3(18, 18, 18), uHero: new THREE.Vector4(0, -99, 0, 0), uLampN: 3 };
     this.L = Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 1)); this.LC = Array.from({ length: 8 }, () => new V3()); this.light.uLampP = this.L; this.light.uLampC = this.LC;
   }
   // everything drawn once while the game loads, and one that stays, so that nothing has to be built in a fight
-  warm() { this.start([{ model: 'w_tacker', top: 'w5_tacker', lvl: 5, col: '#ffffff', from: { x: 0, y: 0, s: .3 } }], () => { }); this.step(.6); this.W[1].mesh.visible = true; this.burst(3); this.bits.step(0, this.cam.position); this.R.keep(); this.draw(); this.stay = this.W[0]; this.W = [this.W[1]]; this.stay.mesh.visible = false; this.clear(); this.bits.L.length = 0; this.tone = null; this.on = false; }
+  warm() { this.ready = warmUp(this); this.start([{ model: 'w_tacker', top: 'w5_tacker', lvl: 5, col: '#ffffff', from: { x: 0, y: 0, s: .3 } }], () => { }); this.step(.6); this.W[1].mesh.visible = true; this.burst(3); this.bits.step(0, this.cam.position); this.R.keep(); this.draw(); this.ready.forEach(m => { m.visible = false; }); this.stay = this.W[0]; this.W = [this.W[1]]; this.stay.mesh.visible = false; this.clear(); this.bits.L.length = 0; this.tone = null; this.on = false; }
   p(o) { this.bits.add(spark(o)); }
+  // top: what comes last, new at this level (with plain: at any level, over the ones in with, and without gold)
   // list: { model, top, lvl, col, from: place on the picture (-1 to 1) and size of what is in the hand }. on: what to tell the page and the ear
   start(list, on) { this.on = true; this.say = on; this.list = list; this.i = 0; this.T = 0; this.open = this.hot = 0; this.hand = list[0].from; this.age = rnd(0, 60); this.next(); }
   next() {
-    const e = this.e = this.list[this.i]; this.clear(); this.t = 0; this.first = this.i === 0; this.last = this.i === this.list.length - 1; this.W = [new Whole(this.R, this.scene, e.model)]; if (e.top && e.lvl > 4) this.W.push(new Whole(this.R, this.scene, e.top));
+    const e = this.e = this.list[this.i]; this.clear(); this.t = 0; this.first = this.i === 0; this.last = this.i === this.list.length - 1; this.W = [e.model, ...(e.with || [])].map(n => new Whole(this.R, this.scene, n)); const old = this.W.length; if (e.top && (e.lvl > 4 || e.plain)) this.W.push(new Whole(this.R, this.scene, e.top));
     const b = new THREE.Box3(); for (const w of this.W) b.union(w.M.G.boundingBox); this.c = b.getCenter(new V3()); this.r = b.getSize(new V3()).length() / 2; this.size = 1.42 / this.r; const c = rgb(e.lvl > 4 ? '#7a3cff' : e.col); this.tone ??= new V3(...c); this.to = new V3(...c); this.lo = b.min.z; this.hi = b.max.z;
     // when each part goes out and when it comes home: the biggest first, small ones after, what is new last
-    const t0 = this.first ? .42 : .24, home = t0 + .62; let last = 0; for (const [k, w] of this.W.entries()) { const n = w.P.length; w.P.forEach((p, i) => { p.d.copy(p.c).sub(this.c); p.d.x += rnd(-.3, .3) * this.r; p.d.normalize(); const far = k ? 3.4 : rnd(.75, 1.45); p.d.multiplyScalar(this.r * far); p.t0 = k ? -9 : t0; p.in = k ? home + .74 + i / n * .5 : home + (i / n) ** .8 * .72; p.hit = false; last = max(last, p.in); }); w.u.uGilt.value = gilt(e.lvl - 1); w.u.uMelt.value = this.first ? 0 : 1; }
-    this.tF = last + .17; this.tO = this.tF + (this.last ? 2.05 : 1.35); this.done = false; this.shown = false; this.say('rise', e);
+    const t0 = this.first ? .42 : .24, home = t0 + .62; let last = 0; for (const [j, w] of this.W.entries()) { const k = j >= old; const n = w.P.length; w.P.forEach((p, i) => { p.d.copy(p.c).sub(this.c); p.d.x += rnd(-.3, .3) * this.r; p.d.normalize(); const far = k ? 3.4 : rnd(.75, 1.45); p.d.multiplyScalar(this.r * far); p.t0 = k ? -9 : t0; p.in = k ? home + .74 + i / n * .5 : home + (i / n) ** .8 * .72; p.hit = false; last = max(last, p.in); }); w.u.uGilt.value = e.plain ? 0 : gilt(e.lvl - 1); w.u.uMelt.value = this.first ? 0 : 1; }
+    this.tF = last + .17; this.tO = this.tF + (this.last ? 2.05 : 1.35); this.done = false; this.shown = false; this.say('rise', e); const St = e.lvl > 4 && STAGES[e.arm]; if (St) this.F = new St(this, e, this.W);
   }
   // a press: once the new weapon is there it may go
-  skip() { if (this.on && this.t > this.tF + .35 && this.t < this.tO) this.tO = this.t; }
+  skip() { if (this.F?.on) return this.F.skip(); if (this.on && this.t > this.tF + .35 && this.t < this.tO) this.tO = this.t; }
   hurry() { if (this.on) { this.i = this.list.length - 1; this.last = true; if (this.t < this.tF) this.t = this.tF; this.tO = min(this.tO, max(this.t, this.tF) + .01); } }
-  clear() { for (const w of this.W || []) w.dispose(); this.W = []; }
+  clear() { this.leave(); for (const w of this.W || []) w.dispose(); this.W = []; }
+  // the stage of the last level comes and goes; the picture in between is white
+  enter() { this.bits.L.length = 0; this.F.enter(); }
+  leave() { const F = this.F, C = this.cam; if (!F) return; this.F = null; F.end(); this.R.lens = null; this.motes.L.length = this.bits.L.length = 0; this.motes.mesh.visible = false; C.position.set(0, 0, 8); C.quaternion.identity(); C.up.set(0, 1, 0); C.fov = 30; C.near = .5; C.updateProjectionMatrix(); }
   step(dt) {
+    if (this.F?.on) { this.F.step(dt); this.bits.step(dt, this.cam.position); this.motes.step(dt, this.cam.position); if (this.F.t < this.F.T) return; this.leave(); this.tO = this.t; this.hot = 1.6; this.shown = true; }
     const e = this.e, C = this.cam, asp = this.R.cam.aspect; C.aspect = asp; C.updateProjectionMatrix(); this.t += dt; this.T += dt; this.age += dt; const t = this.t, H = Math.tan(PI / 12) * 8, fit = min(1, asp * .92), rise = this.first ? out3(t / .42) : out3(t / .3), go = sm((t - this.tO) / .34), lastGo = this.last ? go : 0;
-    if (!this.done && t >= this.tF) { this.done = true; this.hot = e.lvl > 4 ? 1.25 : .9; this.say('done', e); this.burst(e.lvl > 4 ? 110 : 70); } if (t >= this.tF + .12 && !this.shown) { this.shown = true; this.say('name', e); } if (t >= this.tO && !this.gone) { this.gone = true; this.say('go', e); }
+    if (!this.done && t >= this.tF) { this.done = true; this.hot = e.lvl > 4 ? 1.25 : .9; this.say('done', e); this.burst(e.lvl > 4 ? 110 : 70); } if (this.F && t >= this.tF + .30) { this.enter(); return this.step(0); } if (t >= this.tF + .12 && !this.shown && !this.F) { this.shown = true; this.say('name', e); } if (t >= this.tO && !this.gone) { this.gone = true; this.say('go', e); }
     if (t >= this.tO + (this.last ? .34 : .26)) { this.gone = false; if (!this.last) { this.i++; this.next(); return this.step(0); } this.clear(); this.bits.L.length = 0; this.tone = null; this.on = false; this.say('end', e); return; }
     this.tone.lerp(this.to, 1 - exp(-dt * 7)); this.open += ((t > this.tO && this.last ? 0 : 1) - this.open) * (1 - exp(-dt * (this.last && t > this.tO ? 11 : 7))); this.hot *= exp(-dt * 6.5); const near = e.from || this.hand, pull = this.done ? 0 : sm((t - .3) / .5);
     // where it hangs and how it turns: quick at first, slow once it is whole
@@ -71,7 +76,7 @@ export class Upgrade {
     const tw = min(t, this.tF), yaw = -PI / 2 + .52 - (1 - out3(tw / this.tF)) * 4.2 + max(0, t - this.tF) * .30 + back * 1.2, m = this.m ??= new M4(), q = this.q ??= new Q4(), eu = this.eu ??= new THREE.Euler(); eu.set(.20 + sin(this.T * .9) * .04, yaw, 0, 'XYZ'); q.setFromEuler(eu); const s = new V3(S, S, S), pos = new V3(x, y, back * 0), off = this.c.clone().multiplyScalar(-S).applyQuaternion(q).add(pos); m.compose(off, q, s);
     const melt = this.done ? 1 - sm((t - this.tF - .55) / .3) : this.first ? sm((t - .05) / .3) : 1, line = this.done ? this.lo - .08 + (this.hi - this.lo + .16) * sat((t - this.tF) / .55) : -9; this.x = x; this.y = y;
     for (const w of this.W) {
-      w.mesh.matrix.copy(m); const u = w.u; u.uMelt.value = melt; u.uLine.value = line; u.uLen.value = this.hi - this.lo; if (this.done) u.uGilt.value = gilt(e.lvl);
+      w.mesh.matrix.copy(m); const u = w.u; u.uMelt.value = melt; u.uLine.value = line; u.uLen.value = this.hi - this.lo; if (this.done && !e.plain) u.uGilt.value = gilt(e.lvl);
       w.P.forEach((p, i) => { const o = max(0, t - p.t0), a = (t - (p.in - .20)) / .20, f = p.t0 < 0 ? 1 : out3(o / .34), r = a >= 1 ? 0 : a > 0 ? 1 - a * a * a : 1, d = f * r, w2 = p.w * (p.t0 < 0 ? t : o * .9 + f * .5) * r; if (a >= 1 && !p.hit) { p.hit = true; this.knock(p, m, w); } const Q = p.q.setFromAxisAngle(p.ax, w2 * d); u.uPq.value[i].set(Q.x, Q.y, Q.z, Q.w); const kick = p.hit ? exp(-(t - p.in) * 22) * -.02 : 0; u.uPo.value[i].set(p.d.x * (d + kick), p.d.y * (d + kick) + sin(t * 3 + i) * .012 * d, p.d.z * (d + kick), 0); });
       w.mesh.visible = !(w.P[0].t0 < 0 && t < w.P[0].in - .9);
     }
@@ -82,7 +87,7 @@ export class Upgrade {
     this.bits.step(dt, C.position);
   }
   // a part comes home
-  knock(p, m, w) { const a = p.c.clone().applyMatrix4(m), big = w !== this.W[0]; this.say('knock', this.e, big); this.hot = max(this.hot, big ? .22 : .05); for (let i = 0; i < (big ? 14 : 6); i++) { const b = rnd(0, 6.28), k = rnd(1.5, 5); this.p({ x: a.x, y: a.y, z: a.z + .2, vx: cos(b) * k, vy: sin(b) * k, vz: rnd(0, 2), g: 5, drag: 2.5, life: rnd(.15, .4), s0: .014, s1: .004, c: [1, .6, .2], k: 13, kind: 1, long: rnd(5, 10) }); } }
+  knock(p, m, w) { const a = p.c.clone().applyMatrix4(m), big = w.P[0].t0 < 0; this.say('knock', this.e, big); this.hot = max(this.hot, big ? .22 : .05); for (let i = 0; i < (big ? 14 : 6); i++) { const b = rnd(0, 6.28), k = rnd(1.5, 5); this.p({ x: a.x, y: a.y, z: a.z + .2, vx: cos(b) * k, vy: sin(b) * k, vz: rnd(0, 2), g: 5, drag: 2.5, life: rnd(.15, .4), s0: .014, s1: .004, c: [1, .6, .2], k: 13, kind: 1, long: rnd(5, 10) }); } }
   burst(n) { const x = this.x, y = this.y; this.p({ x, y, z: .6, life: .3, s0: 1.2, s1: 3.4, c: [1, .70, .36], k: 1.1, kind: 4, ease: 1, pow: 1.5 }); for (let i = 0; i < n; i++) { const b = rnd(0, 6.28), k = rnd(2, 9), z = rnd(-1, 2.5); this.p({ x: x + cos(b) * .5, y: y + sin(b) * .4, z, vx: cos(b) * k, vy: sin(b) * k, vz: z, g: 3.4, drag: 1.9, life: rnd(.4, 1.3), s0: rnd(.010, .026), s1: .004, c: [1, rnd(.4, .75), .16], k: 12, kind: random() < .7 ? 1 : 0, long: rnd(4, 9), pow: .8 }); } }
-  draw(again) { const R = this.R; if (!R.kept) { again(); R.keep(); } this.back.uniforms.kept.value = R.kept.texture; R.still(this.scene, this.cam, this.back, this.light, this.W); }
+  draw(again) { const R = this.R, F = this.F?.on && this.F; if (!R.kept) { again(); R.keep(); } this.back.uniforms.kept.value = R.kept.texture; if (!F) return R.still(this.scene, this.cam, this.back, this.light, this.W); const w = R.white; R.white = F.white; R.still(this.scene, this.cam, this.dark, F.light, [...this.W, ...F.things]); R.white = w; }
 }

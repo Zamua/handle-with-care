@@ -7,7 +7,7 @@ export const TALK = {
   master1: [['master', 'Good morning! If you want that train, I\'m afraid you\'ve just missed it.'], ['hob', 'It has our town\'s houses on it. Where is it going?'], ['master', 'It goes round the mountain three times, and then it goes up to the top.'], ['master', 'You can catch it at the yard. The quickest way is down the big slide.']],
   s_blower: [['dennis', 'That robot will blow you over, so try to get behind it!']],
   s_slide: [['dennis', 'Let\'s take the ski lift up and ride the board all the way down to the station!'], ['dennis', 'If you hold the jump button before a ramp, we will fly much further.']],
-  s_yard: [['dennis', 'I can see the train! It\'s coming round the mountain again.'], ['hob', 'We have to turn the big bolt by the gate, but the robots won\'t like it.']],
+  s_yard: [['dennis', 'I can see the train! It\'s coming round the mountain again.']],
   plough1: [['dennis', 'When you hear a bell, please get off the rails!']],
   s_points: [['dennis', 'The robots are gone. The bolt by the gate is coming up.']],
   s_bridge: [['dennis', 'There goes our train! Let\'s cross this bridge and catch it, but watch out for the icicles.']],

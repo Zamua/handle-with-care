@@ -1,29 +1,35 @@
 // What only happens in the storage hall: belts that carry whoever stands on them (and let him keep that speed when he jumps off), parcels that ride on them, shelves that roll together, a shelf let down by its own bolt.
 // No drawing in here, it also runs in node. The place's file (hall.js) draws G.belts, G.squeeze and G.bells.
-import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { LABEL, stackStep } from './hall_cast.js'; import { parkVan } from '../sim/van.js';
+import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { bigStep } from './hall_cast.js'; import { parkVan } from '../sim/van.js';
+// the three bolts that hold the round door, in any order
+export const LOCKS = ['works', 'houses', 'lock3'], locked = G => LOCKS.filter(id => !G.done.has('r:' + id));
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, PI } = Math, a = new V3(), DOWN = new V3(0, -1, 0), rad = PI / 180;
 // boxes: metres from one parcel to the next. Every second one is flat enough to be stepped over, the others must be jumped or walked round
-export const BOX = [[1.7, 1.05, 1.5], [1.4, .62, 1.9], [1.9, 1.25, 1.6]], FAR = [22, 8, 1]; export const VAN = { at: [506.4, 2.6, PI / 3] };
-const belt = (G, e) => { const [x, y, z] = e.p, yaw = (e.a || 0) * rad, m = new Mover('belt:' + e.id, ...e.size, 3); m.pos.set(x, y, z); m.yaw = yaw; G.ph.movers.push(m); const b = { id: e.id, m, p: m.pos, yaw, w: e.size[0], L: e.size[2], v0: e.v, v: e.v, dir: 1, flip: e.flip, run: 0, boxes: [], dx: sin(yaw), dz: cos(yaw) };
-  if (e.boxes) for (let i = 0, n = Math.floor(b.L / e.boxes); i < n; i++) { const s = BOX[i % 3], q = new Mover('box:' + e.id + i, ...s, 3); q.parcel = true; q.yaw = yaw; G.ph.movers.push(q); b.boxes.push({ m: q, s0: i * b.L / n, h: s[1], side: ((i * 7 + b.id.length * 3 + b.id.charCodeAt(1)) % 5 - 2) / 2 * (b.w / 2 - 1.05), k: i % 3, s: 0 }); } G.belts.push(b); };
+export const BOX = [[1.7, 1.05, 1.5], [1.4, .62, 1.9], [1.9, 1.25, 1.6]]; export const VAN = { at: [506.4, 2.6, PI / 3] };
+// parcels come out of one wall and go into the other (IN: that far inside it), or fall off the end into a bin
+const IN = 1.3, L_ = e => e.size[2] + (e.spill ? IN + 5 : IN * 2);
+const belt = (G, e) => { const [x, y, z] = e.p, yaw = (e.a || 0) * rad, m = new Mover('belt:' + e.id, ...e.size, 3); m.pos.set(x, y, z); m.yaw = yaw; G.ph.movers.push(m); const b = { id: e.id, m, p: m.pos, yaw, w: e.size[0], L: e.size[2], v0: e.v, v: e.v, dir: 1, flip: e.flip, spill: e.spill, P: L_(e), run: 0, boxes: [], dx: sin(yaw), dz: cos(yaw) };
+  if (e.boxes) for (let i = 0, n = Math.round(b.P / e.boxes); i < n; i++) { const s = BOX[i % 3], q = new Mover('box:' + e.id + i, ...s, 3); q.parcel = true; q.yaw = yaw; G.ph.movers.push(q); b.boxes.push({ m: q, s0: i * b.P / n, h: s[1], side: ((i * 7 + b.id.length * 3 + b.id.charCodeAt(1)) % 5 - 2) / 2 * (b.w / 2 - 1.05), k: i % 3, s: 0 }); } G.belts.push(b); };
 const squeeze = (G, e) => { const S = { zone: e.id, k: 0, e, side: [-1, 1].map(s => { const m = new Mover('roll' + s, e.w, e.h, e.d, 3); m.pos.set(e.p[0], e.p[1] + e.h - .1, e.p[2] + s * (e.wide + e.d / 2)); G.ph.movers.push(m); return { m, s }; }) }; G.squeeze = S; };
 // what a saved game says has happened already
-const init = G => { G.set = true; for (const b of G.belts) if (b.flip && G.done.has('r:' + b.flip)) { b.dir = -1; b.v = -b.v0; } for (const o of G.valves) if (G.done.has('r:' + o.id) || o.lift && G.check?.id === 'door') { o.k = 1; o.st = 'done'; o.up = 0; const l = G.lifts.find(l => l.id === o.lift); if (l) l.wound = 1; } };
+const init = G => { G.set = true; for (const b of G.belts) if (b.flip && G.done.has('r:' + b.flip)) { b.dir = -1; b.v = -b.v0; } for (const o of G.valves) if (G.done.has('r:' + o.id) ) { o.k = 1; o.st = 'done'; o.up = 0; const l = G.lifts.find(l => l.id === o.lift); if (l) l.wound = 1; } };
 export default {
+  // the one at the door comes when all three are open
+  held: (G, z) => !!z.boss && (!G.said.has('locks') || locked(G).length > 0),
   ent(G, e) {
     G.belts ??= []; G.bells ??= []; if (e.k === 'belt') { belt(G, e); return true; } if (e.k === 'squeeze') { squeeze(G, e); return true; } if (e.k === 'bell') { G.bells.push({ id: e.id, p: new V3(...e.p), n: 0, t: 9 }); return true; } if (e.k === 'things') { G.things = e; return true; } return false;
   },
   before(G, dt, I) {
     const H = G.hero; if (!G.set) init(G);
-    // a label holds him back until it has dried off or he has jumped it loose
-    if (G.sticky > 0) { G.sticky -= dt; if (H.st !== 'rail' && H.st !== 'hook') { I.x *= LABEL.slow; I.z *= LABEL.slow; } if (I.jump) G.sticky -= LABEL.jump; if (G.sticky <= 0) { G.sticky = 0; G.emit('unstick', {}); } }
-    stackStep(G, dt);
-    // how deep a fall may go: the shelf road, everything after the rail, and the ground at the end once the shelf is let down
-    const o = G.valves.find(o => o.lift === 'van'); G.floorY = H.pos.x < 204 ? FAR[0] : o && (o.k > 0 || G.check?.id === 'door') ? FAR[2] : FAR[1];
+    bigStep(G, dt);
+    // off the street there is only the rail down. Once he has been on the square he may fall as far as the road
+    const seen = G.said.has('locks'); G.floorY = seen || H.pos.x > 444 ? 1 : 22; if (!seen && !G.fight && H.pos.x > 452 && H.pos.y < 9 && H.st === 'ground' && !H.lock) { G.said.add('locks'); G.emit('say', { id: 'locks' }); }
+    for (const id of LOCKS) if (!G.done.has('r:' + id)) { const o = G.valves.find(o => o.id === id); if (o?.k >= 1) { G.done.add('r:' + id); G.emit('lock', { id, left: locked(G).length }); } }
+    const o = G.valves.find(o => o.lift === 'van');
     for (const b of G.belts) {
       const o = b.flip && G.valves.find(o => o.id === b.flip); if (o && o.k >= 1 && !G.done.has('r:' + b.flip)) { G.done.add('r:' + b.flip); G.emit('flip', { id: b.flip }); } if (b.flip && G.done.has('r:' + b.flip)) b.dir = -1;
       const w = b.v0 * b.dir; b.v += max(-dt * 9, min(dt * 9, w - b.v)); b.m.vel.set(b.dx * b.v, 0, b.dz * b.v); b.run += b.v * dt;
-      for (const q of b.boxes) { const s = ((q.s0 + b.run) % b.L + b.L) % b.L; q.m.on = s > .7 && s < b.L - .7; q.s = s - b.L / 2; q.m.pos.set(b.p.x + b.dx * q.s + b.dz * q.side, b.p.y + q.h, b.p.z + b.dz * q.s - b.dx * q.side); q.m.vel.copy(b.m.vel); }
+      for (const q of b.boxes) { const s = ((q.s0 + b.run) % b.P + b.P) % b.P - IN, t = b.spill ? max(0, s - b.L) / abs(b.v0) : 0; q.m.on = t < .1; q.fall = t; q.s = s - b.L / 2; q.m.pos.set(b.p.x + b.dx * q.s + b.dz * q.side, b.p.y + q.h - 9 * t * t, b.p.z + b.dz * q.s - b.dx * q.side); q.m.vel.copy(b.m.vel); }
     }
     const S = G.squeeze, z = S && G.zones[S.zone]; if (S) { const on = G.fight === z && z.wave === 1 && !z.fin, was = S.k; S.t = on ? (S.t || 0) + dt : 0; if (on && S.t > 1.2 && !S.said) { S.said = true; G.emit('squeeze', { on: true }); } if (!on && S.said) { S.said = false; G.emit('squeeze', { on: false }); }
       S.k = max(0, min(1, S.k + (on && S.t > 1.2 ? dt / 5.5 : -dt / 3.2))); const e = k => k * k * (3 - 2 * k), at = k => S.e.wide + (S.e.narrow - S.e.wide) * e(k) + S.e.d / 2; S.moving = S.k !== was;

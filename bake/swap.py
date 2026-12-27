@@ -15,4 +15,4 @@ def main(old, new):
         if isinstance(q.get('tex'), dict): q['tex'] = {k: move(e, 'tex', src) for k, e in q['tex'].items()}
         J[name] = q
     h = json.dumps(J, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(old, 'wb').write(struct.pack('<I', len(h)) + h + bytes(out)); print(old, round((len(out) + len(h)) / 1e6, 2), 'MB, new:', *B[0])
-main(*sys.argv[1:3])
+if __name__ == '__main__': main(*sys.argv[1:3])

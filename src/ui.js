@@ -1,5 +1,5 @@
 // Everything flat: bars, numbers, the wheel, Nan's shop, menus.
-import { ARMS, ORDER, PERK, at, cap, title, fit, refill } from './sim/arms.js'; import { WHO } from './story.js';
+import { ARMS, ORDER, PERK, at, cap, title, fit, refill } from './sim/arms.js'; import { SUIT, WRENCH } from './sim/kit.js'; import { WHO } from './story.js';
 const $ = i => document.getElementById(i), { sin, cos, PI, min, max, round, abs, hypot, atan2 } = Math, icon = i => `background-position:${(i % 4) * 33.3333}% ${(i / 4 | 0) * 50}%`, el = (t, h = '', c = '') => { const e = document.createElement(t); e.innerHTML = h; if (c) e.className = c; return e; };
 export class UI {
   constructor(snd) { this.snd = snd; this.shown = {}; this.money = 0; this.q = []; this.mv = 0; const R = $('ring'); ORDER.forEach((id, i) => { const a = i / 8 * 2 * PI - PI / 2, b = el('button', `<i class="ic" style="${icon(i)}"></i><span></span>`); b.style.left = `calc(var(--R)*${cos(a) * 1.12})`; b.style.top = `calc(var(--R)*${sin(a)})`; b.style.setProperty('--dx', cos(a) * 9 + 'px'); b.style.setProperty('--dy', sin(a) * 9 + 'px'); b.dataset.id = id; b.addEventListener('click', () => { this.at = id; this.onPick?.(id); }); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !document.pointerLockElement) this.point(id); }); R.append(b); }); $('sX').addEventListener('click', () => this.onLeave?.()); let out = false; const S = $('shop'); S.addEventListener('pointerdown', e => { out = e.target === S; }); S.addEventListener('click', e => { if (out && e.target === S) this.onLeave?.(); out = false; }); }
@@ -18,7 +18,7 @@ export class UI {
   got(ic, a, b, ms = 2600) { this.q.push([ic, a, b, ms]); if (!this.busy) this.next(); }
   next() { if (this.q.length && document.body.classList.contains('film')) { this.busy = true; setTimeout(() => this.next(), 300); return; } const q = this.q.shift(), g = $('got'); if (!q) { this.busy = false; return; } this.busy = true; g.innerHTML = `${q[0] >= 0 ? `<i class="ic" style="${icon(q[0])}"></i>` : ''}<b>${q[1]}</b>${q[2] ? `<span>${q[2]}</span>` : ''}`; g.classList.add('on'); setTimeout(() => { g.classList.remove('on'); setTimeout(() => this.next(), 300); }, q[3]); }
   // the labels beside a weapon that has gone up: its name, its level, what it does better
-  up(name, v, more) { const u = $('up'); u.classList.toggle('on', !!name); if (!name) return; u.querySelector('b').textContent = name; u.querySelector('.a').textContent = v; const z = u.querySelector('.z'); u.classList.toggle('one', !more); if (more) { z.className = 'hx z ' + more[0]; z.lastElementChild.textContent = more[1]; } }
+  up(name, v, more, fin) { const u = $('up'); u.classList.toggle('on', !!name); if (name) u.classList.toggle('fin', !!fin); if (!name) return; u.querySelector('b').textContent = name; u.querySelector('.a').textContent = v; const z = u.querySelector('.z'); u.classList.toggle('one', !more); if (more) { z.className = 'hx z ' + more[0]; z.lastElementChild.textContent = more[1]; } }
   tip(k, t) { const e = $('tip'); if (!t) { e.classList.remove('on'); return; } e.innerHTML = (k && !document.body.classList.contains('touch') ? `<k>${k}</k>` : '') + t; e.classList.add('on'); }
   // ---- talk. The words come quickly; a tap shows the rest
   line(who, text) { const [n, i, f, own, of = 1] = WHO[who], F = $('say').querySelector('.f i').style; F.background = own ? `url(${own}) ${of > 1 ? i * 100 / (of - 1) : 0}% 0/${of * 100}% 100%` : ''; if (!own) F.backgroundPosition = i * 25 + '% 0'; $('say').querySelector('b').textContent = n; this.sp = { text, n: 0, f }; this.say?.tune(who, this.sp); this.text(text, 0); $('say').classList.add('on'); this.who = who; }
@@ -41,6 +41,8 @@ export class UI {
   reach(x, y) { this.wx = this.wy = 0; this.steer(x, y); this.wx = this.wy = 0; }
   unwheel() { $('wheel').classList.remove('on'); return this.at; }
   page(id) { for (const p of document.querySelectorAll('.pg')) p.classList.toggle('on', p.id === id); this.pg = id || null; }
+  // on the pause page: the wrench and how far it is to its next level, and the five pieces of the suit
+  kit(G) { const w = G.wrench, L = w.lvl, pic = (i, on) => `<i class="kc${on ? '' : ' no'}" style="background-position:${i % 5 * 25}% ${(i / 5 | 0) * 100}%"></i>`; $('kit').innerHTML = `<div>${pic(L + 4, 1)}<b>V${L}</b><s><i style="width:${L > 4 ? 100 : round(w.xp / WRENCH.need[L - 1] * 100)}%"></i></s></div>${SUIT.map((p, i) => pic(i, G.suit.has(p.id))).join('')}`; }
   menu(id, L) { const m = $(id).querySelector('.menu'); m.replaceChildren(...L.filter(Boolean).map(([t, f]) => { const b = el('button', t); b.addEventListener('click', () => { this.snd('ui'); f(); }); return b; })); }
   // ---- the shop
   shop(G) { this.G = G; this.sel = G.arms[this.sel] && this.sel !== G.cur ? this.sel : G.cur; this.page('shop'); this.fillShop(); }

@@ -8,16 +8,32 @@ export default K => {
   // ---- locked in, in the dark. He holds up his wrench and it begins to shine
   const arrive = {
     lines: LINES.arrive,
-    start() { put(-13.2, 24.02, 0, E + PI); hob.watch(null); go().lamp(0); },
+    start() { put(358.8, 24.02, 0, E + PI); hob.watch(null); go().lamp(0); },
     shots: [
-      { t: 2.2, card: ['The Storage Hall', ''], cam: { at: [-11.03, 25.05, -.56], look: [-12.85, 24.87, 0], mm: 42, f: 3 } },
-      { say: 0, pre: 1.3, cut: .40, ...duo(H, .5, 1.95, { k: .35 }), each: t => go().lamp(sm(.55, 1.3, t), 1), do: [[1.3, () => hob.clock.set('happy', 1.5)], [.55, () => snd('tink', v(-14, 25, 0))]] },
-      { on: 1, post: .6, go() { turn(E + 5.2, 1.6); }, cam: { at: [-9.0, 28.9, -1.6], look: [-13.2, 25.0, .1], to: { at: [-8.7, 28.3, -1.4] }, ease: 'lin', mm: 27, hand: .2, f: 7, focus: 'hob' }, do: [[.8, () => hob.gesture('open')]] },
+      { t: 2.2, card: ['The Storage Hall', ''], cam: { at: [360.97, 25.05, -.56], look: [359.15, 24.87, 0], mm: 42, f: 3 } },
+      { say: 0, pre: 1.3, cut: .40, ...duo(H, .5, 1.95, { k: .35 }), each: t => go().lamp(sm(.55, 1.3, t), 1), do: [[1.3, () => hob.clock.set('happy', 1.5)], [.55, () => snd('tink', v(358, 25, 0))]] },
+      { on: 1, post: .6, go() { turn(E + 5.2, 1.6); }, cam: { at: [363, 28.9, -1.6], look: [358.8, 25.0, .1], to: { at: [363.3, 28.3, -1.4] }, ease: 'lin', mm: 27, hand: .2, f: 7, focus: 'hob' }, do: [[.8, () => hob.gesture('open')]] },
       { say: 1, pre: .4, post: .5, light: [lamp(-.8, 1.7, .4, .5)], mood: 'ok', go() { H().yaw = E; act.turn = null; }, cam: { at: before(.42, 1.75, -.06), look: ['hob', 0, -.10, 0], to: { at: before(.39, 1.6, -.06) }, ease: 'lin', mm: 48, hand: .25, f: 3 }, do: [[1.1, () => hob.gesture('point')]] },
       { say: 2, pre: .3, post: .4, ...duo(H, -.5, 1.85, { light: [lamp(-.8, 1.7, .4, .45)] }), do: [[.1, () => hob.clock.set('happy', 5)]] },
-      { say: 3, pre: .3, post: .9, light: [{ at: [-1.6, 31.6, 0], col: '#a9c8ff', r: 6, k: 1.4 }], go() { H().yaw = E; hob.watch(v(-1, 31.5, 0)); }, cam: { at: [-15.1, 25.9, .75], look: [-8, 27.0, 0], to: { at: [-14.9, 26.0, .75], look: [-1.0, 31.2, 0] }, ease: 'io', mm: 26, hand: .2, f: 9 } },
+      { say: 3, pre: .3, post: .9, light: [{ at: [370.4, 31.6, 0], col: '#a9c8ff', r: 6, k: 1.4 }], go() { H().yaw = E; hob.watch(v(371, 31.5, 0)); }, cam: { at: [356.9, 25.9, .75], look: [364, 27.0, 0], to: { at: [357.1, 26.0, .75], look: [371, 31.2, 0] }, ease: 'io', mm: 26, hand: .2, f: 9 } },
     ],
     end() { hob.watch(null); },
+  };
+  // ---- down on the square: the train stands behind the open door, until Stowe sees who is there
+  const g = () => go(), D = [552, 15, 0], cold = { at: [540, 14, 6], col: '#e6f0ff', r: 16, k: 1.6 };
+  const locks = {
+    lines: LINES.locks,
+    start() { put(486, 4.05, 3, E); hob.watch(v(552, 12, 0)); g().way(1); g().hold(0); },
+    shots: [
+      { t: 2.6, light: [cold], go: () => walk(490.5, 4, 2.4, 2.2, E), cam: { at: [474, 7.4, -.6], look: [552, 9.0, 1.5], to: { at: [477.4, 6.8, .2] }, ease: 'io', mm: 28, hand: .2, f: 11 } },
+      { say: 0, pre: .2, post: .4, ...duo(H, .5, 1.95), mood: 'ok', go() { stay(); H().yaw = E; hob.clock.set('happy', 4); }, do: [[1.0, () => hob.gesture('point')]] },
+      { say: 1, pre: .7, post: .3, light: [{ at: [545, 11.7, -26], col: '#ffe2c0', r: 8, k: 1.8 }], go() { g().office(1); hob.watch(v(549, 10, -28)); snd('tannoy'); }, cam: { at: [541.6, 10.4, -26.6], look: [549, 10.55, -28.5], to: { at: [543.4, 10.5, -27.2] }, ease: 'lin', mm: 44, hand: .25, f: 5 } },
+      { t: 3.2, light: [cold], go() { g().office(0); hob.watch(v(552, 12, 0)); snd('door', v(552, 10, 10)); put(497, 4.05, 1, E); walk(505, 4, 0, 5.4, E); }, each: t => g().way(1 - sm(.1, 2.5, t)), cam: { at: [491.5, 6.6, 6.4], look: [552, 16, 4], to: { at: [499, 5.6, 4.2], look: [552, 17, 0] }, ease: 'io', mm: 22, hand: .5, f: 11 }, do: [[2.5, () => { K.shake(1); snd('slam', v(552, 10, 0)); stay(); }]] },
+      { t: 2.6, light: [cold], cam: { at: [521, 9, 5], look: [552, 21, 0], to: { at: [523.5, 9.4, 3.6], look: [552, 23, 0] }, ease: 'lin', mm: 20, hand: .6, f: 11 }, do: [[.35, () => g().hold(1)], [1.0, () => g().hold(2)], [1.65, () => { g().hold(3); snd('siren', v(552, 20, 0)); }]] },
+      { say: 2, pre: .3, post: .3, mood: 'ok', go() { put(505, 4.05, 0, E); stay(); }, light: [lamp(-.8, 1.8, .4, .6)], cam: { at: before(.40, 1.8, -.02), look: ['hob', 0, -.08, 0], to: { at: before(.36, 1.7, -.02) }, ease: 'lin', mm: 48, hand: .2, f: 3 } },
+      { say: 3, pre: .2, post: .5, ...duo(H, -.5, 1.9), do: [[.1, () => hob.clock.set('happy', 5)]] },
+    ],
+    end() { hob.watch(null); g().office(0); },
   };
   // ---- he stands with his back to them, hands on his hips
   const up = { at: [534, 8.5, 5], col: '#cfe0ff', r: 9, k: 1.3 }, warm = [lamp(-.8, 1.9, .5, .8)];
@@ -29,8 +45,7 @@ export default K => {
       { say: 0, pre: 1.0, post: .5, light: [{ at: [537.5, 9.8, 3.2], col: '#ffe6c8', r: 9, k: 1.5 }], go() { put(527.6, 4.05, 0, E); stay(); snd('squeak', v(543, 10, 0), .7); }, cam: { at: [535.4, 6.0, 3.6], look: ['stacker', 0, -.9, 0], to: { at: [535.8, 6.3, 3.3], look: ['stacker', 0, -.4, 0] }, ease: 'io', mm: 30, hand: .25, f: 6 }, do: [[.15, () => go().turned()]] },
       { say: 1, pre: .35, post: .5, mood: 'ok', cam: { at: before(.38, 1.9, .35), look: ['hob', 0, -.10, 0], to: { at: before(.35, 1.75, .32) }, ease: 'lin', mm: 48, hand: .25, f: 3 }, do: [[.9, () => hob.gesture('point')]] },
       { say: 2, pre: .4, post: .5, light: [{ at: ['stacker', -3, .8, 2.4], col: '#ffe6c8', r: 7, k: 1.4 }], cam: { at: ['stacker', -4.6, -1.0, 2.1], look: ['stacker', 0, -.15, 0], to: { at: ['stacker', -4.2, -.9, 1.9] }, ease: 'lin', mm: 42, hand: .2, f: 4 } },
-      { say: 3, pre: .4, post: .7, ...duo(H, .5, 1.95, { col: '#ffe0b4' }), go() { hob.watch(null); }, do: [[.1, () => hob.clock.set('happy', 5)]] },
-      { say: 4, pre: .5, post: .3, light: [{ at: ['stacker', -2.6, -1.4, 1.2], col: '#ffd0a0', r: 7, k: 1.5 }], go() { H().yaw = E; hob.watch(v(543, 11, 0)); }, cam: { at: ['stacker', -3.6, -2.3, .9], look: ['stacker', 0, 0, 0], to: { at: ['stacker', -2.9, -1.8, .7] }, ease: 'lin', mm: 34, hand: .35, f: 4 } },
+      { say: 3, pre: .4, post: .5, ...duo(H, .5, 1.95, { col: '#ffe0b4' }), go() { H().yaw = E; hob.watch(null); }, do: [[.1, () => hob.clock.set('happy', 5)]] },
       { t: 1.9, light: [up], go: () => go().roar(), mood: 'wide', cam: { at: [521.6, 5.2, -1.7], look: [543, 9.4, 0], mm: 24, hand: 1, f: 9 }, do: [[.15, () => hob.gesture('startle')]] },
     ],
     end() { hob.watch(null); },
@@ -48,7 +63,7 @@ export default K => {
     shots: [
       { t: 5.4, go: () => go().open(), cam: { at: [517.5, 6.0, 4.4], look: [552, 15.5, 2], to: { at: [520.5, 5.4, 3.4], look: [552, 14.0, 0] }, ease: 'io', mm: 22, hand: .2, f: 11 }, do: [[.3, () => hob.gesture('startle')]] },
       { say: 0, pre: .4, cut: .36, ...duo(H, .5, 1.95), mood: 'ok', go() { H().yaw = E; hob.clock.set('happy', 8); } },
-      { on: 1, post: 1.6, light: [{ at: [459.5, 17.8, -16.4], col: '#fff0dc', r: 9, k: 2.4 }, { at: [454, 17.8, -16.8], col: '#fff0dc', r: 8, k: 2 }], go: () => go().folk(1), cam: { at: [463.4, 16.9, -15.2], look: [457.2, 16.4, -20], to: { at: [465.6, 18.4, -12.6], look: [457.6, 17.6, -20] }, ease: 'io', mm: 32, hand: .2, f: 9 } },
+      { on: 1, post: 1.6, light: [{ at: [459.5, 17.8, -40.4], col: '#fff0dc', r: 9, k: 2.4 }, { at: [454, 17.8, -40.8], col: '#fff0dc', r: 8, k: 2 }], go: () => go().folk(1), cam: { at: [463.4, 16.9, -39.2], look: [457.2, 16.4, -44], to: { at: [465.6, 18.4, -36.6], look: [457.6, 17.6, -44] }, ease: 'io', mm: 32, hand: .2, f: 9 } },
       { say: 1, pre: .5, cut: .40, go() { go().folk(0); H().yaw = E; go().train(3.6); hob.watch(v(OUT + 38, 5, 20)); snd('horn', v(OUT + 30, 6, 20)); }, cam: { at: before(.42, 1.7, -.04), look: ['hob', 0, -.08, 0], mm: 48, hand: .2, f: 3 }, do: [[.7, () => hob.gesture('point')]] },
       { on: 1, post: .9, cam: { at: [545, 8.2, 7], look: [OUT + 39, 5.4, 12], to: { at: [547.5, 7.8, 5], look: [OUT + 39, 5.4, 2] }, ease: 'lin', mm: 26, hand: .2, f: 11 } },
       { say: 2, pre: .3, post: .9, light: [], go: () => go().train(8.6), cam: { at: () => [OUT + 27.5, 6.6, K.who('baker', v()).z - 2.6], look: ['baker', .4, -.35, 0], mm: 34, hand: .5, f: 5 } },
@@ -61,5 +76,5 @@ export default K => {
     ],
     end() { ride.off(); hob.reach(null); hob.hold(null); hob.watch(null); },
   };
-  return { arrive, boss, ending };
+  return { arrive, locks, boss, ending };
 };
