@@ -18,6 +18,9 @@ void main(){float q=floor(layer+.5);vL=mod(q,64.);q=floor(q/64.);vW.x=mod(q,8.);
  vec4 p=vec4(position,1.);vec4 w=vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);vN=normalize(vec3(dot(iA.xyz,normal),dot(iB.xyz,normal),dot(iC.xyz,normal)));vec3 o=vec3(iA.w,iB.w,iC.w);vT.rgb*=iT.rgb;
 #ifdef AIR
  vec4 air_=textureLod(uProbe,(w.xyz+vN*.6-uProbeLo)/uProbeSz,0.);vG=vec4(min(air_.rgb*1.3,vec3(1.)),min(air_.a*1.2,1.)*gi.a);vT.a=smoothstep(.25,.6,air_.a);
+#ifdef LOOSE
+ vG.rgb*=vec3(.86,.79,.70); // as bright as the snow it lies on
+#endif
 #else
  vG=vec4(iG.rgb,iG.a*gi.a);vT.a=iT.a;
 #endif
@@ -72,7 +75,12 @@ Surf surface(vec3 V,float dist,vec3 Ng){
   SIDE(q.zy,gx.zy,gy.zy,w.x,vec3(0.,m.y,m.x)) SIDE(q.xz,gx.xz,gy.xz,w.y,vec3(m.x,0.,m.y)) SIDE(q.xy,gx.xy,gy.xy,w.z,vec3(m.x,m.y,0.))}
  else{A=vec4(.5);B=vec4(.5,.5,.86,.9);}
  if(!near)B=vec4(.5,.5,.86,.9);N=normalize(nn);
- float sx=vP.x*.8-vP.z*.6;vec4 c1=texture(uNoise,vec2(sx*.041,vP.y*.010)),c2=texture(uNoise,vec2(sx*.13+7.,vP.y*.037));gr=c2.b;float cr=smoothstep(.045,.0,abs(c1.r-.5))*.75+smoothstep(.03,.0,abs(c2.g-.5))*.45;A.rgb*=mix(vec3(1.12,.98,.82),vec3(.90,.88,.84),smoothstep(.35,.65,c1.b))*(.66+.5*nz.g+.25*c2.r)*(1.-.62*cr*(1.-Ng.y*Ng.y));float mo=smoothstep(.52,.70,c2.r*.6+c1.g*.4+max(Ng.y,0.)*.22);
+ float sx=vP.x*.8-vP.z*.6;vec4 c1=texture(uNoise,vec2(sx*.041,vP.y*.010)),c2=texture(uNoise,vec2(sx*.13+7.,vP.y*.037));
+#ifdef SNOW
+ // a whole mountainside is in view here: far off, wider noise and an even stone, or one sees the same blots in rows
+ float far=smoothstep(35.,130.,dist);if(far>.0){c1=mix(c1,texture(uNoise,vec2(sx*.0083,vP.y*.0037)),far);c2=mix(c2,texture(uNoise,vec2(sx*.021+.4,vP.y*.0127)),far*.85);A=mix(A,textureLod(uTexA,vec3(q.xz,lay),9.),far*.7);}
+#endif
+ gr=c2.b;float cr=smoothstep(.045,.0,abs(c1.r-.5))*.75+smoothstep(.03,.0,abs(c2.g-.5))*.45;A.rgb*=mix(vec3(1.12,.98,.82),vec3(.90,.88,.84),smoothstep(.35,.65,c1.b))*(.66+.5*nz.g+.25*c2.r)*(1.-.62*cr*(1.-Ng.y*Ng.y));float mo=smoothstep(.52,.70,c2.r*.6+c1.g*.4+max(Ng.y,0.)*.22);
 #ifdef SNOW
  A.rgb=mix(vec3(dot(A.rgb,vec3(.3,.6,.1))),A.rgb,.22)*vec3(.92,.97,1.10);A.rgb=mix(A.rgb,vec3(.90,.94,1.),smoothstep(.50,.66,mo*.35+Ng.y*.55+(c2.r-.5)*.5+A.a*.12)*.9);
 #else
@@ -132,6 +140,9 @@ Surf surface(vec3 V,float dist,vec3 Ng){
 #ifdef SNOW
  // snow lies where it is not steep, ice where the wear says so: smooth and blue, with scratches down the middle of the way
  if(L==7){vec2 p=vP.xz;float g=smoothstep(.50,.70,Ng.y+(nz.r-.5)*.22+(gr-.5)*.16);
+#ifdef LOOSE
+  g=1.;p+=vP.y*vec2(.7,.5); // a heap of snow has no rock in it, however steep it is
+#endif
   if(g>.01){vec4 sA=textureGrad(uTexA,vec3(p/3.7,uLay[9]),dFdx(p)/3.7,dFdy(p)/3.7);vec3 sB=near?textureGrad(uTexB,vec3(p/3.7,uLay[9]),dFdx(p)/3.7,dFdy(p)/3.7).xyz:vec3(.5,.5,.9);vec4 big=texture(uNoise,p*.043+vec2(nz.g*.03,0.)),fine=near?texture(uNoise,p*.61):vec4(.5);float ice=smoothstep(.35,.75,vW.x+(big.g-.5)*.5);
    vec3 sn=mix(vec3(.70,.77,.90),vec3(.90,.92,.95),clamp(sA.a*.6+big.r*.7-.05,0.,1.));vec3 ic=mix(vec3(.30,.52,.68),vec3(.62,.80,.90),smoothstep(.3,.75,big.b*.6+fine.r*.5));
    vec3 n1=normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.)*.55+vec3(big.g-.5,0.,big.b-.5)*.5),n2=normalize(Ng+vec3(fine.g-.5,0.,fine.b-.5)*.10);N=normalize(mix(N,mix(n1,n2,ice),g));alb=mix(alb,mix(sn,ic,ice)*vT.rgb,g);rough=mix(rough,mix(.82,.16,ice),g);tao=mix(tao,mix(mix(.8,1.,sA.a),1.,ice),g);s.thin=max(s.thin,g*.30*(1.-ice));

@@ -13,14 +13,19 @@ export default K => {
     start() { go().sky(); },
     shots: [
       { t: 5.2, card: ['Whistle Mountain', 'All trains go round and round'], light: [], cam: { at: [-46, 150, 158], look: [-4, 122, 30], to: { at: [-26, 137, 140], look: [2, 122, 40] }, ease: 'io', mm: 26, hand: .1, f: 14 }, do: [[1.2, () => go().horn()]] },
-      { t: 3.9, light: [], go: () => go().crash(), cam: { at: [21.5, 108.6, 98.5], look: () => vanAt(), mm: 26, to: { at: [22.0, 109.4, 101.5] }, ease: 'out', hand: .9, f: 7, lag: 12 } },
-      { say: 0, pre: 1.2, post: .5, ...duo(H, .5, 2.0, { col: '#ffe4c0', k: .8 }), go() { go().out(); put(25.6, G0, 99.6, toVan); hob.watch(null); hob.gesture('hips'); }, do: [[.2, () => hob.clock.set('panic', 1.0)]] },
-      { say: 1, pre: .8, post: .6, mood: 'tired', cam: { at: before(-.62, 1.95, -.05), look: ['hob', 0, -.12, 0], to: { at: before(-.55, 1.75, -.05) }, ease: 'lin', mm: 46, hand: .25, f: 3 }, light: [lamp(-1.1)], do: [[.3, () => { snd('metal', vanAt()); hob.gesture('startle'); }], [1.2, () => hob.gesture('open')]] },
+      // out of the door and past us, sideways; then from the side, where one sees what the snow does to the van and the van to the snow
+      { t: 1.12, light: [], go: () => go().crash(), cam: { at: [26.2, 107.1, 94.6], look: () => vanAt().lerp(v(32, 108, 81), .25), mm: 24, hand: .8, f: 7 } },
+      { t: 4.9, light: [], cam: { at: [23.3, 107.6, 94.4], look: () => vanAt().lerp(v(28, 107.4, 98), .45), to: { at: [23.9, 107.9, 94.9], look: () => vanAt().lerp(v(28, 107.2, 98), .35) }, ease: 'lin', mm: 25, hand: .5, f: 7, lag: 9 } },
+      // Hob comes up out of the drift, with Dennis, who went into it head first
+      { say: 0, pre: 1.7, post: .5, go() { put(25.6, G0, 99.6, toVan + PI); hob.on = false; hob.watch(null); }, do: [[.5, () => { go().burst(25.6, 99.6); hob.clock.set('panic', 1.0); }], [1.3, () => { hob.gesture('hips'); }]], each: t => { H().pos.y = G0 - 1.1 * (1 - sm(.5, .72, t)) + .16 * sin(sm(.62, .95, t) * PI); }, light: [lamp(.6, 1.9, .5, .8)], cam: { at: [23.3, 107.45, 101.4], look: [25.6, 107.0, 99.6], to: { at: [23.6, 107.35, 101.1] }, ease: 'io', mm: 36, hand: .25, f: 4 } },
+      { say: 1, pre: 1.2, post: .5, mood: 'tired', cam: { at: [23.0, 107.55, 96.6], look: [27.0, 107.15, 98.55], to: { at: [23.2, 107.5, 96.8] }, ease: 'lin', mm: 23, hand: .25, f: 5, focus: 'hob' }, light: [lamp(.6, 1.9, .5, .8)], do: [[.45, () => { go().jolt(); hob.gesture('startle'); }], [1.6, () => hob.gesture('open')]] },
       { say: 2, off: 1, pre: .5, cut: .32, go() { hob.watch(null); go().ring(-.62); go().horn(); }, mood: 'ok', cam: { at: before(-.5, 1.8, -.05), look: ['hob', 0, -.10, 0], mm: 46, hand: .25, f: 3 }, light: [lamp(-1.1)], do: [[.3, () => hob.watch(v(0, 131, 62))], [.45, () => turn(toTrain, .6)]] },
       { on: 1, post: 1.3, light: [], go() { put(25.6, G0, 99.6, toTrain); hob.watch(v(0, 131, 62)); }, cam: { at: [28.4, 106.9, 104.2], look: [9, 122, 70], to: { at: [27.9, 107.1, 103.4], look: [7, 124.5, 68] }, ease: 'io', mm: 24, hand: .2, f: 11 } },
       { say: 3, pre: .4, post: .9, mood: 'ok', cam: { at: before(.45, 1.85, -.12), look: ['hob', 0, -.10, 0], to: { at: before(.40, 1.6, -.10) }, ease: 'lin', mm: 48, hand: .2, f: 3 }, light: [lamp(.9)], do: [[1.0, () => hob.gesture('point')]] },
+      // and off he wades, past the van that stays behind
+      { t: 2.3, light: [], go() { hob.watch(null); walk(22, G0, 101, 2.0, -PI / 2); }, cam: { at: [20.6, 107.5, 104.6], look: ['hob', .5, -.2, -.3], mm: 27, hand: .3, f: 8, lag: 6 } },
     ],
-    end() { hob.watch(null); },
+    end() { stay(); hob.watch(null); },
   };
   // ---- up to the top: through the tunnel, up past the station, and off the train, which does not stop there. Nobody says a word
   const Y0 = 150.75, SPOT = v(8.0, Y0, 33.8), last = v(), out = v(), on = (x, z, y = 0) => () => { const p = go().aboard(x, z, out); return [p.x, p.y + y, p.z]; };

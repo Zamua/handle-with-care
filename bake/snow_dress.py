@@ -14,7 +14,6 @@ for k in range(5200):
 print('pines', len(PINES), flush=True)
 def man(x, y, z, a, s=1.): E_('snowman', x, y, z, a, sc=s)
 man(16, 106, 107.4, 200); man(33, 106, 108, 215, 1.2); man(-70, 96, 91.6, 170); man(-83, 96, 82, 110, 1.15); man(-56.5, 96, 92.4, 190, .8); man(12.4, 30, -111, 240); man(-32, 30, -131, 60, 1.1); man(-9, 150.7, 36, 150, .9)
-p = S2.P[int(262 / .5)]; e = S2.d[int(262 / .5)]; E_('lost', p[0] + e[2] * 3.4, p[1] + .7, p[2] - e[0] * 3.4, id='s_sledge')
 for id_, x, y, z in (('s_carrot', 37, 106.4, 105), ('s_mitten', -62, 96, 94.4), ('s_globe', -40.4, 96, 64), ('s_ticket', -54.6, 96, 61), ('s_skate', -14, 32.65, -108.6), ('s_lamp', 9, 30, -136.6), ('s_bell', 90, 30, -121.8), ('s_scarf', 2.3, T0 + 5, 57), ('s_flask', 0, T0 + 4.05, -13), ('s_cushion', -1.6, T0 + 3.25, -24), ('s_goggles', 9.8, 150.7, 36.4)): E_('lost', x, y, z, id=id_)
 # ---- the great round door they came out of, in the side of the mountain
 def greatdoor(x, y, z, r=5.4):

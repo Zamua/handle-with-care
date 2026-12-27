@@ -1,0 +1,21 @@
+// node dev/ledge.mjs: hanging from an edge, on blocks made for it: catching, pulling up, letting go, what moves, what may not be caught
+import fs from 'fs'; import esbuild from 'esbuild'; fs.mkdirSync('/tmp/view', { recursive: true }); const OUT = '/tmp/view/ledge' + process.pid + '.mjs'; await esbuild.build({ stdin: { contents: "export { Hero } from './src/sim/hero.js'; export { L } from './src/sim/ledge.js'; export { Phys, Mover } from './src/sim/phys.js';", resolveDir: '.' }, bundle: true, format: 'esm', platform: 'node', outfile: OUT, logLevel: 'warning' }); const { Hero, L, Phys, Mover } = await import(OUT);
+const floor = new Float32Array([-50, 0, -50, -50, 0, 50, 50, 0, 50, -50, 0, -50, 50, 0, 50, 50, 0, -50]), W = { J: { col: { p: 0, l: 1 } }, arr: (T, r) => r ? new Uint8Array([3, 3]) : floor }; let bad = 0; const ok = (n, c, ...x) => { if (!c) bad++; console.log(c ? 'ok ' : 'BAD', n, ...x); };
+// a block whose front is at z = 2, its top at h; he stands at z0 and looks at it
+const set = (h, z0 = .9, tag = 3, floorAt = 0) => { const ph = new Phys(W), m = new Mover('t', 6, 1.5, 4, tag); m.pos.set(0, h, 4); ph.movers.push(m); const ev = [], H = new Hero(ph, (n, d) => ev.push(d?.hang ? 'hang' : n)); H.put(0, floorAt, z0, 0); H.ev = ev; H.block = m; run(H, .3, () => ({})); return H; };
+const run = (H, t, f) => { for (let i = 0; i < t * 60; i++) H.step(1 / 60, { x: 0, z: 0, face: 0, held: true, ...f(i / 60, H) }); }, y = H => H.pos.y.toFixed(2);
+const up = (h, z) => (t, H) => ({ z, jump: t === 0 });
+{ const H = set(3.2); run(H, .75, up(3.2, 1)); let hung = H.ev.includes('hang'); run(H, .5, () => ({ z: 1 })); ok('stick held: hangs, then pulls up', hung && Math.abs(H.pos.y - 3.2) < .05 && H.st === 'ground', y(H)); }
+{ const H = set(3.2); run(H, .4, up(3.2, 1)); run(H, 2, () => ({})); ok('stick let go: stays hanging', H.cling?.hold && Math.abs(H.pos.y - 3.2 + L.hang) < .01, y(H)); const G = H; run(G, .7, t => ({ jump: t === 0 })); ok('jump pulls him up', H.st === 'ground' && Math.abs(H.pos.y - 3.2) < .05, y(H)); }
+{ const H = set(3.2); run(H, .4, up(3.2, 1)); run(H, .5, () => ({})); run(H, .9, () => ({ z: -1 })); ok('back lets go, once', H.st === 'ground' && H.pos.y < .1 && H.ev.filter(e => e === 'hang').length === 1, y(H)); }
+{ const H = set(3.2); run(H, 1, (t) => ({ jump: t === 0 })); ok('straight up without a direction, too far: nothing', !H.ev.includes('hang')); const G = set(3.2, 1.5); run(G, .8, t => ({ jump: t === 0 })); ok('straight up in front of it: hangs', !!G.cling?.hold, y(G)); }
+{ const H = set(1.5); run(H, .9, up(1.5, 1)); ok('low edge: over it without hanging', !H.ev.includes('hang') && H.pos.y > 1.4, y(H)); }
+{ const H = set(4); run(H, 2, up(4, 1)); ok('4 m with one jump: out of reach', !H.ev.includes('hang') && H.pos.y < .1, y(H)); }
+{ const H = set(3.2, .9, 11); run(H, 2, up(3.2, 1)); ok('door or wall: no hold', !H.ev.includes('hang'), y(H)); }
+{ const H = set(3.2); run(H, .4, up(3.2, 1)); run(H, .3, () => ({})); for (let i = 0; i < 60; i++) { H.block.pos.x += .03; H.block.pos.y += .02; H.step(1 / 60, { x: 0, z: 0 }); } ok('goes with what moves', H.cling?.hold && Math.abs(H.pos.x - 1.8) < .01 && Math.abs(H.pos.y - 4.4 + L.hang) < .02, y(H)); H.block.on = false; run(H, 1.2, () => ({})); ok('falls when it is gone', H.st === 'ground' && H.pos.y < .1); }
+{ const H = set(3.2); run(H, .4, up(3.2, 1)); run(H, .3, () => ({})); H.hurt(5, { x: 0, z: 9 }, 1); run(H, .2, () => ({ z: 1 })); ok('a hit knocks him off', !H.cling); }
+{ const H = set(3.2); run(H, .4, up(3.2, 1)); H.lock = true; run(H, 1, () => ({})); ok('a scene begins: he pulls himself up', H.st === 'ground' && H.pos.y > 3.1, y(H)); }
+for (const [h, yes] of [[6.2, true], [6.7, false]]) { const H = set(h); run(H, 2.4, t => ({ z: t < .3 ? 0 : 1, crouch: t < .25, jump: Math.abs(t - .2) < .008 })); ok('high jump to ' + h + ' m: ' + (yes ? 'just' : 'no'), H.ev.includes('hang') === yes, y(H)); }
+// falling past it, fast, stick towards it
+{ const H = set(12, 1.5, 3); H.put(0, 22, 1.3, 0); run(H, 2.2, (t, H) => ({ z: H.pos.y < 12 && H.pos.y > 3 && !H.ev.includes('hang') ? 1 : 0, held: false })); ok('caught while falling', H.ev.includes('hang') && H.cling?.hold, y(H)); }
+console.log(bad ? bad + ' BAD' : 'all good'); process.exit(bad ? 1 : 0);

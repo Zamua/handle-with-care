@@ -1,0 +1,26 @@
+// node dev/boom.mjs [place ...]: explosive crates. Do they go off when Hob touches them, can he still get clear, and does one stand in a bad spot?
+import fs from 'fs'; import esbuild from 'esbuild'; import * as THREE from 'three'; fs.mkdirSync('/tmp/view', { recursive: true }); const OUT = '/tmp/view/boom' + process.pid + '.mjs'; await esbuild.build({ entryPoints: ['dev/sim.js'], bundle: true, format: 'esm', platform: 'node', outfile: OUT, logLevel: 'warning' }); const { Game, PLACES } = await import(OUT);
+// how long a quick player needs to turn round, and how far such a crate has to be from what he must use or land on
+const REACT = .3, ROOM = { check: 4, valve: 4, start: 4, vendor: 4, rail: 4, hook: 3, lift: 3.6 }, dt = 1 / 60, V = (x, y, z) => new THREE.Vector3(x, y, z), { sin, cos, hypot, abs, PI } = Math; let bad = 0;
+const thick = (T, buf, at, len, s) => { const a = new T(len), w = a.BYTES_PER_ELEMENT, x = new { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array }[w](a.buffer), b = new Uint8Array(buf, at, len * w), n = len / s; let q = 0; for (let c = 0; c < s; c++) for (let i = 0, v = 0, k = c; i < n; i++, q++, k += s) { let d = b[q]; if (w > 1) d |= b[len + q] << 8; if (w > 2) d |= (b[2 * len + q] << 16) | (b[3 * len + q] << 24); v += d; x[k] = v; } return a; };
+for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(PLACES)) {
+  const P = PLACES[id], B = fs.readFileSync(`public/${id}.bin`), buf = B.buffer.slice(B.byteOffset, B.byteOffset + B.length), n = new DataView(buf).getUint32(0, true), J = JSON.parse(Buffer.from(buf, 4, n)), W = { J, more: P.more, less: P.less, arr: (T, [a, l, s]) => s ? thick(T, buf, 4 + n + a, l, s) : new T(buf, 4 + n + a, l) };
+  const make = () => { let log = []; const G = new Game(W, (k, d) => log.push([k, d]), { arms: { tacker: { lvl: 3 } }, cur: 'tacker' }, P); G.quiet = true; for (const f of G.foes) f.dead = true; G.foes = []; for (const z of Object.values(G.zones)) z.fin = true; G.hero.hpMax = G.hero.hp = 9999; return { G, H: G.hero, log }; };
+  const first = make().G, booms = first.crates.filter(q => q.t === 'b'); console.log(id, booms.length, 'explosive crates');
+  for (const c of booms) {
+    const near = []; const see = (k, i, p) => { const d = hypot(p.x - c.p.x, p.z - c.p.z); if (abs(p.y - c.p.y) < (k === 'hook' ? 9 : 3) && d < ROOM[k]) near.push(`${k} ${i} ${d.toFixed(1)} m`); };
+    for (const o of first.checks) see('check', o.id, o.p); for (const o of first.valves) see('valve', o.id, o.p); for (const o of first.vendors) see('vendor', o.id, o.p); for (const o of first.hooks) see('hook', o.id, o.p); for (const o of first.lifts) see('lift', o.id, o.p0); for (const r of first.rails) for (const s of [0, r.len]) see('rail', r.id, r.at(s)); if (first.start) see('start', '', first.start.p);
+    let ways = 0, lit = 0, back = 0, still = 0, off = 0; const { G, H, log } = make(), rest = G.crates.slice(), movers = G.ph.movers.slice();
+    // walks at it from one side; on the warning he goes on for a moment, then runs off, turned by `turn` from straight away. null: he stays
+    const run = (i, turn) => {
+      const q = rest.find(q => q.id === c.id); G.crates = rest.slice(); G.ph.movers = movers.slice(); for (const o of rest) { o.dead = false; o.fuse = o.vy = o.chk = 0; o.p.y = o.y0; o.m.pos.y = o.y0 + .92; } G.used = []; G.gone.clear(); G.later.length = 0; H.dead = H.lock = false; H.hp = 9999;
+      const a = i * PI / 8, x = sin(a), z = cos(a), g = G.firm(q.p.x + x * 2.4, q.p.y + .4, q.p.z + z * 2.4); if (!g || abs(g.y - q.p.y) > 1 || !G.ph.clear(V(g.x, g.y + .6, g.z), V(q.p.x + x * .8, q.p.y + .6, q.p.z + z * .8))) return null;
+      H.put(g.x, g.y + .05, g.z, a + PI); log.length = 0; let t = 0, lt = -1, w = 0; while (t < (lt < 0 ? 1.6 : lt + 2)) { if ((q.fuse > 0 || q.dead) && lt < 0) lt = t; let X = -x, Z = -z; if (lt >= 0 && t >= lt + REACT) { if (!w) w = Math.atan2(H.pos.x - q.p.x, H.pos.z - q.p.z) + (turn || 0); const k = turn === null || t > lt + 1.1 ? 0 : 1; X = sin(w) * k; Z = cos(w) * k; } G.step(dt, { x: X, z: Z, face: H.yaw }, { f: null, p: V(0, 0, 0) }, V(H.pos.x, H.pos.y + .9, H.pos.z)); t += dt; }
+      return { lit: lt >= 0, hurt: log.some(([k]) => k === 'h:hurt'), fell: log.some(([k]) => k === 'splash') || H.pos.y < q.p.y - 2.5, from: g, to: H.pos.clone() };
+    };
+    const say = (what, i, r) => { if (process.env.V) console.log('     ', what, i, 'from', r.from.toArray().map(v => +v.toFixed(1)).join(' '), 'to', r.to.toArray().map(v => +v.toFixed(1)).join(' ')); };
+    for (let i = 0; i < 16; i++) { const r = run(i, null); if (!r) continue; ways++; if (!r.lit) continue; lit++; if (r.hurt) still++; if (r.fell) { off++; say('blown off', i, r); } if ([0, 1, -1, 1.7, -1.7].some(w => { const r = run(i, w); return !r.hurt && !r.fell; })) back++; else say('no way out', i, r); }
+    const wrong = near.length || !lit || back < lit || !still || off; if (wrong) bad++; console.log(wrong ? '!!' : '  ', c.id, c.p.toArray().map(v => +v.toFixed(1)).join(' '), `sides ${ways}, goes off ${lit}, gets clear ${back}, hurt if he stays ${still}, blown off ${off}`, near.join(', '));
+  }
+}
+console.log(bad ? bad + ' TO LOOK AT' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

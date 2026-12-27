@@ -215,6 +215,13 @@ LANE = [(23.4, 8.), (12, 8.), (2, 9.2), (-10, 10.2), (-31, 11.)]
 W.slab([(-83, 26), (-73, 26), (-73, 13), (-83, 13)], 3, 8., SETTS); W.slab([(-83, 11), (-73, 11), (-73, 1), (-83, 1)], 3, 9.2, SETTS); W.slab([(-83, -1), (-73, -1), (-73, -22), (-83, -22)], 3, 10.2, SETTS); W.slab([(-83, -23.6), (-73, -23.6), (-73, -34), (-83, -34)], 3, 11., SETTS)
 for z, y0, y1 in ((13.2, 8., 9.2), (1.2, 9.2, 10.2), (-21.8, 10.2, 11.)): steps(-78, y0, z, 180, 10, y1 - y0, 5)
 for x in (-82.4, -73.6): [W.box((x, y - .3, (z0 + z1) / 2), (1.1, .46, abs(z0 - z1)), CONC, bevel=.06) for z0, z1, y in ((26, 13.4, 8.), (11, 1.4, 9.2), (-1, -21.8, 10.2), (-23.8, -34, 11.))]
+# the pavement goes on to the walls of the houses, so that no ditch is left between them
+def apron(x0, x1, z0, z1, y, show=.03):
+    """ground up to y, seen a little lower where another floor lies on it"""
+    c, w = ((x0 + x1) / 2, y - 1.6, (z0 + z1) / 2), (x1 - x0, 1.6, z1 - z0)
+    with W.set(show=False): W.box(c, w, CONC, bevel=0)
+    with W.set(solid=False, show=True): W.box(c, (w[0], w[1] - show, w[2]), CONC, bevel=0, skip='y')
+for z0, z1, y in ((13.4, 26, 8.), (1.4, 13.4, 9.2), (-21.8, 1.4, 10.2), (-32.9, -21.8, 11.)): apron(-84.4, -82.9, z0, z1, y + .16, 0); apron(-73.1, -71.6, z0, z1, y + .16, 0)
 house(-87, 8., 19.4, 90, 10, 8, 5.6, BUTTER, 'hip', TILE, 'shop', 1); house(-68.6, 8., 20.4, -90, 9.6, 8, 6.2, SKYB, 'dome', TILET, 'door', 2, back=True); house(-68.4, 9.2, 8.8, -90, 9.4, 8, 5., ROSE, 'barrel', TILEN, 'shop', 3, back=True)
 # the house to climb: cart, awning, balcony, roof
 house(-87.4, 9.2, 5.8, 90, 11, 8.2, 5.2, CORAL, 'flat', None, 'door', 4)
@@ -244,6 +251,7 @@ E_('lost', -91, 16.45, -18.2, id='kite'); E_('lost', -70.5, 17.9, -3, id='cat')
 Y = 11.
 W.show = False      # from here to market.py: what is solid, not what is seen
 W.slab([(-94, -34), (-54, -34), (-54, -72), (-94, -72)], 3, Y, PAVE, M('rock', '#cdb9a2', 4.))
+for q in ((-95.2, -94, -73.2, -32.9), (-54, -52.55, -73.2, -32.9), (-94, -54, -73.2, -72), (-94, -83, -34, -32.9), (-73, -54, -34, -32.9)): apron(*q, Y)
 W.lathe((-74, Y, -53), [(0, 0), (4.6, 0), (4.6, .22), (4.2, .24), (4.2, .6), (4.35, .62), (4.35, .8), (3.75, .8), (3.75, .4), (0, .4)], CONC, 32); W.lathe((-74, Y + .4, -53), [(.9, 0), (.7, .5), (.42, .9), (.4, 1.6), (1.6, 2.0), (1.7, 2.2), (1.5, 2.2), (.3, 1.95), (.28, 2.8), (.8, 3.05), (.85, 3.2), (.2, 3.2), (.16, 3.5), (0, 3.5)], CONC, 24)
 W.lathe((-74, Y + .62, -53), [(3.75, 0), (0, .001)], M('plain', '#5fd0dc', 3), 28, solid=False)
 with W.at(-74, Y + 3.9, -53): W.blob((0, .3, 0), (.32, .3, .75), BRASS, 3, .05, 1, 14); W.pipe([(0, .3, -.7), (0, .7, -1.), (0, 1.1, -.8)], [.1, .08, .02], BRASS, 6); W.blob((0, .5, .7), (.26, .22, .28), BRASS, 2, .05, 1, 12)

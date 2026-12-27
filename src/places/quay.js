@@ -28,14 +28,17 @@ export default {
   films, shopdoor: [-81.6, 8, 41.72, Math.PI, 1.42],
   beaten: { zone: 'light', t: 'foreman', who: 'foreman', at: [72, 6.2, 50, 2.35] },
   gifts: { found: 'tacker', market: 'paint', light: 'horn' },   // the weapon that comes with a won fight (by zone); found: lies in the open. The toaster waits for place 6
-  vanAt: [-71.9, 8, 43.2, 180],   // the bake has it 0.9 m deep in the wall of the shop (which is at x -73.5)
+  vanAt: [-71.9, 8, 43.2, 180, 1.6],   // the bake has it 0.9 m deep in the wall of the shop (which is at x -73.5, so 1.6 from the middle of the van)
   sayAt: { gate: [-78, 8, 37.5, 5], light: [74, 3.6, 22.4, 4] },   // where a talk begins, if elsewhere than in the bake: at the start, and with the lighthouse in full view
   staged: ['market'],   // these words are a scene, played as soon as the fight of the same name is on (and before it moves)
+  // crates that are something else than the bake says: x, y, z, kind. Explosive ones moved away from an edge he would be blown off
+  crateAs: [[60, 3, 2.6, 'w'], [-90, 11, -66, 'b']],
   more, less, doors: [[-94.6, 11.05, -50.6], [-77.6, 11.05, -72.8], [-94.2, 11.05, -61], [-68, 11.05, -72.6], [-54.6, 11.05, -47], [-66, 11.05, -34]],
-  id: 'quay', name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5, arena: [78, 52, 17.9], gate: [[69.2, 34.75], [78.5, 33.3]],
+  id: 'quay', deep: true, name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5, arena: [78, 52, 17.9], gate: [[69.2, 34.75], [78.5, 33.3]],
   env: { az: 272, el: 30, amb: [1.42, 1.85, 2.6], sun: [1, .73, .43], sunI: 7.8, zen: [.055, .20, .60], hor: [.52, .74, 1.10], haze: [.52, .64, .86], hazeSun: [1.05, .56, .26], gi: [3.4, 3.2, 3.5], gnd: [.19, .18, .27], fog: [.0014, .05, 0, .0009], air: .36, cloud: .44, exposure: .74, sat: 1.18, bloom: 1.25, rays: .30 },
   night: { az: 40, el: 48, sun: [.52, .68, 1], sunI: 1.0, zen: [.008, .020, .060], hor: [.030, .062, .115], haze: [.030, .058, .10], hazeSun: [.05, .08, .14], gnd: [.012, .016, .026], gi: [.20, .27, .42], fog: [.0022, .05, 0, .0012], cloud: .30, stars: 1, exposure: 1.7, sat: 1.0, bloom: 1.5, rays: .05 },
-  next: 'wood', first: 'yard', houses: true, barge: [-58, 92, -190], wild: p => Math.hypot(p.x - 78, p.z - 52) > 20,
+  next: 'wood', first: 'yard', houses: true, barge: [-58, 92, -190],
+  edges: [[[-32, -22, 1], [-41, -41], [-48, -47, 2], [-34, -47, 2], [-34, -70, 2], [-48, -70], [-51, -74.4], [-95.3, -74.4, 1], [-95.3, -66], [-95.3, -46.5, 1], [-95.3, -44], [-95.3, -36], [-99.5, -34], [-99.5, 21, 1], [-95.5, 25.6], [-95.5, 51.6, 1], [-66, 51.6, 1], [-46, 53]], [[130, -105, 1], [119, -104, 1], [116, -95, 1], [110, -85.5, 1], [110, -77, 1], [100, -74.5, 1], [82, -76.3, 1], [62, -77, 1], [52, -77, 1], [44, -79.5, 1], [41, -76, 1], [33, -63]]],
   end: { h: 'After that ship!', back: 'Back to the quay' },
   title: { hob: [-80.4, 8.02, 37.8, 2.4], fill: [-79.4, 10.2, 35.2], cam: (t, tall) => [[-77.4 + sin(t) * 1.4, 9.35, 34.4 + cos(t * .8) * .5], [tall ? -81.4 : -83.6 + sin(t * .7) * .4, tall ? 8.6 : 9.3, 39.6], tall ? 52 : 42] },
   life: {

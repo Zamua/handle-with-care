@@ -20,6 +20,8 @@ const dusk = { ...gold, sun: [1, .46, .32], sunI: 4.6, zen: [.03, .045, .20], ho
 const sky = k => k < .5 ? mix(gold, pink, k * 2) : mix(pink, dusk, k * 2 - 1), TOP = [[1.45, 1.02, .78], [1.05, .62, .64], [.50, .30, .46]], LOW = [[.42, .34, .56], [.33, .20, .45], [.10, .08, .24]];
 export default {
   more, id: 'cloud', next: null, name: 'Fairweather', sub: 'Upper Muchelm', first: 'pier', sea: [-60, -200, 150, 90], water: { shallow: [.5, .4, .4], deep: [.4, .3, .4], calm: .3 }, models: 'cloud_models.bin', also: 'wood_models.bin', swap: {},
+  // crates that are something else than the bake says: x, y, z, kind. Explosive ones moved away from an edge he would be blown off
+  crateAs: [[107.35, 69, -45.24, 'w'], [14.6, 40, -160, 'b']],
   env: gold, tough: 2.7, arena: 16.1, floorY: 3, plan: [['gavel', 'lots', 'gavel'], ['swing', 'gavel', 'house', 'gavel'], ['house', 'gavel', 'swing', 'lots', 'gavel']], boss: 'cloud_boss', bossName: 'The Auctioneer', barge: [60, 150, -260], who: WHO, names: NAMES, talk: TALK, films, cast, rules, doors: [[-7.6, 22, 26.4], [9.6, 22, 17], [-9.6, 22, 17]],
   end: { sky: true, h: 'Everybody is going home', back: 'Back to Fairweather' },
   title: { hob: [-1.4, 20.05, 60.4, 2.6], fill: [-.4, 22.2, 57.8], cam: (t, tall) => [[1.8 + sin(t) * 1.0, 21.4, 56.8 + cos(t * .8) * .5], [tall ? -2.2 : -4.4 + sin(t * .7) * .4, tall ? 20.9 : 21.7, 63], tall ? 52 : 42] },

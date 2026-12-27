@@ -1,0 +1,3 @@
+// down the old ice slide, his own camera
+const H = window.game.G.hero, L = () => window.game.G.snow.slides.find(s => s.id === (window.RUN || 's2'));
+return { t: 24, pre() { game.begin?.(); const l = L(), p = l.at(1), d = l.dir(1); put(p.x, p.y + .3, p.z, Math.atan2(d.x, d.z)); game.G.said.add('s_slide'); H.hp = H.hpMax = 9999; }, keys() { const q = game.G.snow.on, l = L(), n = l.near(H.pos, q?.s), D = l.dir(n.s), k = Math.max(-1, Math.min(1, -(n.side || 0) * .4)), j = l.jumps.find(([s, g]) => n.s > s - 2.4 && n.s < s), cy = game.cam().yaw, x = D.x * .8 + D.z * k, z = D.z * .8 - D.x * k, sy = Math.sin(cy), c = Math.cos(cy); return { x: -x * c + z * sy, y: -x * sy - z * c, jump: !!j && H.st === 'ground', held: true }; } };

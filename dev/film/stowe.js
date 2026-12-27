@@ -1,0 +1,5 @@
+// Mr Stowe on his way over the market floor: starts, walks, turns, hurries, stops
+const FRONT=0;      // 1: from ahead of him
+yard(); { const G = game.G; G.quiet = true; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; for (const c of G.crates) c.m && (c.m.on = false); G.crates.length = 0; for (const [f, g] of [...game.foes]) { g.dispose?.(); game.foes.delete(f); } }
+put(-56,11.05,-60,0);step(.3); game.stowe(-66,11.05,-51,1.57); const s=()=>game.act.st, sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}; let last=0,x=-66,z=-51,yaw=1.57;
+return{t:9,each:t=>{const dt=t-last;last=t;const v=1.1*sm(.3,1,t)*(1-sm(3,3.6,t))+2*sm(5.3,6,t)*(1-sm(7.6,8.2,t));yaw=1.57+Math.PI*sm(3.7,5.3,t);x+=Math.sin(yaw)*v*dt;z+=Math.cos(yaw)*v*dt;const S=game.act.stowe,B=S.B;B.on=true;B.root.makeRotationY(yaw).setPosition(x,11.05,z);S.step(dt,game.ui,{});if(window.CHECK)CHECK(S,t)},cam:()=>FRONT?[[x+Math.sin(last<5?1.57:1.57+Math.PI)*3.4,11.95,z+.7],[x,11.75,z],34]:[[x+.3,11.8,z+3.2],[x,11.72,z],36]};

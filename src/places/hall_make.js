@@ -1,4 +1,5 @@
 // The storage hall as it is seen and heard: light, belts, racks that roll, the shelf with the van, the round door, who stands about. The rules are in hall_rules.js, the films in hall_film.js
+import { dropAll } from './hall_cast.js';
 import { VAN as SOLID } from './hall_rules.js';
 import { Voice } from '../gfx/voice.js';
 const { sin, cos, min, max, abs, PI, random, hypot, atan2, exp, floor } = Math, YB = 29.4, RD = 4, DOOR = { x: 552.9, y: 23.8, r: 21.6 }, VAN = SOLID.at, HOUSE = [107, YB, -4];
@@ -26,7 +27,7 @@ export default {
     return {
       who: { stacker: o => { const g = act.boss && X.foes.get(act.boss); return g ? g.B.at('cab', o, v(0, .6, .4)) : o.set(543, 11, 0); }, cab: o => { const g = act.boss && X.foes.get(act.boss); return g ? g.B.at('cab', o, v(0, .6, .4)) : o.set(543, 11, 0); }, baker: o => S.train ? bakers[0].B ? bakers[0].at('head', o) : o : o.set(107, YB + 1.3, .3), train: o => o.set(DOOR.x + 40, 5, S.trainZ ?? 0), van: o => o.setFromMatrixPosition(X.stage.van.root) },
       leave() { for (const k in G_) G_[k].dispose(); broom.dispose(); for (const B of [...bakers, ...folk]) B.dispose(); }, reset() { clear(); },
-      go: { lamp(k, arm = k) { S.lamp = k; S.lift = arm; }, boss, turned() { S.turned = 1; }, roar() { const f = act.boss; if (f) { f.to('roar'); f.phase = 0; snd('roar', f.pos); X.cam.hit(1); } }, open() { S.open = { t: 0 }; snd('door', v(DOOR.x, 10, 0)); X.cam.hit(.8); }, train(t = 0) { S.train = { t }; }, folk(k) { S.folk = k; for (const B of folk) B.on = false; }, drive() { X.hob.on = false; X.stage.vanFly = true; }, after() { const f = act.boss; if (f) act.boss = null; } },
+      go: { lamp(k, arm = k) { S.lamp = k; S.lift = arm; }, boss, turned() { S.turned = 1; }, roar() { const f = act.boss; if (f) { f.to('roar'); f.phase = 0; snd('roar', f.pos); X.cam.hit(1); } }, open() { S.open = { t: 0 }; snd('door', v(DOOR.x, 10, 0)); X.cam.hit(.8); }, train(t = 0) { S.train = { t }; }, folk(k) { S.folk = k; for (const B of folk) B.on = false; }, drive() { X.hob.on = false; X.stage.vanFly = true; }, after() { act.boss = null; dropAll(X.G); } },
       over: {
         arrive() { X.G.hero.put(-13.6, 24.02, 0, PI / 2); X.G.quiet = false; X.begin(); }, boss() { if (!act.boss || act.boss.st === 'enter') { if (!act.boss) boss(); act.boss.to('roar'); act.boss.phase = 0; } X.G.hero.yaw = PI / 2; X.cam.snap(X.G.hero, PI / 2); X.play_('boss'); }, ending() { X.ending(); },
       },
@@ -36,7 +37,7 @@ export default {
         unfold({ f }) { snd('crate', f.pos, 2); snd('squeak', f.pos); X.fx.puff(f.pos, 5, '#cfc4b0', .3, 1.6, .5); }, label() { snd('laid'); snd('boxed'); S.lab = 1; once('h_label', .4); }, unstick() { snd('whipback', X.G.hero.pos); S.lab = 0; const p = X.G.hero.pos; X.fx.scrap(a.set(p.x, p.y + .8, p.z).clone(), 4, ['#f2bf2a', '#f7dc85'], false, 4, .5); },
         squeeze({ on }) { snd('siren', a.set(171, 34, 0)); snd('door', a); X.cam.hit(.4); if (on) once('h_squeeze', .2); }, flip() { snd('motor', X.G.hero.pos); snd('door', X.G.hero.pos); X.cam.hit(.3); once('h_flip', .7); S.ride = { t: 0 }; },
         rowfall() { snd('whoosh', X.G.hero.pos); }, stacked({ b: o }) { snd('crate', o.p, 3); snd('slam', o.p); X.fx.skirt(o.p, 1.6, '#c9c4ba', .5, 14); X.cam.hit(max(0, .45 - o.p.distanceTo(X.G.hero.pos) / 40)); }, tidied({ b: o }) { snd('whoosh', o.p); snd('boxed', o.p); X.fx.puff(o.p, 6, '#e8d8b0', .5, 2, .5); }, hot({ f }) { snd('squeak', f.pos); once('h_hot', .5); },
-        splash({ p }) { snd('fall', p); }, say({ id }) { if (id === 'h_sort') snd('tannoy'); }, cleared() { if (!X.G.fight?.fin) act.boss = null; },
+        say({ id }) { if (id === 'h_sort') snd('tannoy'); }, cleared() { if (!X.G.fight?.fin) act.boss = null; },
       },
       scene(dt, sc) {
         const f = act.boss, talk = X.ui.who === 'stacker' && X.ui.sp, V = S.voice ??= new Voice('stacker'); V.step(dt, X.ui); if (f) { f.jaw = talk ? V.mouth : 0; if (S.turned && f.st === 'enter') f.yaw += X.wrap(-PI / 2 - f.yaw) * (1 - exp(-dt * 3.5)); }
@@ -67,7 +68,7 @@ export default {
         // ---- the label on his back
         if (G.sticky > 0 && X.hob.show !== false) { const w = H.yaw; M.compose(a.set(H.pos.x - sin(w) * .36, H.pos.y + .78 + sin(T * 17) * .01, H.pos.z - cos(w) * .36), q.setFromEuler(e.set(.15, w + PI, .2, 'YXZ')), c.setScalar(1.25)); G0.tag.add(M); }
         // ---- Stowe tries on a lampshade, until he has been seen
-        if (far(120, 60) && X.mode !== 'load') { const s = act.stowe; if (!s) X.stowe(120.5, YB + .51, -4, 0); const W = act.stowe, k = clamp01(1 - hypot(H.pos.x - 120.5, H.pos.z) / 9); if (act.st) act.st = null; W.B.on = true; const yaw = damp(S.sy ?? 1.9, k > 0 ? max(-.6, min(.6, atan2(H.pos.x - 120.5, H.pos.z + 4))) : 1.9, 3, dt); S.sy = yaw; W.B.root.compose(a.set(120.5, YB + .51, -4), q.setFromAxisAngle(UP, yaw), one); fx.fill(2, b.set(120.5, YB + 2.2, -2.6), '#ffe0c0', 4, .5); W.step(dt, X.ui, { look: k > 0 ? 0 : sin(T * .8) * .5 }); W.B.at('head', b).add(c.set(0, .20, 0)); G0.shade.add(M.compose(b, q.setFromEuler(e.set(.08 + sin(T * 1.2) * .04, yaw, .1, 'YXZ')), c.setScalar(1.05))); } else if (act.stowe && X.mode === 'play') act.stowe.B.on = false;
+        if (far(120, 60) && X.mode !== 'load') { const s = act.stowe; if (!s) X.stowe(120.5, YB + .51, -4, 0); const W = act.stowe, k = clamp01(1 - hypot(H.pos.x - 120.5, H.pos.z) / 9); if (act.st) act.st = null; W.B.on = true; const yaw = damp(S.sy ?? 1.9, k > 0 ? max(-.6, min(.6, atan2(H.pos.x - 120.5, H.pos.z + 4))) : 1.9, 3, dt); S.sy = yaw; W.B.root.compose(a.set(120.5, YB + .51, -4), q.setFromAxisAngle(UP, yaw), one); fx.fill(2, b.set(120.5, YB + 2.2, -2.6), '#ffe0c0', 4, .5); W.step(dt, X.ui, { tuck: .78, look: k > 0 ? 0 : sin(T * .8) * .5 }); W.B.at('head', b).add(c.set(0, .20, 0)); G0.shade.add(M.compose(b, q.setFromEuler(e.set(.08 + sin(T * 1.2) * .04, yaw, .1, 'YXZ')), c.setScalar(1.05))); } else if (act.stowe && X.mode === 'play') act.stowe.B.on = false;
         // ---- light that moves: his wrench in the dark, the lighthouse
         { const k = X.mode === 'load' ? 0 : sm(1.5, -.5, H.pos.x), q = X.scene; X.hob.torch.set(k * (q ? S.lift ?? 1 : 1), k * (q ? S.lamp ?? 1 : 1)); } if (far(424, 170)) for (const w of [T * .5, T * .5 + PI]) { a.set(424, RD + 29.9, -15); b.set(a.x + cos(w) * 60, a.y - 1.5, a.z + sin(w) * 60); fx.rib.strip([a.clone(), a.clone().lerp(b, .5), b.clone()], 3.2, '#ffdf9a', x => .22 * (1 - x) ** 1.3, C); }
         // the round door is seen from everywhere: daylight comes in all round it

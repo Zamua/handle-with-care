@@ -2,11 +2,11 @@
 export const WHO = { master: ['The station master', 2, 150, 'snow_face.webp'], ambrose: ['Mrs Ambrose', 5, 470, 'wood_face.webp'], plough: ['The Big Plough', 4, 84, 'snow_face2.webp'], baker: ['The baker', 5, 210] };
 export const NAMES = { s_mitten: 'One mitten, left', s_globe: 'Snow globe, cracked', s_sledge: 'Sledge, very fast', s_carrot: 'Carrot. A snowman wants it back', s_skate: 'Ice skate, size nine', s_flask: 'Flask of warm soup', s_ticket: 'Ticket to the seaside', s_bell: 'Bell from a cow', s_scarf: 'Scarf, three metres', s_goggles: 'Goggles, foggy', s_lamp: 'Railway lamp, red', s_cushion: 'Cushion from first class' };
 export const TALK = {
-  s_drift: [['dennis', 'That path is covered in ice, so let\'s slide down it on a dustbin lid!']],
+  s_drift: [['dennis', 'That path is covered in ice, so let\'s slide down it on an ironing board!']],
   s_village: [['hob', 'Stowe\'s robots are blocking the way to the station.']],
   master1: [['master', 'Good morning! If you want that train, I\'m afraid you\'ve just missed it.'], ['hob', 'It has our town\'s houses on it. Where is it going?'], ['master', 'It goes round the mountain three times, and then it goes up to the top.'], ['master', 'You can catch it at the yard. The quickest way is down the big slide.']],
   s_blower: [['dennis', 'That robot will blow you over, so try to get behind it!']],
-  s_slide: [['dennis', 'There are holes in this slide, so please jump when you see one.']],
+  s_slide: [['dennis', 'Let\'s take the ski lift up and ride the board all the way down to the station!'], ['dennis', 'If you hold the jump button before a ramp, we will fly much further.']],
   s_yard: [['dennis', 'I can see the train! It\'s coming round the mountain again.'], ['hob', 'We have to turn the big bolt by the gate, but the robots won\'t like it.']],
   plough1: [['dennis', 'When you hear a bell, please get off the rails!']],
   s_points: [['dennis', 'The robots are gone. The bolt by the gate is coming up.']],

@@ -31,13 +31,13 @@ def solid(x, z, sx, sz, h, y=None):
     """what he bumps into: unseen, only where something new stands along a wall"""
     with W.set(show=False, solid=True): W.box((x, Y if y is None else y, z), (sx, h, sz), CONC, bevel=0)
 def market_ground():
-    sq = sg.box(-94, -72, -54, -34); f = lambda r: disc(FX, FZ, r); bord = sq.difference(sg.box(-91.9, -69.9, -56.1, -36.1)); gut = sg.box(-91.9, -69.9, -56.1, -36.1).difference(sg.box(-91.5, -69.5, -56.5, -36.5))
+    sq = sg.box(-94, -72, -54, -34); f = lambda r: disc(FX, FZ, r); all_ = unary_union([sg.box(-95.2, -73.2, -52.55, -34), sg.box(-95.2, -34, -83, -32.9), sg.box(-73, -34, -52.55, -32.9)]); bord = all_.difference(sg.box(-91.9, -69.9, -56.1, -36.1)); gut = sg.box(-91.9, -69.9, -56.1, -36.1).difference(sg.box(-91.5, -69.5, -56.5, -36.5))
     ways = unary_union([path([(-78, -33), (-77.4, -40), (-75.6, -46), (-74, -48)], 3.4), path([(-69.4, -54.4), (-62, -57), (-53, -58)], 4.2)]); spokes = unary_union([path([(FX, FZ), (FX + math.cos(t) * 40, FZ + math.sin(t) * 40)], .62) for t in np.radians(np.arange(22.5, 360, 45))]); rings = unary_union([f(15.7).difference(f(15.2)), f(9.0).difference(f(8.55))])
     puddle = [(-79.5, -47.5, 1.7), (-66.8, -57.5, 1.5), (-85.6, -61., 1.6), (-62, -49.6, 1.4), (-84, -40.5, 1.3), (-70.3, -66.4, 1.4), (-76, -59.6, 1.2), (-59, -64, 1.2), (-60.2, -41.2, 1.6)]
     def wet(x, z): d = np.hypot(x - FX, z - FZ); w = .42 * np.exp(-np.maximum(d - 4.6, 0) / 1.1); return np.maximum(w, np.max([.95 * np.clip(1.25 - np.hypot((x - a) * (1 + .3 * math.sin(a)), z - b) / r, 0, 1) for a, b, r in puddle], 0))
     def dirt(x, z): e = np.minimum(np.minimum(x + 94, -54 - x), np.minimum(z + 72, -34 - z)); return .42 * np.exp(-e / 1.4) + .16 * (noise(np.c_[x, 0 * x, z], .35) > .2)
     tone = lambda x, z: 1 + .10 * noise(np.c_[x, 0 * x + 9, z], .11)
-    floor(sq, [(f(4.55), DARKS, 0), (f(6.1), STONE.but(scale=1.7), 20), (f(6.45), DARKS.but(scale=1.), 0), (gut, DARKS.but(scale=1.1, tint='#7d7468'), 0), (bord, FLAG, 0), (rings, STONE.but(scale=1.3, tint='#c9b99a'), 0), (ways, SLAB.but(tint='#d3c3a4'), 8), (spokes, STONE.but(scale=1.3, tint='#cdbd9e'), 22), (f(9.), SLAB.but(tint='#cdbb9a', scale=2.6), 30), (f(15.2), SLAB, 45), (sq, SETT.but(tint='#e8dcc8'), 0)], Y, 1.1, wet, dirt, tone)
+    floor(all_, [(f(4.55), DARKS, 0), (f(6.1), STONE.but(scale=1.7), 20), (f(6.45), DARKS.but(scale=1.), 0), (gut, DARKS.but(scale=1.1, tint='#7d7468'), 0), (bord, FLAG, 0), (rings, STONE.but(scale=1.3, tint='#c9b99a'), 0), (ways, SLAB.but(tint='#d3c3a4'), 8), (spokes, STONE.but(scale=1.3, tint='#cdbd9e'), 22), (f(9.), SLAB.but(tint='#cdbb9a', scale=2.6), 30), (f(15.2), SLAB, 45), (sq, SETT.but(tint='#e8dcc8'), 0)], Y, 1.1, wet, dirt, tone)
     if W.low: return
     inner = sg.box(-91.5, -69.5, -56.5, -36.5)       # a row of single stones wherever slabs end and cobbles begin
     for l in (unary_union([ways, spokes]).boundary.intersection(inner).difference(f(15.75))).geoms if hasattr(unary_union([ways, spokes]).boundary.intersection(inner).difference(f(15.75)), 'geoms') else []:

@@ -2,6 +2,8 @@
 export const WHO = { hob: ['Hob', 0, 300], dennis: ['Dennis', 1, 520], nan: ['Nan', 2, 430], stowe: ['Gordon Stowe', 3, 210], foreman: ['The Foreman', 4, 110], tannoy: ['Loudspeaker', 3, 230], oakley: ['Mrs Oakley', 2, 460], sergeant: ['The Sergeant', 4, 150], bombs: ['The bombs', 1, 520] };
 // while you play: [who, what]
 export const TALK = {
+  // shouted when they go over the edge, one after the other. Never on the screen
+  fell: [['dennis', 'Waaaah!'], ['dennis', 'Not agaaain!'], ['dennis', 'Hold on tiiight!']],
   tacker: [['hob', 'I\'ve got my tacker back! Now let\'s stop those robots nicking the whole street.']],
   gate: [['dennis', 'I\'ve got a rocket motor! Jump, then jump again, and I\'ll give you a push.'], ['hob', 'What does it run on?'], ['dennis', 'Tea.']],
   block: [['hob', 'They\'ve blocked the lane, so we\'ll go over the roofs.'], ['dennis', 'Won\'t people mind?'], ['hob', 'They\'ve got bigger problems.']],

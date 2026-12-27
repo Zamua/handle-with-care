@@ -1,9 +1,9 @@
 // What only happens in the storage hall: belts that carry whoever stands on them (and let him keep that speed when he jumps off), parcels that ride on them, shelves that roll together, a shelf let down by its own bolt.
 // No drawing in here, it also runs in node. The place's file (hall.js) draws G.belts, G.squeeze and G.bells.
-import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { LABEL, stackStep } from './hall_cast.js';
+import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { LABEL, stackStep } from './hall_cast.js'; import { parkVan } from '../sim/van.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, PI } = Math, a = new V3(), DOWN = new V3(0, -1, 0), rad = PI / 180;
 // boxes: metres from one parcel to the next. Every second one is flat enough to be stepped over, the others must be jumped or walked round
-export const BOX = [[1.7, 1.05, 1.5], [1.4, .62, 1.9], [1.9, 1.25, 1.6]], FAR = [22, 8, 1]; export const VAN = { at: [506.4, 2.6, PI / 3], size: [1.9, 1.9, 3.7] };
+export const BOX = [[1.7, 1.05, 1.5], [1.4, .62, 1.9], [1.9, 1.25, 1.6]], FAR = [22, 8, 1]; export const VAN = { at: [506.4, 2.6, PI / 3] };
 const belt = (G, e) => { const [x, y, z] = e.p, yaw = (e.a || 0) * rad, m = new Mover('belt:' + e.id, ...e.size, 3); m.pos.set(x, y, z); m.yaw = yaw; G.ph.movers.push(m); const b = { id: e.id, m, p: m.pos, yaw, w: e.size[0], L: e.size[2], v0: e.v, v: e.v, dir: 1, flip: e.flip, run: 0, boxes: [], dx: sin(yaw), dz: cos(yaw) };
   if (e.boxes) for (let i = 0, n = Math.floor(b.L / e.boxes); i < n; i++) { const s = BOX[i % 3], q = new Mover('box:' + e.id + i, ...s, 3); q.parcel = true; q.yaw = yaw; G.ph.movers.push(q); b.boxes.push({ m: q, s0: i * b.L / n, h: s[1], side: ((i * 7 + b.id.length * 3 + b.id.charCodeAt(1)) % 5 - 2) / 2 * (b.w / 2 - 1.05), k: i % 3, s: 0 }); } G.belts.push(b); };
 const squeeze = (G, e) => { const S = { zone: e.id, k: 0, e, side: [-1, 1].map(s => { const m = new Mover('roll' + s, e.w, e.h, e.d, 3); m.pos.set(e.p[0], e.p[1] + e.h - .1, e.p[2] + s * (e.wide + e.d / 2)); G.ph.movers.push(m); return { m, s }; }) }; G.squeeze = S; };
@@ -31,12 +31,12 @@ export default {
     // the shelf with the van comes back up when he is no longer on it
     if (o && o.k > 0 && o.k < 1 && !H.turn && o.st === 'ready') { const l = G.lifts.find(l => l.id === 'van').m; G.leftT = !l.has(H.pos, 1.2) && !G.van.has(H.pos, 1.2) ? (G.leftT || 0) + dt : 0; if (G.leftT > .8) { o.st = 'back'; G.leftT = 0; } }
     // the van is solid and goes with its shelf
-    if (o) { const l = G.lifts.find(l => l.id === 'van').m; if (!G.van) { G.van = new Mover('l:van', ...VAN.size, 3); G.van.yaw = VAN.at[2]; G.ph.movers.push(G.van); } G.van.pos.set(VAN.at[0], l.pos.y + VAN.size[1], VAN.at[1]); G.van.vel.copy(l.vel); }
+    if (o) { const l = G.lifts.find(l => l.id === 'van').m; parkVan(G.van, VAN.at[0], l.pos.y + .02, VAN.at[1], VAN.at[2]); G.van.vel.copy(l.vel); }
     this.on = H.st === 'ground' && !H.turn ? H.gnd?.mover : null; for (const q of G.bells) { q.t += dt; if (q.t > 1.4 && H.m && !H.m.throw && H.m.t > .08 && q.p.distanceTo(H.pos) < 1.9) { q.t = 0; q.n++; G.emit('bell', q); } }
   },
   after(G, dt) {
     // the ground stays behind, its speed does not: a jump off a belt is as much longer as the belt was fast
-    const H = G.hero, m = this.on; if (H.st === 'ground' || H.st === 'rail' || H.st === 'hook' || H.dead || H.lock || H.cling) G.carry = null; else if (m && H.st === 'air' && (m.vel.x || m.vel.z) && !m.crate && m.id !== 'l:van') { G.carry = new V3(m.vel.x, 0, m.vel.z); G.emit('carry', { v: G.carry }); }
+    const H = G.hero, m = this.on; if (H.st === 'ground' || H.st === 'rail' || H.st === 'hook' || H.dead || H.lock || H.cling) G.carry = null; else if (m && H.st === 'air' && (m.vel.x || m.vel.z) && !m.crate && m.id !== 'van' && m.id !== 'l:van') { G.carry = new V3(m.vel.x, 0, m.vel.z); G.emit('carry', { v: G.carry }); }
     const c = G.carry; if (c) { if (H.gliding) c.multiplyScalar(1 - .5 * dt); if (H.wallN) { const [x, z] = H.wallN, d = c.x * x + c.z * z; if (d < 0) { c.x -= d * x; c.z -= d * z; } } H.pos.addScaledVector(c, dt); }
     // everybody else who stands on a belt, and what lies on it
     for (const b of G.belts) { if (abs(H.pos.x - b.p.x) + abs(H.pos.z - b.p.z) > 60) continue; for (const f of G.foes) if (!f.dead && !f.k.fly && !f.k.boss && f.gnd && abs(f.pos.y - b.p.y) < .2 && b.m.has(f.pos, .1)) { f.pos.x += b.m.vel.x * dt * .8; f.pos.z += b.m.vel.z * dt * .8; } for (const q of G.coins) if (q.rest && !q.on && abs(q.p.y - b.p.y - .22) < .2 && b.m.has(q.p, .3)) { q.p.addScaledVector(b.m.vel, dt); if (!b.m.has(q.p, .2)) { q.rest = false; q.fy = null; } } for (const q of G.crates) if (!q.vy && abs(q.p.y - b.p.y) < .1 && b.m.has(q.p)) { q.p.addScaledVector(b.m.vel, dt); q.m.pos.x = q.p.x; q.m.pos.z = q.p.z; } }

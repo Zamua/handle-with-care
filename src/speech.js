@@ -19,6 +19,8 @@ export class Say {
   speak(who, text, t = 0) { this.stop(); const id = nameOf(who, text), a = this.a, e = a.ready && this.get(id); if (!e) return; const f = this.film = { who, text, from: a.c.currentTime - t }; const go = () => { const at = a.c.currentTime - f.from; if (this.film === f && e.b && at < e.b.duration) this.s = a.speak(e.b, at < .05 ? 0 : at); }; e.b ? go() : e.p.then(go); }
   // the second the sound has got to, if one is playing
   said() { return this.s && this.film && this.a.c.state === 'running' ? this.a.c.currentTime - this.film.from : null; }
+  // a shout with nothing on the screen. false: not recorded, not here yet, or somebody is speaking
+  shout(who, text) { if (this.s || !this.a.ready) return false; const e = this.get(nameOf(who, text)); if (!e?.b) return false; const s = this.s = this.a.speak(e.b, 0); setTimeout(() => { if (this.s === s) this.s = null; }, e.b.duration * 1000); return true; }
   pause() { const f = this.film; this.stop(); if (f) this.held = { ...f, t: this.a.c.currentTime - f.from }; }
   resume() { const f = this.held; this.held = null; if (f) this.speak(f.who, f.text, f.t); }
   // a line appears on the screen: does it have a voice?

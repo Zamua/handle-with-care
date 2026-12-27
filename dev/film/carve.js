@@ -1,0 +1,2 @@
+// hard turns left and right, seen from behind and below. FROM, SIDE as in pose.js
+const S = (0, eval)('(function(){' + window.BOARD + '})')(); const E = window.ENV, H = window.game.G.hero, w = +(E.SIDE || 2.9); return { ...S, keys: t => { const q = S.keys(t); return H.board ? { ...q, x: Math.sin(t * 2.6) > 0 ? .9 : -.9, held: false, jump: false } : q; }, cam: () => { const y = H.yaw + w, r = 3; return [[H.pos.x + Math.sin(y) * r, H.pos.y + 1.1, H.pos.z + Math.cos(y) * r], [H.pos.x, H.pos.y + .55, H.pos.z], 48]; } };

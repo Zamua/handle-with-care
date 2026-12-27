@@ -1,0 +1,2 @@
+// Hob on the board from near by. FROM: metres down the run, SIDE: where the camera stands (rad from ahead)
+const S = (0, eval)('(function(){' + window.BOARD + '})')(); const E = window.ENV, H = window.game.G.hero, w = +(E.SIDE || 2.4); return { ...S, cam: () => { const y = H.yaw + w, r = 2.6; return [[H.pos.x + Math.sin(y) * r, H.pos.y + 1.25, H.pos.z + Math.cos(y) * r], [H.pos.x, H.pos.y + .55, H.pos.z], 48]; } };

@@ -90,7 +90,7 @@ export class Audio {
       case 'steam': { const b = S.bus(.8, p, .3); S.hiss(b, 4200, 1.4, .8, { type: 'highpass', a: .05 }); S.tone(b, 1300, .5, .15, { f1: 1900 }); break; }
       case 'foot': { const b = S.bus(.9, p, .3); S.tone(b, 80, .3, 1, { f1: 34 }); S.hiss(b, 500, .15, .5, { type: 'lowpass' }); break; }
       case 'hurt': { const b = S.bus(.9, null, .1); S.tone(b, 330, .2, .5, { type: 'square', f1: 130 }); S.hiss(b, 900, .1, .7); S.tone(b, 110, .2, .8, { f1: 50 }); break; }
-      case 'fuse': { const b = S.bus(.6, p, .1); for (let i = 0; i < 5; i++) S.tone(b, 1150 + i * 90, .06, .5, { type: 'square', at: i * .15 }); break; }
+      case 'fuse': { const b = S.bus(.6, p, .1); for (let i = 0; i < (k || 5); i++) S.tone(b, 1150 + i * 90, .06, .5, { type: 'square', at: i * .15 }); break; }
       case 'forge': { const b = S.bus(.8, null, .3); S.hiss(b, 260, .75, .6, { f1: 3200, a: .5, q: 1.1 }); S.tone(b, 70, .8, .5, { f1: 210 }); [55, 62, 67].forEach((m, i) => S.ping(b, midi(m), .5, .12, { at: .1 + i * .09 })); break; }
       case 'fit': { const b = S.bus(k ? .9 : .5, null, .12); S.ping(b, (k ? 330 : 620) * r, k ? .4 : .22, .3); S.hiss(b, k ? 900 : 2400, k ? .12 : .05, .6); if (k) S.tone(b, 150, .16, .7, { f1: 60 }); break; }
       // time nearly stops: a drop, a long breath, a low chord that opens
@@ -116,6 +116,9 @@ export class Audio {
       case 'squeak': { const b = S.bus(.6, p, .3); for (let i = 0; i < 3; i++) S.tone(b, 900 + i * 90, .32, .22, { type: 'sawtooth', at: i * .42, a: .1, f1: 1250 }); break; }
       case 'beam': { const b = S.bus(.8, p, .6); for (const f of [130, 196, 262]) S.tone(b, f, 3.2, .25, { a: .8, f1: f * 1.5 }); S.hiss(b, 1800, 3, .15, { a: .8, q: 4 }); break; }
       case 'fall': { const b = S.bus(.9, null, .5); S.tone(b, 1500, 2.2, .3, { f1: 190, a: .05 }); S.hiss(b, 500, 2.1, .4, { a: 1.4, f1: 1400 }); break; }
+      case 'slip': { const b = S.bus(.85, null, .35); S.tone(b, 760, .85, .26, { f1: 170, a: .03, type: 'triangle' }); S.tone(b, 1180, .16, .20, { f1: 1560, type: 'square' }); S.tone(b, 1500, .55, .15, { f1: 420, type: 'square', at: .15 }); S.hiss(b, 700, .8, .35, { f1: 2100, a: .25 }); break; }
+      case 'chute': { const b = S.bus(.95, p, .2); S.hiss(b, 500, .20, 1, { f1: 1500, a: .02, q: .7 }); S.tone(b, 130, .18, .8, { f1: 62, at: .04 }); S.hiss(b, 2600, .55, .22, { a: .12, at: .1, f1: 1300, q: .6 }); break; }
+      case 'fold2': { const b = S.bus(.6, p, .1); S.hiss(b, 1200, .30, .6, { f1: 3800, a: .06, q: 1.1 }); S.ping(b, 640, .10, .4, { at: .32 }); break; }
       case 'beep': { const b = S.bus(.5, p, .2); S.tone(b, 1180, .12, .5, { type: 'square' }); break; }
       case 'tannoy': { const b = S.bus(.6, null, .7); S.ping(b, midi(79), .3, .7); S.ping(b, midi(76), .3, .7, { at: .28 }); S.ping(b, midi(72), .3, .9, { at: .56 }); break; }
       case 'motor': { const b = S.bus(.8, p, .2); for (let i = 0; i < 5; i++) S.tone(b, 60 + i * 3, .14, .8, { type: 'sawtooth', at: i * .16, f1: 48 }); break; }
