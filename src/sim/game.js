@@ -180,7 +180,7 @@ export class Game {
   // ---------------------------------------------------------------- from the hero
   fromHero(n, d) {
     const H = this.hero; if (n === 'swing') { const p = new V3(H.pos.x + sin(H.yaw) * .75, H.pos.y + .65, H.pos.z + cos(H.yaw) * .75); const S = new Set(); d.hit = this.meleeAt(p, d.r, d.dmg, d.n === 2 ? 11 : 5, d.n === 2 ? 5 : 0, S); if (d.n === 2) third(this, S); } else if (n === 'slam') { const p = d.p.clone(); p.y += .4; d.big = this.wrench.lvl > 3; d.hit = d.big ? this.meleeAt(p, 4.6, K.slam.dmg, 13, 8) : this.meleeAt(p, K.slam.r, K.slam.dmg, 9, 6); storm(this, p); } else if (n === 'recall') { if (this.crank) this.crank.call = true; }
-    else if (n === 'throw') { const y = H.yaw; this.later.push([.10, () => { const p = new V3(H.pos.x + sin(y) * .5, H.pos.y + .75, H.pos.z + cos(y) * .5), t = this.nearest(H.pos, y, 11, .5), v = new V3(sin(y), 0, cos(y)); if (t) v.set(t.x - p.x, 0, t.z - p.z).normalize(); this.crank = { p, v, t: 0, back: false, hits: new Set() }; }]); }
+    else if (n === 'throw') { this.again = 1; const y = H.yaw; this.later.push([.10, () => { const p = new V3(H.pos.x + sin(y) * .5, H.pos.y + .75, H.pos.z + cos(y) * .5), t = this.nearest(H.pos, y, 11, .5), v = new V3(sin(y), 0, cos(y)); if (t) v.set(t.x - p.x, 0, t.z - p.z).normalize(); this.crank = { p, v, t: 0, back: false, hits: new Set() }; }]); }
     else if (n === 'turned' && !d.o.told) { d.o.told = true; teach(this, WRENCH.bolt); }
     if (n === 'land' && d.tag > 6 && d.tag < 10 && H.safe.y - H.pos.y > TUMBLE && (this.calmY - H.pos.y > TUMBLE || H.safe.y - H.pos.y > FAR && d.fall > .8)) this.fellDown = true;
     this.emit('h:' + n, d);
@@ -200,6 +200,8 @@ export class Game {
     // held a moment too early: he still catches it
     const was = H.hook; if (press && H.st !== 'ground' && !H.dead && !H.lock && this.hooks.some(h => !h.low && h.p.distanceTo(H.pos) < 30)) this.wish = .45; if (!I.grip) this.wish = 0; if (this.wish > 0) { if (this.near?.k === 'hook' && !H.rail) { this.wish = 0; if (was) H.emit('unhook', {}); H.grapple(this.near.v); } else { this.wish -= dt; if (I.throw) { this.late = true; I.throw = false; } } } else if (this.late) { this.late = false; if (I.grip && !H.hook) I.throw = true; }
     if (was || H.hook) I.melee = I.throw = this.late = false; if (I.blow && !this.near && H.st === 'ground' && !H.turn) I.melee = true;
+    // held on after a throw: the wrench flies again as soon as he has it back, until the button is let go
+    if (!I.more || H.hook || H.turn || H.dead || H.lock) this.again = 0; if (this.again && !H.thrown && !H.m && !H.dodge && (this.again += dt) > 1.07) I.throw = true;
     // a blow at the bolt is as good as asking for it
     if ((I.melee || press) && this.near?.k === 'valve' && !H.m) I.act = true; if (H.turn) I.fire = I.aim = I.melee = I.throw = false;
     if (I.act && this.near) { const q = this.near; if (q.k === 'hook') { } else if (q.k === 'valve') { if (H.st === 'ground' && !H.thrown && !H.cling) { H.crank(q.v); I.act = false; } } else this.emit('shop', q.v); if (q.k !== 'hook') I.melee = false; }
