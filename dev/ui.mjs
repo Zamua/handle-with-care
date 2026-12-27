@@ -29,6 +29,7 @@ const S = {
   words: () => { const u = game.ui; u.card(); u.film(true); u.bars(true); u.skip(true); u.sub('This is a line of a scene that takes two rows on a phone, no more than that.', 'dennis'); },
   words3: () => { game.ui.sub('This is the longest line that a scene can have. It goes on for so long that it needs three whole rows on a phone, and it must still stay clear of the two buttons in the corner of the picture.', 'dennis'); },
   level: () => { game.ui.bars(false); game.ui.film(false); game.ui.skip(false); document.body.classList.add('up'); game.ui.up('Emulsion', 'V3', ['hit', '+20%']); },
+  levels: () => { document.body.classList.remove('up'); game.ui.up(); game.ui.page('title'); game.ui.menu('title', [...['Pell Quay', 'Tall Acre', 'The Storage Hall', 'Whistle Mountain', 'Fairweather', 'Overmuch', 'The Clockworks', 'A Level of Ours', 'The Longest Name', 'The Last of All'].map(t => [t, () => { }]), ['Back', () => { }]], true); },
   load: () => { document.body.classList.remove('up'); game.ui.up(); const l = document.getElementById('load'); l.className = 'ov'; l.style.display = ''; document.getElementById('lb').firstElementChild.style.width = '58%'; },
 };
 console.log(await p.evaluate(() => 'warmed in ' + Math.round(game.ui.warmed) + ' ms, ready after ' + Math.round(performance.now()) + ' ms'));

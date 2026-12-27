@@ -3,9 +3,20 @@ GRINDS, RAMPS_ = [], []        # GRINDS: (what it is made of, points in the worl
 def slide_(k, pts): GRINDS.append((k, [W.world(*p) for p in pts]))
 railing0_, lid0_, bridge0_ = railing, lid, skybridge
 def railing(pts, y, glow=None): railing0_(pts, y, glow); slide_('r', [(a, y + 1.10, b) for a, b in pts])
+def smooth_(P):
+    """a closed outline whose small bends become round ones, just as src/sim/grind.js (round) rides them; None if it has a real corner"""
+    n = len(P); P = [V(*p) for p in P]; D = [P[(i + 1) % n] - P[i] for i in range(n)]; L = [np.linalg.norm(d) for d in D]; D = [d / l for d, l in zip(D, L)]; T, Q = [], []
+    for i in range(n):
+        if D[i - 1] @ D[i] < .80: return None
+        T.append(D[i - 1] if L[i - 1] > 2.2 * L[i] else D[i] if L[i] > 2.2 * L[i - 1] else D[i - 1] * L[i] + D[i] * L[i - 1]); T[-1] = T[-1] / np.linalg.norm(T[-1])
+    for i in range(n):
+        u, w, a, b, l = T[i], T[(i + 1) % n], P[i], P[(i + 1) % n], L[i]; an = sum(math.acos(min(1, q @ D[i])) for q in (u, w)); m = 1 if an * l / 8 > .35 else math.ceil(an / .13) or 1
+        for t in np.arange(m) / m: Q.append(a * (2 * t ** 3 - 3 * t * t + 1) + b * (3 * t * t - 2 * t ** 3) + u * (t ** 3 - 2 * t * t + t) * l + w * (t ** 3 - t * t) * l)
+    return Q
 def lid(P, y, m, lip=.9, edge=None, s=1., a=0):
-    lid0_(P, y, m, lip, edge, s, a)
-    if lip and W.world(0, y, 0)[1] < 75: Q = [tuple((yaw(a) @ V(p[0] * s, 0, p[1] * s))[[0, 2]] * .985) for p in P]; slide_('s', [(q[0], y + lip / 2, q[1]) for q in Q + Q[:1]])
+    Q = [tuple((yaw(a) @ V(p[0] * s, 0, p[1] * s))[[0, 2]] * .985) for p in P] if lip and W.world(0, y, 0)[1] < 75 else None; R = Q and smooth_(Q); lid0_(P, y, m, 0 if R else lip, edge, s, a)
+    if R: R = R if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(R, R[1:] + R[:1])) < 0 else R[::-1]; bar([(q[0], y - lip / 2, q[1]) for q in R], .34, lip, edge or m)
+    if Q: slide_('s', [(q[0], y + lip / 2, q[1]) for q in Q + Q[:1]])
 def skybridge(a, b, y, w=4.4):
     bridge0_(a, b, y, w); p, q = V(a[0], y + 1.15, a[1]), V(b[0], y + 1.15, b[1]); d = (q - p) / np.linalg.norm(q - p); o = V(d[2], 0, -d[0]) * w / 2
     for s in (-1, 1): slide_('r', [tuple(p + o * s), tuple(q + o * s)])
@@ -23,6 +34,11 @@ def split_(k, P):
 STONE_ = M('slabs', '#e6d8c0', 1.8, wear=.3)
 def ledge_(x, z, a, L=9., y=Y):
     with W.at(x, y, z, a): W.box((0, 0, 0), (.62, .74, L), STONE_, bevel=.03); W.box((0, .74, 0), (.80, .12, L + .16), WHT, bevel=.02); [W.box((s * .33, .66, 0), (.05, .06, L - .3), neon('cyan', .5), bevel=0, solid=False) for s in (-1, 1)]; slide_('s', [(0, .86, -L / 2 - .08), (0, .86, L / 2 + .08)])
+def wave_(x, z, a, L=39., A=1.3, y=Y):       # a long bench that winds
+    P = [(A * sin(t * 3 * pi) * min(1, t * 9, (1 - t) * 9), t * L - L / 2) for t in np.linspace(0, 1, 40)]
+    with W.at(x, y, z, a):
+        bar([(p, 0, q) for p, q in P], .62, .74, STONE_, loop=False); bar([(p, .66, q) for p, q in P], .71, .06, neon('cyan', .5), solid=False, loop=False); bar([(p, .74, q) for p, q in P], .80, .12, WHT, loop=False); slide_('s', [(p, .86, q) for p, q in P])
+        for p, q in (P[0], P[-1]): W.lathe((p, 0, q), [(.50, 0), (.50, .74), (.60, .74), (.60, .86), (0, .86)], WHT, 18)
 def settle_(x, z, a, L=8.4, y=Y):
     with W.at(x, y, z, a): [W.box((-.24 + i * .16, .46, 0), (.13, .06, L), DECKW, bevel=.01) for i in range(4)]; W.beam((0, .56, -L / 2), (0, .56, L / 2), .07, .06, CHROME, bevel=0); [W.box((0, 0, t), (.52, .46, .10), DARK, bevel=.01) for t in np.linspace(-L / 2 + .5, L / 2 - .5, 5)]; slide_('w', [(0, .59, -L / 2), (0, .59, L / 2)])
 # ---------------------------------------------------------------- the ramps. Each looks along +z: its foot at 0, its upper edge at z l, h high
@@ -91,7 +107,8 @@ def ramps():
     # low walls and long benches: along the canal, and round the sea. Several in a row, so that he can hop from one to the next
     for x in (-150, -136, -122, -20, -6, 76, 178, 192, 206): ledge_(x, 93.4, 90)
     for x in (-158, -145, -30, -17, -4, 180, 193, 275, 288): settle_(x, 116.4, 90)
-    for t in (-100, -86, -72, 100, 114, 128): ledge_(S - 4.6, t, 0); settle_(-(S - 4.6), t, 0); ledge_(t, -(S - 4.6), 90)
+    for t in (-100, -86, -72, 100, 114, 128): settle_(-(S - 4.6), t, 0)
+    for t in (-86, 114): wave_(S - 4.6, t, 0); wave_(t, -(S - 4.6), 90)
 AFTER.append(ramps)
 def slides():
     m = MONO + MONO[:1]; slide_('r', [(a, MY - .19, b) for a, b in m])
@@ -106,5 +123,5 @@ def slides():
             if abs(p[1] - y) < 2 and abs(u) < w / 2 + .5 and -9 < v < l + 4: return False
         return True
     for n in ('bin', 'plantC', 'lampB', 'benchC', 'bush', 'cafe'): W.kinds[n]['at'] = [q for q in W.kinds[n]['at'] if free(q[1])]
-    L = [q for k, p in GRINDS for q in split_(k, p)]; E_('grinds', 0, 0, 0, L=[[k] + [round(float(v), 2) for p in P for v in p] for k, P in L]); E_('ramps', 0, 0, 0, L=[[round(float(v), 3) for v in (*p, a, w, l, h)] for p, a, w, l, h in RAMPS_])
+    L = [q for k, p in GRINDS for q in split_(k, p)]; E_('grinds', 0, 0, 0, L=[[k] + [round(float(v), 3) for p in P for v in p] for k, P in L]); E_('ramps', 0, 0, 0, L=[[round(float(v), 3) for v in (*p, a, w, l, h)] for p, a, w, l, h in RAMPS_])
 AFTER.append(slides)

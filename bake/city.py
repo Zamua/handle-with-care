@@ -342,17 +342,26 @@ def hotels(x, z, w, d, seed):
     P = [(x + sin(t) * 13 * (1 + .18 * sin(2 * t)), z + D0 * .29 + cos(t) * 6.4) for t in np.linspace(0, 2 * pi, 29)[:-1]]; W.slab(P, Y, Y + .42, KERB); v = [(a, Y + .45, b) for a, b in [(x, z + D0 * .29)] + [(x + (a - x) * .94, z + D0 * .29 + (b - z - D0 * .29) * .92) for a, b in P + P[:1]]]; W.mesh(v, [[0, i, i + 1] for i in range(1, 29)], [(a[0] - x, a[2] - z - D0 * .29) for a in v], M('pool', '#ffffff', 1), n=np.tile(V(0, 1, 0), (len(v), 1)))
     [palm2(x + q.uniform(-.46, .46) * W0, Y + .1, z + D0 * (.12 if i % 2 else .46), q.uniform(7, 11), .12, seed + i) for i in range(9)]; [W.put('cafe', x + t, Y + .16, z + D0 * .43, t * 9) for t in np.arange(-W0 * .4, W0 * .42, 7)]
 # ---------------------------------------------------------------- a track for the train above the streets
-def loop(x0, x1, z0, z1, r, step=8.):
-    P = []; c = [(x1 - r, z0 + r, 180, 90), (x1 - r, z1 - r, 90, 0), (x0 + r, z1 - r, 0, -90), (x0 + r, z0 + r, -90, -180)]
-    for i, (cx, cz, a0, a1) in enumerate(c): P += [(cx + sin(math.radians(t)) * r, cz + cos(math.radians(t)) * r) for t in np.linspace(a0, a1, 9)]
+def loop(x0, x1, z0, z1, r, step=8., m=40):
+    """a round of straights and bends. Each bend begins r before the corner, tightens, holds and opens again, so that whoever rides it is not thrown from one moment to the next"""
+    u = np.linspace(0, 1, m + 1); k = np.minimum(1, np.minimum(u, 1 - u) / .3); k = k * k * (3 - 2 * k); t = np.r_[0, np.cumsum((k[1:] + k[:-1]) / 2)]; t *= pi / 2 / t[-1]; h = (t[1:] + t[:-1]) / 2; X, Z = np.r_[0, np.cumsum(np.cos(h))], np.r_[0, np.cumsum(np.sin(h))]; X, Z = X / X[-1] * r, Z / X[-1] * r; Z = Z / Z[-1] * r; P = []
+    for (cx, cz), (ax, az), (bx, bz) in (((x1, z0), (-1, 0), (0, 1)), ((x1, z1), (0, -1), (-1, 0)), ((x0, z1), (1, 0), (0, -1)), ((x0, z0), (0, 1), (1, 0))): P += [(float(cx + ax * (r - a) + bx * b), float(cz + az * (r - a) + bz * b)) for a, b in zip(X, Z)]
     P.append(P[0]); O = []
     for a, b in zip(P, P[1:]): L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(1, round(L / step)); O += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
     return O
-MONO, MY = loop(-190, 250, -215, 205, 26), Y + 13.
+MONO, MY = loop(-190, 250, -215, 205, 32), Y + 13.
+def bar(P, w, h, m, solid=True, loop=True):
+    """a bar along P (its lower middle), without a seam in its bends. loop: all the way round, first point not repeated"""
+    P = np.array(P, float); n = len(P); D = np.roll(P, -1, 0) - P
+    if not loop: D[-1] = D[-2]
+    l = np.linalg.norm(D, axis=1); D /= l[:, None]; T = np.roll(D, 1, 0) + D; T[0] = T[0] if loop else D[0]; T[:, 1] = 0; T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.c_[T[:, 2], np.zeros(n), -T[:, 0]]; O = N / np.maximum(.5, (N * np.c_[D[:, 2], np.zeros(n), -D[:, 0]]).sum(1) / np.maximum(1e-6, np.hypot(D[:, 0], D[:, 2])))[:, None]
+    I = np.r_[np.arange(n), 0]; S = np.r_[0, np.cumsum(l)]; U, i = V(0, 1, 0), np.arange(n if loop else n - 1)
+    for a, b, q, k in ((O * w / 2, O * w / 2 + U * h, N, h), (-O * w / 2 + U * h, -O * w / 2, -N, h), (O * w / 2 + U * h, -O * w / 2 + U * h, np.tile(U, (n, 1)), w), (-O * w / 2, O * w / 2, np.tile(-U, (n, 1)), w)):
+        W.mesh(np.r_[(P + a)[I], (P + b)[I]], np.r_[np.c_[i + 1, i, i + n + 1], np.c_[i + 1, i + n + 1, i + n + 2]], np.r_[np.c_[S, S * 0], np.c_[S, S * 0 + k]], m, n=np.r_[q[I], q[I]], solid=solid)
 def monorail():
-    n = len(MONO); d = 0
+    n = len(MONO); d = 0; bar([(a, MY - 1.6, b) for a, b in MONO], 1.0, 1.4, WHT); bar([(a, MY - .40, b) for a, b in MONO], 1.06, .10, neon('cyan', .5), solid=False)
     for i in range(n):
-        (a, b), (c, e) = MONO[i], MONO[(i + 1) % n]; W.beam((a, MY - .9, b), (c, MY - .9, e), 1.0, 1.4, WHT, bevel=0); W.beam((a, MY - .35, b), (c, MY - .35, e), 1.06, .10, neon('cyan', .5), bevel=0, solid=False); L = math.hypot(c - a, e - b); d += L
+        (a, b), (c, e) = MONO[i], MONO[(i + 1) % n]; L = math.hypot(c - a, e - b); d += L
         if d > 25:        # a pillar, but not in the middle of a crossing or in the canal
             if min(abs(a - x) for x, _ in AX) > 14 or min(abs(b - z) for z, _ in AZ) > 14:
                 if abs(b - CZ) > CW + 2: d = 0; W.lathe((a, Y - .1, b), [(1.3, 0), (1.3, .7), (.75, 1.0), (.62, MY - Y - 4), (1.3, MY - Y - 1.5), (1.3, MY - Y - 1.0)], WHT, 14); W.lathe((a, Y + .75, b), [(1.32, 0), (1.32, .14)], neon('gold', .5), 14, solid=False)
