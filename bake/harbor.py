@@ -91,11 +91,11 @@ def hall():
     """behind the door of the shop: the leaf is a model of its own (shopdoor in gear.py), so what is behind it is really there"""
     x0, x1, z0, z1, h = .15, 2.65, 1.2, 3.76, 2.75; w = M('plaster', '#d9b98a', 2.2, wear=.3, dirt=.25); q = np.random.RandomState(5)
     W.quad((x0, 0, z1), (x0, 0, z0), (x0, h, z0), (x0, h, z1), w); W.quad((x1, 0, z0), (x1, 0, z1), (x1, h, z1), (x1, h, z0), w); W.quad((x0, h, z0), (x1, h, z0), (x1, h, z1), (x0, h, z1), OAKD)
-    with W.at((x0 + x1) / 2, 0, z0): wall(x1 - x0, h, [(-.55, .55, 0, 2.15, 0)], w, 0, .1)
+    with W.at((x0 + x1) / 2, 0, z0): wall(x1 - x0, h, [(-.55, .55, 0, 2.15, 0)], w, 0, .41)
     with W.at((x0 + x1) / 2, 0, z1, 180): wall(x1 - x0, h, [(-.40 - .2, .80 - .2, 0, 2.2, 1)], w, 0, .02)
     [board(((x0 + x1) / 2, -.02, z0 + .11 + i * .215), (x1 - x0, .035, .205), M('planks', '#8f6a48', 1.6, wear=.3), i) for i in range(12)]; board((1.2, -.02, z1 + .12), (1.2, .035, .24), M('planks', '#8f6a48', 1.6), 2); [W.box((x0 + .02 + s * (x1 - x0 - .04), 0, (z0 + z1) / 2), (.05, .92, z1 - z0), M('paintwood', '#3a7a72', 1.4, wear=.5), bevel=.01) for s in (0, 1)]
-    # the end stays dark: a curtain half drawn over nothing
-    c = M('canvas', '#7a2f2a', 1.2, dirt=.2); X = np.linspace(-.6, .22, 22); P = [(1.4 + a, y, z0 - .06 + .05 * math.sin(a * 34)) for y in (.03, 2.12) for a in X]; k = len(X); W.mesh(P, [t for i in range(k - 1) for t in ([i, i + 1, k + i + 1], [i, k + i + 1, k + i])], [(a * 1.4, y) for y in (0, 2.1) for a in X], c, n=[V(-.5 * math.cos(a * 34), 0, .85) for y in (0, 1) for a in X]); W.pipe([(.78, 2.16, z0 + .02), (2.02, 2.16, z0 + .02)], .02, BRZ, 7); W.box((1.4, 0, z0 - .75), (1.5, 2.4, .05), M('plain', '#0c0a09', 2, 0.), bevel=0)
+    # the way through to the living room: a sill, and the curtain pushed to one side
+    board((1.4, -.012, .79), (1.10, .035, .84), M('planks', '#8f6a48', 1.6), 3); drawn(1.98, z0 + .09, 1); W.pipe([(.78, 2.24, z0 + .09), (2.36, 2.24, z0 + .09)], .02, BRZ, 7)
     # a shelf with the kettle and the cups, coats on their hooks, boots under them
     board((x1 - .17, 1.42, 2.5), (.30, .04, 1.5), OAK, 1); [W.box((x1 - .12, 1.26, z), (.2, .16, .03), IRN, bevel=.005) for z in (1.95, 3.05)]
     with W.at(x1 - .19, 1.46, 2.3): W.lathe((0, 0, 0), [(.10, 0), (.125, .02), (.13, .08), (.11, .16), (.06, .19), (.06, .20), (.02, .215), (.022, .235), (0, .245)], M('panel', '#c8402c', 1., wear=.5), 18); W.pipe([(0, .06, .11), (0, .12, .19), (0, .17, .22)], [.028, .02, .014], M('panel', '#c8402c', 1., wear=.5), 8); W.pipe([(0, .15, -.11), (0, .28, -.08), (0, .32, 0), (0, .28, .08), (0, .15, .11)], .010, IRN, 6)
@@ -103,7 +103,11 @@ def hall():
     board((x0 + .03, 1.62, 2.45), (.03, .11, 1.5), OAK, 3, R=None); [W.pipe([(x0 + .05, 1.68, z), (x0 + .13, 1.66, z), (x0 + .15, 1.71, z)], .010, BRZ, 6) for z in np.linspace(1.9, 3.0, 5)]
     for z, c_, l in ((1.9, '#d9a02c', .95), (2.45, '#4a5f86', .80), (3.0, '#8a5a3a', .6)): W.lathe((x0 + .13, 1.68 - l, z), [(.15, 0), (.155, .02), (.12, l * .5), (.13, l * .78), (.07, l * .95), (.02, l)], M('canvas', c_, 1., dirt=.2), 14, R=np.diag([.62, 1., 1.15]))
     [W.box((x0 + .16, 0, z), (.26, .07, .10), M('plain', '#3b2a20', .6), bevel=.02) or W.cyl((x0 + .10, .05, z), .05, .22, M('plain', '#3b2a20', .6), 10) for z in (2.0, 2.14, 2.62, 2.76)]; W.box((1.4, .016, 2.9), (1.1, .012, .62), M('wicker', '#b89a68', .7, dirt=.3), bevel=.004)
-    W.put('bulb', 1.4, 2.62, 2.5, 0, 1.5); W.light(1.4, 2.25, 2.6, '#ffc27a', 2.6)
+    W.put('bulb', 2.42, 2.64, 1.42, 0, 1.0); W.light(2.3, 2.3, 1.7, '#ffc27a', 1.5); W.light(1.4, 2.25, 2.6, '#ffc27a', 1.6)      # in the corner, out of the way of the camera
+def drawn(x, z, s):
+    """a curtain pushed together beside the way through, from x on to the right, 2.2 m long. s: which way it looks along z"""
+    c = M('canvas', '#7a2f2a', 1.2, dirt=.2); X = np.linspace(0, .34, 40); k = len(X); P = [(x + a * (1. - .22 * math.sin(math.pi * t)), .04 + 2.18 * t, z + .045 * math.sin(a * 92)) for t in (0, .33, .66, 1) for a in X]
+    T_ = [t for j in range(3) for i in range(k - 1) for t in ([j * k + i, j * k + i + 1, (j + 1) * k + i + 1], [j * k + i, (j + 1) * k + i + 1, (j + 1) * k + i])]; N = [V(-.8 * math.cos(a * 92), 0, .6 * s) for t in range(4) for a in X]; W.mesh(P, T_ if s > 0 else [t[::-1] for t in T_], [(a * 3., t * 2.1) for t in (0, .33, .66, 1) for a in X], c, n=N)
 def strip_at(c_, prof):
     with W.at(0, 0, 0, c_[3]):
         with W.at(c_[0], 0, c_[2]): strip(c_[1], prof, ASH)
@@ -116,16 +120,19 @@ def chair(x, z, a, c, patch, s=1.):
         for X in (-1, 1): W.box((X * .39, .14, .04), (.17, .40, .76), m, bevel=.05); W.lathe((X * .39, .55, -.36), [(0, 0), (.115, .015), (.12, .06), (.12, .74), (.115, .79), (0, .805)], m, 18, R=rot(90)); W.lathe((X * .39, .55, .446), [(0, 0), (.05, .004), (.055, 0)], OAK, 14, R=rot(90))
         W.quad((.10, .478, .10), (.10, .478, .30), (.30, .478, .28), (.29, .478, .09), M('canvas', patch, .5)); W.quad((-.30, .47, .42), (-.12, .47, .42), (-.13, .33, .425), (-.29, .33, .425), M('canvas', patch, .5)) if 0 else None
 def home():
-    """Hob's living room behind the shop, seen only in a scene: nobody can walk in. In the ceiling the hole that Dennis makes; planks lie over it until then (quay_film.js)"""
+    """Hob's living room behind the shop: through the front door and the hall, or down through the hole that Dennis made (what is solid: quay.py). In the opening, planks lie over the hole until he comes (quay_film.js)"""
     x0, x1, z0, z1, h = -4.4, 3.0, -3.72, .38, 3.35; q = np.random.RandomState(21); w = M('plaster', '#d8b98a', 2.4, wear=.25, dirt=.25); w2 = M('paintwood', '#2f7a74', 1.5, wear=.5, dirt=.2); TR = M('plaster', '#efe3c8', 1.6, wear=.3, dirt=.2); hx0, hx1, hz0, hz1 = -2.0, -.4, -1.35, .15
     with W.set(solid=False):
         # floor, walls, a painted lower half with its rail
         n = 20; [board((0.5 * (x0 + x1) + (0 if i % 3 else .01), -.02, z0 + (i + .5) * (z1 - z0) / n), (x1 - x0, .035, (z1 - z0) / n - .008), M('planks', ['#9a6c44', '#8a5f3c', '#a5774c'][i % 3], 1.6, wear=.35), i) for i in range(n)]
         for X, Z, a, L in ((0.5 * (x0 + x1), z0, 0, x1 - x0), (x0, .5 * (z0 + z1), 90, z1 - z0), (x1, .5 * (z0 + z1), -90, z1 - z0), (.5 * (x0 + x1), z1, 180, x1 - x0)):
             with W.at(X, 0, Z, a):
-                wall(L, h, [], w, 0., .1); k = max(1, round(L / .24)); [W.box((-L / 2 + (i + .5) * L / k, .12, .012), (L / k - .012, .92, .022), w2, bevel=.006) for i in range(k)]; W.box((0, 0, .022), (L, .13, .04), TR, bevel=.012); W.box((0, 1.03, .028), (L, .05, .055), TR, bevel=.014); W.box((0, h - .12, .03), (L, .12, .06), TR, bevel=.02)
-                [stain(q.choice(['drip1', 'drip2']), x_, h - .75, 1.2, 1.3, flip=q.rand() < .5) for x_ in np.arange(-L / 2 + .9, L / 2 - .5, 2.3)]
-        # the ceiling: boards round the hole, beams, what is left of the attic above it, and the night
+                gap = a == 180; g0, g1 = -2.65, -1.55; wall(L, h, [(g0, g1, 0, 2.15, 0)] if gap else [(-1.27, -.03, 1.22, 2.47, 0)] if a == 0 else [], w, 0., .41 if gap else .14); runs = ((-L / 2, g0 - .07), (g1 + .07, L / 2)) if gap else ((-L / 2, L / 2),)       # gap: the way through to the hall
+                for l, r_ in runs: k = max(1, round((r_ - l) / .24)); e = (r_ - l) / k; m_ = (l + r_) / 2; [W.box((l + (i + .5) * e, .12, .012), (e - .012, .92, .022), w2, bevel=.006) for i in range(k)]; W.box((m_, 0, .022), (r_ - l, .13, .04), TR, bevel=.012); W.box((m_, 1.03, .028), (r_ - l, .05, .055), TR, bevel=.014)
+                W.box((0, h - .12, .03), (L, .12, .06), TR, bevel=.02)
+                if gap: [W.box((x_, 0, .02), (.09, 2.15, .06), TR, bevel=.012) for x_ in (g0 - .045, g1 + .045)]; W.box(((g0 + g1) / 2, 2.15, .02), (g1 - g0 + .18, .10, .06), TR, bevel=.012)
+                [stain(k_, x_, h - .75, 1.2, 1.3, flip=f_) for k_, x_, f_ in [(q.choice(['drip1', 'drip2']), x_, q.rand() < .5) for x_ in np.arange(-L / 2 + .9, L / 2 - .5, 2.3)] if not (gap and x_ < -.9)]
+        # the ceiling: boards round the hole, beams, what is left of the attic above it, and the sky
         for a, b, c, d in ((x0, hx0, z0, z1), (hx1, x1, z0, z1), (hx0, hx1, z0, hz0), (hx0, hx1, hz1, z1)):
             k = max(1, round((d - c) / .22))
             for i in range(k):
@@ -133,14 +140,12 @@ def home():
                 if hz0 < Z < hz1: l, r_ = l - (q.uniform(0, .22) if a == hx1 else 0), r_ + (q.uniform(0, .22) if b == hx0 else 0)
                 board(((l + r_) / 2, h, Z), (r_ - l, .03, (d - c) / k - .006), M('planks', '#c9a878', 1.6, wear=.35, dirt=.2), i)
         for X in (-3.6, -2.35, -.05, 1.3, 2.4): W.box((X, h - .16, (z0 + z1) / 2), (.13, .17, z1 - z0), OAKD, bevel=.02)
-        dk = M('planks', '#4a3526', 1.4, dirt=.5); [W.quad((hx0 - .25, h + .03, Z), (hx1 + .25, h + .03, Z), (hx1 + .25, 4.5, Z), (hx0 - .25, 4.5, Z), dk) if s > 0 else W.quad((hx1 + .25, h + .03, Z), (hx0 - .25, h + .03, Z), (hx0 - .25, 4.5, Z), (hx1 + .25, 4.5, Z), dk) for Z, s in ((hz0 - .2, 1), (hz1 + .2, -1))]
-        W.quad((hx0 - .25, h + .03, hz1 + .2), (hx0 - .25, h + .03, hz0 - .2), (hx0 - .25, 4.5, hz0 - .2), (hx0 - .25, 4.5, hz1 + .2), dk); W.quad((hx1 + .25, h + .03, hz0 - .2), (hx1 + .25, h + .03, hz1 + .2), (hx1 + .25, 4.5, hz1 + .2), (hx1 + .25, 4.5, hz0 - .2), dk)
-        W.quad((hx0 - .25, 4.5, hz0 - .2), (hx1 + .25, 4.5, hz0 - .2), (hx1 + .25, 4.5, hz1 + .2), (hx0 - .25, 4.5, hz1 + .2), M('plain', '#243a78', 1., .16)); [W.box((q.uniform(hx0, hx1), 4.485, q.uniform(hz0, hz1)), (.018, .01, .018), M('plain', '#dfe8ff', 1., .8), bevel=0) for _ in range(16)]
-        for i in range(9): an = i / 9 * 6.28; board((-1.2 + math.cos(an) * .98, 4.36 + q.uniform(-.06, .06), -.6 + math.sin(an) * .86), (.15, .035, q.uniform(.35, .7)), OAKD if i % 2 else OAK, i, R=yaw(90 - math.degrees(an)) @ rot(q.uniform(8, 38)))
-        # window in the back wall with the lights of the town
+        dk = M('planks', '#a5805a', 1.4, dirt=.3); [W.quad((hx0 - .25, h + .03, Z), (hx1 + .25, h + .03, Z), (hx1 + .25, 4.82, Z), (hx0 - .25, 4.82, Z), dk) if s > 0 else W.quad((hx1 + .25, h + .03, Z), (hx0 - .25, h + .03, Z), (hx0 - .25, 4.82, Z), (hx1 + .25, 4.82, Z), dk) for Z, s in ((hz0 - .2, 1), (hz1 + .2, -1))]
+        W.quad((hx0 - .25, h + .03, hz1 + .2), (hx0 - .25, h + .03, hz0 - .2), (hx0 - .25, 4.82, hz0 - .2), (hx0 - .25, 4.82, hz1 + .2), dk); W.quad((hx1 + .25, h + .03, hz0 - .2), (hx1 + .25, h + .03, hz1 + .2), (hx1 + .25, 4.82, hz1 + .2), (hx1 + .25, 4.82, hz0 - .2), dk)
+        for i in range(9): an = i / 9 * 6.28; board((-1.2 + math.cos(an) * 1.12, 4.36 + q.uniform(-.06, .06), -.6 + math.sin(an) * 1.0), (.15, .035, q.uniform(.35, .7)), OAKD if i % 2 else OAK, i, R=yaw(90 - math.degrees(an)) @ rot(q.uniform(8, 38)))
+        # window in the back wall, a real one: one looks out on what lies behind the house, by day and by night
         with W.at(-1.35, 1.22, z0):
-            W.quad((-.62, 0, .02), (.62, 0, .02), (.62, 1.25, .02), (-.62, 1.25, .02), M('plain', '#22386e', 1., .20)); [W.box((X, y_, .022), (.045, .06, .008), M('plain', '#ffcf7a', 1., .75), bevel=0) for X, y_ in ((-.44, .22), (-.33, .30), (-.18, .18), (.12, .26), (.30, .20), (.41, .34), (.02, .36))]; W.dome((.18, .0, .02), .001, .001, TR, 6, 2)
-            W.lathe((.24, .86, .024), [(0, .004), (.20, .004), (.205, 0)], M('plain', '#e8b27a', 1., .40), 26, R=rot(90)); [W.box((X, -.03, .05), (.05, 1.31, .06), TR, bevel=.01) for X in (-.63, 0, .63)]; [W.box((0, y_, .05), (1.3, .05, .06), TR, bevel=.01) for y_ in (-.03, .60, 1.25)]; W.box((0, -.09, .10), (1.5, .05, .22), TR, bevel=.015); W.pipe([(-.95, 1.42, .11), (.95, 1.42, .11)], .016, BRZ, 8)
+            [W.box((X, -.03, .05), (.05, 1.31, .06), TR, bevel=.01) for X in (-.63, 0, .63)]; [W.box((0, y_, .05), (1.3, .05, .06), TR, bevel=.01) for y_ in (-.03, .60, 1.25)]; W.box((0, -.09, .10), (1.5, .05, .22), TR, bevel=.015); W.pipe([(-.95, 1.42, .11), (.95, 1.42, .11)], .016, BRZ, 8)
             for s in (-1, 1):
                 X = np.linspace(.46, .92, 16) * s; P = [(a, y_, .11 + .028 * math.sin(a * 46)) for y_ in (-.25, 1.42) for a in X]; k = 16; T_ = [t for i in range(k - 1) for t in ([i, i + 1, k + i + 1], [i, k + i + 1, k + i])]; W.mesh(P, T_ if s > 0 else [t[::-1] for t in T_], [(a * 1.6, y_) for y_ in (0, 1.6) for a in X], M('canvas', '#b8482f', .9, dirt=.15), n=[V(-.5 * math.cos(a * 46), 0, .85) for _ in (0, 1) for a in X])
             W.put('jar', -.42, -.04, .11, 20, 1.); W.lathe((.34, -.04, .11), [(.06, 0), (.085, .10), (.09, .11), (.07, .11)], M('plain', '#c9683f', .6), 14); [W.put('grassB', .34, .05, .11, a, .35) for a in (0, 70)]
@@ -174,7 +179,7 @@ def home():
         chair(-3.35, -1.75, 62, '#4f7a55', '#d9a02c', 1.12); chair(.55, -2.70, -14, '#b4552f', '#3f7f8a', 1.0)
         W.box((-3.75, .02, -2.72), (.46, .44, .42), M('planks', '#a5774c', 1.2, wear=.4), bevel=.015); W.lathe((-3.75, .46, -2.72), [(.09, 0), (.10, .015), (.03, .03), (.025, .10), (.06, .17), (.055, .24), (.018, .30)], M('panel', '#3f8f94', .8), 18); W.lathe((-3.75, .74, -2.72), [(.20, 0), (.12, .24)], M('canvas', '#ffd9a0', .8, .62), 24); W.lathe((-3.75, .981, -2.72), [(.12, 0), (0, 0)], M('plain', '#ffe9c0', 1., .8), 20)
         W.light(-3.75, 1.10, -2.55, '#ffcf96', 2.4); W.light(-3.5, .70, -2.25, '#ffcf96', 1.0)
-        W.pipe([(.35, h, -1.75), (.35, 2.62, -1.75)], .008, IRN, 6); W.lathe((.35, 2.42, -1.75), [(.24, 0), (.22, .03), (.09, .17), (.04, .22), (0, .22)], M('panel', '#2f7a74', 1., wear=.4), 26); W.lathe((.35, 2.425, -1.75), [(0, 0), (.20, .0), (.215, .012)], M('plain', '#ffe2b0', 1., 1.), 22); W.light(.35, 2.26, -1.75, '#ffe0b4', 4.2); W.light(.35, 1.7, -1.0, '#ffe0b4', 1.8); W.light(1.7, 1.5, -2.2, '#ffd9a8', 1.3); W.light(1.7, .45, -2.8, '#ff8a40', .9); W.light(-1.2, 3.1, -.6, '#8fb0ff', .5)
+        W.pipe([(.35, h, -1.75), (.35, 2.62, -1.75)], .008, IRN, 6); W.lathe((.35, 2.42, -1.75), [(.24, 0), (.22, .03), (.09, .17), (.04, .22), (0, .22)], M('panel', '#2f7a74', 1., wear=.4), 26); W.lathe((.35, 2.425, -1.75), [(0, 0), (.20, .0), (.215, .012)], M('plain', '#ffe2b0', 1., 1.), 22); W.light(.35, 2.26, -1.75, '#ffe0b4', 4.2); W.light(.35, 1.7, -1.0, '#ffe0b4', 1.8); W.light(1.7, 1.5, -2.2, '#ffd9a8', 1.3); W.light(1.7, .45, -2.8, '#ff8a40', .9); W.light(-1.2, 3.1, -.6, '#8fb0ff', .5); W.light(-1.2, 4.1, -.6, '#ffe0b4', 1.2)
         # left: posters, and the pale shape of a ladder that somebody has borrowed. Right: coats
         with W.at(x0, 0, (z0 + z1) / 2, 90):
             pic('regatta', -1.35, 1.95, .55, .74, out=.02); pic('dance', 1.45, 1.95, .52, .70, out=.02); g = w.but(tint='#f3dcb4'); [W.box((X, 1.20, .004), (.055, 1.72, .006), g, bevel=0) for X in (-.24, .24)]; [W.box((0, 1.34 + i * .27, .004), (.46, .045, .006), g, bevel=0) for i in range(6)]; [W.pipe([(X, 2.78, .01), (X, 2.76, .12), (X, 2.83, .15)], .014, IRN, 6) for X in (-.24, .24)]
@@ -184,7 +189,7 @@ def home():
         with W.at(-2.9, 0, z1 - .27, 180):
             W.box((0, .06, 0), (1.3, .84, .46), M('paintwood', '#c9a24a', 1.3, wear=.5), bevel=.02); [W.box((X, .14 + i * .25, .235), (.56, .21, .02), M('paintwood', '#d8b45c', 1.3, wear=.5), bevel=.012) or W.cyl((X, .245 + i * .25, .24), .02, .03, BRZ, 10, R=rot(90)) for X in (-.31, .31) for i in range(3)]
             W.box((-.3, .90, 0), (.50, .32, .22), M('planks', '#8a4a2a', 1.), bevel=.04); W.lathe((-.42, 1.06, .112), [(.10, 0), (.10, .008), (0, .01)], M('wicker', '#d8c08a', .4), 20, R=rot(90)); W.box((-.17, 1.02, .114), (.16, .09, .008), M('plain', '#ffcf7a', 1., .5), bevel=0); W.put('jar', .3, .90, 0, 10, 1.2); W.put('jar', .5, .90, .05, 70, .9)
-        with W.at(1.4, 0, z1, 180): c = M('canvas', '#7a2f2a', 1.2, dirt=.2); X = np.linspace(-.62, .62, 30); P = [(a, y_, .08 + .05 * math.sin(a * 30)) for y_ in (.03, 2.12) for a in X]; k = 30; W.mesh(P, [t for i in range(k - 1) for t in ([i, i + 1, k + i + 1], [i, k + i + 1, k + i])], [(a * 1.4, y_) for y_ in (0, 2.1) for a in X], c, n=[V(-.5 * math.cos(a * 30), 0, .85) for _ in (0, 1) for a in X]); W.pipe([(-.75, 2.16, .08), (.75, 2.16, .08)], .02, BRZ, 7)
+        drawn(2.06, z1 - .13, -1); W.pipe([(.72, 2.32, z1 - .13), (2.48, 2.32, z1 - .13)], .02, BRZ, 7)
 def rug(x, y, z, a, b, m):
     k = 40; P = [(x, y, z)] + [(x + math.cos(i / k * 2 * math.pi) * a, y, z + math.sin(i / k * 2 * math.pi) * b) for i in range(k)]; W.mesh(P, [[0, 1 + (i + 1) % k, 1 + i] for i in range(k)], [(p[0], p[2]) for p in P], m, n=[V(0, 1, 0)] * len(P))
 def shop():
@@ -193,12 +198,13 @@ def shop():
         holes = [(-6.0, -1.2, 0, 3.3, 0), (.6, 1.8, 0, 2.2, 1), (3.3, 5.5, 1., 2.5, 0)]
         with W.at(0, 0, D): wall(2 * X0, H, holes, m, 0., .24, y0=-.5); W.box((-3.6, 3.3, .02), (5.6, .30, .20), OAKD, bevel=.03); [W.box((-3.6 + s * 2.55, 0, .03), (.34, 3.3, .16), ASH, bevel=.03) for s in (-1, 1)]
         for a, w in ((90, D), (-90, D), (180, X0)):
-            with W.at(0, 0, 0, a): wall(2 * w, H, [] if a == 180 else [(-.7, .7, 1.2, 2.6, 0)], m, D if a == 180 else X0, .2, y0=-.5); (window2(0, 1.2, X0, 0, 1.4, 1.4, True, False, None) if a != 180 else None); [stain(q.choice(['drip1', 'drip2']), X, H - .95, 1.5, 1.6, (D if a == 180 else X0), q.rand() < .5) for X in np.arange(-w + 1.2, w - .6, 2.1)]
+            with W.at(0, 0, 0, a): wall(2 * w, H, [(.73, 1.97, 1.22, 2.47, 0)] if a == 180 else [(-.7, .7, 1.2, 2.6, 0)], m, D if a == 180 else X0, .14 if a == 180 else .2, y0=-.5); ([W.put(k_, 1.35, 1.22 + y_, D, 0, (1.24, 1, 1)) for k_, y_ in (('sill', 0), ('head', 1.27))] if a == 180 else None); (window2(0, 1.2, X0, 0, 1.4, 1.4, True, False, None) if a != 180 else None); [stain(q.choice(['drip1', 'drip2']), X, H - .95, 1.5, 1.6, (D if a == 180 else X0), q.rand() < .5) for X in np.arange(-w + 1.2, w - .6, 2.1)]
         for sx in (-1, 1):
             for sz in (-1, 1): [W.box((sx * (X0 - .14 + (.02 if i % 2 else 0)), -.1 + i * .47, sz * (D - .14 + (0 if i % 2 else .02))), (.62 if i % 2 else .42, .455, .42 if i % 2 else .62), ASH, bevel=.03) for i in range(10)]
         foot_ = [(.09, 0), (.09, .42), (.05, .47), (0, .47)]; [(lambda c_: strip_at(c_, foot_))(c_) for c_ in ((0, 2 * D, X0, 90), (0, 2 * D, X0, -90), (0, 2 * X0, D, 180), (-3.56 - .02, 7.96, D, 0), (4.72, 5.56, D, 0))]; band(2 * X0, 2 * D, [(0, 0), (.08, .04), (.10, .14), (.22, .22), (.30, .34), (.30, .46), (0, .46)], STONE, H - .35)
         for X, Z, sx, sz in ((0, D + .02, 2 * X0 + .5, .36), (0, -D - .02, 2 * X0 + .5, .36), (X0 + .06, 0, .36, 2 * D), (-X0 - .06, 0, .36, 2 * D)): W.box((X, H + .1, Z), (sx, .52, sz), m, bevel=.02); W.box((X, H + .62, Z), (sx + .12, .10, sz + .12), STONE, bevel=.03)
-        W.box((0, H, 0), (2 * X0, .22, 2 * D), M('concrete', '#b3a692', 3., dirt=.45), bevel=0)
+        a0, a1, b0, b1 = -2.25, -.15, -1.55, .35       # the shaft down to the living room, as in home()
+        for l, r_, f, g in ((-X0, a0, -D, D), (a1, X0, -D, D), (a0, a1, -D, b0), (a0, a1, b1, D)): W.slab([(l, g), (r_, g), (r_, f), (l, f)], H, H + .22, M('concrete', '#b3a692', 3., dirt=.45), bevel=0)
         # inside, behind the half open gate
         with W.at(-3.6, 0, D - .24):
             back = M('brick', '#b98d70', 1.8, dirt=.3); B = 2.4; Hh = 2.6; W.quad((-Hh, 0, -B), (Hh, 0, -B), (Hh, 3.4, -B), (-Hh, 3.4, -B), back); W.quad((-Hh, 0, 0), (-Hh, 0, -B), (-Hh, 3.4, -B), (-Hh, 3.4, 0), back); W.quad((Hh, 0, -B), (Hh, 0, 0), (Hh, 3.4, 0), (Hh, 3.4, -B), back); W.quad((-Hh, 3.4, -B), (Hh, 3.4, -B), (Hh, 3.4, 0), (-Hh, 3.4, 0), OAKD); W.quad((-Hh, .012, .24), (Hh, .012, .24), (Hh, .012, -B), (-Hh, .012, -B), M('concrete', '#8a8278', 3., dirt=.5))
@@ -218,8 +224,9 @@ def shop():
         [W.light(X, H + 1.6, D + .7, '#ffc27a', .7) for X in (-2.6, -.4, 1.8)]
         # the roof: dome, chimney, the hole Dennis made, a tank, an aerial, a line of washing
         W.dome((4.6, H + .2, -1.2), 1.9, 1.5, TILET, 28, 8); W.lathe((4.6, H + .1, -1.2), [(2.15, 0), (2.15, .22), (1.95, .30), (1.9, .30)], STONE, 28); W.lathe((4.6, H + 1.7, -1.2), [(.2, 0), (.14, .3), (.05, 1.4), (.16, 1.5), (0, 1.75)], BRZ, 12); chimney2(-6.2, H + .2, -2.4, 1.5)
-        W.lathe((-1.2, H + .235, -.6), [(1.25, .0), (1.1, .12), (.95, .03), (0, .03)], M('plain', '#0e0b0a'), 14); r_ = np.random.RandomState(4)
-        for i in range(19): an = i / 19 * 6.28; k = r_.uniform(1.4, 1.95); board(tuple(V(-1.2 + math.cos(an) * 1.25, H + .26 + r_.uniform(.02, .2), -.6 + math.sin(an) * 1.25)), (.16, .035, k - .8), OAKD if i % 2 else OAK, i, R=yaw(90 - math.degrees(an)) @ rot(-r_.uniform(5, 32)))
+        r_ = np.random.RandomState(4)      # broken edges round the hole, in two rows
+        for i in range(22): an = (i + r_.uniform(-.25, .25)) / 22 * 6.28; board(tuple(V(-1.2 + math.cos(an) * 1.42, H + .225 + .02 * (i % 3), -.6 + math.sin(an) * 1.34)), (.20, .035, r_.uniform(.62, 1.0)), OAKD if i % 2 else OAK, i, R=yaw(90 - math.degrees(an)) @ rot(-r_.uniform(1, 7)))
+        for i in range(19): an = i / 19 * 6.28; k = r_.uniform(1.4, 1.95); board(tuple(V(-1.2 + math.cos(an) * 1.55, H + .28 + r_.uniform(.02, .16), -.6 + math.sin(an) * 1.5)), (.16, .035, k - .8), OAKD if i % 2 else OAK, i, R=yaw(90 - math.degrees(an)) @ rot(-r_.uniform(5, 32)))
         [W.box((-1.2 + math.cos(a) * d, H + .23, -.6 + math.sin(a) * d), (s, s * .6, s * .8), CONC, a=a * 60, bevel=.02) for a, d, s in ((.4, 1.9, .3), (2.2, 2.1, .22), (3.9, 1.8, .34), (5.1, 2.3, .2), (5.6, 1.7, .26))]
         W.put('dish', -4.6, H + .2, 1.6, -30, 1.7); W.cyl((-3.6, H + .5, -2.6), .7, 1.3, OAK, 18, bevel=.01); [W.lathe((-3.6, H + .5 + h, -2.6), [(.705, 0), (.73, .01), (.73, .06), (.705, .07)], IRN, 18) for h in (.15, .62, 1.08)]; W.lathe((-3.6, H + 1.8, -2.6), [(.82, 0), (.4, .35), (0, .5)], M('corrugated', '#8b9a90', 1.2, dirt=.3), 18); [W.box((-3.6 + a, H + .1, -2.6 + b), (.1, .42, .1), OAKD, bevel=0) for a in (-.45, .45) for b in (-.45, .45)]
         for X, L, s in ((-7.2, 4.2, 1), (6.9, 5.4, -1)): W.pipe([(X, H - .2, D + .34), (X, H - .5, D + .12), (X, .5, D + .12), (X, .15, D + .4)], .07, BRZ, 10); [W.lathe((X, yy, D + .12), [(.095, 0), (.10, .01), (.10, .06), (.095, .07)], IRN, 10) for yy in (.9, 2.1, 3.3)]

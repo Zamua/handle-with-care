@@ -1,5 +1,5 @@
 // Everything flat: bars, numbers, the wheel, Nan's shop, menus.
-import { ARMS, ORDER, PERK, at, cap, title, fit, refill } from './sim/arms.js'; import { SUIT, WRENCH } from './sim/kit.js'; import { WHO } from './story.js';
+import { ARMS, ORDER, PERK, at, cap, title, fit, refill } from './sim/arms.js'; import { WRENCH } from './sim/kit.js'; import { WHO } from './story.js';
 const $ = i => document.getElementById(i), { sin, cos, PI, min, max, round, abs, hypot, atan2 } = Math, icon = i => `background-position:${(i % 4) * 33.3333}% ${(i / 4 | 0) * 50}%`, el = (t, h = '', c = '') => { const e = document.createElement(t); e.innerHTML = h; if (c) e.className = c; return e; };
 // the shorter way round
 const turn = (from, to, keep) => { const a = from + atan2(sin(to - from), cos(to - from)); keep(a); return a; };
@@ -43,8 +43,12 @@ export class UI {
   reach(x, y) { this.wx = this.wy = 0; this.steer(x, y); this.wx = this.wy = 0; }
   unwheel() { $('wheel').classList.remove('on'); return this.at; }
   page(id) { for (const p of document.querySelectorAll('.pg')) p.classList.toggle('on', p.id === id); this.pg = id || null; }
-  // on the pause page: the wrench and how far it is to its next level, and the five pieces of the suit
-  kit(G) { const w = G.wrench, L = w.lvl, pic = (i, on) => `<i class="kc${on ? '' : ' no'}" style="background-position:${i % 5 * 25}% ${(i / 5 | 0) * 100}%"></i>`; $('kit').innerHTML = `<div>${pic(L + 4, 1)}<b class="nut">V${L}</b><s><i style="width:${L > 4 ? 100 : round(w.xp / WRENCH.need[L - 1] * 100)}%"></i></s></div>${SUIT.map((p, i) => pic(i, G.suit.has(p.id))).join('')}`; }
+  // on the pause page: everything that grows. Health and the wrench, then the weapons, each with its level, its three upgrades from the shop and how far the next level is; below, what is found of this place's lost property
+  board(G) {
+    const cell = (pic, name, n, k, up) => `<div class="${name ? '' : 'none'}">${pic}${name ? `<em>${name}</em><b class="nut">${n}</b>${up ? `<u>${up.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</u>` : ''}<s><i style="width:${round(min(1, k) * 100)}%"></i></s>` : '<b>?</b>'}</div>`, pic = i => `<i class="ic" style="${icon(i)}"></i>`, W = G.wrench, H = G.hero, n = G.lostAll - G.lost.length;
+    const arm = (id, i) => { const w = G.arms[id]; return w ? cell(pic(i), title(id, w), 'V' + w.lvl, w.lvl > 4 ? 1 : w.xp / ARMS[id].xp[w.lvl - 1], w.up) : cell(pic(i)); }, own = [cell(pic(9), 'Health', H.hpMax, G.xp / (120 + G.lvl * 130)), cell(`<i class="kc" style="background-position:${(W.lvl - 1) * 25}% 100%"></i>`, W.lvl > 4 ? WRENCH.best : WRENCH.name, 'V' + W.lvl, W.lvl > 4 ? 1 : W.xp / WRENCH.need[W.lvl - 1])];
+    $('prog').innerHTML = `<div id="pG">${own[0]}${ORDER.slice(0, 4).map(arm).join('')}${own[1]}${ORDER.slice(4).map((id, i) => arm(id, i + 4)).join('')}</div>${G.lostAll ? `<div id="pL"><b>Lost Property</b><p>${Array.from({ length: G.lostAll }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</p><b>${n}/${G.lostAll}</b></div>` : ''}`;
+  }
   menu(id, L) { const m = $(id).querySelector('.menu'); m.replaceChildren(...L.filter(Boolean).map(([t, f]) => { const b = el('button', t); b.addEventListener('click', () => { this.snd('ui'); f(); }); return b; })); }
   // ---- the shop
   shop(G) { this.G = G; this.sel = G.arms[this.sel] && this.sel !== G.cur ? this.sel : G.cur; this.page('shop'); this.fillShop(); }

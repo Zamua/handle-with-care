@@ -1,0 +1,5 @@
+// Hob goes home: in through his front door, round the living room, out; then over the roof and down through the hole. For dev/film.mjs after dev/lib.js
+yard(); const g = window.game, H = g.G.hero, W = (x, z) => [-81 - x, 45.6 - z], S = [[1.2, 5], [1.25, 2.6], [1.4, .8], [1.3, -1.2], [-1.2, -1.3], [-2.3, -.9], [-1, -1.2], [1.35, -.7], [1.4, 1.2], [1.2, 3.4], [.6, 7.5]].map(p => W(...p)); g.G.quiet = true; let k = 0, two = 0;
+put(-81.6, 8.05, 36, 0); return { n: 24 * 13, at(i, t) {
+  if (t > 9.6 && !two) { two = 1; k = 0; S.length = 0; S.push(W(-1.2, -.6), W(-1.2, -.6), W(1.2, -1.4)); put(-78.6, 12.9, 42.6, .1); } const p = S[Math.min(k, S.length - 1)], dx = p[0] - H.pos.x, dz = p[1] - H.pos.z, d = Math.hypot(dx, dz); if (d < .45 && k < S.length && !(two && k === 1 && H.pos.y > 9)) k++; const c = g.cam(), w = Math.atan2(dx, dz), q = Math.atan2(Math.sin(w - c.yaw), Math.cos(w - c.yaw)); if (d > .3) c.yaw += Math.max(-.11, Math.min(.11, q * .16)); c.pitch = two && H.pos.y > 11 ? .5 : .12;
+  const a = w - c.yaw, m = k >= S.length || d < .3 ? 0 : .75; return { x: -Math.sin(a) * m, y: -Math.cos(a) * m, held: true, look: [0, 0], aim: false, fire: false }; } };

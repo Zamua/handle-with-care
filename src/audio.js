@@ -137,6 +137,7 @@ export class Audio {
       case 'boltlock': { const b = S.bus(.95, p, .25); S.ping(b, 410 * r, .5, .35); S.ping(b, 1180 * r, .28, .25, { at: .02 }); S.tone(b, 150, .16, .9, { f1: 58 }); S.hiss(b, 2600, .06, .8); S.tone(b, 210, .32, .3, { f1: 640, type: 'sawtooth', a: .04 }); break; }
       case 'boltclick': { const b = S.bus(.4 + .3 * k, p, .15); S.ping(b, 760 * r, .22, .10); S.hiss(b, 2300 * r, .03, .6); S.tone(b, 170 * r, .06, .6, { f1: 80 }); S.hiss(b, 420 * r, .16, .35, { q: 2.5, a: .02 }); break; }
       case 'boltin': { const b = S.bus(1.05, p, .4); S.tone(b, 120, .4, 1, { f1: 36 }); S.ping(b, 240, .45, .7); S.ping(b, 505, .3, .5); S.hiss(b, 900, .22, .8, { f1: 200, type: 'lowpass' }); S.hiss(b, 4200, .5, .35, { type: 'highpass', at: .06 }); break; }
+      case 'latch': { const b = S.bus(.5 * k, p, .15); S.tone(b, 1500, .03, .35, { f1: 900, type: 'square' }); S.tone(b, 230, .09, .7, { at: .03, f1: 120, type: 'triangle' }); S.hiss(b, 900, .12, .35, { at: .04, f1: 400 }); break; }      // a front door
       case 'squeak': { const b = S.bus(.6, p, .3); for (let i = 0; i < 3; i++) S.tone(b, 900 + i * 90, .32, .22, { type: 'sawtooth', at: i * .42, a: .1, f1: 1250 }); break; }
       case 'beam': { const b = S.bus(.8, p, .6); for (const f of [130, 196, 262]) S.tone(b, f, 3.2, .25, { a: .8, f1: f * 1.5 }); S.hiss(b, 1800, 3, .15, { a: .8, q: 4 }); break; }
       case 'fall': { const b = S.bus(.9, null, .5); S.tone(b, 1500, 2.2, .3, { f1: 190, a: .05 }); S.hiss(b, 500, 2.1, .4, { a: 1.4, f1: 1400 }); break; }

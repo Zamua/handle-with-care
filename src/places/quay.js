@@ -21,11 +21,11 @@ folk('fisher', -57.6, 11.05, -44, 180, 'carry', [-57.6, 11.05, -52], [-64, 11.05
 folk('elder', -68.2, 11.05, -60.6, 320, 'chat'); folk('sailor', -69.6, 11.05, -59.4, 130, 'chat'); folk('child', -75.4, 11.05, -47.6, 200, 'chat'); folk('singer', -76.4, 11.05, -46.2, 150, 'chat'); folk('local', -66.6, 11.05, -47.4, 270, 'stroll', [-73, 11.05, -44.6], [-79.5, 11.05, -45.6], [-72, 11.05, -56.5]);
 // one waits on the bench for the next car, one fishes off the pier: the sea is under his line
 folk('elder', -38.6, 15.05, -55.4, 90, 'sit'); folk('fisher', 50.75, 3.05, -50.4, 270, 'fish');
-// the door of the shop opens only in scenes: something solid stands in it
-more.push({ k: 'walls', id: 'shopdoor', p: [-82.2, 8, 41.66], w: [[-82.85, 41.66, -81.55, 41.66, 8, 2.3]] });
 const { sin, cos } = Math;
 export default {
-  films, shopdoor: [-81.6, 8, 41.72, Math.PI, 1.42],
+  films, shopdoor: [-81.6, 8, 41.72, Math.PI, 1.42],   // opens by itself when Hob comes near (doorway() in main.js)
+  rooms: [[-84.1, -76.5, 45.2, 49.4, 7.8, 11.4, [-81.35, 10.1, 47.2]], [-83.7, -81.1, 41.8, 45.2, 7.8, 10.8, [-82.4, 10.2, 43.2]], [-80.1, -74.7, 41.8, 44.4, 7.8, 11.4, [-77.4, 10.3, 42.8]]],   // inside Hob's house: living room, hall, workshop
+  holes: [[-79.8, 46.2, 1.7]],   // in Hob's roof (sim/ledge.js)
   beaten: { zone: 'light', t: 'foreman', who: 'foreman', at: [72, 6.2, 50, 2.35] },
   gifts: { found: 'tacker', market: 'paint', light: 'horn' },   // the weapon that comes with a won fight (by zone); found: lies in the open. The toaster waits for place 6
   vanAt: [-71.9, 8, 43.2, 180, 1.6],   // the bake has it 0.9 m deep in the wall of the shop (which is at x -73.5, so 1.6 from the middle of the van)

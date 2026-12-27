@@ -186,15 +186,26 @@ W.slab([(-95, 51), (-66, 51), (-66, 26), (-95, 26)], Y - 6, Y, CONC, M('rock', '
 for (x0, z0, x1, z1) in ((-95, 51, -95, 26), (-66, 51, -66, 40)): W.beam((x0, Y + .55, z0), (x1, Y + .55, z1), .5, 1.1, plaster(CREAM), bevel=.1); W.beam((x0, Y + 1.15, z0), (x1, Y + 1.15, z1), .7, .14, CONC)
 W.beam((-95, Y + .55, 26), (-82.6, Y + .55, 26), .5, 1.1, plaster(CREAM), bevel=.1); W.beam((-73.4, Y + .55, 26), (-66, Y + .55, 26), .5, 1.1, plaster(CREAM), bevel=.1)
 W.show = True
+HX0, HX1, HZ0, HZ1 = -2.1, -.3, -1.45, .25       # the hole Dennis made, as wide as Hob can fall through it
 with W.set(show=False), W.at(-81, Y, 45.6, 180):      # the shop, front to the north
-    # solid all round the hall behind the door (hall in harbor.py)
-    [W.box(((a + b) / 2, y0, (c + d) / 2), (b - a, y1 - y0, d - c), plaster(CREAM), bevel=0 if b - a < 12 else .0, top=PAVE) for a, b, c, d, y0, y1 in ((-7.5, .15, -4, 4, -.5, 4.6), (2.65, 7.5, -4, 4, -.5, 4.6), (.15, 2.65, -4, 1.2, -.5, 4.6), (.15, 2.65, 1.2, 4, 2.75, 4.6), (.15, 2.65, 1.2, 4, -.5, 0), (.15, .6, 3.76, 4, 0, 2.75), (1.8, 2.65, 3.76, 4, 0, 2.75), (.6, 1.8, 3.76, 4, 2.1, 2.75))]; W.box((0, 4.5, 0), (15.5, .3, 8.5), plaster(WHITE), bevel=.08); [W.box((X, 4.8, Z), (sx, .4, sz), plaster(WHITE), bevel=.07) for X, Z, sx, sz in ((0, 4.05, 15.4, .3), (0, -4.05, 15.4, .3), (7.55, 0, .3, 7.8), (-7.55, 0, .3, 7.8))]
-    W.box((-3.6, 0, 3.98), (4.8, 3.3, .12), M('corrugated', '#5ab0a8', 1.6), bevel=.02); [W.box((-3.6 + q * 2.6, 0, 4.05), (.35, 3.6, .3), YEL) for q in (-1, 1)]; W.box((-3.6, 3.4, 4.05), (5.6, .35, .34), YEL)
+    # Hob's house can be walked into: what is solid follows home(), hall() and shop() in harbor.py. a, b: x from and to, c, d: z, then the heights
+    WD = M('planks', '#8f6a48', 1.6)
+    [W.box(((a + b) / 2, y0, (c + d) / 2), (b - a, y1 - y0, d - c), m, bevel=0) for m, L in ((plaster(CREAM), (
+        (-7.5, 7.5, -4, -3.72, -.5, 4.6), (-7.5, -4.4, -3.72, .38, -.5, 4.6), (3., 7.5, -3.72, .38, -.5, 4.6),                                          # round the living room
+        (-4.4, HX0, -3.72, .38, 3.35, 4.6), (HX1, 3., -3.72, .38, 3.35, 4.6), (HX0, HX1, -3.72, HZ0, 3.35, 4.6), (HX0, HX1, HZ1, .38, 3.35, 4.6),      # its ceiling, but for the hole
+        (-7.5, .85, .38, 1.2, -.5, 4.6), (1.95, 7.5, .38, 1.2, -.5, 4.6), (.85, 1.95, .38, 1.2, 2.15, 4.6),                                            # the way through to it
+        (2.65, 7.5, 1.2, 4, -.5, 4.6), (.15, 2.65, 1.2, 4, 2.75, 4.6), (.15, .6, 3.76, 4, 0, 2.75), (1.8, 2.65, 3.76, 4, 0, 2.75), (.6, 1.8, 3.76, 4, 2.1, 2.75),      # the hall and the front door
+        (-7.5, -6.2, 1.2, 4, -.5, 4.6), (-1., .15, 1.2, 4, -.5, 4.6), (-6.2, -1., 1.2, 1.36, -.5, 4.6), (-6.2, -1., 1.36, 4, 3.4, 4.6), (-6.2, -6., 3.76, 4, 0, 3.4), (-1.2, -1., 3.76, 4, 0, 3.4), (-6., -1.2, 3.76, 4, 2.2, 3.4))),   # the workshop and its gate
+        (WD, ((-4.4, 3., -3.72, .38, -.5, .01), (.85, 1.95, .38, 1.2, -.5, .01), (.15, 2.65, 1.2, 4, -.5, .01),
+        (1.40, 2.50, -3.70, -3.02, 0, .89), (-4.18, -2.52, -3.72, -3.33, 0, 2.35), (-3.98, -3.52, -2.93, -2.51, 0, .46), (-3.55, -2.25, -.12, .34, 0, .90),      # stove, shelves, the crate with the lamp, the chest
+        (-6.05, -3.45, 1.36, 2.06, 0, .89), (-3.25, -1.35, 1.36, 1.94, 0, 2.40), (-2.15, -1.25, 2.61, 3.51, 0, .46)))) for a, b, c, d, y0, y1 in L]            # workbench, shelves, tyres
+    for X, Z, A in ((-3.35, -1.75, 62), (.55, -2.70, -14)):       # the two armchairs
+        with W.at(X, 0, Z, A): W.box((0, 0, .02), (.90, .48, .84), WD, bevel=0); W.box((0, .48, -.36), (.90, .52, .22), WD, bevel=0)
+    for (X, Z, sx, sz) in ((HX0 / 2 - 3.875, 0, HX0 + 7.75, 8.5), (HX1 / 2 + 3.875, 0, 7.75 - HX1, 8.5), ((HX0 + HX1) / 2, HZ0 / 2 - 2.125, HX1 - HX0, HZ0 + 4.25), ((HX0 + HX1) / 2, HZ1 / 2 + 2.125, HX1 - HX0, 4.25 - HZ1)): W.box((X, 4.5, Z), (sx, .3, sz), plaster(WHITE), bevel=0)
+    [W.box((X, 4.8, Z), (sx, .4, sz), plaster(WHITE), bevel=.07) for X, Z, sx, sz in ((0, 4.05, 15.4, .3), (0, -4.05, 15.4, .3), (7.55, 0, .3, 7.8), (-7.55, 0, .3, 7.8))]
+    [W.box((-3.6 + q * 2.6, 0, 4.05), (.35, 3.6, .3), YEL) for q in (-1, 1)]; W.box((-3.6, 3.4, 4.05), (5.6, .35, .34), YEL)
     door(1.2, 0, 4., 0, M('planks', '#c95a40', 1.4)); window(4.4, 1., 4., 0, 2.2, 1.5, True, True, None); awning(4.4, 3.2, 4., 0, 3.4, 1.5, '#e2a33a'); W.box((0, 5.2, 3.9), (8.6, 1.35, .22), NAVY, bevel=.05); text('HOB FIXES IT', (0, 5.88, 4.02), .72, M('plain', '#ffe6a8', 2, .55)); [W.beam((q, 4.8, 3.2), (q, 5.9, 3.8), .08, .08, IRON) for q in (-3.6, 3.6)]
     W.dome((4.6, 4.8, -1.2), 1.9, 1.5, TILET, 24, 7); W.lathe((4.6, 6.3, -1.2), [(.2, 0), (.14, .3), (.05, 1.4), (.16, 1.5), (0, 1.75)], BRASS, 10); chimney(-6.2, 4.8, -2.4, 1.5)
-    # the hole Dennis made
-    W.lathe((-1.2, 4.83, -.6), [(1.25, .0), (1.1, .12), (.95, .03), (0, .03)], M('plain', '#1a1512'), 14, solid=False); q = np.random.RandomState(4)
-    for i in range(13): an = i / 13 * 6.28; W.beam((-1.2 + math.cos(an) * 1.0, 4.85, -.6 + math.sin(an) * 1.0), (-1.2 + math.cos(an) * q.uniform(1.4, 1.8), 4.95 + q.uniform(.1, .5), -.6 + math.sin(an) * q.uniform(1.4, 1.8)), .16, .1, WOODD if i % 2 else CONC, solid=False)
     for X, L in ((-7.2, 4.2), (6.9, 5.4)): W.pipe([(X, 0, 4.12), (X, 3., 4.12), (X, 3.4, 4.2), (X, 4.6, 4.2)], .1, BRASS, 8, solid=False)
 # the van that will not start stands in the yard: a model, placed by the game
 E_('van', -72.5, Y, 43.5, 200); E_('start', -81.5, Y, 38.5, 180); E_('check', -81.5, Y, 38.5, 180, id='yard', r=4)

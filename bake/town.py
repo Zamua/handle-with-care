@@ -226,6 +226,12 @@ def port2(x, y, z, a, s=.45, lit=False):
         W.lathe((0, 0, 0), [(s - .05, .02), (s, .0), (s + .10, .0), (s + .13, .03), (s + .12, .08), (s + .04, .11), (s - .02, .10), (s - .05, .03)], BRZ, 12 if W.low else 26, R=rot(90)); k = 14; t = np.linspace(0, 2 * math.pi, k, endpoint=False); W.mesh([(0, 0, .035)] + [(math.cos(q) * s, math.sin(q) * s, .035) for q in t], [[0, 1 + i, 1 + (i + 1) % k] for i in range(k)], [(3.5, 1.5)] + [(3.5 + .49 * math.cos(q), 1.5 + .49 * math.sin(q)) for q in t], M('room', (.5, .4, _R.uniform(.2, .8)), 1., .44 if lit else 0))
         if not W.low: [W.lathe((math.cos(q) * (s + .07), math.sin(q) * (s + .07), .085), [(.017, 0), (.015, .012), (0, .016)], BRZ, 6, R=rot(90)) for q in np.linspace(0, 2 * math.pi, 9)[:-1]]
         stain('rust', 0, -s - .45, s * 1.2, .9, flip=_R.rand() < .5, tint='#d8c8b0')
+def archstones(R, h, n=7, d=.28, z=.03, t=.085):
+    """the stones over a round door, cut as wedges so that they sit close: R the opening, h where the round begins"""
+    for i in range(n):
+        g = .010 / R; a0, a1 = math.pi * i / n + g, math.pi * (i + 1) / n - g; mid = i == n // 2; o, f, K = R + d + .05 * mid, z + t + (.03 if mid else 0), 4; A = np.linspace(a0, a1, K); p = lambda r_, a, q: (math.cos(a) * r_, h + math.sin(a) * r_, q)
+        for a, b in zip(A, A[1:]): W.quad(p(R, a, f), p(o, a, f), p(o, b, f), p(R, b, f), STONE, uv=[[R * a, 0], [R * a, d], [R * b, d], [R * b, 0]]); W.quad(p(o, a, f), p(o, a, z - t), p(o, b, z - t), p(o, b, f), STONE); W.quad(p(R, b, f), p(R, b, z - t), p(R, a, z - t), p(R, a, f), STONE)
+        W.quad(p(R, a0, f), p(R, a0, z - t), p(o, a0, z - t), p(o, a0, f), STONE); W.quad(p(o, a1, f), p(o, a1, z - t), p(R, a1, z - t), p(R, a1, f), STONE)
 def door2(x, y, z, a, m=None, w=1.2, h=2.2, cut=False, deep=.24, leaf=True):
     c = (m or WOODT).tint; D = PAINT(np.clip(c, 0, 1), .6); q = np.random.RandomState(int(abs(x * 31 + z * 7)))
     with W.at(x, y, z, a):
@@ -233,7 +239,8 @@ def door2(x, y, z, a, m=None, w=1.2, h=2.2, cut=False, deep=.24, leaf=True):
         for i in range(n if leaf else 0): u = -R + (i + .5) * w / n; tp = h + math.sqrt(max(0, R * R - (abs(u) + w / n * .4) ** 2)); W.box((u, .02, d), (w / n - .012, tp - .02, .05), D.but(tint=np.clip(D.tint * q.uniform(.86, 1.08), 0, 1)), bevel=.012)
         for v in (.35, 1.75) if leaf else (): W.box((-.04, v, d + .035), (w * .88, .07, .02), IRN, bevel=.008); [W.dome((u, v + .035, d + .044), .02, .012, IRN, 6, 3) for u in np.linspace(-R * .8, R * .7, 5)]
         W.lathe((R * .68, 1.05, d + .03), [(.05, 0), (.045, .02), (.02, .03), (.02, .05), (.045, .06), (.04, .09), (0, .1)], BRZ, 12, R=rot(90)) if leaf else None; [W.box((s * (R + .11), 0, .03), (.22, h * .5 + .0, .18), STONE, bevel=.03) for s in (-1, 1)]; [W.box((s * (R + .10), h * .5, .03), (.20, h * .5, .16), STONE, bevel=.03) for s in (-1, 1)]; k = 7
-        for i in range(k): t = math.pi * (i + .5) / k; W.box((math.cos(t) * (R + .12), h + math.sin(t) * (R + .12) - .13, .03), (.31, .26, .17 if i != k // 2 else .24), STONE, R=rot(0, 0, math.degrees(t) - 90), bevel=.03)
+        if not leaf: archstones(R, h)      # a door one goes through is seen from near
+        for i in range(k if leaf else 0): t = math.pi * (i + .5) / k; W.box((math.cos(t) * (R + .12), h + math.sin(t) * (R + .12) - .13, .03), (.31, .26, .17 if i != k // 2 else .24), STONE, R=rot(0, 0, math.degrees(t) - 90), bevel=.03)
         W.box((0, -.16, .34), (w + .7, .17, .66), STONE, bevel=.04); W.put('lantern', R + .42, h * .95, 0, 0, 1.) if leaf else None; pic(['n7', 'n12', 'n9', 'n31'][q.randint(4)], -R - .42, h * .82, .24, .24, out=.02); stain('moss', q.uniform(-.8, .8), .1, 1.2, .5)
 def awning2(x, y, z, a, w=3., d=1.5, c='#e5533d', drop=.55, solid=True):
     if W.low:

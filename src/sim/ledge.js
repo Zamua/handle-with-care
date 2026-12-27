@@ -19,11 +19,12 @@ function spot(H, { h, w }) {
   for (const y of [.35, .8]) { b.set(p.x, p.y + y, p.z); ph.push(b, .28); if (hypot(b.x - p.x, b.z - p.z) > .12) return null; }
   const to = ph.ray(a.set(w.p.x - n.x * .34, h.p.y + .5, w.p.z - n.z * .34), DOWN, .7); return { n, p, e, to: to && to.n.y > .8 && abs(to.p.y - h.p.y) < .15 ? to.p.clone() : h.p.clone() };
 }
+// holes [x, z, r] of a place are there to be dropped into: whoever comes from above does not catch the far side, whoever jumps up from below does
 export function ledge(H, I, wl) {
   if (H.edgeT > 0 || H.m?.slam || H.dead || H.lock) return; const go = wl > .3; if (!go && H.strafe) return; const x = go ? I.x / wl : sin(H.yaw), z = go ? I.z / wl : cos(H.yaw);
   for (const t of [0, .45, -.45]) {
     const dx = x * cos(t) + z * sin(t), dz = z * cos(t) - x * sin(t), q = find(H, dx, dz); if (!q || t && q.up < L.step || !go && q.up < L.step) continue; const s = q.up >= L.step ? spot(H, q) : null; if (!s && (q.far || t || !go)) continue;
-    const to = s ? s.to : new V3(q.h.p.x + dx * .1, 0, q.h.p.z + dz * .1); to.y = q.h.p.y + .01; if (H.may && !H.may(to)) continue; const m = q.h.mover;
+    if (H.holes?.some(([x, z, r]) => hypot(H.pos.x - x, H.pos.z - z) < r) && H.apex > q.h.p.y - .3) continue; const to = s ? s.to : new V3(q.h.p.x + dx * .1, 0, q.h.p.z + dz * .1); to.y = q.h.p.y + .01; if (H.may && !H.may(to)) continue; const m = q.h.mover;
     H.cling = { t: 0, len: s ? L.pull : q.up > .9 ? .36 : .22, from: H.pos.clone(), to, up: q.up, mover: m, at: m?.pos.clone() }; if (s) H.cling.hung = true, H.cling.hold = { t: 0, p: s.p, e: s.e, n: s.n, yaw: H.yaw }; else H.yaw = atan2(dx, dz);
     H.vel.set(0, 0, 0); H.gliding = false; H.m = H.dodge = null; H.kind = 'fall'; H.buf = 0; H.emit('grab', { up: q.up, hang: !!s }); return;
   }

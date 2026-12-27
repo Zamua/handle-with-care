@@ -210,7 +210,7 @@ export default K => {
     lines: LINES.ending, light: sun,
     start() { K.go.after(); H().lock = true; R.env(day); K.G.quiet = true; stay(); act.at = { cab: o => o.copy(HEAD).setY(HEAD.y + 1.4), top: o => o.set(78, 24 + (act.tower ? 46 * min(1, act.tower.t / act.tower.sec) ** 2.2 : 46), 63.5) }; hob.watch(HEAD); },
     shots: [
-      { say: 0, pre: 1.5, post: 1.0, each: () => lay(1), go() { put(77.75, 45.65, -.92); }, light: [], cam: { at: [78.7, 7.15, 43.1], look: [74.8, 7.2, 48.2], to: { at: [78.5, 7.1, 43.35] }, ease: 'lin', mm: 32, hand: .2, f: 4, focus: 'cab' } },
+      { say: 0, pre: 1.5, post: 1.0, each: () => lay(1), go() { put(77.75, 45.65, -.92); }, light: [], cam: { at: [79.4, 7.3, 42.2], look: [74.8, 7.6, 48.2], to: { at: [79.2, 7.25, 42.45] }, ease: 'lin', mm: 32, hand: .2, f: 4, focus: 'cab' } },
       // the light begins to hum
       { t: 1.7, light: [beam], go() { snd('beam'); act.tower = { t: 0, sec: 5.4 }; stage.park(78, 70, 63.5, .5); stage.barge.open = 1; K.shake(.5); }, cam: { at: [73.6, 6.5, 50.6], look: [77.6, 8.9, 63.4], to: { look: [77.7, 9.9, 63.4] }, ease: 'in', mm: 30, hand: 1.0, f: 9 }, each(t) { lay(1); if (Math.random() < .16) fx.puff(v(78 + rnd(-4, 4), 6.3, 62 + rnd(-2, 1)), 1, '#cfc4b0', .7, 1.4, 1, .5); } },
       { t: 1.9, light: [beam], go() { lay(0); put(77, 44.6, .06); hob.watch(null); }, cam: { at: [75.6, 6.9, 40.6], look: [78, 15, 63.5], to: { at: [75.4, 6.75, 39.4], look: [78, 30, 63.5] }, ease: 'io', mm: 20, hand: .5, f: 9 } },
