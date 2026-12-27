@@ -207,7 +207,7 @@ class Pelican extends Neighbor {
   nobody() { if (this.mode === 'sit') this.g.play('shrug', 1.3); }
   gone() { this.drop?.B.dispose(); }
 }
-const KIND = { oakley: Oakley, baker: Baker, finch: Finch, pelican: Pelican };
+export const KIND = { oakley: Oakley, baker: Baker, finch: Finch, pelican: Pelican };
 
 // ---- the pile on the bolt: every thing leaves by itself, the small ones on top first
 const FIRST = ['light', 'pillow', 'chair', 'kettle', 'picture', 'clock', 'books', 'trunk', 'quilt'];

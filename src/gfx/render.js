@@ -39,7 +39,7 @@ export class Render {
   }
   env(e) {
     const az = e.az * Math.PI / 180, el = e.el * Math.PI / 180, set = (u, c, k = 1) => u.value.set(c[0] * k, c[1] * k, c[2] * k); U.uSun.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); set(U.uSunCol, e.sun, e.sunI); set(U.uZen, e.zen); set(U.uHor, e.hor); set(U.uHaze, e.haze); set(U.uHazeSun, e.hazeSun); set(U.uGnd, e.gnd);
-    U.uGi.value.set(...(e.gi || [1, 1, 1])); U.uFog.value.set(...e.fog); U.uCloud.value = e.cloud; U.uStars.value = e.stars || 0; this.exposure = e.exposure; this.sat = e.sat; this.bloom = e.bloom; this.rays = e.rays; this.haze = e.air ?? 1; U.uAmb.value.set(...(e.amb || [1, 1, 1]));
+    U.uGi.value.set(...(e.gi || [1, 1, 1])); U.uFog.value.set(...e.fog); U.uCloud.value = e.cloud; U.uStars.value = e.stars || 0; this.exposure = e.exposure; this.sat = e.sat; this.bloom = e.bloom; this.rays = e.rays; this.haze = e.air ?? 1; this.inside = e.inside || null; if (!e.inside && this.sun) this.sun[1].at = null; U.uAmb.value.set(...(e.amb || [1, 1, 1]));
   }
   addCaster(m, depth) { depth.polygonOffset = true; depth.polygonOffsetFactor = 1.6; depth.polygonOffsetUnits = 4; m.layers.enable(1); this.casters.push([m, m.material, depth]); return m; }
   dropCaster(m) { const i = this.casters.findIndex(c => c[0] === m); if (i >= 0) this.casters.splice(i, 1); }
@@ -77,6 +77,7 @@ void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normaliz
   }
   // the near map always, the wide one every third time or when the hero has gone some way
   shadows(focus) {
+    if (this.inside) { if (this.inside !== this.sun) { this.inside = this.sun; for (const q of this.sun) { U[q.m].value.makeTranslation(1e4, 0, 0); q.at = null; this.r.setRenderTarget(q.rt); this.r.clear(); } this.r.setRenderTarget(null); } return; }   // under one roof nobody throws a shadow in the moonlight: the light of such a place is baked
     this.swap(true); const [a, b] = this.sun; this.sunMap(a, focus); if (!b.at || this.tick % 3 === 0 || b.at.distanceTo(focus) > 4 || !b.sun.equals(U.uSun.value)) { this.sunMap(b, focus); (b.at ??= new V3()).copy(focus); (b.sun ??= new V3()).copy(U.uSun.value); }
   }
   mirror(focus) {
@@ -110,7 +111,7 @@ void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normaliz
       const a = S.ao.uniforms, p = this.pre; cam.layers.set(1); r.setRenderTarget(p); r.clear(); r.render(this.scene, cam); cam.layers.set(0); a.d.value = p.depthTexture; a.px.value.set(1 / p.width, 1 / p.height); a.nf.value.set(cam.near, cam.far); a.ta.value.set(ty * cam.aspect, ty); a.sun.value.copy(U.uSun.value).transformDirection(cam.matrixWorldInverse); a.N.value = q.ao; a.K.value = q.ao > 8 ? 8 : 5;
       this.pass(S.ao, this.shade[1]); const s = S.soft.uniforms; s.t.value = this.shade[1].texture; s.px.value.set(1 / p.width, 0); this.pass(S.soft, this.shade[0]); s.t.value = this.shade[0].texture; s.px.value.set(0, 1 / p.height); this.pass(S.soft, this.shade[1]); U.uScreen.value = this.shade[1].texture;
     }
-    this.swap(false); this.mirror(at); U.uScreenOn.value = q.ao ? 1 : 0; U.uRes.value.set(this.W, this.H, 1 / this.W, 1 / this.H); r.setClearColor(0, 1); r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, cam); r.setClearColor(0, 0);
+    this.swap(false); this.mirror(at); U.uScreenOn.value = q.ao ? 1 : 0; U.uPre.value = this.pre.depthTexture; U.uPrev.value = this.mid.texture; U.uPrevOn.value = this.was ? 1 : 0; U.uVP.value.copy(vp); if (this.was) U.uWas.value.copy(this.was); U.uRes.value.set(this.W, this.H, 1 / this.W, 1 / this.H); r.setClearColor(0, 1); r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, cam); r.setClearColor(0, 0);
     const deep = this.rt.depthTexture; if (q.haze) { const h = S.haze.uniforms, s = S.hazeSoft.uniforms; h.d.value = deep; h.iVP.value.copy(iVP); h.N.value = q.haze; h.thick.value = .012 * this.haze; this.pass(S.haze, this.air[0]); s.t.value = this.air[0].texture; s.px.value.set(1 / this.air[0].width, 0); this.pass(S.hazeSoft, this.air[1]); s.t.value = this.air[1].texture; s.px.value.set(0, 1 / this.air[0].height); this.pass(S.hazeSoft, this.air[0]); }
     this.finish(at);
   }
@@ -146,7 +147,7 @@ float dens(vec2 p){vec4 a=texture(uNoise,p*.06+uTime*.0005),b=texture(uNoise,p*.
 vec3 planet(vec3 c,vec3 n,vec3 at,float r,vec3 a,vec3 b,vec3 ax,float ring,float hz,float id){ax=normalize(ax);float cs=dot(n,at);if(cs<.2)return c;vec3 q=n/cs-at;float d=length(q)/r;float front=0.;vec3 rc=vec3(0.);float ra=0.;
  if(ring>0.){float den=dot(n,ax);float t=dot(at,ax)/den;vec3 h=n*t-at;float R=length(h)/r;if(t>0.&&R>1.25&&R<1.25+ring){float k=(R-1.25)/ring;float s=texture(uNoise,vec2(k*.9+id*.3,.37)).r;s=smoothstep(.35,.62,s+.12*sin(k*60.));ra=s*smoothstep(0.,.06,k)*smoothstep(1.,.85,k)*.85;rc=mix(a,b,texture(uNoise,vec2(k*2.,.7)).g)*1.15;front=t<1.?1.:0.;vec3 back=h+uSun*2.;float sh=dot(h,uSun);rc*=1.-.6*smoothstep(.02,-.10,sh)*smoothstep(r*1.12,r*.72,length(h-uSun*sh));}}
  vec3 air=c;if(ra>0.&&front<.5)c=mix(c,rc*uSunCol*.13+air*.75,ra);
- if(d<1.){vec3 N=normalize(q/r-at*sqrt(1.-d*d));float lat=dot(N,ax);vec3 sd=normalize(cross(ax,vec3(.3,.1,.9)));float lon=atan(dot(N,sd),dot(N,cross(ax,sd)));vec4 w=texture(uNoise,vec2(lon*.16,lat*.5)+id*.37);float band=texture(uNoise,vec2(.13+id*.2,lat*.55+w.g*.07)).r+.25*(w.b-.5);vec3 s=mix(a,b,smoothstep(.38,.62,band));s*=.85+.3*w.g;float l=smoothstep(-.12,.7,dot(N,uSun));float rm=pow(d,7.);vec3 pc=s*s*uSunCol*.105*(l+.04);pc+=air*(.26+.5*rm)+uSunCol*vec3(1.,.42,.14)*.30*rm*smoothstep(-.2,.6,dot(N,uSun));c=mix(c,pc,smoothstep(1.,.992,d));}
+ if(d<1.){vec3 N=normalize(q/r-at*sqrt(1.-d*d));float lat=dot(N,ax);vec3 sd=normalize(cross(ax,vec3(.3,.1,.9)));float lon=atan(dot(N,sd),dot(N,cross(ax,sd)));vec4 w=texture(uNoise,vec2(lon*.16,lat*.5)+id*.37);float band=texture(uNoise,vec2(.13+id*.2,lat*.55+w.g*.07)).r+.25*(w.b-.5);vec3 s=mix(a,b,smoothstep(.38,.62,band));s*=.85+.3*w.g;float l=smoothstep(-.12,.7,dot(N,uSun));float rm=pow(d,7.);vec3 pc=s*s*uSunCol*.105*(l+.04);pc+=air*mix(mix(.97,.30,l)+.4*rm*l,.26+.5*rm,min(uStars*2.,1.))+uSunCol*vec3(1.,.42,.14)*.30*rm*smoothstep(-.2,.6,dot(N,uSun));c=mix(c,pc,smoothstep(1.,.992,d));}
  if(ra>0.&&front>.5)c=mix(c,rc*uSunCol*.13+air*.75,ra);return c;}
 void main(){vec3 n=normalize(d);vec3 c=skyBase(n);float s=max(dot(n,uSun),0.);
  if(uStars>.01){vec3 q=n*220.;vec3 id=floor(q),fr=fract(q)-.5;float h=hash(id.xy+id.z*17.3);float st=smoothstep(.986,1.,h)*smoothstep(.42,0.,length(fr))*(.6+.4*sin(uTime*(1.+h*3.)+h*600.));vec4 mn=texture(uNoise,n.xy*.7+n.z*.4),m2=texture(uNoise,n.zy*1.7+n.x*.3);c+=uStars*(st*vec3(1.6,1.7,2.)+smoothstep(.45,.85,mn.r)*mix(uHaze,uHazeSun,m2.g)*.8);}

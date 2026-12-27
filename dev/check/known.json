@@ -1,0 +1,256 @@
+{
+"quay": {
+  "clip": [
+    [62.3, 6.5, 62.5, "only touches, no room beside it"],
+    [-150.7, 30.8, -25.4, "stands on a sloping roof or sill"],
+    [-127.5, 38.4, -38.4, "stands on a sloping roof or sill"],
+    [-73.4, 8.4, 41.6, "grazes a window sill nobody sees from the street"],
+    [-80.3, 11.2, -71.4, "only touches, no room beside it"]
+  ],
+  "people": [
+    [-114.0, 30.0, -101.9, "leans in the doorway of the tower"]
+  ],
+  "ground": [
+    [-148.9, 41.6, -60.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-133.9, 39.0, -36.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-128.9, 39.2, -36.9, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-108.4, 22.2, -50.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-124.9, 34.3, 59.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-103.9, 18.6, -59.9, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-102.9, 15.5, -61.9, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-95.4, 19.0, 72.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-89.4, 13.4, 58.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-94.4, 17.1, 72.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-91.9, 18.6, 75.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-50.4, 33.1, -109.9, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-51.9, 11.5, -68.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-48.9, 6.0, -6.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-50.9, 6.4, 28.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-57.9, 6.2, 68.1, "loft of the boathouse, nobody gets in"],
+    [-53.9, 4.1, 72.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-49.9, 6.2, 57.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-3.9, 15.7, -96.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-29.9, 12.6, -66.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-30.9, 13.8, -62.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-29.4, 5.3, 43.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-30.4, 6.2, 42.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-30.9, 6.5, 38.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"]
+  ]
+},
+"wood": {
+  "clip": [
+    [198.0, 5.3, 49.6, "sits in a hollow log or on a stump, as meant"],
+    [206.0, 5.3, 53.0, "sits in a hollow log or on a stump, as meant"],
+    [212.0, 5.3, 55.0, "sits in a hollow log or on a stump, as meant"],
+    [176.4, 5.6, -96.6, "stands half in the earth, as meant"],
+    [230.2, 5.0, 26.5, "sits in a hollow log or on a stump, as meant"],
+    [167.8, 21.8, -117.9, "stands half in the earth, as meant"],
+    [-9.8, 2.8, 66.7, "only touches, no room beside it"],
+    [161.0, 5.2, -16.1, "stands half in the earth, as meant"]
+  ],
+  "rails": [
+    [67.5, 20.1, -26.0, "bake: beam over the start"],
+    [85.8, 21.4, -33.7, "the hook that carries the rail itself"],
+    [121.4, 17.2, -45.9, "the hook that carries the rail itself"],
+    [127.5, 14.5, -25.9, "the hook that carries the rail itself"],
+    [124.6, 9.0, 15.2, "the hook that carries the rail itself"],
+    [124.1, 15.1, -27.8, "bake: post, rope or beam in the way of the rail"]
+  ],
+  "people": [
+    [3.2, 20.6, -75.0, "brushes a corner for less than two metres"],
+    [12.5, 20.6, -72.3, "behind the counter or on a step"]
+  ]
+},
+"hall": {
+  "clip": [
+    [453.2, 12.4, -66.4, "rides on a belt through the opening of a machine"],
+    [500.0, 4.6, -73.6, "rides on a belt through the opening of a machine"],
+    [453.6, 12.8, -99.6, "rides on a belt through the opening of a machine"],
+    [499.2, 4.6, -73.6, "rides on a belt through the opening of a machine"],
+    [443.7, 12.4, -66.4, "rides on a belt through the opening of a machine"],
+    [500.7, 4.6, -73.6, "rides on a belt through the opening of a machine"],
+    [460.3, 12.4, -66.4, "rides on a belt through the opening of a machine"],
+    [442.9, 12.4, -100.1, "rides on a belt through the opening of a machine"],
+    [461.9, 12.4, -100.1, "rides on a belt through the opening of a machine"],
+    [499.1, 4.4, -73.7, "rides on a belt through the opening of a machine"],
+    [358.6, 24.2, 1.2, "chair or bench up against its house, touches by a hand"]
+  ]
+},
+"snow": {
+  "clip": [
+    [-43.8, 90.4, 117.7, "chair or bench up against its house, touches by a hand"],
+    [-44.3, 92.1, 114.1, "only touches, no room beside it"],
+    [-43.3, 82.8, 157.3, "only touches, no room beside it"],
+    [-142.6, 88.5, 145.4, "only touches, no room beside it"]
+  ],
+  "rails": [
+    [103.1, 31.3, -124.0, "bake: post, rope or beam in the way of the rail"],
+    [110.5, 30.3, -122.9, "bake: post, rope or beam in the way of the rail"],
+    [132.5, 27.1, -116.1, "bake: post, rope or beam in the way of the rail"],
+    [161.7, 21.7, -91.2, "bake: post, rope or beam in the way of the rail"],
+    [181.7, 16.5, -55.4, "bake: post, rope or beam in the way of the rail"],
+    [194.6, 11.7, -16.1, "bake: post, rope or beam in the way of the rail"]
+  ],
+  "ground": [
+    [-36.4, 150.3, -1.4, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [-55.4, 141.2, 11.1, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [-37.4, 151.4, 3.6, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [-36.4, 152.0, 11.1, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [-28.4, 36.3, -100.4, "bake: tunnel top without a body"],
+    [-22.9, 150.7, -6.4, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [-11.4, 150.8, -21.4, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [-20.9, 150.8, 11.6, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [8.6, 33.4, -190.9, "bake: tunnel top without a body"],
+    [7.1, 36.2, -100.4, "bake: tunnel top without a body"],
+    [26.1, 118.8, 79.6, "bake: tunnel top without a body"],
+    [14.1, 152.0, -15.4, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [20.6, 152.0, -1.9, "crest of the snow wall or rock round the top, its body is a little lower"],
+    [5.1, 151.0, 23.1, "crest of the snow wall or rock round the top, its body is a little lower"]
+  ]
+},
+"cloud": {
+  "clip": [
+    [-110.2, 32.1, 32.6, "bake: ships and houses too close together"],
+    [-43.4, 19.4, 86.0, "bake: ships and houses too close together"],
+    [31.0, 19.3, 66.9, "bake: ships and houses too close together"],
+    [-111.8, 32.1, 31.7, "bake: ships and houses too close together"],
+    [-32.4, 26.5, 73.0, "bake: ships and houses too close together"]
+  ],
+  "rails": [
+    [-115.2, 53.0, 25.9, "bake: post, rope or beam in the way of the rail"],
+    [-115.8, 49.8, 43.5, "bake: post, rope or beam in the way of the rail"],
+    [-99.1, 45.1, 58.4, "bake: post, rope or beam in the way of the rail"],
+    [-81.3, 38.9, 69.1, "bake: post, rope or beam in the way of the rail"],
+    [-66.4, 31.5, 75.8, "bake: post, rope or beam in the way of the rail"],
+    [-55.1, 25.0, 70.8, "bake: post, rope or beam in the way of the rail"],
+    [-47.4, 21.6, 65.6, "bake: post, rope or beam in the way of the rail"]
+  ]
+},
+"city": {
+  "clip": [
+    [177.4, 54.7, 18.8, "bake: cafe, lamp or bin too close together"],
+    [-159.2, 4.4, 172.1, "only touches, no room beside it"],
+    [167.1, 4.5, -12.9, "bake: cafe, lamp or bin too close together"],
+    [240.1, 4.5, -196.0, "bake: cafe, lamp or bin too close together"],
+    [331.9, 4.6, -235.0, "bake: cafe, lamp or bin too close together"],
+    [260.7, 4.5, -88.1, "bake: cafe, lamp or bin too close together"],
+    [297.9, 4.5, 228.7, "bake: cafe, lamp or bin too close together"]
+  ],
+  "people": [
+    [-67.9, 4.2, -239.0, "brushes a corner for less than two metres"],
+    [139.8, 4.2, -299.8, "brushes a corner for less than two metres"],
+    [-274.1, 4.2, -201.9, "brushes a corner for less than two metres"],
+    [-203.1, 4.2, -175.4, "brushes a corner for less than two metres"],
+    [6.2, 4.2, 195.3, "brushes a corner for less than two metres"],
+    [-45.9, 4.2, 191.8, "brushes a corner for less than two metres"],
+    [159.3, 4.2, 239.4, "brushes a corner for less than two metres"],
+    [139.8, 4.2, -299.5, "behind the counter or on a step"],
+    [-45.8, 6.0, -183.2, "sits on a swing"],
+    [-45.8, 6.0, -180.7, "sits on a swing"]
+  ],
+  "ground": [
+    [-206.9, 9.2, -68.9, "ledge inside the wall of a house"],
+    [-126.4, 9.2, 39.1, "ledge inside the wall of a house"],
+    [-33.4, 9.2, -257.4, "ledge inside the wall of a house"],
+    [-12.9, 9.2, 80.1, "ledge inside the wall of a house"],
+    [90.1, 9.2, 168.1, "ledge inside the wall of a house"],
+    [81.6, 9.2, 148.1, "ledge inside the wall of a house"],
+    [266.6, 9.2, 59.1, "ledge inside the wall of a house"],
+    [324.1, 9.2, -173.9, "ledge inside the wall of a house"]
+  ]
+},
+"works": {
+  "clip": [
+    [37.4, 90.2, 256.0, "only touches, no room beside it"],
+    [39.4, 92.2, 436.6, "bake: coil touches its stand"]
+  ],
+  "rails": [
+    [29.8, 155.0, 560.8, "bake: post, rope or beam in the way of the rail"],
+    [19.5, 150.2, 579.2, "bake: post, rope or beam in the way of the rail"],
+    [3.4, 145.8, 592.7, "bake: post, rope or beam in the way of the rail"],
+    [-12.6, 140.3, 606.9, "bake: post, rope or beam in the way of the rail"],
+    [-17.7, 135.4, 627.6, "bake: post, rope or beam in the way of the rail"],
+    [-6.9, 133.4, 646.5, "bake: post, rope or beam in the way of the rail"]
+  ],
+  "ground": [
+    [20.1, 90.7, 422.6, "shelf board, too low to stand on"],
+    [4.1, 90.7, 422.6, "shelf board, too low to stand on"],
+    [4.1, 90.7, 443.6, "shelf board, too low to stand on"],
+    [21.1, 90.7, 442.6, "shelf board, too low to stand on"],
+    [16.6, 90.7, 458.6, "shelf board, too low to stand on"],
+    [21.1, 91.1, 390.6, "bake: table without a body"]
+  ]
+},
+"home": {
+  "clip": [
+    [-150.7, 30.8, -25.4, "stands on a sloping roof or sill"],
+    [-127.7, 38.5, -38.7, "stands on a sloping roof or sill"]
+  ],
+  "rails": [
+    [-37.9, 16.1, -59.9, "bake: post, rope or beam in the way of the rail"],
+    [-51.5, 13.0, -31.3, "bake: post, rope or beam in the way of the rail"]
+  ],
+  "ground": [
+    [-148.9, 41.7, -59.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-133.9, 39.0, -36.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-128.9, 39.2, -36.9, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-108.4, 22.2, -50.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-124.4, 34.4, 59.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-103.9, 18.6, -59.9, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-102.9, 15.5, -61.9, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-95.4, 19.0, 72.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-88.9, 14.8, 60.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-94.4, 17.1, 72.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-91.9, 18.6, 75.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-49.9, 33.2, -112.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-51.9, 11.6, -70.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-48.9, 6.0, -6.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-42.4, 6.1, 31.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-57.9, 6.2, 68.1, "loft of the boathouse, nobody gets in"],
+    [-53.9, 4.1, 72.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-3.9, 15.7, -96.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-29.9, 12.6, -66.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-30.9, 13.8, -62.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-29.4, 5.3, 43.1, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
+    [-30.9, 6.5, 38.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"]
+  ]
+},
+"ship": {
+  "clip": [
+    [-63.4, 20.8, -17.8, "sits in a bath"],
+    [73.3, 39.3, 48.6, "furniture with long posts, stands on them as meant"],
+    [20.7, 15.3, 77.8, "hat on its hook"],
+    [22.9, 15.3, 77.8, "hat on its hook"],
+    [26.9, 15.3, 60.2, "hat on its hook"],
+    [33.4, 15.3, 60.2, "hat on its hook"],
+    [34.3, 15.3, 77.8, "hat on its hook"],
+    [47.3, 15.3, 60.2, "hat on its hook"],
+    [40.5, 15.3, 77.8, "hat on its hook"],
+    [45.3, 15.3, 77.8, "hat on its hook"],
+    [48.9, 15.3, 77.8, "hat on its hook"],
+    [50.3, 15.3, 77.8, "hat on its hook"],
+    [74.5, 49.0, 74.9, "bake: dial half in the wall"],
+    [19.2, 15.3, 60.2, "hat on its hook"],
+    [30.4, 15.3, 60.2, "hat on its hook"],
+    [28.1, 15.3, 77.8, "hat on its hook"],
+    [25.6, 15.3, 77.8, "hat on its hook"],
+    [25.1, 15.3, 77.8, "hat on its hook"],
+    [36.6, 15.3, 60.2, "hat on its hook"],
+    [32.5, 15.3, 77.8, "hat on its hook"],
+    [68.9, 39.3, 59.8, "furniture with long posts, stands on them as meant"],
+    [57.9, 39.3, 54.7, "furniture with long posts, stands on them as meant"],
+    [52.0, 38.8, 45.9, "furniture with long posts, stands on them as meant"],
+    [51.1, 39.3, 33.9, "furniture with long posts, stands on them as meant"],
+    [48.6, 42.5, -43.1, "furniture with long posts, stands on them as meant"],
+    [66.8, 11.0, 32.2, "rides on a belt through the opening of a machine"],
+    [57.0, 42.1, 48.2, "furniture with long posts, stands on them as meant"],
+    [67.0, 10.5, 35.9, "rides on a belt through the opening of a machine"],
+    [63.0, 10.3, 36.0, "rides on a belt through the opening of a machine"]
+  ],
+  "ground": [
+    [-87.4, 31.9, 15.6, "bake: ridge between two ramps without a body"],
+    [-48.9, 7.3, -70.9, "inside of a tub, slide or wall, off the way"],
+    [-2.9, 18.5, -0.4, "inside of a tub, slide or wall, off the way"]
+  ]
+}
+}

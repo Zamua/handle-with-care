@@ -20,7 +20,7 @@ const tell = (G, id) => { if (!G.said.has(id)) { G.said.add(id); G.emit('say', {
 const state = G => G.snow ??= { slides: [], ice: [], winds: [], men: [], disc: { a: 0, w: 0 }, t: 0 };
 // ---------------------------------------------------------------- down the mountain on an ironing board
 const TRICK = 10;
-function ride(G, S, dt, I) {
+export function ride(G, S, dt, I) {
   const H = G.hero; if (H.seat) { S.on = null; if (H.seat.done) { const L = S.slides.find(l => l.id === 's2'), v = H.seat.v, y = H.seat.yaw; H.seat = null; for (const w of L.wash) w.got = false; H.board = new Board(H, L, L.near(H.pos).s, 8); H.board.up = true; H.board.vy = 3; H.board.yaw = y; S.on = H.board; S.gate = 0; H.emit('pop', { k: 0 }); G.emit('slide', { L }); } return; }
   const busy = H.rail || H.hook || H.turn || H.cling || H.dead || H.lock || S.wipe; let B = H.board;
   if (!B) {
@@ -33,7 +33,7 @@ function ride(G, S, dt, I) {
   if (n.up < -11 || H.pos.y < -4) { S.wipe = .01; G.stats.falls++; H.lock = true; G.emit('wipe', { p: H.pos.clone() }); }
   I.crouch = I.aim = I.fire = I.melee = I.throw = I.dodge = I.blow = false;
 }
-function rideAfter(G, S, dt) {
+export function rideAfter(G, S, dt) {
   const H = G.hero, B = H.board; if (H.seat) { H.safe.copy(S.chair.p); H.safeYaw = S.chair.yaw; return; }
   if (S.wipe) { S.wipe += dt; if (S.wipe > .55 && B) { const L = B.L, s = max(3, S.gate), p = L.at(s, a), d = L.dir(s, b), y = G.ph.ray(c.set(p.x, p.y + 6, p.z), DOWN, 12, true)?.p.y ?? p.y; H.pos.set(p.x, y + 1.6, p.z); H.yaw = atan2(d.x, d.z); H.vel.set(0, 0, 0); H.st = 'air'; H.board = S.on = new Board(H, L, s, 14); H.lock = false; S.wipe = 0; G.emit('unwipe', {}); } }
   if (!B) return; if (B.did) { trick(G, B.did); B.did = null; } const L = B.L, g = L.at(S.gate, a), d = L.dir(S.gate, b); H.safe.set(g.x, g.y + .8, g.z); H.safeYaw = atan2(d.x, d.z); G.smash(c.set(H.pos.x + sin(H.yaw) * .8, H.pos.y + .4, H.pos.z + cos(H.yaw) * .8), .8, { hot: true });

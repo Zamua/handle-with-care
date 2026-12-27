@@ -85,7 +85,11 @@ def stains():
     return H, C, Rg, 9, Mt, A
 # ---- drawn things
 K = 2
-F = lambda s, f='lilita': ImageFont.truetype(f'/tmp/{f}.ttf', int(s * K * N / 1024))
+def F(s, f='lilita'):
+    from signs import ttf; return ImageFont.truetype(ttf(f), int(s * K * N / 1024))      # what each shop is lettered in: bake/fonts
+def fit(t, s, w, f):
+    while max(F(s, f).getlength(q) for q in t.split('\n')) > w * K * N / 1024: s -= 1
+    return s
 class Pic:
     def __init__(s): s.im = Image.new('RGBA', (N * K, N * K), (0, 0, 0, 0)); s.d = ImageDraw.Draw(s.im); s.m = Image.new('L', (N * K, N * K), 0); s.md = ImageDraw.Draw(s.m); s.at_ = (0, 0)
     q = property(lambda s: K * N / 1024)
@@ -100,8 +104,8 @@ NAVY, CREAM, RED, TEAL, OCH, INK, GRN, PINK, SKY = '#243656', '#f0e2bf', '#b8412
 SIGNS = {}
 def signs():
     p = Pic()
-    def board(k, x, y, w, h, bg, fg, t, sz, sub=None, icon=None, r=14):
-        SIGNS[k] = (29, x / 1024, 1 - (y + h) / 1024, w / 1024, h / 1024); p.at_ = (x, y); p.rect(2, 2, w - 4, h - 4, bg, r, z=90); p.rect(10, 10, w - 20, h - 20, None, r * .7, fg, 3); L = w * .5 + (h * .33 if icon else 0); p.text(L, h * (.42 if sub else .50), t, sz, fg, z=200)
+    def board(k, x, y, w, h, bg, fg, t, sz, sub=None, icon=None, r=14, f='chonburi', sh=None):
+        SIGNS[k] = (29, x / 1024, 1 - (y + h) / 1024, w / 1024, h / 1024); p.at_ = (x, y); p.rect(2, 2, w - 4, h - 4, bg, r, z=90); p.rect(10, 10, w - 20, h - 20, None, r * .7, fg, 3); L = w * .5 + (h * .33 if icon else 0); sz_ = sz; sz = fit(t, sz, w - 40 - (h * 1.15 if icon else 0), f); [p.text(L - i * .5, h * (.42 if sub else .50) + i * .5, t, sz, sh, f) for i in range(9, 2, -1) if sh]; p.text(L, h * (.42 if sub else .50), t, sz, fg, f, z=200); sz = sz_
         if sub: p.text(L, h * .78, sub, sz * .34, fg, 'rubik', z=140)
         if icon: icon(h * .62, h * .5, h * .30, fg, bg)
     def fish(x, y, s, c, b): p.ell(x - s, y - s * .55, s * 1.7, s * 1.1, c, z=200); p.poly([x + s * .5, y, x + s * 1.2, y - s * .6, x + s * 1.2, y + s * .6], c, 200); p.ell(x - s * .7, y - s * .25, s * .22, s * .22, b)
@@ -110,22 +114,22 @@ def signs():
     def knot(x, y, s, c, b): p.ell(x - s, y - s * .6, s * 1.2, s * 1.2, None, c, 9); p.ell(x - s * .2, y - s * .6, s * 1.2, s * 1.2, None, c, 9)
     def bulb(x, y, s, c, b): p.ell(x - s * .7, y - s, s * 1.4, s * 1.4, c, z=200); p.rect(x - s * .3, y + s * .4, s * .6, s * .5, c, 4, z=200)
     def comb(x, y, s, c, b): p.rect(x - s, y - s * .6, s * 2, s * .4, c, 6, z=200); [p.rect(x - s + i * s * .3, y - s * .4, s * .16, s, c, 3, z=200) for i in range(7)]
-    board('fish', 0, 0, 512, 128, NAVY, CREAM, 'WET FISH', 64, 'DRY FISH ON REQUEST', fish); board('buns', 512, 0, 512, 128, RED, CREAM, 'BUNS', 70, 'STILL WARM, MOSTLY', bun); board('tea', 0, 128, 512, 128, TEAL, CREAM, 'TEA & LATER', 56, 'SIT DOWN', cup); board('rope', 512, 128, 512, 128, OCH, INK, 'KNOTS', 70, 'TIED WHILE YOU WAIT', knot); board('lamp', 0, 256, 512, 128, CREAM, NAVY, 'LIGHT & SON', 56, 'LAMPS, WICKS, BULBS', bulb); board('hair', 512, 256, 512, 128, PINK, INK, 'GILLS TRIMMED', 48, 'HAIR IF YOU HAVE IT', comb)
+    board('fish', 0, 0, 512, 128, NAVY, CREAM, 'WET FISH', 64, 'DRY FISH ON REQUEST', fish, f='rye', sh='#b8412f'); board('buns', 512, 0, 512, 128, RED, CREAM, 'Buns', 70, 'STILL WARM, MOSTLY', bun, f='oleo', sh='#6e1f18'); board('tea', 0, 128, 512, 128, TEAL, CREAM, 'TEA & LATER', 56, 'SIT DOWN', cup, f='limelight', sh='#174a4a'); board('rope', 512, 128, 512, 128, OCH, INK, 'KNOTS', 70, 'TIED WHILE YOU WAIT', knot, f='bevan'); board('lamp', 0, 256, 512, 128, CREAM, NAVY, 'LIGHT & SON', 56, 'LAMPS, WICKS, BULBS', bulb, f='elsie', sh='#d6a56a'); board('hair', 512, 256, 512, 128, PINK, INK, 'GILLS TRIMMED', 48, 'HAIR IF YOU HAVE IT', comb, f='ribeye')
     # posters 192 x 256
     def poster(k, i, bg, f): x = i * 192; SIGNS[k] = (29, x / 1024, 1 - 640 / 1024, 192 / 1024, 256 / 1024); p.at_ = (x, 384); p.rect(3, 3, 186, 250, bg, 2, z=60); f(); p.at_ = (0, 0)
-    poster('dance', 0, '#e6b23c', lambda: (p.ell(46, 26, 100, 100, RED), p.poly([30, 168, 96, 70, 162, 168], NAVY), p.ell(80, 50, 32, 32, CREAM), p.text(96, 192, 'HARBOUR\nDANCE', 31, INK), p.text(96, 236, 'BRING BOTH FEET', 14, INK, 'rubik')))
-    poster('stowe', 1, '#2f5bb0', lambda: (p.rect(34, 40, 124, 84, '#f3f3ee', 6), p.rect(46, 56, 100, 68, '#2f5bb0'), [p.rect(48, 60 + 12 * i, 96, 7, '#f3f3ee') for i in range(5)], p.text(96, 154, 'STOWE', 38, '#ffffff'), p.text(96, 184, 'SELF STORAGE', 18, '#ffffff', 'rubik'), p.text(96, 220, 'YOUR THINGS,\nBUT FURTHER AWAY', 14, '#ffd84a', 'rubik')))
-    poster('regatta', 2, '#8ec3c6', lambda: (p.poly([40, 150, 96, 36, 96, 150], CREAM), p.poly([102, 150, 102, 54, 150, 150], RED), p.d.pieslice(p.P(34, 126, 160, 190), 0, 180, NAVY), p.rect(3, 172, 186, 12, TEAL), p.text(96, 206, 'REGATTA', 34, NAVY), p.text(96, 234, 'ALL BOATS LOSE A LITTLE', 11, NAVY, 'rubik')))
-    poster('lost', 3, '#efe6d0', lambda: (p.text(96, 34, 'LOST', 46, RED), p.rect(36, 62, 120, 92, '#b9c7c0', 3), p.ell(66, 82, 62, 54, '#c98d4a'), p.poly([72, 92, 78, 68, 90, 86], '#c98d4a'), p.poly([106, 86, 118, 68, 122, 92], '#c98d4a'), p.ell(80, 100, 8, 10, INK), p.ell(106, 100, 8, 10, INK), p.text(96, 178, 'CAT. ANSWERS TO\nNOTHING.', 16, INK, 'rubik'), [p.rect(8 + i * 22.5, 212, 18, 40, '#ffffff', 0, '#999999', 1) for i in range(8)]))
-    poster('nopark', 4, '#d8d3c4', lambda: (p.ell(36, 24, 120, 120, RED), p.ell(54, 42, 84, 84, '#f4f1e8'), p.line([62, 116, 130, 52], RED, 16), p.rect(70, 78, 52, 22, NAVY, 6), p.ell(76, 94, 12, 12, INK), p.ell(104, 94, 12, 12, INK), p.text(96, 176, 'NO PARKING', 28, INK), p.text(96, 206, 'ABOVE ROOFS', 28, INK), p.text(96, 234, 'EXCEPT GERALD', 13, INK, 'rubik')))
+    poster('dance', 0, '#e6b23c', lambda: (p.ell(46, 26, 100, 100, RED), p.poly([38, 158, 96, 70, 154, 158], NAVY), p.ell(80, 50, 32, 32, CREAM), p.text(96, 192, 'HARBOUR\nDANCE', 26, INK, 'limelight'), p.text(96, 236, 'BRING BOTH FEET', 14, INK, 'rubik')))
+    poster('stowe', 1, '#2f5bb0', lambda: (p.rect(34, 40, 124, 84, '#f3f3ee', 6), p.rect(46, 56, 100, 68, '#2f5bb0'), [p.rect(48, 60 + 12 * i, 96, 7, '#f3f3ee') for i in range(5)], p.text(96, 154, 'STOWE', 42, '#ffffff', 'stencil'), p.text(96, 184, 'SELF STORAGE', 18, '#ffffff', 'rubik'), p.text(96, 220, 'YOUR THINGS,\nBUT FURTHER AWAY', 14, '#ffd84a', 'rubik')))
+    poster('regatta', 2, '#8ec3c6', lambda: (p.poly([40, 150, 96, 36, 96, 150], CREAM), p.poly([102, 150, 102, 54, 150, 150], RED), p.d.pieslice(p.P(34, 126, 160, 190), 0, 180, NAVY), p.rect(3, 172, 186, 12, TEAL), p.text(96, 206, 'REGATTA', 34, NAVY, 'chonburi'), p.text(96, 234, 'ALL BOATS LOSE A LITTLE', 11, NAVY, 'rubik')))
+    poster('lost', 3, '#efe6d0', lambda: (p.text(96, 34, 'LOST', 54, RED, 'chalk'), p.rect(36, 62, 120, 92, '#b9c7c0', 3), p.ell(66, 82, 62, 54, '#c98d4a'), p.poly([72, 92, 78, 68, 90, 86], '#c98d4a'), p.poly([106, 86, 118, 68, 122, 92], '#c98d4a'), p.ell(80, 100, 8, 10, INK), p.ell(106, 100, 8, 10, INK), p.text(96, 178, 'CAT. ANSWERS TO\nNOTHING.', 16, INK, 'rubik'), [p.rect(8 + i * 22.5, 212, 18, 40, '#ffffff', 0, '#999999', 1) for i in range(8)]))
+    poster('nopark', 4, '#d8d3c4', lambda: (p.ell(36, 24, 120, 120, RED), p.ell(54, 42, 84, 84, '#f4f1e8'), p.line([62, 116, 130, 52], RED, 16), p.rect(70, 78, 52, 22, NAVY, 6), p.ell(76, 94, 12, 12, INK), p.ell(104, 94, 12, 12, INK), p.text(96, 176, 'NO PARKING', 34, INK, 'staat'), p.text(96, 206, 'ABOVE ROOFS', 34, INK, 'staat'), p.text(96, 234, 'EXCEPT GERALD', 13, INK, 'rubik')))
     # a strip: flags, arrows, number plates, the cable car, a clock face, a grille of a loudspeaker
-    SIGNS['cable'] = (29, 0, 1 - 768 / 1024, .5, .125); p.at_ = (0, 640); p.rect(0, 0, 512, 128, NAVY, 10, z=60); p.rect(9, 9, 494, 110, None, 6, OCH, 4); p.text(256, 58, 'CABLE CAR', 78, '#ffe7ae', z=220); p.text(256, 104, 'EVERY SO OFTEN', 20, '#ffe7ae', 'rubik', z=140)
-    SIGNS['fixes'] = (29, .5, 1 - 768 / 1024, .5, .125); p.at_ = (512, 640); p.rect(0, 0, 512, 128, NAVY, 10, z=60); p.rect(9, 9, 494, 110, None, 6, '#4b6aa0', 4); p.text(256, 62, 'HOB FIXES IT', 74, '#ffe7ae', z=220)
+    SIGNS['cable'] = (29, 0, 1 - 768 / 1024, .5, .125); p.at_ = (0, 640); p.rect(0, 0, 512, 128, NAVY, 10, z=60); p.rect(9, 9, 494, 110, None, 6, OCH, 4); [p.text(256 - i * .5, 52 + i * .5, 'Cable Car', 86, '#a83a28', 'oleo') for i in range(12, 3, -1)]; p.text(256, 52, 'Cable Car', 86, '#ffe7ae', 'oleo', z=220); p.text(256, 104, 'EVERY SO OFTEN', 20, '#ffe7ae', 'rubik', z=140)
+    SIGNS['fixes'] = (29, .5, 1 - 768 / 1024, .5, .125); p.at_ = (512, 640); p.rect(0, 0, 512, 128, NAVY, 10, z=60); p.rect(9, 9, 494, 110, None, 6, '#4b6aa0', 4); [p.text(256 - i * .5, 63 + i * .5, 'HOB FIXES IT', 58, '#a83a28', 'alfaslab') for i in range(11, 3, -1)]; p.text(256, 63, 'HOB FIXES IT', 58, '#ffe7ae', 'alfaslab', z=220)
     SIGNS['clock'] = (29, 0, 1 - 1024 / 1024, .25, .25); p.at_ = (0, 768); p.ell(2, 2, 252, 252, '#8a6a34', z=200); p.ell(16, 16, 224, 224, '#efe5cc', z=60); [p.line([128 + 92 * math.sin(a), 128 - 92 * math.cos(a), 128 + 106 * math.sin(a), 128 - 106 * math.cos(a)], INK, 10 if i % 3 == 0 else 5) for i, a in enumerate(np.linspace(0, 2 * math.pi, 13)[:-1])]; p.line([128, 128, 86, 84], INK, 11); p.line([128, 128, 138, 44], INK, 7); p.ell(118, 118, 20, 20, RED)
     SIGNS['speaker'] = (29, .25, 0, .25, .25); p.at_ = (256, 768); p.rect(0, 0, 256, 256, '#3d4250', 24, z=80); [p.ell(24 + i * 27, 24 + j * 27, 17, 17, '#11131a', z=0) for i in range(8) for j in range(8)]
-    SIGNS['arrow'] = (29, .5, .125, .25, .125); p.at_ = (512, 768); p.poly([6, 20, 190, 20, 250, 64, 190, 108, 6, 108], OCH, 90); p.text(104, 64, 'HARBOUR', 42, INK, z=180)
+    SIGNS['arrow'] = (29, .5, .125, .25, .125); p.at_ = (512, 768); p.poly([6, 20, 190, 20, 250, 64, 190, 108, 6, 108], OCH, 90); p.text(104, 64, 'HARBOUR', 30, INK, 'bevan', z=180)
     SIGNS['hazard'] = (29, .5, 0, .25, .125); p.at_ = (512, 896); p.rect(0, 0, 256, 128, '#e0a828'); [p.poly([x, 128, x + 32, 128, x + 96, 0, x + 64, 0], INK) for x in range(-128, 256, 64)]
-    for i, (k, c) in enumerate((('n7', TEAL), ('n12', RED), ('n9', NAVY), ('n31', GRN))): SIGNS[k] = (29, .75 + (i % 2) * .125, .125 - (i // 2) * .125, .125, .125); p.at_ = (768 + (i % 2) * 128, 768 + (i // 2) * 128); p.rect(4, 4, 120, 120, c, 30, z=90); p.rect(14, 14, 100, 100, None, 22, CREAM, 4); p.text(64, 64, k[1:], 64, CREAM, z=200)
+    for i, (k, c) in enumerate((('n7', TEAL), ('n12', RED), ('n9', NAVY), ('n31', GRN))): SIGNS[k] = (29, .75 + (i % 2) * .125, .125 - (i // 2) * .125, .125, .125); p.at_ = (768 + (i % 2) * 128, 768 + (i // 2) * 128); p.rect(4, 4, 120, 120, c, 30, z=90); p.rect(14, 14, 100, 100, None, 22, CREAM, 4); p.text(64, 64, k[1:], 62, CREAM, 'elsie', z=200)
     h, c, a = p.out(); g = fbm(14, 6, 701, .6); wear = sm(.24, .32, g + .12 * fbm(60, 4, 702)); c = c * (.92 + .10 * fbm(5, 6, 703) - .10 * sm(.1, .5, fbm(8, 6, 704)))[..., None]; c = lerp(c, np.array([.62, .55, .45]), wear * .55 * (h > .05)); return h * .8 + g * .05, c, .52 + wear * .3, 5, 0 * xx, a
 GOODS = {k: (30, (i % 2) * .5, .75 - (i // 2) * .25, .5, .25) for i, k in enumerate(('jars', 'bread', 'books', 'curtain', 'kitchen', 'tools', 'rolls', 'room'))}
 def goods():

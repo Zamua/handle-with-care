@@ -80,21 +80,19 @@ def fr_cat(w):
     w.low or w.pipe([(-.20, .07, .06), (-.10, .06, .20), (.06, .05, .22), (.18, .06, .20)], [.035, .035, .03, .02], m, 5)
 def fr_gull(w): m = M('plain', '#f2efe8', 1); w.blob((0, .24, 0), (.10, .10, .20), m, 1, .04, 1, 8); w.blob((0, .38, .15), (.065, .065, .07), m, 1, .02, 1, 7); w.lathe((0, .37, .20), [(.025, 0), (.018, .07), (0, .10)], M('plain', '#e2952c', 1), 7, R=rot(90)); w.blob((0, .29, -.05), (.11, .06, .19), M('plain', '#8f989f', 1), 1, .04, 1, 8); [slim((s * .04, 0, 0), (.015, .16, .015), M('plain', '#e2952c', 1)) for s in (-1, 1)]
 def fr_dory(c): return lambda w: (hull(3.7, 1.45, .62, .22, M('paintwood', c, 1.2, wear=.4), None, TEAK, 7, .75, .34), [slim((0, .34, z), (1.15, .05, .24), OAK) for z in (-.7, .35)])
-def fr_smack(c): return lambda w: (hull(7.4, 2.7, 1.55, .7, M('paintwood', c, 1.6, wear=.4), M('paintwood', '#7a3427', 1.6, wear=.4), TEAK, 9, .8, .4), slim((0, 1.15, -1.2), (1.5, 1.75, 1.7), WHTP), slim((0, 2.9, -1.2), (1.8, .10, 2.1), M('paintwood', c, 1.4)), glass(0, 1.95, 1.2, .6, -.34, True), [w.quad(*[(s * .76, y, z) for y, z in ((1.95, -1.9), (1.95, -.5), (2.55, -.5), (2.55, -1.9))][::-s], M('plain', '#33505c', 1)) for s in (-1, 1)], w.cyl((0, 1.15, .9), .06, 4.2, OAKD, 7, .035), w.beam((0, 2., .95), (0, 3.4, 2.9), .05, .05, OAKD), slim((0, 1.15, 1.9), (.9, .35, .7), M('planks', '#8fa39a', 1.)), w.pipe([(0, 5.2, .9), (0, 2.45, 3.6)], .012, IRN, 3, ends=False), w.pipe([(0, 5.2, .9), (0, 3., -2.2)], .012, IRN, 3, ends=False))
 def fr_pot(w): m = M('planks', '#a78a62', .6, wear=.4); slim((0, 0, 0), (.86, .05, .5), m); A = np.linspace(0, math.pi, 6); [w.pipe([(X, .03 + math.sin(t) * .40, math.cos(t) * .24) for t in A], .016, m, 3, ends=False) for X in (-.42, 0, .42)]; [w.beam((-.43, .03 + math.sin(t) * .41, math.cos(t) * .245), (.43, .03 + math.sin(t) * .41, math.cos(t) * .245), .04, .014, m, bevel=0) for t in A[1:-1]]
 def fr_rock(w): w.blob((0, 0, 0), (1., .75, 1.1), M('rock', '#e0ccb2', 3.), 4, .34, 1.4, 11)
 def fr_crate(w): _slat(w); w.box((0, .05, 0), (.58, .10, .38), M('plain', '#d9e6ea', .3), bevel=0)
 def fr_fish(w): m = M('panel', '#9fb4bf', 1.2, wet=.6); w.lathe((0, .13, -.62), [(0, 0), (.07, .08), (.15, .36), (.16, .6), (.08, 1.05), (.03, 1.2)], m, 9, R=rot(90)); [w.mesh([(0, .13, .5), (.02, .13, .78), (0, .13 + s * .26, .86)], [[0, 1, 2], [0, 2, 1]], [(0, 0), (1, 0), (1, 1)], m) for s in (-1, 1)]; w.mesh([(0, .26, -.2), (0, .24, .16), (0, .42, .14)], [[0, 1, 2], [0, 2, 1]], [(0, 0), (1, 0), (1, 1)], m)
 for n_, f_, far_, near_, k_ in (('f_fish', fr_fish, 45, 12, {}), ('f_lamp', fr_lamp, 120, 22, dict(lamp=(0, 3.4, .5, '#ffc27c', 3.4))), ('f_post', fr_post, 60, 16, {}), ('f_pile', fr_pile, 90, 25, {}), ('f_cat', fr_cat, 45, 9, {}), ('f_gull', fr_gull, 60, 12, {}), ('f_pot', fr_pot, 50, 10, {}), ('f_rock', fr_rock, 160, 30, dict(big=True)), ('f_ice', fr_crate, 45, 10, {}),
-        ('f_dory0', fr_dory('#3f8f94'), 110, 20, dict(big=True)), ('f_dory1', fr_dory('#d9a02c'), 110, 20, dict(big=True)), ('f_smack0', fr_smack('#c4452f'), 200, 30, dict(big=True)), ('f_smack1', fr_smack('#2f5f86'), 200, 30, dict(big=True))): W.kind(n_, f_, far_, near_, **k_)
+        ('f_dory0', fr_dory('#3f8f94'), 110, 20, dict(big=True)), ('f_dory1', fr_dory('#d9a02c'), 110, 20, dict(big=True))): W.kind(n_, f_, far_, near_, **k_)
 def f_lamp(x, z, a=0, y=G): W.put('f_lamp', x, y, z, a); hard(x - .1, z - .1, x + .1, z + .1, y, y + 4, IRON)
 def f_bench(x, z, a=0, y=G):
     W.put('bench', x, y, z, a)
     with W.at(x, y, z, a): hard(-.95, -.25, .95, .25, 0, .5, WOOD)
-def f_boat(k, x, z, a, y=None):
+def f_boat(k, x, z, a):
     """a boat on the water, one can stand in it"""
-    W.put(k, x, y if y is not None else (-.18 if 'dory' in k else -.62), z, a)
-    with W.at(x, 0, z, a): hard(-.6, -1.6, .6, 1.3, -.4, .16, WOOD) if 'dory' in k else (hard(-1.15, -3.5, 1.15, 1.6, -.5, .55, WOOD), hard(-.75, 1.6, .75, 3.1, -.5, .6, WOOD), hard(-.75, -2.05, .75, -.35, .5, 2.4, WOOD))
+    moor(*dict(f_dory0=('dory', x, z, a, '#3f8f94'), f_dory1=('dory', x, z, a, '#d9a02c'), f_smack0=('smack', x, z, a, '#c4452f'), f_smack1=('smack', x, z, a, '#2f5f86'))[k])
 # ---------------------------------------------------------------- houses
 def casa(x, z, a, w, d, h, c, roof='gable', front='door', tile=TILE, shut='#2f7d7c', seed=0, sign='tea', side=(1, 1), back=0, y=G, foot=2., flat_=None):
     """a house seen from the street, for two or three thousand triangles. roof: gable (its point to the street), long, hip, dome, flat"""

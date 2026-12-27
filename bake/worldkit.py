@@ -51,12 +51,12 @@ class World:
         def __exit__(s, *a): [setattr(s.w, q, v) for q, v in s.old.items()]
     def set(s, **k): return World._Set(s, k)
     # ---- raw triangles
-    def mesh(s, v, t, uv, m, n=None, solid=None, tint=None, wear=None, wet=None, dirt=None):
-        """v corners, t triangles, uv in metres"""
+    def mesh(s, v, t, uv, m, n=None, solid=None, tint=None, wear=None, wet=None, dirt=None, maybe=False):
+        """v corners, t triangles, uv in metres. maybe: a face that finish() keeps only if somebody can see it (seal.py)"""
         v, t, uv = np.asarray(v, float), np.asarray(t, int), np.asarray(uv, float); uv = uv - (np.floor(uv.mean(0) / m.scale) * m.scale if m.layer < 40 and len(uv) else 0)      # near 0, so that it keeps its fineness
         if len(t) == 0: return
         if n is None: c = v[t]; f = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]); f /= np.linalg.norm(f, axis=1, keepdims=True) + 1e-12; v, uv, n = v[t].reshape(-1, 3), uv[t].reshape(-1, 2), np.repeat(f, 3, 0); tint = None if tint is None else np.asarray(tint)[t].reshape(-1, 3); t = np.arange(len(v)).reshape(-1, 3)
-        R, o = s.stack[-1]; T = np.broadcast_to(m.tint, (len(v), 3)) if tint is None else np.asarray(tint); wear = m.wear / 3 if wear is None and m.wear else wear; q7 = lambda x: np.round(np.clip(np.broadcast_to(x, len(v)), 0, 1) * 7).astype(int); code = m.layer + 64 * q7(m.wear if wear is None else wear) + 512 * q7(m.wet if wet is None else wet) + 4096 * q7(max(m.dirt, s.dirt) if dirt is None else dirt); s.P.append(dict(v=v @ R.T + o, n=np.asarray(n) @ R.T, uv=uv / m.scale, t=t, layer=m.layer, code=code, tint=T * s.shade, glow=m.glow if m.layer not in SOFT else s.flex, solid=s.solid if solid is None else solid, show=s.show, group=s.group, tag=s.tag))
+        R, o = s.stack[-1]; T = np.broadcast_to(m.tint, (len(v), 3)) if tint is None else np.asarray(tint); wear = m.wear / 3 if wear is None and m.wear else wear; q7 = lambda x: np.round(np.clip(np.broadcast_to(x, len(v)), 0, 1) * 7).astype(int); code = m.layer + 64 * q7(m.wear if wear is None else wear) + 512 * q7(m.wet if wet is None else wet) + 4096 * q7(max(m.dirt, s.dirt) if dirt is None else dirt); s.P.append(dict(v=v @ R.T + o, n=np.asarray(n) @ R.T, uv=uv / m.scale, t=t, layer=m.layer, code=code, tint=T * s.shade, glow=m.glow if m.layer not in SOFT else s.flex, solid=False if maybe else s.solid if solid is None else solid, show=s.show, group=s.group, tag=s.tag, maybe=maybe))
     def quad(s, a, b, c, d, m, uv=None, **k):
         """a b c d anticlockwise as you look at it. uv: a to b is across, a to d is up"""
         a, b, c, d = V(*a), V(*b), V(*c), V(*d); w, h = np.linalg.norm(b - a), np.linalg.norm(d - a); s.mesh([a, b, c, d], [[0, 1, 2], [0, 2, 3]], uv or [[0, 0], [w, 0], [w, h], [0, h]], m, **k)
@@ -71,6 +71,7 @@ class World:
             mt = top or m
             if 'Y' not in skip: s.quad((-hx + b, h, hz - b), (hx - b, h, hz - b), (hx - b, h, -hz + b), (-hx + b, h, -hz + b), mt, uv=[[-hx + b, -hz + b], [hx - b, -hz + b], [hx - b, hz - b], [-hx + b, hz - b]], **k)
             if 'y' not in skip: s.quad((-hx + b, 0, -hz + b), (hx - b, 0, -hz + b), (hx - b, 0, hz - b), (-hx + b, 0, hz - b), m, **k)
+            elif s.show: s.quad((-hx + b, b, -hz + b), (hx - b, b, -hz + b), (hx - b, b, hz - b), (-hx + b, b, hz - b), m, **{**k, 'maybe': True})
             if b > .002:
                 X, Z = (-hx, hx), (-hz, hz)
                 vs, ts, ns, uv = [], [], [], []
@@ -97,7 +98,11 @@ class World:
             if r0 > 1e-6: ts.append(np.c_[i + j, i + j + 1, i + seg + 1 + j + 1])
             if r1 > 1e-6: ts.append(np.c_[i + j, i + seg + 1 + j + 1, i + seg + 1 + j])
         with s.at(*c, R=R): s.mesh(np.concatenate(vs), np.concatenate(ts), np.concatenate(uv), m, n=np.concatenate(ns), **k)
-    def cyl(s, c, r, h, m, seg=20, r2=None, bevel=.03, cap=True, R=None, **k): r2 = r if r2 is None else r2; b = min(bevel, h * .3, r2 * .4); s.lathe(c, [(0, 0), (r - b, 0), (r, b), (r2, h - b), (r2 - b, h), (0, h)] if cap else [(r, 0), (r2, h)], m, seg, R=R, **k)
+    def cyl(s, c, r, h, m, seg=20, r2=None, bevel=.03, cap=True, R=None, **k): r2 = r if r2 is None else r2; b = min(bevel, h * .3, r2 * .4); s.lathe(c, ([(0, 0), (r - b, 0), (r, b), (r2, h - b), (r2 - b, h), (0, h)] if b > 0 else [(0, 0), (r, 0), (r2, h), (0, h)]) if cap else [(r, 0), (r2, h)], m, seg, R=R, **k); None if cap or not s.show or r < .02 else s.disc(c, r, m, max(7, seg // 2) if s.low else seg, R, **k)
+    def disc(s, c, r, m, seg=20, R=None, **k):
+        """the underside of a post, if somebody can see it"""
+        a = np.arange(seg) / seg * 2 * np.pi; q = np.c_[np.sin(a) * r, np.zeros(seg), np.cos(a) * r]; j = np.arange(1, seg - 1)
+        with s.at(*c, R=R): s.mesh(q, np.c_[0 * j, j + 1, j], q[:, [0, 2]], m, n=np.tile(V(0, -1, 0), (seg, 1)), **{**k, 'maybe': True})
     def dome(s, c, r, h, m, seg=24, n=7, lip=.0, **k): s.lathe(c, ([(r + lip, 0)] if lip else []) + [(r * math.cos(t), h * math.sin(t)) for t in np.linspace(0, math.pi / 2, n)], m, seg, **k)
     def pipe(s, pts, r, m, seg=8, ends=True, **k):
         p = np.array(pts, float); n = len(p); d = np.gradient(p, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); u = np.zeros_like(p); u[0] = np.cross(d[0], V(.31, .2, .93)); u[0] /= np.linalg.norm(u[0])
@@ -112,7 +117,7 @@ class World:
     def slab(s, pts, y0, y1, m, side=None, bevel=.06, bottom=False, **k):
         """a floor with any outline: pts (x, z) anticlockwise from above (x right, z towards you)"""
         p = np.array(pts, float); area = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]); p = p[::-1] if area > 0 else p; n = len(p); tri = earcut(p); side = side or m; s.mesh(np.c_[p[:, 0], np.full(n, y1), p[:, 1]], tri, p * V(1, -1), m, n=np.tile(V(0, 1, 0), (n, 1)), **k)
-        if bottom: s.mesh(np.c_[p[:, 0], np.full(n, y0), p[:, 1]], tri[:, ::-1], p, side, n=np.tile(V(0, -1, 0), (n, 1)), **k)
+        if bottom or s.show: s.mesh(np.c_[p[:, 0], np.full(n, y0), p[:, 1]], tri[:, ::-1], p, side, n=np.tile(V(0, -1, 0), (n, 1)), **(k if bottom else {**k, 'maybe': True}))
         L = 0
         for i in range(n): a, b = p[i], p[(i + 1) % n]; w = np.linalg.norm(b - a); s.quad((a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1]), side, uv=[[L, y0], [L + w, y0], [L + w, y1], [L, y1]], **k); L += w
     def grid(s, x0, x1, z0, z1, step, f, m, tint=None, solid=True, hole=None):
@@ -132,6 +137,7 @@ class World:
     def finish(s, name, fine=.9, coarse=3.5, near=None, rays=96, light=None, probe=None, view=140, always=()):
         """near(points) -> how far from where people walk; light: the sun and sky for the bake; probe: (low corner, high corner, cell)"""
         rnd = np.random.RandomState(5); tris = lambda P: sum(len(p['t']) for p in P); many = {}
+        import seal; seal.seal(s, near, name)
         for k, q in s.kinds.items():        # a handful of a small thing costs less as part of the walls
             if not q['at']: continue
             if len(q['at']) * tris(q['L'][0]) > 2600: many[k] = q; continue
@@ -158,8 +164,8 @@ class World:
                     for Q, o, T_ in q['at']: d = np.zeros((len(p['v']), 11)); d[:, :3] = p['v'] @ Q.T + o; x = p['n'] @ np.linalg.inv(Q); d[:, 3:6] = x / (np.linalg.norm(x, axis=1, keepdims=True) + 1e-9); d[:, 8:11] = p['tint'] * T_; bD.append(d); bT.append(p['t'] + m); bL.append(np.full(len(d), p['layer'])); bE.append(np.zeros(len(d))); m += len(d)
         bD, bT, bL, bE = np.concatenate(bD), np.concatenate(bT), np.concatenate(bL), np.concatenate(bE); kin = np.arange(64); kin[list(KIN)] = list(KIN.values()); print('light for', len(bD), 'corners', flush=True); gi, sunv = bake_light(bD, bT, kin[bL], np.where(np.isin(bL, SOFT + (40, 42)), 0, bE), light, rays); gi = lamplight(bD, gi, s.lights)
         pr_ = None
-        if probe is not None: lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); pr_ = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=c8(bake_probes(g, light, s.lights if light.get('air') else ())))
-        S = dict(own=own, box=getattr(s, "box_", 36.), extra=getattr(s, 'extra', {}), ents=s.ents, life=s.life, D=D, T=T, L=L, E=E, Gp=Gp, gi=gi, sunv=sunv, many=many, ask=ask, col=col, cl=cl, always=always, probe=pr_, far=near(D[T][:, :, :3].mean(1)) if near else np.zeros(len(T)))
+        if probe is not None: lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); g = lifted(g, getattr(s, 'rooms_', ())); pr_ = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=c8(bake_probes(g, light, [(p, c * float(light['air']), r) for p, c, r in s.lights] if light.get('air') else ())))
+        S = dict(own=own, box=getattr(s, "box_", 36.), high=getattr(s, "high_", 60.), extra=getattr(s, 'extra', {}), ents=s.ents, life=s.life, D=D, T=T, L=L, E=E, Gp=Gp, gi=gi, sunv=sunv, many=many, ask=ask, col=col, cl=cl, always=always, probe=pr_, far=near(D[T][:, :, :3].mean(1)) if near else np.zeros(len(T)))
         import pickle; pickle.dump(S, open(f'/tmp/lit-{name}.pkl', 'wb')); cut(name, S)       # what took long is kept: `python3 bake/worldkit.py <name>` cuts it up again
 def cut(name, S):
         """the lit place into what the game loads: fewer triangles where nobody sees them, pieces neither too large nor too many"""
@@ -170,7 +176,7 @@ def cut(name, S):
             while len(B) % 4: B.append(0)
             o = len(B); B.extend(a.tobytes()); return [o, int(a.size)]
         chunk = lambda *a, **k: pack(add, *a, **k)
-        side = np.where(np.isin(L, CUT), 1, np.where(L == STAIN, 2, 0)); uq, inv = pieces(D[T][:, :, :3].mean(1), side[T[:, 0]], Gp, most_=S.get("box", 36.))
+        side = np.where(np.isin(L, CUT), 1, np.where(L == STAIN, 2, 0)); uq, inv = pieces(D[T][:, :, :3].mean(1), side[T[:, 0]], Gp, most_=S.get("box", 36.), high=S.get("high", 60.))
         for k in range(len(uq)): t = T[inv == k]; u, q = np.unique(t, return_inverse=True); J['chunks'].append(chunk(D[u], L[u], E[u], q.reshape(-1, 3), sunv[u], gi[u], least=91.75, leaf=int(uq[k][0]), far=int(uq[k][1] == 1), tower=int(uq[k][1] == 2), small=int(uq[k][1] == 3), **({'own': S['own'][uq[k][1] - 4][4:]} if uq[k][1] > 3 else {})))
         # ---- scattered things, sorted into squares of eight metres
         J['kinds'] = []
@@ -199,14 +205,14 @@ def lighter(D, T, L, E, Gp, gi, sunv, far):
         for g in np.unique(Gp[lot == k]):
             t = T[(lot == k) & (Gp == g)]; u, q = np.unique(t, return_inverse=True); q = q.ravel().astype(np.uint32); w = tol / np.array([n_] * 3 + [uv] * 2 + [tint] * 3 + [.2] * 3 + [l_] * gi.shape[1] + [l_ * 1.5, .1], np.float32); d = np.zeros(len(q), np.uint32); part = np.ascontiguousarray(P[u]); m = mo.simplify_with_attributes(d, q, part, np.ascontiguousarray(A[u]), w.astype(np.float32), vertex_lock=lock[u].astype(np.uint8), target_index_count=int(len(q) * .2) // 3 * 3 if k == 4 else 0, target_error=tol, options=mo.SIMPLIFY_ERROR_ABSOLUTE | (mo.SIMPLIFY_PRUNE if k > 2 else 0)); d = u[d[:m]].reshape(-1, 3); print('lighter', k, int(g), len(t), '->', len(d), flush=True); out.append(d); gp.append(np.full(len(d), g))
     T_, gp = np.concatenate(out), np.concatenate(gp); u, f = np.unique(T, return_index=True); at = np.zeros(len(D), int); at[u] = f; key = at[T_].min(1) // 3; kept = [np.where(lot == k)[0] for k in (-1, 0, 1)]; key[:sum(map(len, kept))] = np.concatenate(kept); o = np.argsort(key, kind='stable'); return T_[o], gp[o]        # back in the order they were built, which packs best
-def pieces(C, side, Gp, most=22000, least=2500, most_=36.):
+def pieces(C, side, Gp, most=22000, least=2500, most_=36., high=60.):
     """which piece a triangle belongs to: squares of 36 m (the game cuts full ones up again, world.js); crumbs join the nearest piece of their sort"""
     inv = np.zeros(len(C), int); uq = []
     for sd in np.unique(side):
         for g in np.unique(Gp[side == sd]):
             all_ = np.where((side == sd) & (Gp == g))[0]
             if g in (1, 2) or g > 3: inv[all_] = len(uq); uq.append((sd, g)); continue
-            box = most_ if sd == 0 else 60.; _, k = np.unique(np.floor(C[all_] / [box, 60, box]).astype(int), axis=0, return_inverse=True); k = k.ravel(); done = [all_[k == j] for j in range(k.max() + 1)]
+            box = most_ if sd == 0 else 60.; _, k = np.unique(np.floor(C[all_] / [box, high, box]).astype(int), axis=0, return_inverse=True); k = k.ravel(); done = [all_[k == j] for j in range(k.max() + 1)]
             mid = lambda q: np.r_[(C[q].min(0) + C[q].max(0)) / 2]; few = least if sd == 0 else 1200
             while len(done) > 1:
                 n = np.array([len(q) for q in done]); a = int(n.argmin())
@@ -260,6 +266,7 @@ def pack(add, d, l, e_, t, sun, g, least=0., **k):
     return dict(n=len(d), lo=[round(float(x), 4) for x in lo], hi=[round(float(x), 4) for x in hi], e=round(e, 5), p=add(np.c_[np.round((d[:, :3] - lo) / e * 65535).astype(np.uint16), LW(d, l)]), nn=add(np.c_[np.round(d[:, 3:6] * 127).astype(np.int8), np.round(e_ * 127).astype(np.int8)]), uv=add(np.round(np.clip(uv / 32, -1, 1) * 32767).astype(np.int16)), c=add(np.c_[c8(d[:, 8:11]), c8(sun)]), g=add(c8(g)), i=add(t.astype(np.uint32 if len(d) > 65535 else np.uint16).ravel()), big=int(len(d) > 65535), **k)
 def things(kinds, path):
     """things that move, each with its simpler self: they take their light from the air where they stand"""
+    kinds = {k: dict(q, L=[[p for p in P if not p.get('maybe')] for P in q['L']]) for k, q in kinds.items()}        # built whole already
     J, B = dict(things={}), bytearray()
     def add(a):
         while len(B) % 4: B.append(0)
@@ -317,11 +324,13 @@ def _gather(a):
     W = (T[:, None] * d[None, :, :1] + Bt[:, None] * d[None, :, 1:2] + N[:, None] * d[None, :, 2:]).reshape(-1, 3); O = np.repeat(S['P'][ix] + N * .015, rays, 0); return _trace(O, W, n, rays, np.repeat(ix, rays))
 def _trace(O, W, n, rays, own=None):
     S = _S; h = S['scene'].run(O.astype(np.float32), W.astype(np.float32), output=1); pid = h['primID']; miss = pid < 0; sky = np.where(W[:, 1:2] > 0, 1., .35); ok = np.ones(len(O)); out = np.zeros((len(O), 4)); out[miss, 3] = sky[miss, 0]; q = ~miss; t = S['T'][pid[q]]; u, v = h['u'][q][:, None], h['v'][q][:, None]; back = (h['Ng'][q] * W[q]).sum(1) if 'Ng' in h else None
-    R = S['R']; w = 1 - u - v; out[q, :3] = (R[t[:, 0]] * w + R[t[:, 1]] * u + R[t[:, 2]] * v); face = (S['FN'][pid[q]] * W[q]).sum(1) > 0; near = h['tfar'][q] < .6; bad = face & ~S['TWO'][pid[q]]; z = out[q]; z[bad] = 0; out[q] = z; k = ok[q]; k[bad] = 0; ok[q] = k; ok = ok.reshape(n, rays).sum(1); return np.c_[out.reshape(n, rays, 4).sum(1) / np.maximum(ok, 1)[:, None], ok / rays]
+    R = S['R']; w = 1 - u - v; out[q, :3] = (R[t[:, 0]] * w + R[t[:, 1]] * u + R[t[:, 2]] * v); face = (S['FN'][pid[q]] * W[q]).sum(1) > 0; near = h['tfar'][q] < .6; bad = face & ~S['TWO'][pid[q]]; z = out[q]; mist = S.get('mist')
+    if mist is not None: z[:, :3] += np.where(W[q][:, 1:2] > 0, mist[1], mist[0]) * (1 - np.exp(-h['tfar'][q] / mist[2]))[:, None]      # a hall as large as a town: the air in it is lit too, warm from below, cool from above
+    z[bad] = 0; out[q] = z; k = ok[q]; k[bad] = 0; ok[q] = k; ok = ok.reshape(n, rays).sum(1); return np.c_[out.reshape(n, rays, 4).sum(1) / np.maximum(ok, 1)[:, None], ok / rays]
 def _probe(a): pts, rays, seed = a; r = np.random.default_rng(seed); i = np.arange(rays) + .5; y = 1 - 2 * i / rays; f = i * 2.399963; d = np.c_[np.sqrt(1 - y * y) * np.cos(f), y, np.sqrt(1 - y * y) * np.sin(f)]; return _trace(np.repeat(pts, rays, 0), np.tile(d, (len(pts), 1)), len(pts), rays)
 def bake_light(D, T, L, E, light, rays):
     """two rounds of light going from surface to surface. Colours are those of the game's sun and sky"""
-    S = _S; S.clear(); el, az = math.radians(light['el']), math.radians(light['az']); S['sun'] = V(math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)); S['P'], S['N'], S['T'] = D[:, :3], D[:, 3:6], T; tris = D[:, :3][T].astype(np.float32); fn = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]); S['FN'] = fn / (np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12); S['TWO'] = np.isin(L[T[:, 0]], (12, 14)); S['scene'], S['mesh'] = _scene(tris)
+    S = _S; S.clear(); S['mist'] = light.get('mist') and tuple(np.array(x) for x in light['mist']); el, az = math.radians(light['el']), math.radians(light['az']); S['sun'] = V(math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)); S['P'], S['N'], S['T'] = D[:, :3], D[:, 3:6], T; tris = D[:, :3][T].astype(np.float32); fn = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]); S['FN'] = fn / (np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12); S['TWO'] = np.isin(L[T[:, 0]], (12, 14)); S['scene'], S['mesh'] = _scene(tris)
     base = {0: .62, 1: .6, 2: .5, 3: .42, 4: .5, 5: .45, 6: .55, 7: .0, 8: .38, 9: .62, 10: .5, 11: .5, 12: .0, 13: .42, 14: .7, 15: .62}; alb = np.array([base[int(l)] for l in range(16)])[L][:, None] * D[:, 8:11] ** 2; g = L == 7; alb[g] = np.array(light.get('ground', (.13, .20, .05))) * (D[g, 8:11] ** 2 * 1.2); g = L == 12; alb[g] = np.array([.10, .20, .04]) * D[g, 8:11] ** 2
     n = len(D); ix = np.array_split(np.arange(n), max(1, n // 6000)); fork = mp.get_context('fork'); nw = os.cpu_count()
     with fork.Pool(nw) as p: sv = np.concatenate(p.map(_sun, ix)).astype(float)
@@ -337,8 +346,15 @@ def fill(o, T):
         if ok.all(): break
         q = ~ok[E_[:, 0]] & ok[E_[:, 1]]; a, b = E_[q, 0], E_[q, 1]; c = np.bincount(a, minlength=len(g)).astype(float); s = np.stack([np.bincount(a, g[b, i], len(g)) for i in range(4)], 1); n = c > 0; g[n] = s[n] / c[n, None]; ok = ok | n
     return g
+def lifted(g, rooms):
+    """a room (x0, x1, z0, z1, floor, ceiling) is measured from inside: a point in its floor or over its ceiling is moved to where the air is"""
+    g = g.copy()
+    for x0, x1, z0, z1, lo, hi in rooms:
+        q = (g[:, 0] > x0 - 1) & (g[:, 0] < x1 + 1) & (g[:, 2] > z0 - 1) & (g[:, 2] < z1 + 1); y = g[:, 1].copy(); near = q & (np.abs(y - lo) < 1.3); over = q & (y > hi - .4) & (y < hi + 1.8); g[near, 1] = lo + 1.4; g[over, 1] = hi - .9
+        q &= near | over; g[q, 0] = np.clip(g[q, 0], x0 + .5, x1 - .5); g[q, 2] = np.clip(g[q, 2], z0 + .5, z1 - .5)
+    return g
 def bake_probes(g, light, lamps=(), rays=48):
-    """lamps: those that also light what moves (light['air'] of a place that has no sky)"""
+    """lamps: those that also light what moves (light['air'] of a place that has no sky: how much of it, True is all)"""
     with mp.get_context('fork').Pool(os.cpu_count()) as p: o = np.concatenate(p.map(_probe, [(q, rays, i) for i, q in enumerate(np.array_split(g, max(1, len(g) // 8000)))]))
     for p, c, reach in lamps:
         d = np.array(p) - g; r = np.linalg.norm(d, axis=1); i = np.nonzero(r < reach)[0]

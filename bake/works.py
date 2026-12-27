@@ -3,7 +3,6 @@ z is the way through, x to the right when one looks along it from behind (so +x 
 Copper (tag 12) is what the boots hold on to: always the same sheet with a fine light line at its edge. What turns is only told here (cog, wheel, plate, spin) and drawn by src/places/works.js."""
 import sys, os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quay.py')).read().split('# ================================================================ the ground')[0])
-FONT |= {'5': '11111100001111000001000011000101110', '1': '00100011000010000100001000010001110', '7': '11111000010001000100010000100001000', '8': '01110100011000101110100011000101110', '6': '01110100001000011110100011000101110', 'J': '00111000100001000010000101001001100'}
 cos, sin, pi = math.cos, math.sin, math.pi; MAG = 12; QR = np.random.RandomState(7001); box = W.box; ROUTE = []
 # her part: old, polished, looked after. His: painted over it
 BRICK, IRONG, IROND, BRA_, COP, LINE = M('brick', '#a8755a', 4., dirt=.25), M('panel', '#33524a', 2.6, wear=.35, dirt=.15), M('panel', '#22302d', 2.6, dirt=.25), M('plain', '#d9a03c', 1.6), M('panel', '#e07a3c', 3.2, .09, wear=.2, dirt=.06), M('plain', '#ffd9a0', 1, .9)

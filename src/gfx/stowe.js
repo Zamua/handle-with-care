@@ -1,7 +1,7 @@
 // Gordon Stowe, wherever he turns up: body from his Voice, face from his Face, feelers and claws that never quite stand still, and six legs that carry him (legs.js).
 import { Body } from './model.js'; import { Voice } from './voice.js'; import { Face } from './face.js'; import { eu, damp, Spring } from './pose.js'; import { Legs } from './legs.js'; const { sin, cos, abs, max, min, PI } = Math;
 export class Stowe {
-  constructor(R) { this.B = new Body(R, 'stowe'); this.V = new Voice('stowe'); this.F = new Face(this.B.b, { k: 1.7, s: 2.1, wide: .46, brow: .8, sit: -.004 }); this.T = 0; this.claw = 0; this.feel = new Spring(60, 5); this.G = new Legs(this.B); this.lag = new Spring(24, 5); this.sway = new Spring(24, 5); }
+  constructor(R, name = 'stowe') { this.B = new Body(R, name); this.V = new Voice('stowe'); this.F = new Face(this.B.b, { k: 1.7, s: 2.1, wide: .46, brow: .8, sit: -.004 }); this.T = 0; this.claw = 0; this.feel = new Spring(60, 5); this.G = new Legs(this.B); this.lag = new Spring(24, 5); this.sway = new Spring(24, 5); }
   // up: he hangs in the beam. tape: he measures. mood: his face while nobody speaks, see face.js. look: turn of the head on top. ride: the floor under him moves. tuck: under 1 he stands with his legs drawn in. onstep(place, how hard): a shoe comes down
   step(dt, ui, { up = 0, tape, mood, look = 0, ride, tuck } = {}) {
     const T = this.T += dt, j = this.B.b, V = this.V, E = (n, x, y = 0, z = 0) => j[n] && eu(j[n].q, x, y, z); V.step(dt, ui); this.F.rest = up ? 'wide' : mood; this.F.step(dt, ui, 'stowe', V); const bt = V.beat.x; this.feel.step(bt * .5 - V.up * .8, dt); this.look = damp(this.look || 0, look, 5, dt);

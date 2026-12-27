@@ -28,8 +28,7 @@ greatdoor(32, 111.4, 81.2)
 # ---- for the last scene: a flat wagon with a poster, and two balloons. Each round its own middle, far away from everything
 W.group = 'own:poster'
 with W.set(solid=False), W.at(500, 0, 0):
-    wagon(0, 10., 5.6, y=0.); W.box((2.75, .3, 0), (.10, 2.5, 4.4), TIMBD, bevel=.02); W.quad((2.82, .45, 1.95), (2.82, .45, -1.95), (2.82, 2.65, -1.95), (2.82, 2.65, 1.95), M('plain', '#f6e7bd')); W.quad((2.83, .50, 1.9), (2.83, .50, -1.9), (2.83, .62, -1.9), (2.83, .62, 1.9), M('plain', '#c8402f')); W.quad((2.83, 2.5, 1.9), (2.83, 2.5, -1.9), (2.83, 2.62, -1.9), (2.83, 2.62, 1.9), M('plain', '#c8402f'))
-    text('BIG SALE', (2.85, 2.05, 0), .60, M('plain', '#c8402f'), 90); text('TODAY', (2.85, 1.38, 0), .42, M('plain', '#1f3550'), 90); text('IN THE CLOUDS', (2.85, .88, 0), .32, M('plain', '#1f3550'), 90); [W.box((x_, 0, z_), (1.1, .9, 1.1), WOODP if 'WOODP' in globals() else TIMB, a=x_ * 40, bevel=.04) for x_, z_ in ((-1.4, 3.6), (-1.7, -3.4))]
+    wagon(0, 10., 5.6, y=0.); W.box((2.75, .3, 0), (.10, 2.5, 4.4), TIMBD, bevel=.02); signs.sale(W, (2.80, 1.55, 0), 90); [W.box((x_, 0, z_), (1.1, .9, 1.1), WOODP if 'WOODP' in globals() else TIMB, a=x_ * 40, bevel=.04) for x_, z_ in ((-1.4, 3.6), (-1.7, -3.4))]
 def balloon(x, r, ca, cb, bw, gild=False):
     """the bag, ropes and a basket whose floor is at 0"""
     with W.set(solid=False), W.at(x, 0, 0):

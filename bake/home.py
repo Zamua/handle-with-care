@@ -23,6 +23,7 @@ def keep(k, *ids):
     """things of level 1 that stay as they are"""
     for e in ENTS:
         if e['k'] == k and (not ids or e.get('id') in ids): W.ents.append(e)
+keep('moor')        # the boats, drawn by src/gfx/boats.js
 
 from contextlib import contextmanager
 @contextmanager
@@ -54,7 +55,7 @@ E_('districts', 0, 0, 0, L=[[i, list(b), list(o)] for i, b, o in DISTRICTS])
 E_('start', 78, 6.2, 48, 180); E_('check', 78, 6.2, 48, 180, id='rock', r=5)
 keep('lift', 'f1', 'f2'); keep('rail', 'cable2', 'bell'); keep('hook', 'gap')
 for e in ENTS:
-    if e['k'] == 'rail' and e['id'] == 'cable': W.ents.append({**e, 'pts': [[54, 4.0, -56], [46, 6.4, -50], [34, 9.2, -40], [18, 12.4, -36], [2, 15.6, -40], [-16, 17.8, -50], [-30, 16.6, -58], [-38.4, 16.1, -60]]})
+    if e['k'] == 'rail' and e['id'] == 'cable': W.ents.append({**e, 'pts': [[54, 4.0, -56], [46, 6.4, -50], [34, 9.2, -40], [18, 12.4, -36], [2, 15.6, -40], [-16, 17.8, -50], [-30, 16.6, -58], [-37, 16.1, -60]]})
 # the rock and the causeway
 crates_(70, 6.2, 60, 40, (3, 1), 'wwsw'); crates_(88, 6.2, 44, -30, (2, 1), 'waw'); crates_(76.2, 3.6, 22.4, 0, (1,), 'a')
 for x, z in ((76, 41), (79.4, 39.6), (77.4, 38)): foe('packer', x, 6.2, z, 0, 'rock')
@@ -77,7 +78,7 @@ E_('valve', -74, 11.02, -45.6, 180, id='lamps_market', lamps='market', after='ma
 crates_(-91.4, 11, -43, 90, (3, 2, 1), 'wwawww'); crates_(-68.6, 11, -70.4, 0, (4, 3, 1), 'wmwwwasw'); crates_(-56, 11, -52.4, 90, (2, 1), 'sas'); crates_(-90, 11, -66, 60, (3, 1), 'wwaw')
 # from the market on: up to the streets by a balloon, down to the harbor front along a string of lamps. From the front a goods cable goes up again, past Hob's roof
 E_('balloon', -76, 11, -27.4, id='up', to=[-90.6, 16.9, -20.6])
-E_('rail', 0, 0, 0, pts=[[-53.4, 12.7, -32.6], [-49, 13.2, -29.6], [-43, 11., -24.6], [-39, 7.4, -18], [-36.6, 4.6, -13.2]], id='string', free=1)
+E_('rail', 0, 0, 0, pts=[[-50.7, 12.9, -30.8], [-49, 13.2, -29.6], [-43, 11., -24.6], [-39, 7.4, -18], [-36.6, 4.6, -13.2]], id='string', free=1)
 E_('rail', 0, 0, 0, pts=[[-29.4, 4.4, 55.4], [-37, 7.8, 57.4], [-46, 11.6, 61], [-58, 13.2, 61.6], [-72, 16.4, 59.6], [-84, 19.2, 57.4], [-93, 19.6, 56.6], [-98.4, 18.4, 56]], id='goods', free=1)
 E_('check', -76, 11, -31, 0, id='upper', r=4); E_('check', -99, 17, -20, 0, id='street', r=4); E_('check', -36, 3.2, -10, 0, id='front', r=5); E_('check', -98.6, 17, 52, 180, id='south', r=4); E_('check', -146, 30, 2, 90, id='tower', r=5)
 # until the parts of these two are built, their bolts stand here alone

@@ -46,7 +46,7 @@ export default {
     // crates from the boats to the fish hall
     { P: [[-4, 2.75, 4], [-18, 2.75, 4], [-21, 3.2, 4], [-29, 3.2, 4]], out: [.8], n: [6], carry: .8, who: ['sailor', 'fisher', 'local'], sharp: 1 }, { P: [[-17, 2.97, 71.4], [-7, 2.97, 71.6], [4, 2.97, 68.8], [11, 2.97, 63.6]], out: [.8], n: [5] },
   ],
-  chase: [{ p: [-36, 3.2, 66], r: 4.9, n: 4 }, { p: [-121, 23.5, -10], r: 2.5, n: 3 }, { p: [-143, 30, 24], r: 2.7, n: 3 }],
+  chase: [{ p: [-41.2, 3.2, 63], r: 3.6, n: 4 }, { p: [-121, 23.5, -10], r: 2.5, n: 3 }, { p: [-143, 30, 24], r: 2.7, n: 3 }],
   area: (x, y, z) => y < 5.5 ? 'front' : y < 14 ? z < -33 ? 'market' : 'lane' : y < 20.5 ? 'first' : y < 27 ? 'second' : 'third',
   // what the builders of the front and the hill mark in their lists: { k: 'spot', t, p, a }. p: on the ground, a: which way whoever is there looks (degrees, 0 is +z)
   spot(e, q) {

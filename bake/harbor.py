@@ -323,7 +323,7 @@ def piers():
     tarp(59.6, y, -74.9, 2.2, 1.4, 1.1, 0, TAR, 2) if False else None; [buoy(x, y + .02, z, c) for x, z, c in ((79.1, -39.6, '#c9482f'), (79.0, -40.1, '#d9a02c'), (78.6, -39.9, '#2f7d7c'), (85.2, -4.0, '#c9482f'), (84.8, -3.7, '#d9a02c'))]; [W.put('barrel2', x, y, z, a, 1.05) for x, z, a in ((78.9, -37.2, 0), (58.6, -17.2, 20))]
     [W.put('sack', x, y, z, a, 1.) for x, z, a in ((55.6, -74.9, 10), (55.9, -74.3, 60))]
     # channel buoys and dinghies on the water
-    for x, z, c in ((44, -36, '#c8402c'), (90, -30, '#2f7d5c'), (46, 8, '#c8402c'), (96, 14, '#2f7d5c'), (24, -20, '#e0a02c')): W.lathe((x, -.5, z), [(0, 0), (.9, .1), (1.0, .4), (1.0, .9), (.85, 1.0)], M('rusty', c, 1.6, dirt=.3), 20); [W.beam((x + math.cos(t) * .75, .45, z + math.sin(t) * .75), (x + math.cos(t) * .2, 2.5, z + math.sin(t) * .2), .07, .07, M('panel', c, 1.4, wear=.8), bevel=0) for t in np.arange(0, 6.28, 1.571)]; W.lathe((x, 1.3, z), [(.56, 0), (.56, .06)], IRN, 14); W.lathe((x, 2.5, z), [(.26, 0), (.26, .05), (.12, .08), (.12, .34), (.05, .42), (0, .43)], M('plain', '#ffb060', 1, .6), 12)
+    for x, z, c in ((44, -36, '#c8402c'), (90, -30, '#2f7d5c'), (46, 8, '#c8402c'), (96, 14, '#2f7d5c'), (24, -20, '#e0a02c')): W.lathe((x, -.5, z), [(0, 0), (.9, .1), (1.0, .4), (1.0, .9), (.85, 1.0), (0, 1.03)], M('rusty', c, 1.6, dirt=.3), 20); [W.beam((x + math.cos(t) * .75, .45, z + math.sin(t) * .75), (x + math.cos(t) * .2, 2.5, z + math.sin(t) * .2), .07, .07, M('panel', c, 1.4, wear=.8), bevel=0) for t in np.arange(0, 6.28, 1.571)]; W.lathe((x, 1.3, z), [(.56, 0), (.56, .06)], IRN, 14); W.lathe((x, 2.5, z), [(.26, 0), (.26, .05), (.12, .08), (.12, .34), (.05, .42), (0, .43)], M('plain', '#ffb060', 1, .6), 12)
 def causeway():
     y = 3.
     for pts, y_ in (([(70, 12), (78, 12), (78, 5), (70, 5)], y), ([(71, 24.6), (77.4, 25.2), (77.6, 20.4), (70.6, 19.6)], 3.6)):
@@ -429,6 +429,7 @@ def lighthouse():
     # the tower itself: one piece, so that it can go
     X, Z_ = 78., 63.5
     with W.set(group='tower'):
+        torn_foot(X, y, Z_)
         W.lathe((X, y - 1, Z_), [(5.4, 0), (5.4, 1.25), (5.3, 1.38), (5.05, 1.45), (5.0, 1.85), (4.85, 1.92), (4.45, 1.95), (4.42, 2.6), (4.55, 2.7), (4.55, 2.88), (4.35, 3.)], ASH.but(scale=2.4), 48); rad = lambda h: 4.2 - h * .068
         for i in range(6):
             y0, y1 = 2 + i * 4.2, 2 + (i + 1) * 4.2; W.lathe((X, y, Z_), [(rad(h), h) for h in np.linspace(y0, y1, 5)], M('plaster', '#d9482f' if i % 2 else '#f2ead8', 3.0, wear=.45, dirt=.12), 48); W.lathe((X, y, Z_), [(rad(y1), y1 - .10), (rad(y1) + .09, y1 - .06), (rad(y1) + .09, y1 + .06), (rad(y1), y1 + .10)], STONE, 48) if i < 5 else None
@@ -446,6 +447,28 @@ def lighthouse():
         W.lathe((X, T + 2.75, Z_), [(1.80, 0), (1.84, .02), (1.84, .07), (1.80, .09)], BRZ, 24); W.lathe((X, T + 3.9, Z_), [(1.7, -.1), (2.2, -.05), (2.32, .05), (2.30, .16), (2.1, .26), (1.75, .62), (1.25, 1.05), (.7, 1.4), (.34, 1.56), (.30, 1.8), (.36, 1.86), (.10, 2.0), (.06, 2.9), (.2, 3.0), (.2, 3.16), (0, 3.3)], M('steel', '#6fa391', 1.4, dirt=.3), 32); [W.beam((X + math.cos(t) * 2.2, T + 4.1, Z_ + math.sin(t) * 2.2), (X + math.cos(t) * .75, T + 5.32, Z_ + math.sin(t) * .75), .06, .06, VERD, bevel=0) for t in np.arange(0, 6.28, .785)]
         with W.at(X, T + 7.0, Z_, 60): W.pipe([(-1.0, 0, 0), (.8, 0, 0)], .025, IRN, 5); W.box((-1.0, -.28, 0), (.5, .55, .03), IRN, bevel=0); W.mesh([(.7, -.16, 0), (1.15, 0, 0), (.7, .16, 0)], [[0, 1, 2], [0, 2, 1]], [(0, 0), (.4, .1), (0, .3)], IRN)
         with W.at(X, y + .9, Z_ - 4.28, 180): W.box((0, 2.35, .10), (2.3, .22, .5), STONE, bevel=.04); [W.box((s * .92, -.1, .08), (.30, 2.45, .36), STONE, bevel=.03) for s in (-1, 1)]; W.box((0, 0, .02), (1.56, 2.36, .08), IRN, bevel=0); [board((-.62 + i * .207, .02, .10), (.195, 2.3, .06), M('planks', '#4f9a94', 2.6, wear=.6), i) for i in range(7)]; [W.box((0, h_, .15), (1.4, .10, .03), IRN, bevel=.005) for h_ in (.45, 1.75)]; W.lathe((.42, 1.1, .16), [(.05, 0), (.06, .04), (0, .08)], BRZ, 10, R=rot(90)); W.lathe((0, 2.62, .22), [(.10, 0), (.13, .1), (.10, .24), (.04, .3), (0, .32)], M('plain', '#ffd89a', 1, .75), 10)
+def torn_foot(X, y, Z_):
+    """what comes out of the ground with the lighthouse, and what stays behind. All of it is inside of the tower's foot or under the paving until it is lifted"""
+    q = np.random.RandomState(78); ER, ST = M('soil', '#8a6a50', 2.6, dirt=.3), M('cliff', '#b39c84', 3.); T, n = np.linspace(0, 2 * np.pi, 41), 41
+    def round_(prof, m, rough, lift, seed, down):
+        """rows of (radius, height), pushed about by noise; closed at its last row"""
+        a = np.array(prof, float); R, H = a[:, :1], a[:, 1:]; C = np.stack([np.sin(T) * np.ones_like(R), np.zeros((len(a), n)) + H, np.cos(T) * np.ones_like(R)], -1); k = noise(np.stack([C[..., 0] * 2.1, H * .55 + 0 * T, C[..., 2] * 2.1], -1) + seed, 1.) + .5 * noise(np.stack([C[..., 0] * 5.3, H * 1.3 + 0 * T, C[..., 2] * 5.3], -1) + seed, 1.); f = np.sin(np.linspace(0, 1, len(a)) * np.pi)[:, None] ** .5
+        r_ = R * (1 + rough * k * f); v = np.stack([X + np.sin(T) * r_, y + H + lift * k * f, Z_ + np.cos(T) * r_], -1); i, j = [u.ravel() for u in np.meshgrid(np.arange(len(a) - 1), np.arange(n - 1), indexing='ij')]; t = np.r_[np.c_[i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1], np.c_[i * n + j, (i + 1) * n + j + 1, i * n + j + 1]]; P = v.reshape(-1, 3)
+        N = np.cross(np.gradient(v, axis=0), np.gradient(v, axis=1)); N[:, [0, -1]] = (N[:, :1] + N[:, -1:]) / 2; N[-1] = [0, -1 if down else 1, 0]; N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9; g = np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]]); c_ = P[t].mean(1) - [X, y - 2., Z_]; t = t if (g * c_).sum() > 0 and down or g[:, 1].sum() > 0 and not down else t[:, ::-1]; g = np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]]); N *= np.sign((g * N.reshape(-1, 3)[t[:, 0]]).sum()) or 1.; W.mesh(P, t, np.c_[np.tile(T, len(a)) * R.max(), np.repeat(np.cumsum(np.r_[0, np.linalg.norm(np.diff(a, axis=0), axis=1)]), n)], m, n=N.reshape(-1, 3), solid=False)
+    with W.set(solid=False):
+        # the clod: old footings on top, earth and rock under them, narrower towards a ragged end
+        W.lathe((X, y - 2.1, Z_), [(5.05, 0), (5.3, .12), (5.3, .5), (5.12, .54), (5.36, .62), (5.36, 1.2)], ASH.but(scale=2.2, dirt=.5), 40)
+        round_([(5.15, -1.7), (5.1, -2.3), (4.75, -3.1), (4.1, -4.1), (3.1, -5.1), (1.9, -5.9), (.8, -6.4), (0, -6.6)], ER, .13, .5, 3.7, True)
+        for k in range(30): t = k * 2.39996; h = q.uniform(-5.4, -2.2); r_ = np.interp(h, [-6.4, -5.1, -4.1, -3.1, -2.2], [.7, 3.0, 4., 4.7, 5.0]); s = q.uniform(.3, .85); W.blob((X + math.sin(t) * r_, y + h, Z_ + math.cos(t) * r_), (s, s * .8, s), ST, 400 + k, .4, 1.4, 9)
+        for k in range(20): t = q.uniform(0, 6.283); h = q.uniform(-5.6, -2.6); r_ = np.interp(h, [-6.4, -5.1, -4.1, -3.1, -2.2], [.6, 2.8, 3.8, 4.5, 4.9]); d = q.uniform(.5, 1.5); w = q.uniform(-.25, .25); W.pipe([(X + math.sin(t + w * u) * (r_ + d * u * .7), y + h - d * u * u * 1.3, Z_ + math.cos(t + w * u) * (r_ + d * u * .7)) for u in (0, .3, .65, 1.)], np.array([.09, .07, .045, .012]), M('bark', '#6d5038', .8), 6)
+        # what had been laid to it: two pipes broken off, the cable of the lamp
+        for t, h, r0, m in ((.9, -2.5, .20, BRZ), (3.9, -3.2, .15, IRN)): c, s = math.cos(t), math.sin(t); W.pipe([(X + s * 3.6, y + h, Z_ + c * 3.6), (X + s * 5.5, y + h, Z_ + c * 5.5), (X + s * 6.0, y + h - .3, Z_ + c * 6.0)], r0, m, 10); W.pipe([(X + s * 5.05, y + h, Z_ + c * 5.05), (X + s * 5.25, y + h, Z_ + c * 5.25)], r0 * 1.35, m, 10)
+        W.pipe([(X + math.sin(2.3) * r_, y + h, Z_ + math.cos(2.3) * r_) for r_, h in ((4.2, -2.6), (5.3, -2.5), (5.75, -3.3), (5.6, -4.6), (5.9, -5.7), (5.8, -6.6))], .055, M('plain', '#2b2a2c', 1.), 6)
+        # the hole it leaves: earth thrown up in a ring, broken footings in it
+        with W.set(group='main'):
+            round_([(4.85, .02), (4.55, .20), (4.1, .46), (3.6, .42), (2.9, .20), (1.8, .09), (.8, .07), (0, .07)], ER, .05, .10, 9.1, False)
+            for k in range(26): t = k * 2.39996; r_ = q.uniform(1.2, 4.2); s = q.uniform(.22, .62); W.box((X + math.sin(t) * r_, y + .04 + (.24 if r_ > 3.2 else 0), Z_ + math.cos(t) * r_), (s * 1.5, s * .7, s), ASH.but(dirt=.5) if k % 3 else ST, bevel=.04, R=rot(q.uniform(-24, 24), q.uniform(0, 360), q.uniform(-24, 24)))
+            W.pipe([(X + math.sin(.9) * r_, y + h, Z_ + math.cos(.9) * r_) for r_, h in ((4.2, .1), (3.7, .5), (3.45, .95))], .2, BRZ, 10)
 def terrace():
     """the wide side of the station: what waits for the next car, and a good place to fish"""
     y = 15.; q = np.random.RandomState(9); wd = M('planks', '#b98a56', 1.1, wear=.3)

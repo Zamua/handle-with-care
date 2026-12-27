@@ -19,7 +19,7 @@ foe('k_mill', 'mover', -116, 30, -25, 60); foe('k_mill', 'packer', -106, 30, -38
 foe('k_quay', 'packer', 27, 20, 62, 270); foe('k_quay', 'packer', 36, 20, 60, 270); foe('k_quay', 'mover', 39, 20, 64, 250);
 // a way up from under the market, balloons that go to and fro for whoever wants to cross
 more.push({ k: 'wind', p: [-28, 10, 20], r: 2, h: 16, v: 6.5 });
-more.push({ k: 'lift', id: 'k_south', p: [-27, 20, 88], size: [3.4, .4, 3.4], to: [60, 0, -4.2], bob: 0, sway: [0, 0, 5], T: 64 }, { k: 'lift', id: 'k_north', p: [-22.6, 22, -5.6], size: [3.2, .4, 3.2], to: [-33.6, 5, -26.8], bob: 0, sway: [0, 0, 0], T: 46 });
+more.push({ k: 'lift', id: 'k_south', p: [-27, 20, 89.2], size: [3.4, .4, 3.4], to: [60, 0, -3.2], bob: 0, sway: [0, 0, 3], T: 64 }, { k: 'lift', id: 'k_north', p: [-22.6, 22, -5.6], size: [3.2, .4, 3.2], to: [-33.6, 5, -26.8], bob: 0, sway: [0, 0, 0], T: 46 });
 
 // ---------------------------------------------------------------- the rides
 const WHEEL = [81, 34.5, 52], WR = 10, TURN = 46, ROUND = [63, 22, 36], SPIN = .42, TELL = [54.7, 22.7, 45], BELL = [-107, 57.8, 13], MILL = [-110.632, 39.3, -29.241], PADS = [[54.6, 22.94, 52.4, 1.7, 13.2], [58, 26.04, 57.6, 1.5, 15.6]];

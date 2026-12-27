@@ -12,5 +12,5 @@ spot('edge', -8, 2.77, 63, 0, 'child'); spot('wall', 2, 3, 70.6, 20, 'elder'); s
 export default {
   more, names: { brolly: 'Umbrella, inside out', bottle: 'Letter in a bottle, unread', welly: 'Left boot, full of sea' },
   // x, z to X, Z, seconds, size, colour
-  sails: [[24, -6, 14, 40, 95, 1.1, 1], [30, 40, 44, -14, 120, 1.3, 3], [60, 100, -50, 108, 130, 1.4, 2]],
+  sails: [[31, 48, 32, 65, 95, 1.2, 1], [44, 10, 43, 32, 100, 1.4, 3], [44, 124, -50, 128, 130, 1.4, 2]],
 };

@@ -119,9 +119,17 @@ def pack():
         if n in ('paving', 'leaves'): continue        # no place shows them any more
         for k in 'abc': b = open(f'{D}/{n}_{k}.webp', 'rb').read(); J[n].append([len(B), len(b)]); B += b
     h = json.dumps(dict(names=LAYERS, at=J)).encode(); h += b' ' * (-len(h) % 4); open('public/surf.bin', 'wb').write(struct.pack('<I', len(h)) + h + B); print('surf.bin', round(len(B) / 1e6, 2), 'MB')
+def swap(names):
+    """these surfaces anew inside public/surf.bin, all others as they are"""
+    b = open('public/surf.bin', 'rb').read(); n = struct.unpack('<I', b[:4])[0]; J = json.loads(b[4:4 + n]); D = b[4 + n:]; d = os.environ.get('SURF', '/tmp/surf'); at, B = {}, b''
+    for k, L in J['at'].items():
+        at[k] = []
+        for i, (o, l) in enumerate(L): q = open(f'{d}/{k}_{"abc"[i]}.webp', 'rb').read() if k in names else D[o:o + l]; at[k].append([len(B), len(q)]); B += q
+    J['at'] = at; h = json.dumps(J).encode(); h += b' ' * (-len(h) % 4); open('public/surf.bin', 'wb').write(struct.pack('<I', len(h)) + h + B); print('surf.bin', round(len(B) / 1e6, 2), 'MB')
 def sheet(names, out, k='a', w=512): cols = min(4, len(names)); o = Image.new('RGB', (cols * w, -(-len(names) // cols) * w)); D = os.environ.get('SURF', '/tmp/surf'); [o.paste(Image.open(f'{D}/{n}_{k}.webp').convert('RGB').resize((w, w)), (i % cols * w, i // cols * w)) for i, n in enumerate(names)]; o.save(out, quality=88)
 if __name__ == '__main__':
     names = [n for n in sys.argv[1:] if n in LAYERS] or LAYERS
     with mp.Pool(4) as p:
         for n in p.imap_unordered(one, names): print(n, end=' ', flush=True)
-    if 'nopack' not in sys.argv: pack()
+    if 'swap' in sys.argv: swap(names)
+    elif 'nopack' not in sys.argv: pack()

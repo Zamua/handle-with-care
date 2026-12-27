@@ -270,5 +270,29 @@
   "end": 78.087846,
   "length": 77.837846,
   "bpm": 148.0
+ },
+ "ship_calm": {
+  "file": "ship_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 92.557687,
+  "length": 92.307687,
+  "bpm": 104.0
+ },
+ "ship_fight": {
+  "file": "ship_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 92.557687,
+  "length": 92.307687,
+  "bpm": 104.0
+ },
+ "ship_boss": {
+  "file": "ship_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 97.641315,
+  "length": 97.391315,
+  "bpm": 138.0
  }
 }

@@ -54,3 +54,5 @@ export class Chain {
 const k_ = new V3();
 // x comes after something that has gone from a to b in dt seconds, k: how fast. damp() takes only b, so behind something that moves it is out by a little more after every late picture, and that shakes. This is exact for any dt
 export const follow = (x, a, b, dt, k) => { const q = k * dt, e = Math.exp(-q), u = q > 1e-5 ? (1 - e) / q : 1; return x * e + a * (u - e) + b * (1 - u); };
+// a soft follower with a pace of its own (s: x where it is, v how fast): it starts, stops and turns without a jolt. The same as follow(), worked out exactly for a goal that went evenly from a to b, so uneven picture times don't show. w: how quick. c: how much of the goal's pace it takes over at once; it stays 2 (1 - c) / w seconds behind
+export const chase = (s, a, b, dt, w, c = 0) => { if (dt <= 1e-6) return s.x; const v = (b - a) / dt, l = -2 * (1 - c) * v / w, z = s.x - a - l, B = s.v - v + w * z, E = Math.exp(-w * dt), y = z + B * dt; s.x = b + l + y * E; s.v = v + (B - w * y) * E; return s.x; };

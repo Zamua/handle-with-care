@@ -2,7 +2,7 @@
 import rules from './home_rules.js'; import make, { env } from './home_make.js'; import { PARTS, all, list } from './home/parts.js'; import people from './home_people.js'; import { WHO, NAMES, TALK } from './home_story.js';
 const { sin, cos } = Math;
 export default {
-  id: 'home', deep: true, name: 'Pell Quay', sub: 'By night', first: 'rock', sea: [-210, -175, 130, 130], floor: -2.5, water: { shallow: [.03, .10, .14], deep: [.004, .018, .034] },
+  id: 'home', boats: true, deep: true, name: 'Pell Quay', sub: 'By night', first: 'rock', sea: [-210, -175, 130, 130], floor: -2.5, water: { shallow: [.03, .10, .14], deep: [.004, .018, .034] },
   env, make, rules, films: X => Object.assign({}, ...PARTS.map(p => p.films?.(X) || {})), people, who: { ...WHO, ...all('who') }, names: { ...NAMES, ...all('names') }, talk: { ...TALK, ...all('talk') }, cast: all('cast'), more: list('more'), roam: true,
   tough: 3, arena: [-80.4, 27.3, 13.8], clock: '0:04', clockEnd: '0:03', next: 'ship', boss: 'home_boss', barge: [-70, 92, 20],
   end: { h: '', back: 'Back to the quay' }, title: { hob: [80, 6.22, 44, 2.4], fill: [81, 8.4, 42], cam: (t, tall) => [[83 + sin(t) * .8, 7.6, 40.6 + cos(t * .8) * .5], [tall ? 79 : 77, 7.4, 46], tall ? 52 : 44] },

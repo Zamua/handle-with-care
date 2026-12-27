@@ -1,0 +1,4 @@
+// node dev/check/hide.mjs <places>: shutters, fans and lamps that stick in the house next door, and pines in chalets, are no longer drawn: src/places/nudge.json, hide
+import fs from 'fs'; import { load } from './load.mjs'; import clip from './clip.mjs'; const F = 'src/places/nudge.json';
+for (const id of process.argv.slice(2)) { const C = load(id); delete C.P.nudge?.hide; const H = {}; let n = 0; for (const f of await clip(C)) if (f.own) { (H[f.name] ??= []).push(f.own.map(v => Math.round(v * 100) / 100)); n++; } const all = JSON.parse(fs.readFileSync(F)); if (n) (all[id] ??= {}).hide = H; else delete all[id]?.hide; fs.writeFileSync(F, '{\n' + Object.entries(all).map(([k, v]) => `"${k}": ` + JSON.stringify(v)).join(',\n') + '\n}\n'); console.log(id, n, 'things no longer drawn:', Object.entries(H).map(([k, L]) => L.length + ' ' + k).join(', ')); }
+process.exit(0);

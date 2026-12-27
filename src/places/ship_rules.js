@@ -1,0 +1,49 @@
+// What only happens in the great ship: whole rooms that a bolt brings, and one short ride on the board. All the rest is what the levels before have taught, with their own rules: belts (hall), slides (snow), warm air (cloud), copper that moves or lets go (works), lifts (city).
+// Runs without a page. G.ship holds the rooms and the board; ship_make.js draws them
+import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { Hover } from '../sim/hover.js'; import hall from './hall_rules.js'; import cloud from './cloud_rules.js'; import works from './works_rules.js'; import { Slide, ride, rideAfter } from './snow_rules.js'; import { Elevator } from './city_rules.js'; import { PARTS } from './ship/parts.js';
+const V3 = THREE.Vector3, { sin, cos, min, max, hypot, abs, PI } = Math, NONE = () => false;
+export const state = G => G.ship ??= { rooms: [], board: null, dash: null, lifts: [] };
+const sm = k => k * k * (3 - 2 * k);
+// a room out of somebody's house: hangs at `from`, comes to p as far as its bolt is turned, over `via` if there is one. Floor, two walls, a roof; open where one walks through. hooks: swing points that hang under it
+export class Room {
+  constructor(G, e) {
+    const [w, h, d] = e.size; this.id = e.id; this.by = e.by; this.to = new V3(...e.p); this.from = new V3(...e.from); this.via = e.via && new V3(...e.via); this.k = G.done.has('r:' + e.by) ? 1 : 0; this.pos = new V3(); this.vel = new V3(); this.hooks = e.hooks || [];
+    this.M = [[0, 0, 0, w, .6, d], [-w / 2 + .15, h, 0, .3, h, d], [w / 2 - .15, h, 0, .3, h, d], [0, h + .3, 0, w + .3, .3, d + .3]].map(([x, y, z, a, b, c]) => { const m = new Mover('room:' + e.id, a, b, c, 3); m.at0 = new V3(x, y, z); G.ph.movers.push(m); return m; }); this.put(0);
+  }
+  at(k, o) { const { from: a, to: b, via: v } = this; k = sm(k); return v ? o.copy(a).multiplyScalar((1 - k) ** 2).addScaledVector(v, 2 * k * (1 - k)).addScaledVector(b, k * k) : o.lerpVectors(a, b, k); }
+  put(dt) { const p = this.pos, x = p.x, y = p.y, z = p.z; this.at(this.k, p); if (dt > 0) this.vel.set(p.x - x, p.y - y, p.z - z).divideScalar(dt); for (const m of this.M) { m.pos.copy(p).add(m.at0); m.vel.copy(this.vel); } }
+  step(G, dt) {
+    const o = G.valves.find(o => o.id === this.by), to = o ? o.k : this.k, was = this.k; this.k += (to - this.k) * min(1, dt * 6); if (to - this.k < .002) this.k = max(this.k, to); this.put(dt); if (was < 1 && this.k >= 1) G.emit('roomhome', { r: this });
+    if (this.hooks.length) { this.H ??= this.hooks.map(id => { const h = G.hooks.find(h => h.id === id); return { h, d: h.p.clone().sub(this.to) }; }); for (const { h, d } of this.H) { h.p.copy(this.pos).add(d); h.low = this.k < 1; } }
+  }
+}
+// the board waits at its start. At the other end he comes off it by himself, and it goes back
+const dash = (G, S, dt, I) => {
+  const H = G.hero, B = S.board, D = S.dash; if (!B) return; if (B.rider && H.seat !== B) B.rider = null;
+  if (B.rider) { if (H.dead) B.off(); else if (hypot(B.pos.x - D.to.x, B.pos.z - D.to.z) < D.r) { B.off(true); H.vel.x *= .45; H.vel.z *= .45; S.back = 2.4; G.emit('dashend', {}); } if (!B.up && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } I.fire = I.aim = I.melee = I.throw = I.act = false; return; }
+  if (S.back > 0 && (S.back -= dt) <= 0 || !S.back && B.pos.distanceTo(D.p) > .1) { B.pos.copy(D.p); B.yaw = D.yaw; B.vel.set(0, 0, 0); B.up = false; }
+  if (!S.back || S.back <= 0) { S.back = 0; if (!H.dead && !H.lock && !H.rail && !H.hook && !H.lost && !H.chute && !G.near && hypot(B.pos.x - H.pos.x, B.pos.z - H.pos.z) < 2.3 && abs(B.pos.y - H.pos.y) < 1.6) { G.near = { k: 'ride' }; if (I.act) { I.act = false; B.mount(H); G.near = null; G.emit('mount', {}); } } }
+};
+const init = G => { G.set = true; G.starts = {}; for (const o of G.valves) if (G.done.has('r:' + o.id)) { o.k = 1; o.st = 'done'; o.up = 0; const l = G.lifts.find(l => l.id === o.lift); if (l) l.wound = 1; } };
+export default {
+  // the glass hall begins only for somebody who has come out of the last fight before it
+  held: (G, z) => z.boss && !G.done.has('d:out') || PARTS.some(p => p.held?.(G, z)), wait: (G, z) => PARTS.some(p => p.wait?.(G, z)),
+  ent(G, e) {
+    const S = state(G); for (const p of PARTS) if (p.ent?.(G, e)) return true;
+    if (e.k === 'room') { S.rooms.push(new Room(G, e)); return true; } if (e.k === 'elevator') { const l = new Elevator(G, e); l.by = e.by; S.lifts.push(l); return true; }
+    if (e.k === 'board') { const p = new V3(...e.p), yaw = (e.a || 0) * PI / 180; S.board = new Hover(G.ph, p, yaw, null); (S.dash ??= {}).p = p.clone(); S.dash.yaw = yaw; return true; } if (e.k === 'dash') { S.dash = { ...S.dash, to: new V3(...e.to), r: e.r }; return true; }
+    if (e.k === 'slide') { const Q = G.snow ??= { slides: [], ice: [], winds: [], men: [], disc: { a: 0, w: 0 }, t: 0 }; Q.slides.push(new Slide(e)); return true; }
+    if (e.k === 'belt') return hall.ent(G, e); if (e.k === 'wind' || e.k === 'gust' || e.k === 'tell') return cloud.ent(G, e); return ['wheel', 'plate', 'spin', 'turnhall'].includes(e.k) && works.ent(G, e);
+  },
+  // a fall of more than one floor of the ship is over; whoever glides down may look around below
+  low(G) { const H = G.hero, p = H.pos; if (H.lock || H.rail || H.hook || H.tilt) return -14; return H.st === 'air' && !H.gliding && H.vel.y < -15 && p.y < H.safe.y - 14 ? p.y + 1 : -14; },
+  before(G, dt, I) {
+    if (!G.set) init(G); const S = state(G), H = G.hero; G.copper ??= []; G.belts ??= []; G.bells ??= []; for (const o of G.valves) if (o.k >= 1 && !G.done.has('r:' + o.id)) { G.done.add('r:' + o.id); G.emit('starts', { id: o.id }); }
+    hall.before(G, dt, I); cloud.before(G, dt, I); const B = G.belts; G.belts = []; works.before(G, dt, I); G.belts = B; if (G.snow) { G.snow.t += dt; if (!H.seat) ride(G, G.snow, dt, I); }
+    for (const r of S.rooms) r.step(G, dt); for (const l of S.lifts) { l.off = l.by && !G.done.has('r:' + l.by); if (!l.off) l.step(G, dt); } dash(G, S, dt, I); for (const p of PARTS) p.before?.(G, dt, I); G.floorY = -14;
+  },
+  after(G, dt, I) {
+    hall.after(G, dt, I); cloud.after(G, dt, I); if (G.snow && !G.hero.seat) rideAfter(G, G.snow, dt); const B = G.ship?.board; if (B) { if (B.popped) { B.popped = false; G.emit('hoverup', {}); } if (B.landed) { G.emit('hoverdown', { k: B.landed }); B.landed = 0; } if (B.hit) { G.emit('bump', { k: B.hit, p: B.pos.clone() }); B.hit = 0; } }
+    for (const p of PARTS) p.after?.(G, dt, I);
+  },
+};

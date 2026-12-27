@@ -27,7 +27,9 @@ function begin(G, T) {
   L.under = (z1 + S.lane - 8) - T.hand.p.z; L.s = L.under - 260; place(L);
   T.hand.st = G.done.has('part:hand') ? 'gone' : G.done.has('g:loose') ? 'in' : 'up'; T.hand.t = 0; const o = T.o = G.valves.find(o => o.id === 'hand'); if (T.hand.st !== 'up' && o) { o.k = 1; o.st = 'done'; o.up = 0; } if (T.hand.st === 'gone') { L.st = 'home'; park(G, T); }
 }
-const place = L => { L.way.at(L.s, 0, L.o); const m = L.m; m.pos.set(L.o.x, L.y + 1.62, L.o.z); m.yaw = L.o.yaw; };
+// one pillar of the train stands in the lorry's lane: it steers round it
+const PILLAR = [248, -200], lane = (L, s, o) => { L.way.at(s, 0, o); const u = clamp((26 - hypot(o.x - PILLAR[0], o.z - PILLAR[1])) / 16, 0, 1), out = -1.6 * u * u * (3 - 2 * u); return out ? L.way.at(s, out, o) : o; }, AHEAD = {};
+const place = L => { const o = lane(L, L.s, L.o), n = lane(L, L.s + .5, AHEAD), m = L.m; o.yaw = Math.atan2(n.x - o.x, n.z - o.z); m.pos.set(o.x, L.y + 1.62, o.z); m.yaw = o.yaw; };
 const park = (G, T) => { T.L.s = T.L.under - (T.hand.p.z - T.shop.p.z) + 9; place(T.L); T.L.v = 0; T.L.m.vel.set(0, 0, 0); };
 // up and down, and it waits below until he is on it, so nobody has to run after it
 function cradle(G, T, dt) {

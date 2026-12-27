@@ -15,7 +15,8 @@ def plain(build):
 
 # ================================================================ one floor, from wall to wall
 X0F, X1F, ZF = 296., 552., 112.
-HAVE = [(446, 554, -35, 35), (493, 507, -43, -34.5), (491, 509, -93, -73.5), (488, 512, 34.5, 59), (404, 446.4, -13.5, 13.5), (360, 404.2, -13.5, 66)]
+PIT = (493, 507, -73.5, -43)      # the oven under the first belt
+HAVE = [PIT, (446, 554, -35, 35), (493, 507, -43, -34.5), (491, 509, -93, -73.5), (488, 512, 34.5, 59), (404, 446.4, -13.5, 13.5), (360, 404.2, -13.5, 66)]
 def holes(rect, cut):
     xs = sorted({rect[0], rect[1], *[min(max(v, rect[0]), rect[1]) for c in cut for v in c[:2]]}); zs = sorted({rect[2], rect[3], *[min(max(v, rect[2]), rect[3]) for c in cut for v in c[2:]]})
     for z0, z1 in zip(zs, zs[1:]):
@@ -42,7 +43,7 @@ def arch(x, z, a, t, c, w=8., h=5.4):
     """the way into a part of the hall: made by the people who live here, out of what they had"""
     with W.at(x, F, z, a):
         for s in (-1, 1): [parcelbox(s * (w / 2 + .75), i * 1.35, .04 * (-1) ** i, 1.5 - .08 * i, 1.35, 1.5, s * i * 4, ('#c49a66', '#d8b27c', '#b58754')[i % 3]) for i in range(4)]
-        W.beam((-w / 2 - 1.1, h + .15, 0), (w / 2 + 1.1, h + .15, 0), .3, .34, WOODD); box((0, h + .3, 0), (len(t) * .82 + 1, 1.5, .16), M('planks', c, 1.6, wear=.3), bevel=.04); [text(t, (0, h + .72, s * .1), .74, M('plain', '#fff0c8', 1, .7), a=0 if s > 0 else 180) for s in (1, -1)]
+        W.beam((-w / 2 - 1.1, h + .15, 0), (w / 2 + 1.1, h + .15, 0), .3, .34, WOODD); box((0, h + .3, 0), (len(t) * .82 + 1, 1.5, .16), M('planks', c, 1.6, wear=.3), bevel=.04); [(signs.frame(W, (0, h + 1.05, 0), len(t) * .82 + .7, 1.2, M('paintwood', '#fff0c8', 1.7, wear=.4), z_, .09), text(t, (0, h + 1.05, s * .1), .74, M('plain', '#fff0c8', 1, .7), z_, style='slab', shade='#22283a')) for s, z_ in ((1, 0), (-1, 180))]
         for i in range(9): u = -w / 2 + w * i / 8; W.dome((u, h - .1 - .35 * sin(pi * i / 8), .25), .1, -.13, M('plain', ('#ffd58a', '#ff9a7a', '#a8e0c8')[i % 3], 1, 1.), 8, 3, solid=False)
         W.light(0, h - .6, 1.2, '#ffd08a', 1.8); W.light(0, h - .6, -1.2, '#ffd08a', 1.8)
 
@@ -103,7 +104,7 @@ shelfdeck(372, 396, -28, -12, Y); shelfdeck(400, 416, -30, -14, Y + 2); shelfdec
 walkway(372.2, 375.8, -12.1, -6.9, Y); walkway(435.4, 439.4, -12.1, -6.9, Y); walkway(419.4, 422.6, -12.1, -6.9, Y)
 steps(396, Y, -21, 90, 4, 2, 9, .45, DECK); steps(420, Y, -21, -90, 4, 2, 9, .45, DECK); [sol(x, Y - 1, -21, 4, .9, 4) for x in (398, 418)]
 walkway(420.2, 424.4, -33.1, -27.9, Y); walkway(435.6, 439.6, -33.1, -27.9, Y)
-house(377.4, Y, -24.6, 0, 8, 5.4, 6., BUTTER, 'hip', TILE, 'door', 61, foot=.2, lit=.9); house(387, Y, -24.8, 0, 8.6, 5, 3.8, SKYB, 'dome', TILET, 'shop', 62, foot=.2, lit=1.); house(424.2, Y, -24.6, 0, 5.4, 5, 4.2, ROSE, 'barrel', TILET, 'shop', 63, foot=.2, lit=1.); house(438.6, Y, -24.4, 0, 8.4, 5.4, 6.4, CREAM, 'hip', TILE, 'door', 64, foot=.2, lit=.9)
+house(377.4, Y, -24.6, 0, 8, 5.4, 6., BUTTER, 'hip', TILE, 'door', 61, foot=.2, lit=.9); W.kinds['fan']['at'].pop(); house(387, Y, -24.8, 0, 8.6, 5, 3.8, SKYB, 'dome', TILET, 'shop', 62, foot=.2, lit=1.); house(424.2, Y, -24.6, 0, 5.4, 5, 4.2, ROSE, 'barrel', TILET, 'shop', 63, foot=.2, lit=1.); house(438.6, Y, -24.4, 0, 8.4, 5.4, 6.4, CREAM, 'hip', TILE, 'door', 64, foot=.2, lit=.9)
 text('CAFE', (387, Y + 3.36, -22.2), .5, M('plain', '#fff0c8', 1, .8)); text('HATS', (424.2, Y + 3.36, -22), .5, M('plain', '#fff0c8', 1, .8))
 def cafe(x, y, z, n=3, seed=0, r_=2.9):
     q = np.random.RandomState(seed)
@@ -219,7 +220,7 @@ W.box((431.8, F + 2.4, 34.8), (2.2, .1, 2.2), WOOD)
 steps(441.6, F, 38, 0, 1.6, 3., 9, .34, WOOD); W.box((441.6, F + 2.8, 42), (1.8, .2, 1.9), WOOD); [W.quad((441.6 - .7, F + 3, 42.9), (441.6 - .7, F + .3, 48.6), (441.6 + .7, F + .3, 48.6), (441.6 + .7, F + 3, 42.9), M('panel', '#4aa3d8', 2.)) for _ in (0,)]; [W.beam((441.6 + s * .75, F + 3.2, 42.9), (441.6 + s * .75, F + .5, 48.6), .1, .3, YEL) for s in (-1, 1)]
 W.box((417.5, F, 48), (.4, .55, .6), IRON); W.beam((415.6, F + .35, 48), (419.4, F + .85, 48), .4, .08, M('planks', '#e2a33a', 1.2))
 stripe([(423, 40), (437, 40), (437, 51), (423, 51), (423, 40)], .12, '#f4ead6'); stripe([(430, 40), (430, 51)], .12, '#f4ead6'); W.blob((431.4, F + .28, 46), .24, M('plain', '#e0603a'), 1, .02, 1, 12, solid=False)
-[lamp(x, F, z, a) for x, z, a in ((408, 32, 90), (443.6, 32, -90), (408, 52, 90), (443, 54, -90))]; hang(426, F + 9.4, 44, True, 40, 2.); [foot(x, z, LV[1] - .4, F, .5) for x in (416.3, 430, 444, 458, 467.7) for z in (43, 55)]
+[lamp(x, F, z, a) for x, z, a in ((408, 32, 90), (443.6, 32, -90), (408, 52, 90), (443, 54, -90))]; hang(426, F + 9.4, 44, True, 40, 2.); [foot(x, z, LV[1] - .4, F, .5) for x in (416.3, 430, 444, 458, 467.7) for z in (43, 55) if (x, z) != (430, 55)]
 [W.light(x, F + 5, z, '#ffd0a0', 2.2) for x in (412, 422, 432, 442) for z in (36, 48)]
 # books as large as doors: somebody has made steps of them
 BC = ['#b0483c', '#3f6f9f', '#5a8f5a', '#d9a03a', '#7a5a9a']
@@ -345,12 +346,32 @@ for id_, x, z, k in CARTS:
     with W.at(x, F, z), W.set(solid=False):
         box((0, .45, 0), (12, .45, 9), M('planks', '#8f6a45', 2.), bevel=.04); [box((0, .32, s * 4.5), (12, .6, .2), YEL.but(wear=.5), bevel=.03) for s in (-1, 1)]; [W.lathe((u, .44, s * 4.1), [(0, 0), (.44, 0), (.44, .3), (0, .32)], M('plain', '#1f2328', 1), 14, R=rot(90, 0, 0)) for u in (-4.6, 0, 4.6) for s in (-1, 1)]; [W.dome((u, .9, s * 4.2), .18, .22, M('plain', '#ffb03a', 1, .9), 8, 3) for u in (-5.7, 5.7) for s in (-1, 1)]
         with W.at(0, .9, 0): _far(k)(W)
+W.low = False; W.group = 'main'
 # studs in the floor from the square to every gate. While its bolt is in they light up one after the other (src/places/hall_vast.js)
 for P in (((490, -6), (500, -14), (500, -33)), ((490, 9), (500, 16), (500, 33)), ((482, 0), (447, 0))):
     for (a, b), (c, d_) in zip(P, P[1:]):
         n = round(math.hypot(c - a, d_ - b) / 2); [W.dome((a + (c - a) * i / n, F, b + (d_ - b) * i / n), .16, .05, YEL, 10, 2, solid=False) for i in range(n)]
+# ================================================================ the oven: what nobody picks up falls off the first belt and is burnt. Embers lie under the whole belt, and over the place where the parcels drop stands its gate with two chimneys
+SOOT, GLOWR = M('panel', '#4a4548', 2., wear=.5, dirt=.6), M('plain', '#ff5a14', 1, 1.)
+with W.at(HUBX, 0, -ZN, 90):
+    q = np.random.RandomState(12); box((23.25, -3, 0), (30.5, 1.2, 14), M('plain', '#2a1510', 1), bevel=0)
+    for x, z, w, d in ((23.25, -7.1, 30.9, .2), (23.25, 7.1, 30.9, .2), (7.95, 0, .1, 14), (38.55, 0, .1, 14)): box((x, -3, z), (w, 6, d), SOOT, bevel=0)
+    with W.set(solid=False):
+        W.quad((8, -1.74, 7), (38.5, -1.74, 7), (38.5, -1.74, -7), (8, -1.74, -7), GLOWR); [W.quad((8, -1.2 + i * .001, s * 6.99), (38.5, -1.2, s * 6.99), (38.5, -1.7, s * 6.99), (8, -1.7, s * 6.99), M('plain', '#c8380c', 1, .7)) for i, s in enumerate((-1, 1))]
+        for i in range(190): r = q.uniform(.3, .85); W.blob((q.uniform(8.6, 38), -1.85, q.uniform(-6.6, 6.6)), (r, r * .55, r), M('plain', ('#1c1413', '#2b1a16', '#3a1c12')[i % 3], 1, 0 if i % 3 else .05), i, .4, 2., 7)
+        for i in range(9): parcelbox(q.uniform(9, 12), -1.9, q.uniform(-4, 4), 1.2, .8, 1.1, q.uniform(0, 90), ('#2e2018', '#4a2c1a', '#6b4326')[i % 3], solid=False)
+        for x in (7.7, 38.8): [box((x, RD, -6.65 + i * .7), (.44, .02, .7), M('plain', '#e8b72c' if i % 2 else '#22252a', 1), bevel=0) for i in range(20)]
+        [box((x, -2, s * 2.6), (.24, 5.8, .24), DARK, bevel=0) for x in range(13, 39, 5) for s in (-1, 1)]
+        for s in (-1, 1): box((10.3, 8.75, s * 3.4), (1.5, .5, 5.2), GLOWR, bevel=.05); W.pipe([(10.6, 11, s * 4.6), (10.6, 27, s * 4.6)], .62, SOOT, 14); W.pipe([(10.6, 26.6, s * 4.6), (10.6, 27.05, s * 4.6)], .7, M('plain', '#ff7a2a', 1, .9), 14)
+        text('INCINERATOR', (9.32, 9.75, 0), .95, M('plain', '#ffd9a0', 1, 1.), a=-90)
+    for s in (-1, 1): box((10.4, -2, s * 6.5), (1.4, 13, 1.), YEL.but(wear=.6, dirt=.4), bevel=.06)
+    box((10.4, 9.2, 0), (2., 2., 14.4), SOOT, bevel=.08)
+    for x in np.arange(10, 38.5, 4.6): [W.light(x, .4, z, '#ff6a24', 5. if x < 15 else 3.) for z in (-4.8, 4.8)]
+    [W.light(9, 2.6, z, '#ff7a30', 6.) for z in (-3, 3)]; [W.light(6.4, 5.4, z, '#ff8a40', 2.2) for z in (-4, 4)]
+# whoever jumps onto the foot of the lighthouse stands on it
+with W.set(show=False, solid=True): W.lathe((LX, RD - .4, LZ), [(5.2, 0), (5.2, 1.4), (4.5, 1.9), (4., 1.95)], ASH, 20)
 # and one that goes by over everybody's heads
-W.group = 'own:crane'
+W.low = True; W.group = 'own:crane'
 with W.at(440, 50, -21), W.set(solid=False):
     _far(1)(W); box((0, -.5, 0), (9, .5, 9), M('planks', '#8f6a45', 2.)); [W.pipe([(u, 0, s * 4.4), (u * .3, 13.4, 0)], .05, IRON, 5) for u in (-4.4, 4.4) for s in (-1, 1)]; box((0, 13.2, 0), (4.4, 1.6, 2.4), YEL.but(wear=.5), bevel=.08); [W.dome((s * 2.1, 13., 0), .3, -.36, M('plain', '#ffb03a', 1, 1.), 10, 4) for s in (-1, 1)]
 W.low = False; W.group = 'main'

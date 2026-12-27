@@ -1,9 +1,10 @@
 // Who and what is on the move in the city: cars round every block, cars in the air over the avenues, the train on its beam, people on the pavements, on benches and in cafés. No drawing here.
-import * as THREE from 'three'; import { Mover } from '../sim/phys.js';
+import { dodge } from '../sim/dodge.js'; import * as THREE from 'three'; import { Mover } from '../sim/phys.js';
 const V3 = THREE.Vector3, { sin, cos, PI, min, max, abs, hypot, atan2, floor } = Math, wrap = d => atan2(sin(d), cos(d)), O = { x: 0, z: 0, yaw: 0 };
 // the same numbers every time, so the city is the same city tomorrow
 export const dice = n => () => { n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // round a block with the block on the right hand: whoever drives on the right never crosses anybody's way
+const Q = [0, 0, 0];
 export class Round {
   constructor(x, z, a, b, r) { this.x = x; this.z = z; this.a = a; this.b = b; this.r = r; const L = [2 * (b - r), 2 * (a - r)], A = r * PI / 2; this.L = L; this.A = A; this.len = 2 * (L[0] + L[1]) + 4 * A; }
   // out: further to the left, away from the block
@@ -23,7 +24,7 @@ export class Life {
     e.blocks.forEach(([x, z, w, d, k], i) => {
       const L = new Round(x, z, w / 2 + LANE, d / 2 + LANE, 5.5), C = []; const n = i % 4 === 1 ? 3 : 4; for (let j = 0; j < n; j++) { const kind = j === 0 && i % 4 === 1 ? 'bus' : pick(['car', 'car', 'taxi', 'van', 'sport', 'car']); C.push({ L, kind, s: L.len * (j + .5 * q()) / n, v: 8, go: kind === 'bus' ? 7 : 8.5 + q() * 1.5, x: 0, z: 0, yaw: 0, col: kind === 'taxi' ? [1, .80, .22] : kind === 'bus' ? pick([[.96, .36, .32], [.20, .66, .70]]) : pick(PAINT), half: SIZE[kind][2] / 2 }); } C.sort((a, b) => a.s - b.s); this.loops.push({ L, C, x, z, r: hypot(w, d) / 2 + 6 });
       // the pavement is five metres wide; trees and lamps stand by the kerb, shops have the other side
-      const P = new Round(x, z, w / 2, d / 2, 2.2), m = k === 'P' ? 10 : k === 'C' || k === 'K' ? 16 : 14; for (let j = 0; j < m; j++) { const who = pick(WHO), dir = q() < .5 ? 1 : -1, size = .92 + q() * .16; this.walk.push({ P, who, s: q() * P.len, dir, v: (who === 'child' ? 1.0 : who === 'elder' ? .75 : 1.15) + q() * .45, out: -(dir > 0 ? 2.5 + q() * .8 : 3.6 + q() * .7), off: q(), size, tint: this.tint(q), side: 0, x, z, yaw: 0 }); const W = this.walk.at(-1); if (who !== 'child' && j % 5 === 2) for (let c = 0; c < (j % 10 === 2 ? 2 : 1); c++) this.walk.push({ ...W, who: 'child', of: W, out: W.out + (c ? -.62 : .62), size: .74 + q() * .14, tint: this.tint(q), off: q() }); }
+      const P = new Round(x, z, w / 2, d / 2, 2.2), m = k === 'P' ? 10 : k === 'C' || k === 'K' ? 16 : 14; for (let j = 0; j < m; j++) { const who = pick(WHO), dir = q() < .5 ? 1 : -1, size = .92 + q() * .16; this.walk.push({ P, who, s: q() * P.len, dir, v: (who === 'child' ? 1.0 : who === 'elder' ? .75 : 1.15) + q() * .45, out: -(dir > 0 ? 2.5 + q() * .8 : 3.4 + q() * .55), off: q(), size, tint: this.tint(q), side: 0, x, z, yaw: 0 }); const W = this.walk.at(-1); if (who !== 'child' && j % 5 === 2) for (let c = 0; c < (j % 10 === 2 ? 2 : 1); c++) this.walk.push({ ...W, who: 'child', of: W, out: W.out + (c ? dir > 0 ? -.62 : 1.2 : .62), size: .74 + q() * .14, tint: this.tint(q), off: q() }); }
       for (let j = 0; j < 4; j++) { const s = q() * P.len, o = P.at(s, -3.1, {}), a = q() * 6.28, three = q() < .35 ? 3 : 2; for (let h = 0; h < three; h++) { const w = a + h * 2 * PI / three, r = three > 2 ? .72 : .55; this.talk.push({ who: pick(WHO), x: o.x + sin(w) * r, y: this.Y + .16, z: o.z + cos(w) * r, yaw: w + PI, clip: h === 0 ? 'talk' : 'stand', off: q(), size: .92 + q() * .16, tint: this.tint(q), turn: h, group: this.talk.length - h, till: 0 }); } }
     });
     for (const [x, y, z, a] of spots?.bench || []) for (const s of [-.52, .5]) if (q() < .36) { const w = a * PI / 180; this.sit.push(this.person(q, x + cos(w) * s, y, z - sin(w) * s, w)); }
@@ -36,6 +37,9 @@ export class Life {
   }
   tint(q) { const a = .86 + q() * .2; return [a + q() * .12, a + q() * .1, a + q() * .12]; }
   person(q, x, y, z, yaw) { return { who: WHO[floor(q() * WHO.length)], x, y, z, yaw, off: q(), size: .94 + q() * .12, tint: this.tint(q) }; }
+  // past what stands in the way on the pavement
+  round(o) { Q[0] = o.x; Q[1] = this.Y; Q[2] = o.z; dodge(this.past, Q); o.x = Q[0]; o.z = Q[2]; return o; }
+  around(L) { this.past = L; if (L) for (const o of this.talk) this.round(o); }
   // what is near him is solid: he can stand on a roof and be driven about
   solid(ph) { for (const [k, n] of [['car', 7], ['van', 3], ['bus', 2], ['train', 6]]) { const [w, h, l] = SIZE[k]; this.pool[k] = Array.from({ length: n }, (_, i) => { const m = new Mover('t:' + k + i, w, h, l, 11); m.on = false; ph.movers.push(m); return m; }); } }
   keep = [];      // where nobody walks: { x, z, r }
@@ -47,7 +51,7 @@ export class Life {
     for (const t of this.trains) { t.s = (t.s + t.v * dt) % this.ring.len; t.cars = [0, 1, 2].map(i => { const a = this.ring.at(t.s - i * 11.6 - 5, {}), b = this.ring.at(t.s - i * 11.6 + 5, {}); return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, yaw: atan2(b.x - a.x, b.z - a.z) }; }); for (const c of t.cars) { const d = hypot(c.x - p.x, c.z - p.z); if (d < 30) put('train', c, this.e.my + SIZE.train[1], t.v, d); } }
     for (const k in this.pool) { const L = (near[k] || []).sort((a, b) => a.d - b.d); this.pool[k].forEach((m, i) => { const q = L[i]; m.on = !!q; if (!q) { m.car = null; return; } m.car = q.o; m.pos.set(q.o.x, q.y, q.o.z); m.yaw = q.o.yaw; m.vel.set(sin(q.o.yaw) * q.v, 0, cos(q.o.yaw) * q.v); }); }
     // on foot. They go round him, and jump out of the way of the board
-    const fast = board?.rider && board.v > 7, X = fast ? board.pos : p; for (const w of this.walk) { w.s = w.of ? w.of.s - w.dir * .12 : w.s + w.dir * w.v * dt; if (abs(w.x - X.x) > 14 && abs(w.x - X.x) < 9e3 && this.t - (w.seen || 0) < .25) continue; w.seen = this.t; w.P.at(w.s, w.out + w.side, w); if (w.dir < 0) w.yaw += PI;
+    const fast = board?.rider && board.v > 7, X = fast ? board.pos : p; for (const w of this.walk) { w.s = w.of ? w.of.s - w.dir * .12 : w.s + w.dir * w.v * dt; if (abs(w.x - X.x) > 14 && abs(w.x - X.x) < 9e3 && this.t - (w.seen || 0) < .25) continue; w.seen = this.t; w.P.at(w.s, w.out + w.side, w); if (this.past) this.round(w); if (w.dir < 0) w.yaw += PI;
       const dx = w.x - X.x, dz = w.z - X.z, d = hypot(dx, dz), R = fast ? 5.5 : 1.5; let to = 0; if (d < R && abs(X.y - this.Y) < 2) { const lx = cos(w.yaw) * w.dir, lz = -sin(w.yaw) * w.dir, side = dx * lx + dz * lz; to = (side >= 0 ? 1 : -1) * (R - abs(side)) * (fast ? .5 : .8); } for (const l of this.lifts) if (hypot(w.x - l.p.x, w.z - l.p.z) < 4.6) to = -w.out - 1.1; for (const l of this.keep) if (hypot(w.x - l.x, w.z - l.z) < l.r + 1.6) to = -w.out - 1.1; w.side += (to - w.side) * min(1, dt * (fast ? 9 : 5)); w.side = max(-1.2, min(3, w.side)); if (abs(w.side) > .01) w.seen = 0; }
   }
 }

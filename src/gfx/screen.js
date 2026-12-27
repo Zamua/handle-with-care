@@ -23,8 +23,13 @@ void main(){float z=texture(d,v).r;vec4 q=iVP*vec4(v*2.-1.,z*2.-1.,1.);vec3 w=q.
   hazeSoft: M(`uniform sampler2D t; uniform vec2 px; void main(){vec3 a=texture(t,v).rgb*.2;for(int i=1;i<=3;i++){vec2 k=px*float(i);a+=(texture(t,v+k).rgb+texture(t,v-k).rgb)*(i==1?.17:i==2?.13:.10);}o=vec4(a,1.);}`, { t: t(), px: v2() }),
   // hot air bends what lies behind it; see-through things over it all
   join: M(/* glsl */`uniform sampler2D c,f,h; uniform mat4 iVP; uniform vec3 cam; uniform vec4 hot[4]; uniform float hk[4],time; uniform sampler2D noise;
+// one point whose colour is no number would spread into a dark or coloured blot with the glow: its neighbours stand in for it, in every place
+float most(vec4 a){return max(a.r,max(a.g,a.b));}
+vec4 ok(vec2 u){vec4 a=texture(c,u);bool fine=all(lessThan(abs(a),vec4(1e4)));float m=most(a);if(fine&&(m<4.||m<9.*max(min(a.r,min(a.g,a.b)),.02)))return a;
+ // no number, or one glaring pure colour: kept only if the points beside it are bright too
+ vec2 p=2./vec2(textureSize(c,0));vec4 g=vec4(0.);float n=0.,w=0.;for(int i=0;i<4;i++){vec4 b=texture(c,u+p*vec2(i<2?float(i*2-1):0.,i>1?float(i*2-5):0.));if(all(lessThan(abs(b),vec4(1e4)))){g+=b;n++;w=max(w,most(b));}}return fine&&m<w*3.?a:g/max(n,1.);}
 void main(){vec2 u=v;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 r=normalize(q.xyz/q.w-cam);for(int i=0;i<4;i++)if(hk[i]>.001){vec3 e=hot[i].xyz-cam;float al=max(dot(e,r),0.),b=length(e-r*al)/hot[i].w;if(b<1.){vec2 w=texture(noise,v*2.2*vec2(1.6,1.)-vec2(0.,time*.55)).rg-.5;u+=w*hk[i]*(1.-b*b)*.05/max(1.,al*.16);}}
- vec4 a=texture(c,u),s=texture(f,u);o=vec4((a.rgb+texture(h,v).rgb)*(1.-s.a)+s.rgb,a.a*(1.-s.a));}`, { c: t(), f: t(), h: t(), iVP: m4(), cam: n(new THREE.Vector3()), hot: n([0, 0, 0, 0].map(() => new THREE.Vector4())), hk: n([0, 0, 0, 0]), time: n(0), noise: U.uNoise }),
+ vec4 a=ok(u),s=texture(f,u);if(!all(lessThan(abs(s),vec4(1e4))))s=vec4(0.);o=vec4((a.rgb+texture(h,v).rgb)*(1.-s.a)+s.rgb,a.a*(1.-s.a));o.rgb=max(o.rgb,0.);}`, { c: t(), f: t(), h: t(), iVP: m4(), cam: n(new THREE.Vector3()), hot: n([0, 0, 0, 0].map(() => new THREE.Vector4())), hk: n([0, 0, 0, 0]), time: n(0), noise: U.uNoise }),
   // a lens: what lies before or behind the focus goes soft. A half size picture with the size of the blur in a (shares of the height, minus: nearer than the focus), the blur itself, and both put together
   coc: M(`uniform sampler2D c,d; uniform vec2 px,nf; uniform vec3 le; float lin(float z){return nf.x*nf.y/(nf.y-z*(nf.y-nf.x));}
 void main(){float z=1e9;vec3 s=vec3(0.);float n=0.;for(int i=0;i<4;i++){vec2 q=v+px*(vec2(float(i&1),float(i>>1))-.5);z=min(z,lin(texture(d,q).r));vec3 a=min(texture(c,q).rgb,vec3(24.));float w=1./(1.+max(a.r,max(a.g,a.b))*.25);s+=a*w;n+=w;}o=vec4(s/n,clamp(le.x*(z-le.y)/z,-le.z*1.2,le.z));}`, { c: t(), d: t(), px: v2(), nf: v2(), le: n(new THREE.Vector3()) }),

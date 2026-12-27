@@ -53,7 +53,7 @@ export default {
   id: 'hill',
   ent(G, e) {
     if (e.k === 'hang') { if (e.id === 'hangA' || e.id === 'hangC') G.done.add('lit:room_' + e.id[4].toLowerCase()); const m = solid('hang:' + e.id, e.boxes, 4), i = S(G).hang.length; m.pos.set(...e.p); G.ph.movers.push(m); S(G).hang.push({ id: e.id, m, p: new V3(...e.p), hook: new V3(...e.hook), sway: e.sway, T: e.T, mode: e.mode, ring: e.ring, t: i * 3.1, ph: i * 1.9, k: 0 }); return true; }
-    if (e.k === 'aboard') { G.lostAll = (G.lostAll || 0) + 1; if (!G.found.has(e.id)) { const q = { id: e.id, p: new V3() }; G.lost.push(q); S(G).aboard.push({ q, on: e.on, at: new V3(...e.at) }); } return true; }
+    if (e.k === 'aboard') { G.lostAll = (G.lostAll || 0) + 1; if (!G.found.has(e.id)) { const to = G.lostAt.at?.[e.id], ride = G.lostAt.on?.[e.id], q = { id: e.id, p: new V3(...(to || [])), ride }; G.lost.push(q); if (!to && !ride) S(G).aboard.push({ q, on: e.on, at: new V3(...e.at) }); } return true; }
     if (e.k === 'turn') { S(G).turn = new Turn(G, e); return true; } return false;
   },
   before(G, dt) {

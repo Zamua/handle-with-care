@@ -8,6 +8,8 @@ function find(H, dx, dz) {
   const p = H.pos, ph = H.ph; for (const d of [...L.near, ...L.far]) {
     const h = ph.ray(a.set(p.x + dx * d, p.y + L.reach + .02, p.z + dz * d), DOWN, L.reach - .25); if (!h || h.n.y < .8 || h.d < .02 || h.mover?.tag === 11) continue; const up = h.p.y - p.y, far = d > L.near[1] || up > L.old; if (up < .3 || far && up < L.step) continue;
     if (ph.ray(b.copy(h.p).setY(h.p.y + .06).clone(), UP, 1.2)) continue; if (!ph.ray(a.set(p.x + dx * (d + .32), h.p.y + .5, p.z + dz * (d + .32)), DOWN, .7) || ph.ray(b.set(p.x, h.p.y + .5, p.z).clone(), b.set(dx, 0, dz).clone(), d + .32)) continue;
+    // a roof or a floor between his head and the edge: he is under it, not beside it
+    if (ph.ray(a.set(p.x, p.y + .9, p.z), UP, h.p.y + .5 - p.y - .9)) continue;
     const w = ph.ray(a.set(p.x, h.p.y - .1, p.z), b.set(dx, 0, dz), d + .35); if (!w || w.mover?.tag === 11 || abs(w.n.y) > .4 || -(w.n.x * dx + w.n.z * dz) < .4) continue; return { h, w, up, d, far };
   } return null;
 }
@@ -17,7 +19,10 @@ function spot(H, { h, w }) {
   const n = flat(w.n), ph = H.ph; let lo = -.12, hi = .4; for (let i = 0; i < 6; i++) { const k = (lo + hi) / 2, r = ph.ray(a.set(w.p.x + n.x * k, h.p.y + .3, w.p.z + n.z * k), DOWN, .45); if (r && abs(r.p.y - h.p.y) < .12) lo = k; else hi = k; }
   const e = new V3(w.p.x + n.x * lo, h.p.y, w.p.z + n.z * lo), p = new V3(e.x + n.x * .28, h.p.y - L.hang, e.z + n.z * .28); if (p.y < (H.lowY ?? -1e9) + .1 || ph.ray(a.set(p.x, h.p.y - .3, p.z), DOWN, L.hang - .25)) return null;
   for (const y of [.35, .8]) { b.set(p.x, p.y + y, p.z); ph.push(b, .28); if (hypot(b.x - p.x, b.z - p.z) > .12) return null; }
-  const to = ph.ray(a.set(w.p.x - n.x * .34, h.p.y + .5, w.p.z - n.z * .34), DOWN, .7); return { n, p, e, to: to && to.n.y > .8 && abs(to.p.y - h.p.y) < .15 ? to.p.clone() : h.p.clone() };
+  const to = ph.ray(a.set(w.p.x - n.x * .34, h.p.y + .5, w.p.z - n.z * .34), DOWN, .7);
+  // nobody pulls himself up through a wall into something hollow
+  if (to) { a.set(e.x + n.x * .1, h.p.y + .5, e.z + n.z * .1); b.set(to.p.x - a.x, 0, to.p.z - a.z); const l = b.length(); if (l > .01 && ph.ray(a, b.divideScalar(l).clone(), l)) return null; }
+  return { n, p, e, to: to && to.n.y > .8 && abs(to.p.y - h.p.y) < .15 ? to.p.clone() : h.p.clone() };
 }
 // holes [x, z, r] of a place are there to be dropped into: whoever comes from above does not catch the far side, whoever jumps up from below does
 export function ledge(H, I, wl) {

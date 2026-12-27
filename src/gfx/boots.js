@@ -11,7 +11,7 @@ export function camStep(cam, dt, H, I, set) {
   const mid = b.copy(H.pos).addScaledVector(upOf(H), TILT.mid).clone(), ang = C.up.angleTo(up), rest = C.lean(up, min(VIEW_TURN.fast * dt * min(1, (cam.go = (cam.go || 0) + dt * 5)), ang * (1 - exp(-dt * VIEW_TURN.soft))), mid, cam.fwd); if (rest < .02) cam.go = 0;
   const ph = cam.ph, p = C.in(mid); p.y -= TILT.mid; const v = seen(H, C, C.ph ??= new Tilted(ph, C), p); { const u = upOf(H); if (C.up.dot(u) > -.98) { fold.setFromUnitVectors(u, C.up); C.near(v.vel.copy(H.vel).applyQuaternion(fold), v.vel); const d = C.near(facing(H, a).applyQuaternion(fold), a); v.yaw = atan2(d.x, d.z); } } cam.ph = C.ph; const pr = cam.prey; if (pr) cam.prey = { p: C.in(pr.p), r: pr.r }; try { cam.step(dt, v, I, set); } finally { cam.ph = ph; cam.prey = pr; }
   const c = cam.c; C.out(c.position, c.position); c.quaternion.premultiply(C.q); C.out(cam.eye, cam.eye); C.far(cam.fwd, cam.fwd); C.out(cam.lookAt, cam.lookAt);
-  if (rest < .01 && up.y > 1 - 1e-6 && !H.tilt) { const y = C.yaw; a.set(cam.at.x, cam.y, cam.at.z); C.out(a, a); cam.at.copy(a); cam.y = a.y; cam.gy = H.pos.y; cam.was = H.pos.clone(); cam.yaw += y; cam.py = H.yaw; cam.tilt = null; cam.go = 0; }
+  if (rest < .01 && up.y > 1 - 1e-6 && !H.tilt) { const y = C.yaw; a.set(cam.at.x, cam.y, cam.at.z); C.out(a, a); cam.at.copy(a); cam.y = a.y; cam.gy = H.pos.y; cam.was = H.pos.clone(); cam.px.v = H.vel.x; cam.py_.v = H.vel.y; cam.pz.v = H.vel.z; cam.yaw += y; cam.py = H.yaw; cam.tilt = null; cam.go = 0; }
 }
 // ---- his body and all he carries. step: draws him in the frame he is given
 export function bodyStep(hob, R, H, step) {

@@ -2,6 +2,7 @@
 x right (east), z towards the south, y up, the sea is at 0. The way goes: yard, lane, roofs, market, cable car, two piers, causeway, lighthouse."""
 import sys, os
 from worldkit import *
+import signs
 W = World(); r = np.random.RandomState(11)
 CREAM, CORAL, SKYB, BUTTER, WHITE, MINT, ROSE = '#f7e9cc', '#f0937a', '#a9d3d2', '#f4cd7c', '#f6f1e6', '#a8d2b0', '#eeb3a6'
 plaster = lambda c: M('plaster', c, 3.2)
@@ -16,23 +17,7 @@ LEAF, LEAFD, LEAFY, GRASS, ROCK, SAND = M('leaves', '#ffffff', 2.6), M('leaves',
 CLOTH = lambda c: M('cloth', c, 2.)
 
 # ---- small things
-FONT = dict(A='01110100011000111111100011000110001', B='11110100011000111110100011000111110', C='01111100001000010000100001000001111', D='11110100011000110001100011000111110', E='11111100001000011110100001000011111', F='11111100001000011110100001000010000', G='01111100001000010011100011000101111', H='10001100011000111111100011000110001', I='01110001000010000100001000010001110', K='10001100101010011000101001001010001', L='10000100001000010000100001000011111', M='10001110111010110101100011000110001', N='10001110011010110011100011000110001', O='01110100011000110001100011000101110', P='11110100011000111110100001000010000', Q='01110100011000110001101011001001101', R='11110100011000111110101001001010001', S='01111100001000001110000010000111110', T='11111001000010000100001000010000100', U='10001100011000110001100011000101110', V='10001100011000110001100010101000100', W='10001100011000110101101011101110001', X='10001100010101000100010101000110001', Y='10001100010101000100001000010000100', Z='11111000010001000100010001000011111')
-FONT |= {"'": '00100001000000000000000000000000000', '9': '01110100011000101111000010000101110', '0': '01110100011001110101110011000101110', '&': '01100100101010001000101011001001101', '%': '11001110010001000100010001001110011', '4': '00010001100101010010111110001000010', '2': '01110100010000100110010001000011111', '3': '11110000010000101110000010000111110'}
-def text(t, c, h, m, a=0, out=.02):
-    """flat letters, middle at c, reading along +x as seen from +z"""
-    p = h / 7; w = len(t) * 6 * p - p
-    with W.at(*c, a):
-        for i, ch in enumerate(t):
-            if ch == ' ': continue
-            g = FONT[ch]
-            for y in range(7):
-                x = 0
-                while x < 5:
-                    if g[y * 5 + x] == '1':
-                        x1 = x
-                        while x1 < 5 and g[y * 5 + x1] == '1': x1 += 1
-                        X0, X1 = -w / 2 + (i * 6 + x) * p, -w / 2 + (i * 6 + x1) * p; Y = h / 2 - y * p; W.quad((X0, Y - p, out), (X1, Y - p, out), (X1, Y, out), (X0, Y, out), m, solid=False); x = x1
-                    else: x += 1
+def text(t, c, h, m, a=0, out=.02, **k): signs.put(W, t, c, h, m, a, out, **k)      # words on things: signs.py
 def lamp(x, y, z, a=0, h=3.6):
     with W.at(x, y, z, a):
         W.lathe((0, 0, 0), [(.20, 0), (.20, .12), (.10, .30), (.055, .5), (.045, h)], NAVY, 10); W.pipe([(0, h - .05, 0), (0, h + .25, .06), (0, h + .36, .3), (0, h + .25, .5)], .035, NAVY, 6, solid=False); W.lathe((0, h - .06, .5), [(.26, .02), (.24, .08), (.08, .26), (.03, .34)], NAVY, 12, solid=False); W.dome((0, h - .22, .5), .17, .2, WARM.but(glow=.7), 10, 4, solid=False)
@@ -140,7 +125,13 @@ def container(x, y, z, a=0, c='#d94a35', L=6., H=2.5, logo=False, D=2.44):
             for X in (-.75, -.25, .25, .75): W.cyl((L / 2 + .03, .15, X), .025, H - .3, STEEL, 6)
             if logo: text('STOWE', (0, H * .52, D / 2 - .03), .95, M('plain', '#ffffff'), 0, .03); text('STOWE', (0, H * .52, -D / 2 + .03), .95, M('plain', '#ffffff'), 180, .03)
 def bollard(x, y, z): W.lathe((x, y, z), [(.22, 0), (.18, .1), (.15, .38), (.24, .46), (.24, .56), (.10, .62), (0, .62)], NAVY, 12)
+def moor(t, x, z, a, c, s=1.):
+    """a boat on the water, drawn and rocked by src/gfx/boats.js (bake/boats.py). Here is only what can be stood on"""
+    W.ent('moor', x, 0, z, a, t=t, c=c, size=round(float(s), 3))
+    with W.at(x, 0, z, a), W.set(show=False, solid=True):
+        for x0, z0, x1, z1, y0, y1 in (((-.6, -1.6, .6, 1.3, -.4, .16),) if t == 'dory' else ((-1.15, -3.5, 1.15, 1.6, -.5, .55), (-.75, 1.6, .75, 3.1, -.5, .6), (-.75, -2.05, .75, -.35, .5, 2.45))): W.box(((x0 + x1) / 2 * s, y0 * s, (z0 + z1) / 2 * s), ((x1 - x0) * s, (y1 - y0) * s, (z1 - z0) * s), WOOD, bevel=0)
 def boat(x, z, a, c='#e5533d', s=1.):
+    if W.world(0, 0, 0)[1] < .4: moor('smack', x, z, a, c, s * .82); return        # anywhere else it stands on trestles
     with W.at(x, 0, z, a), W.set(solid=True):
         n = 9; v = []; uv = []
         for i in range(n):
@@ -479,3 +470,4 @@ if __name__ == '__main__':
     Image.fromarray(np.clip((h + 7) / 8 * 255, 0, 255).astype(np.uint8)).save('public/quay_sea.png')
     W.life['chim'] = sorted((c for c in CHIM if near(np.array([c]))[0] < 60), key=lambda c: near(np.array([c]))[0])
     W.finish('quay', fine=1.5 if quick else 1.15, coarse=9., near=near, rays=24 if quick else 128, light=LIGHT, probe=((-106, -1, -82), (104, 35, 76), 3. if quick else 2.4))
+    import shore; shore.shore('quay')

@@ -4,7 +4,6 @@ import sys, os
 from worldkit import *
 # the small things of the town (lamps, crates, houses, letters) are at the top of quay.py
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quay.py')).read().split('# ================================================================ the ground')[0])
-FONT |= {'5': '11111100001111000001000011000101110', '1': '00100011000010000100001000010001110', '7': '11111000010001000100010000100001000', '8': '01110100011000101110100011000101110', '6': '01110100001000011110100011000101110', 'J': '00111000100001000010000101001001100'}
 cos, sin, pi = math.cos, math.sin, math.pi; HR = np.random.RandomState(4118)
 RD, Y0, YS, YH = 4., 30., 12., 34.      # the road, the shelf road, the sorting floor, the high shelf
 UPR, BEAM, DECK, GRATE = M('panel', '#35507f', 2.6, wear=.5, dirt=.2), M('panel', '#e07a2a', 2.6, wear=.55, dirt=.15), M('planks', '#c2a27c', 2.2, wear=.4, dirt=.2), M('steel', '#8b95a3', 1.6, dirt=.3)
@@ -141,14 +140,29 @@ def pallet(x, z, a=0, n=5, y=RD):
     q = np.random.RandomState(int(x * 7 + z * 3) % 9999)
     with W.at(x, y, z, a): box((0, 0, 0), (2.6, .22, 2.6), WOODD, bevel=.02); [parcelbox(u * .64, .22 + (i // 4) * .95, v * .64, 1.2, .94, 1.2, q.uniform(-6, 6), ('#c49a66', '#d8b27c', '#b58754')[i % 3]) for i, (u, v) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)] * 3) if i < n]
 def way(*p): ROUTE.append(W.world(*p))
+RAILS = []
 def rail_(id, P):
-    """a rail through the given places, hung from arms every few metres"""
+    """a rail through the given places. hang_rails gives it its arms once everything else stands"""
     from scipy.interpolate import CubicSpline
-    P = np.array(P, float); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; n = max(12, int(t[-1] / 3)); Q = [[round(float(v), 2) for v in q] for q in CubicSpline(t, P)(np.linspace(0, t[-1], n))]; E_('rail', pts=[[round(float(v), 2) for v in W.world(*q)] for q in Q], id=id)
+    P = np.array(P, float); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; n = max(12, int(t[-1] / 3)); Q = [[round(float(v), 2) for v in q] for q in CubicSpline(t, P)(np.linspace(0, t[-1], n))]; RAILS.append((E_('rail', pts=[[round(float(v), 2) for v in W.world(*q)] for q in Q], id=id), [W.world(*q) for q in Q]))
     with W.set(solid=False):
         W.pipe([(x, y - .06, z) for x, y, z in Q], .085, M('plain', '#ffc23a', 1, .35), 9); [W.dome((x, y - .3, z), .11, -.12, M('plain', '#ffe2a0', 1, 1.), 8, 3) for x, y, z in Q[1:-1:2]]
-        for (x, y, z), (x2, y2, z2) in list(zip(Q, Q[1:]))[1:-1:2]: a_ = math.atan2(x2 - x, z2 - z); px, pz = x + cos(a_) * .9, z - sin(a_) * .9; W.pipe([(x, y - .08, z), (px, y - .5, pz), (px + cos(a_) * .5, y + 1.6, pz - sin(a_) * .5), (px + cos(a_) * .5, y + 22, pz - sin(a_) * .5)], .045, BEAM, 6)
     [way(*q) for q in Q[2:-2:3]]
+def hang_rails():
+    """every rail hangs from rods. A rod ends at the first thing over it, on the side where it goes through nothing, and there is none where neither side is free"""
+    A = np.concatenate([p['v'][p['t']] for p in W.P if p['solid'] or p['show'] and not p['group'].startswith('own:')])
+    def hit(o, e, T):
+        o, e = np.array(o, float), np.array(e, float); d = e - o; a, b = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; h = np.cross(d, b); det = (a * h).sum(1); ok = abs(det) > 1e-9; f = 1 / np.where(ok, det, 1); s_ = o - T[:, 0]; u = f * (s_ * h).sum(1); q = np.cross(s_, a); v_ = f * (q @ d); t = f * (b * q).sum(1); t = t[ok & (u >= 0) & (v_ >= 0) & (u + v_ <= 1) & (t >= 0) & (t <= 1)]; return float(t.min()) if len(t) else None
+    for e, Q in RAILS:
+        Q = np.array(Q); e['rods'] = []; lo, hi = A.min(1), A.max(1)
+        for i in range(1, len(Q) - 2, 2):
+            (x, y, z), d = Q[i], Q[i + 1] - Q[i]; a_ = math.atan2(d[0], d[2]); T = A[(lo[:, 0] < x + 2) & (hi[:, 0] > x - 2) & (lo[:, 2] < z + 2) & (hi[:, 2] > z - 2) & (hi[:, 1] > y - 1) & (lo[:, 1] < y + 23)]; T = T[~(np.linalg.norm(T - Q[i], axis=2) < .6).all(1)]
+            for s in (1, -1):
+                c, n = cos(a_) * s, -sin(a_) * s; P = [(x + c * .14, y - .12, z + n * .14), (x + c * .9, y - .5, z + n * .9), (x + c * 1.4, y + 1.6, z + n * 1.4)]; top = (P[2][0], y + 22, P[2][2])
+                if any(hit(p, q, T) is not None for p, q in zip(P, P[1:])) or any(hit((x + c * 1.4 + u, y + 1.6, z + n * 1.4 + w), (x + c * 1.4 + u, y + 5, z + n * 1.4 + w), T) is not None for u, w in ((0, 0), (.25, 0), (-.25, 0), (0, .25), (0, -.25))): continue
+                k = hit(P[2], top, T); P.append(top if k is None else (top[0], P[2][1] + (top[1] - P[2][1]) * k, top[2])); break
+            else: continue
+            e['rods'].append([[round(float(v), 2) for v in p] for p in P]); W.pipe([(x, y - .08, z), *P], .045, BEAM, 6, solid=False)
 def mouth(x, y, z, a, w=5.6, h=1.9, D=3.):
     """the machine parcels come out of: a lamp on it, rubber strips before the hole, and room to stand on top"""
     with W.at(x, y, z, a):
@@ -237,7 +251,7 @@ way(494, 30, 0); way(504, 30, 0); way(504, 4, 0)
 # ================================================================ D the parcel works, in the north: against the belt, over the machine, up, through the sorting room
 with W.at(HUBX, 0, -ZN, 90):
     slab(-.5, 8, -7, 7); [box((4, RD - .5, s * 7.2), (9, 7, .4), PANL) for s in (-1, 1)]; crates(3, RD, -5.4, 0, (2,), 'ww')
-    [pallet(50 + i * 3.2, 6.4 - i % 2 * .6, i * 13, 4 + i * 2 % 5) for i in range(3)]; pallet(42, -7, 8, 8); pallet(46, -7.2, -4, 6); bin_(10.6, -1.6, 0, 90); belt('wa', 25.2, RD + .32, 0, -90, 27, 3.2, w=5., boxes=9., spill=1); mouth(38.7, RD + .32, 0, -90); [hang(x, RD + 9, 3.4, True, 40) for x in (12, 24, 36)]
+    [pallet(50 + i * 3.2, 6.4 - i % 2 * .6, i * 13, 4 + i * 2 % 5) for i in range(3)]; pallet(42, -7, 8, 8); pallet(46, -7.2, -4, 6); belt('wa', 25.2, RD + .32, 0, -90, 27, 3.2, w=5., boxes=9., spill=1); mouth(38.7, RD + .32, 0, -90); [hang(x, RD + 9, 3.4, True, 40) for x in (12, 24, 36)]
     with W.set(solid=False): [box((25, RD - 1.2, s * 7), (34, 9, .4), PANL) for s in (-1, 1)]
     slab(38.5, 58, -9, 9, m=TILES_); parcelbox(43.4, RD, -1.8, 1.5, 1.1, 1.5, 12); crates(55.4, RD, -7, 0, (3, 1), 'wwaw'); crates(44, RD, 7, 0, (2, 1), 'wws'); lamp(48, RD, 8, 180); E_('check', 46, RD, 0, 180, id='works', r=5); E_('lost', 56.6, RD, 7.4, id='h_cup')
     [foe('sticker', x, RD, z, -90, 'one', 0) for x, z in ((50, 4), (54, -2))]; [box((48.2, RD - .5, s * 9.3) if s < 0 else (57.9, RD - .5, 0), (19.6, 8, .4) if s < 0 else (.4, 8, 18), PANL) for s in (1,)]
@@ -261,7 +275,7 @@ with W.at(HUBX, 0, -ZN - 48, 180):
     box((71.9, YS + 3.5, 0), (.6, 5.5, 5.4), PANL); box((85, YS + 3.2, 0), (26, .3, 5.6), DARK); [W.lathe((75 + i * 5, YS + 3.12, 0), [(0, -.02), (.3, 0), (.3, .06)], LAMPC, 12, solid=False) for i in range(5)]; [W.light(75 + i * 5, YS + 2.7, 0, '#cfe2ff', .6) for i in range(5)]
     belt('b4', 85.5, YS + .32, 0, -90, 28, 9.2, w=4.8, flip='turn'); way(85, 12, 0); way(100, 12, 0)
     deck(115, 133, -7, 7, 14.); E_('check', 118, 14, 0, 90, id='worksend', r=5); crates(118, 14, -5.4, 0, (2, 1), 'was'); house(128, 14, -4, 0, 7, 5, 3.6, SKYB, 'barrel', TILET, 'door', 21, foot=.2, lit=.9); E_('lost', 131.6, 14, 5.8, id='h_socks'); lamp(121, 14, 6, 180); E_('valve', 125, 14.02, 1.6, 90, id='works', after='belts', turns=3, to=W.world(133, 0, 4)[::2]); way(118, 14, 0); way(128, 14, 0)
-rail_('home1', [(379.4, 15, -78.4), (380.4, 15.8, -72), (386, 17, -60), (400, 17, -46), (418, 14, -33), (436, 10.5, -25), (452, 7.4, -20), (460, 5.4, -13)])
+rail_('home1', [(379.4, 15, -78.4), (380.4, 15.8, -72), (386, 17, -60), (400, 17.4, -50.5), (418, 17, -46.5), (436, 16.3, -45), (448, 15.4, -41.5), (455.4, 14.2, -35), (460, 10.6, -26), (461.6, 7.4, -18.5), (460, 5.4, -12)])
 # ================================================================ E houses on houses, in the south: over the roofs, up to the top
 def ledge(x, z, y, w=3.6, d=3.6, L=30): deck(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y, legs=False); wires(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y, L)
 with W.at(HUBX, 0, ZN, -90):
@@ -280,7 +294,7 @@ with W.at(HUBX, 0, ZN, -90):
     deck(19.4, 33, -16, -3, 30., legs=False); wires(19.4, 33, -16, -3, 30.); house(27.4, 30, -12.6, 0, 9, 5, 4.6, CREAM, 'hip', TILET, 'door', 37, foot=.2, lit=.95); E_('check', 21.6, 30, -6, 90, id='top', r=3.6); crates(31.4, 30, -5, 0, (2, 1), 'wwm'); E_('lost', 20.8, 30, -14.6, id='h_cat'); way(27, 30, -6)
     ledge(37.4, -4, 31.8); ledge(42.6, -8.4, 33.6); ledge(47.6, -4, 35.2); way(42, 34, -6)
     deck(52, 63, -6.5, 6.5, 36.4, legs=False); wires(52, 63, -6.5, 6.5, 36.4); E_('valve', 58, 36.42, 0, 90, id='houses', after='roofs', turns=3, to=W.world(52, 0, 3)[::2]); lamp(61.6, 36.4, 5.4, 180); crates(61, 36.4, -5, 0, (2, 1), 'was'); E_('lost', 62, 36.4, 0, id='h_glove'); E_('check', 53.6, 36.4, 0, 90, id='housesend', r=3); way(56, 36, 0)
-    rail_('home2', [(54.4, 37.4, 3.4), (51.4, 37.4, 4.6), (47, 37.6, 10), (38, 35, 18), (26, 29, 24), (12, 21.5, 26), (-2, 13.5, 25), (-14, 7.2, 20), (-19, 5.4, 13)])
+    rail_('home2', [(54.4, 37.4, 3.4), (51.4, 37.4, 4.6), (47, 37.6, 10), (38, 35, 18), (26, 29, 24), (12, 21.5, 26), (2, 16, 24.5), (-7, 11, 18), (-12, 7.6, 13), (-19, 5.4, 11)])
 # ================================================================ F the lighthouse, in the west under the street: past the shelves that roll, and round it to its lamp
 CX, YB = 428., RD
 slab(404, 446.4, -13.5, 13.5)
@@ -325,6 +339,7 @@ hang(500, 20, -48, True, 40)
 [hang(x, 8.6, z, w, l, 3.) for x, z, w, l in ((497, 38, True, 9.6), (503, 38, True, 9.6), (493, 42, True, 9.6), (507, 43, True, 9.6), (491, 52, True, 9.6), (500, 0, False, 21), (494, -4, False, 21), (495, 4, False, 21), (440, -3, True, 21), (440, 4, True, 21), (431, 2, True, 21), (424, -2, True, 21), (416, 3, True, 21), (408, -3, True, 21), (400, 2, True, 21), (380, 3, True, 21), (390, -3, True, 21), (373, 6, True, 21), (366, 6, True, 14), (384, 48, True, 3.8), (378, 55, True, 3.8), (389, 57, True, 3.8))]
 
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vast_hall.py')).read(), 'vast_hall.py', 'exec'))
+hang_rails()
 
 RT = np.array(ROUTE, float)
 def near(c):

@@ -1,4 +1,4 @@
-// What moves in a place by itself: water of the fountain, smoke, gulls, pigeons, boats, traffic in the sky. Nearly all of it is moved by the graphics chip.
+// What moves in a place by itself: water of the fountain, smoke, gulls, pigeons, traffic in the sky. Nearly all of it is moved by the graphics chip.
 import * as THREE from 'three';
 import { COMMON, SHADOW, U } from './shaders.js'; import { mat, MIX } from './render.js';
 const LIT = /* glsl */`vec3 lit(vec3 alb,vec3 N,vec3 p,float sh){vec3 V=normalize(uCam-p);vec3 H=normalize(V+uSun);vec3 amb=mix(uGnd+uHor*.18,mix(uHor,uZen,.45),N.y*.5+.5);return alb*(uSunCol*max(dot(N,uSun),0.)*sh*.32+amb)+uSunCol*sh*pow(max(dot(N,H),0.),40.)*.05;}`;
@@ -43,7 +43,7 @@ export class Life {
     if (o.pigeons) { const [x, y, z, r, n] = o.pigeons, g = bird([.20, .22, .27], [.07, .07, .09], [.30, .26, .24], [.30, .33, .40], 1); this.pig = { g, y, home: [x, z, r], L: Array.from({ length: n }, (_, i) => ({ x: x + Math.cos(i * 2.4) * r * ((i + .5) / n) ** .5, y, z: z + Math.sin(i * 2.4) * r * ((i + .5) / n) ** .5, a: i * 1.7, w: i * .3, st: 0, t: i * .7, vx: 0, vy: 0, vz: 0 })) }; inst(g, 'iP', new Array(n * 4).fill(0), 4); inst(g, 'iQ', new Array(n * 4).fill(0), 4); g.instanceCount = n; for (const k of ['iP', 'iQ']) g.attributes[k].setUsage(THREE.DynamicDrawUsage); add(g, mat(BIRDV, BIRDF, { side: THREE.DoubleSide, defines: { FREE: 1 } })); }
     if (o.jets) this.water(o.jets, add);
     const smoke = [...(data.chim || []).slice(0, 26).map((p, i) => [...p, i, .9]), ...(o.steam || []).map((p, i) => [...p, i + 40, .32])]; if (smoke.length) this.smoke(smoke, add);
-    if (o.sails) this.sails(o.sails, add); if (o.lanes) this.lanes(o.lanes, add);
+    if (o.lanes) this.lanes(o.lanes, add);
   }
   // arcs of water out of the spouts, a thin curtain round the bowls, drops where it lands
   water({ at, arcs, falls }, add) {
@@ -57,13 +57,6 @@ export class Life {
   smoke(L, add) {
     const G = geo({ position: [[-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3] }, [0, 1, 2, 0, 2, 3]), a = [], b = [], N = 11; let n = 0; for (const [x, y, z, i, s] of L) for (let j = 0; j < N; j++, n++) { a.push(x, y, z, s); b.push(j / N, i * .37 % 1); } inst(G, 'iP', a, 4); inst(G, 'iQ', b, 2); G.instanceCount = n;
     add(G, mat(COMMON + `in vec4 iP; in vec2 iQ; out vec2 u; out vec3 vP; out float vA,vR; void main(){float t=fract(uTime*(.055+.02*iQ.y)/sqrt(iP.w)+iQ.x+iQ.y),s=iP.w;vec3 c=iP.xyz+vec3(.9,0.,.35)*(t*t*5.+.5*sin(uTime*.7+t*5.+iQ.y*9.)*t)*s+vec3(0.,(t*3.8-t*t*.8)*s,0.);float r=(.10+t*.95)*s;u=position.xy;vR=iQ.x*17.+iQ.y*5.;vA=smoothstep(0.,.08,t)*(1.-t)*(1.-t)*.42;vec4 v=viewMatrix*vec4(c,1.);v.xy+=u*r;vP=c;gl_Position=projectionMatrix*v;}`, COMMON + `in vec2 u; in vec3 vP; in float vA,vR; out vec4 o; void main(){float d=length(u);float n=texture(uNoise,u*.16+vR+uTime*.01).r;float a=vA*smoothstep(1.,.25,d+(n-.5)*.9);vec3 V=normalize(vP-uCam);vec3 c=mix(uHor,uZen,.3)*.62+uSunCol*(.10+.28*pow(max(dot(V,uSun),0.),5.))*(.75+.25*u.y);o=vec4(air(c,vP),a*softZ(.6));}`, { transparent: true, extra: MIX }), 6);
-  }
-  // [x, z, to x, to z, seconds, size, colour of the sail]
-  sails(L, add) {
-    const B = new Bench(), w = [.75, .72, .64], d = [.36, .20, .10]; B.hull([[-2.6, .75, .35, .45], [-1.4, 1., .5, .42], [.6, 1., .5, .45], [2., .55, .42, .60], [3., .08, .2, .85]], [.42, .13, .07], 8, 0, d); B.box(0, 3.4, .5, .045, 3.0, .045, d); B.box(0, 1.35, -.9, .04, .04, 1.5, d); B.box(0, .95, -1.5, .42, .28, .5, w);
-    const S = 6, sail = (z0, z1, y0, y1, b) => { for (let i = 0; i < S; i++) for (let j = 0; j < 4; j++) { const f = (u, v) => { const z = z0 + (z1 - z0) * u * (1 - v), q = Math.sin(u * Math.PI) * (1 - v) * b; return [q, y0 + (y1 - y0) * v, z]; }; B.quad(f(j / 4, i / S), f((j + 1) / 4, i / S), f((j + 1) / 4, (i + 1) / S), f(j / 4, (i + 1) / S), [1, 1, 1], -1); } }; sail(.42, -2.3, 1.45, 6.2, .5); sail(.6, 2.8, 1.0, 5.4, .55);
-    const G = B.geo(), a = [], b = []; L.forEach(([x, z, X, Z, T, s, c], i) => { a.push(x, z, X, Z); b.push(T, s, i, c); }); inst(G, 'iP', a, 4); inst(G, 'iQ', b, 4); G.instanceCount = L.length;
-    add(G, mat(COMMON + `in vec4 col,iP,iQ; centroid out vec3 vP,vN; flat out vec3 vC; void main(){float t=uTime/iQ.x+iQ.z*.31,f=abs(fract(t)*2.-1.),d=fract(t)<.5?-1.:1.;f=f*f*(3.-2.*f);vec2 a=iP.xy,e=iP.zw-a,q=a+e*f;vec2 h=normalize(e)*d;float turn=smoothstep(.0,.04,fract(t*2.))*smoothstep(1.,.96,fract(t*2.));vec3 p=position*iQ.y,n=normal;float r=sin(uTime*.9+iQ.z*2.)*.05+.10*turn,c=cos(r),s=sin(r);p.xy=mat2(c,s,-s,c)*p.xy;n.xy=mat2(c,s,-s,c)*n.xy;r=sin(uTime*.7+iQ.z)*.035;c=cos(r);s=sin(r);p.yz=mat2(c,s,-s,c)*p.yz;mat2 m=mat2(h.y,-h.x,h.x,h.y);p.xz=m*p.xz;n.xz=m*n.xz;vP=vec3(q.x,sin(uTime*.8+iQ.z)*.08-.12,q.y)+p;vN=n;int k=int(iQ.w);vC=col.a<0.?(k==0?vec3(.72,.66,.54):k==1?vec3(.62,.14,.07):k==2?vec3(.10,.32,.34):vec3(.70,.42,.08)):col.rgb;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`, BIRDF.replace('*.07;', '*.16;'), { side: THREE.DoubleSide }));
   }
   // the sky road: [from, to, how many, seconds for the way, spread]
   lanes(L, add) {

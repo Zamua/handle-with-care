@@ -65,7 +65,7 @@ stand('rack', 32.9, 60, 176.4 - 4.6 + 12, 90); stand('coil', -28.4, 60, 186.2 - 
 stand('barrel0', 14.2, 76.8, 210.8); stand('barrel1', 15.1, 76.8, 211.4); stand('rack', 32., 76.8, 208.4, 90)
 # ---- the line (his barrels, in a row), the school, the store
 [stand(f'barrel{i % 3}', 39.1, LY, 313 - 57 - i * 1.02 + 2.) for i in range(3)]; [stand(f'case{i % 3}', 39.5, LY, 361 + i * 1.9, -90) for i in range(5)]; stand('workb', 38.8, LY, 379, -90); stand('post2', 9.4, LY, 361.4, 20); stand('post2', 36.4, LY, 392, -30); carpet(23, LY, 389.6, 12, 5.4); stand('rack', 7.3, LY, 385.6, 90)
-stand('workb', -7.8, LY, 409.6, 90); stand('workb', 38.4, LY, 474, 180); stand('post2', 16, LY, 410.4); stand('post2', 16, LY, 452); stand('coil', 39, LY, 418 + 17.6)
+stand('workb', -7.8, LY, 409.6, 90); stand('workb', 38.4, LY, 474, 180); stand('post2', 16, LY, 410.4); stand('post2', 16, LY, 452); stand('coil', 38, LY, 418 + 17.6)
 # ---- before the plates, and her own room
 stand('rack', -11.9, FY, 728.6, 90); stand('post2', 10.8, FY, 727.2, 30); stand('post2', -7, FY, 726.6, 0); stand('barrel2', 11.9, FY, 733.6); stand('barrel0', 12., FY, 732.5)
 carpet(0, BY, BZ + 14, 13, 15); [stand(f'case{(i + (s > 0)) % 3}', s * 15.5, BY, BZ + 3 + i * 1.7, -s * 90) for s in (-1, 1) for i in range(6)]; [stand('workb', s * 15.1, BY, BZ + 16.6, -s * 90) for s in (-1, 1)]; [stand('rack', s * 15.1, BY, BZ + 22.4, 90) for s in (-1, 1)]; [stand('post2', s * 8.6, BY, BZ + 22.6, s * 15) for s in (-1, 1)]; [stand(f'case{i % 3}', x, BY, BZ + 29.4, 180) for i, x in enumerate((-10.6, -8.9, 9.2, 10.9))]

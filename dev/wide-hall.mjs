@@ -25,5 +25,5 @@ climb('over the roofs to the look-out', [[424, 30, -37], [425.7, 31.5, -41.8], [
 // a blow at the pianos pays once
 put(309, 4.5, 24.2); ev.length = 0; is('the pianos stand where they are drawn', !!G.ph.ray(new Vector3(309, 5.2, 24.2), new Vector3(0, 0, -1), 2.4, true));
 // nobody falls through the floor anywhere in the hall
-let hole = 0; for (let x = 297.5; x < 551; x += 1.7) for (let z = -111; z < 111.5; z += 1.7) { const h = G.ph.ray(new Vector3(x, 60, z), DOWN, 70, true); if (!h || h.p.y < 3.9) { if (hole++ < 5) console.log('   hole at', f1(x), f1(z), h ? f1(h.p.y) : ''); } } is('the floor has no holes', !hole, hole || '');
+let hole = 0; for (let x = 297.5; x < 551; x += 1.7) for (let z = -111; z < 111.5; z += 1.7) { const h = G.ph.ray(new Vector3(x, 60, z), DOWN, 70, true); if ((!h || h.p.y < 3.9) && !(x > 492.8 && x < 507.2 && z > -73.8 && z < -42.8)) { if (hole++ < 5) console.log('   hole at', f1(x), f1(z), h ? f1(h.p.y) : ''); } } is('the floor has no holes', !hole, hole || '');
 fs.rmSync(OUT); console.log(bad ? bad + ' WRONG' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

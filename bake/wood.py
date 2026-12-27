@@ -4,7 +4,6 @@ import sys, os
 from worldkit import *
 # the small things of the town (lamps, crates, containers, windows, letters) are at the top of quay.py
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quay.py')).read().split('# ================================================================ the ground')[0])
-FONT |= {'5': '11111100001111000001000011000101110', '1': '00100011000010000100001000010001110', '7': '11111000010001000100010000100001000', '8': '01110100011000101110100011000101110', '6': '01110100001000011110100011000101110', 'J': '00111000100001000010000101001001100'}
 BARK, BARKD, BARKG = M('cardboard', '#c9a987', 5.), M('cardboard', '#a48a78', 6.), M('cardboard', '#d8b48c', 5.6)
 SHING, SHINGR, SHINGT, SHINGB = M('tiles', '#c98f5e', 2.6), M('tiles', '#c96a4a', 2.6), M('tiles', '#6fa08c', 2.6), M('tiles', '#8d83a8', 2.6)
 DECK, DECKD, LOG = M('planks', '#c99e70', 2.2), M('planks', '#7d5a40', 2.2), M('planks', '#a5794f', 1.4)
@@ -253,7 +252,7 @@ for pts, r_ in ((RUN, .10), (through(R2), .085), (through(R3), .085)): W.pipe(pt
 # trees the line goes round; their arms carry it
 for i, (x, z, r_) in enumerate(((112.5, -33, 4.4), (127, 0, 4.), (92, -30, 2.8), (103, -62, 3.6), (142, -38, 3.8), (98, 6, 3.4), (122, 30, 4.2))): bole(x, z, r_, 60, seed=40 + i, seg=32); [root(x, z, t, r_, 7, i * 5 + t, .8, .8) for t in (30, 150, 270)]; canopy(x, 56, z, 17, 40 + i, 10); [glims(x + cos(a) * r_ * 1.02, 13 + a, z + sin(a) * r_ * 1.02, 90 - math.degrees(a), 5, i, 1.8) for a in (.8, 2.9, 5.)]; [shelf((x, z), t, r_ + .5, 6 + q * 3.7 + i, 1.1 + .3 * (q % 2)) for q, t in enumerate((20, 140, 250, 330))]
 for s_, tx, tz, r_ in ((62, 112.5, -33, 4.), (84, 112.5, -33, 4.), (108, 112.5, -33, 4.), (136, 127, 0, 3.8), (158, 127, 0, 3.8), (20, 92, -30, 2.6)):
-    p = RUN[np.argmin(np.linalg.norm(RUN - CS(s_), axis=1))]; d = V(p[0] - tx, 0, p[2] - tz); d /= np.linalg.norm(d); W.beam((tx + d[0] * r_, p[1] + 1.8, tz + d[2] * r_), (p[0], p[1] - .35, p[2]), .3, .36, LOG); W.beam((tx + d[0] * r_, p[1] - 2.6, tz + d[2] * r_), (p[0] - d[0] * 1.5, p[1] - .4, p[2] - d[2] * 1.5), .22, .26, LOG)
+    p = RUN[np.argmin(np.linalg.norm(RUN - CS(s_), axis=1))]; d = V(p[0] - tx, 0, p[2] - tz); d /= np.linalg.norm(d); s_ in (84, 108) or W.beam((tx + d[0] * r_, p[1] + 1.8, tz + d[2] * r_), (p[0], p[1] - .35, p[2]), .3, .36, LOG); W.beam((tx + d[0] * r_, p[1] - 2.6, tz + d[2] * r_), (p[0] - d[0] * 1.5, p[1] - .4, p[2] - d[2] * 1.5), .22, .26, LOG)
 
 # ================================================================ D the camp: Stowe's people pack the wood
 Y = YC; cx, cz = CP
@@ -433,3 +432,4 @@ if __name__ == '__main__':
     from PIL import Image
     gx, gz = np.meshgrid(np.linspace(-130, 290, 512), np.linspace(-190, 170, 512)); h = ground(gx, gz); Image.fromarray(np.clip((h + 7) / 8 * 255, 0, 255).astype(np.uint8)).save('public/wood_sea.png')
     W.finish('wood', fine=1.6 if quick else 1.5, coarse=9 if quick else 8., near=near, rays=20 if quick else 128, light=LIGHT, probe=((-110, -1, -128), (276, 55, 128), 4.))
+    import shore; shore.shore('wood')

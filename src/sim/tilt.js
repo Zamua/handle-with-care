@@ -64,7 +64,7 @@ function wall(G, H, F) {
 }
 // one step of his with the boots on
 export function bootStep(G, dt, I) {
-  const H = G.hero, tied = H.rail || H.hook || H.turn || H.lost || H.chute || H.board || H.seat; if (tied) { level(H); return H.step(dt, I); } let F = H.tilt; if (H.lock && !F) return H.step(dt, I);
+  const H = G.hero; H.magnet = true; const tied = H.rail || H.hook || H.turn || H.lost || H.chute || H.board || H.seat; if (tied) { level(H); return H.step(dt, I); } let F = H.tilt; if (H.lock && !F) return H.step(dt, I);
   if (H.snap) return snapStep(H, dt); if (H.cling) return F ? inside(G, H, F, dt, I) : H.step(dt, I);
   const w = !H.dead && !H.lock && wall(G, H, F); if (w) { startSnap(H, w); return snapStep(H, dt); }
   const t = want(G, H, F), up = F ? F.up : UP; if (!F && t.n.dot(UP) > 1 - 1e-4) return H.step(dt, I); if (!F) F = H.tilt = new Frame();

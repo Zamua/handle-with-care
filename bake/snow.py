@@ -121,7 +121,7 @@ def chalet(x, y, z, a, w=7., d=6., h=3.4, c='#d9a877', roof=REDR, seed=0, sign=N
         window(0, h + .4, d / 2, 0, .9, .9, True)
         for sg, A in ((1, 90), (-1, -90)): [window(sg * w / 2, 1.3, Z, A, .9, 1., q.uniform() < .7, False, '#3f8f94') for Z in (-d * .22, d * .22)]
         W.box((w * .24, h + H * .3, -d * .2), (.8, H * .9 + .5, .8), STONEW); W.box((w * .24, h + H * 1.2 + .5, -d * .2), (.95, .22, .95), SNOWP)
-        if sign: W.box((0, h - .55, d / 2 + .12), (len(sign) * .42 + .5, .62, .12), M('planks', '#3d5a56', 1.4), bevel=.03, solid=False); text(sign, (0, h - .24, d / 2 + .2), .38, M('plain', '#ffe6a8', 2, .45))
+        if sign: signs.made(W, sign, (0, h - .22, d / 2 + .14), .42, ('#2f5a50', '#8e2f22', '#33476b')[sum(map(ord, sign)) % 3], '#ffe6a8', kind='arch', wood='#d9a771')
 def rock(x, z, s, seed=0): W.blob((x, gy(x, z) + s * .1, z), (s, s * .8, s), M('rock', '#9aa0b0', 5.), seed, .35, 1.4, 12)
 def icicle(x, y, z, foot): E_('icicle', x, y, z, foot=foot)
 

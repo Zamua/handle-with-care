@@ -99,7 +99,8 @@ train(QX, QY - QH * 1.56 - 7.9, QZ - 11, 8., ['cog24g', 'cog36'], [84], (0, 0, 1
 # ================ 6 the school
 SZ = QZ + QH + .6; deck(6, 40, SZ, 396, LY, his=False); E_('check', 23, LY, SZ + 5, 0, id='school', r=5); rail3([(6, SZ), (6, 366)], LY); rail3([(6, 378), (6, 396)], LY)
 box((40.4, LY, (SZ + 396) / 2), (.8, 9, 396 - SZ), M('plaster', '#e6d5ae', 3., dirt=.15), bevel=.05); box((23, LY, 396.6), (34, 11, .8), M('plaster', '#e6d5ae', 3., dirt=.15), bevel=.05)
-with W.set(solid=False): box((23, LY + 2, 396), (13, 5.4, .24), PLKD, bevel=.05); W.quad((29.2, LY + 2.3, 395.86), (16.8, LY + 2.3, 395.86), (16.8, LY + 7.1, 395.86), (29.2, LY + 7.1, 395.86), M('plain', '#1f3a33', 2)); text('LEFT  RIGHT', (23, LY + 6, 395.8), .9, WHTM, 180); text('BANG', (23, LY + 3.9, 395.8), 1.7, WHTM, 180); box((23, LY, 391), (4, 1.1, 1.4), PLKD, bevel=.05)
+with W.set(solid=False): box((23, LY + 2, 396), (13, 5.4, .24), PLKD, bevel=.05); W.quad((29.2, LY + 2.3, 395.86), (16.8, LY + 2.3, 395.86), (16.8, LY + 7.1, 395.86), (29.2, LY + 7.1, 395.86), M('plain', '#1f3a33', 2)); text('LEFT  RIGHT', (23, LY + 6, 395.8), 1., WHTM, 180, style='chalk', room=10); text('BANG', (23, LY + 3.9, 395.8), 1.8, WHTM, 180, style='chalk'); box((23, LY, 391), (4, 1.1, 1.4), PLKD, bevel=.05)
+with W.set(show=False, solid=True): box((23, LY, 391), (4, 1.1, 1.4), PLKD, bevel=0)
 E_('pupils', 23, LY, 376, 180, id='class', rows=6, cols=8, dx=2.3, dz=2.2)
 with W.set(solid=False): [box((23 + (c_ - 3.5) * 2.3, LY, 376 + (r_ - 2.5) * 2.2 + .5), (1.9, .34, .5), PLK, bevel=.03) for r_ in range(6) for c_ in range(8)]
 [drop(x, LY, z, 11, 2.4) for x, z in ((14, 366), (32, 366), (14, 382), (32, 382), (23, 392))]; [W.light(23, LY + 9, z, '#ffd9a0', 8., 34.) for z in (356, 372, 388)]; E_('say', 23, LY, 362, id='school', r=6); horn(8, LY + 3.2, 394, 150)
@@ -142,7 +143,8 @@ TPY = BWY + BWR; sheet((30.2, TPY, BWZ), (0, -1, 0), (1, 0, 0), 16, 10); sheet((
 def chain_(id, P):
     from scipy.interpolate import CubicSpline
     P = np.array(P, float); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; n = int(t[-1] / 3); Q = [[round(float(v), 2) for v in q] for q in CubicSpline(t, P)(np.linspace(0, t[-1], n))]; E_('rail', pts=Q, id=id); E_('chain', 0, 0, 0, id=id, pts=Q); [way(*q) for q in Q[2:-2:3]]
-    with W.set(solid=False): [W.pipe([(x, y + .1, z), (x + 3.2, y + 1.4, z), (x + 3.2, y + 40, z)], .07, IRONG, 5) for x, y, z in Q[4:-2:7]]
+    with W.set(solid=False): # out sideways below him, then up
+        for a, b, c in zip(Q[3::7], Q[4:-2:7], Q[5::7]): d = V(c[2] - a[2], 0, a[0] - c[0]); d = d / np.linalg.norm(d); d = d if d[0] > 0 else -d; p = V(*b); W.pipe([p - V(0, .15, 0), p + d - V(0, .15, 0), p + d * 3.2 + V(0, 1.4, 0), p + d * 3.2 + V(0, 40, 0)], .07, IRONG, 5)
 chain_('chain', [(31, GY + .9, BWZ + 21), (31, GY + .7, BWZ + 26), (28, GY - 2, 566), (10, GY - 8, 588), (-12, GY - 15, 606), (-18, GY - 20, 626), (-8, 133.6, 645), (0, 130.4, 660)])
 deck(-8, 8, 662, 674, 128); E_('check', 0, 128, 665, 0, id='rings', r=4.5); drop(0, 128, 668, 13); crates(5, 128, 665, 0, (2, 1), 'wwa'); [E_('hook', x, y, z, id=i, len=6.2) for i, x, y, z in (('k1', 0, 137, 686), ('k2', 3, 133, 702.5), ('k3', 0, 129, 719))]; [W.beam((x, y + .6, z), (x, y + 50, z), .3, .3, IRONG, solid=False) for x, y, z in ((0, 137, 686), (3, 133, 702.5), (0, 129, 719))]; [W.light(x, 137, z, '#ffd09a', 14., 34.) for x, z in ((0, 686), (3, 702), (0, 719))]
 # ================ 9 the plates that let go, side by side, and robots on all four of them

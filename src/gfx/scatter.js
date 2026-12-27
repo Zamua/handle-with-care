@@ -1,13 +1,13 @@
 // What stands about by the hundred: pots, plants, goods, tiles of grass. One shape, many places; far away a simpler one, further away nothing.
 import * as THREE from 'three';
-import { mat } from './render.js'; import { U, worldF } from './shaders.js'; import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F } from './surface.js'; import { shape, sortKinds } from './world.js';
+import { mat } from './render.js'; import { hide } from '../sim/hide.js'; import { U, worldF } from './shaders.js'; import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F } from './surface.js'; import { shape, sortKinds } from './world.js';
 const KEYS = ['iA', 'iB', 'iC', 'iT', 'iG'], fr = new THREE.Frustum(), M = new THREE.Matrix4(), box = new THREE.Sphere(), CROWN = /^crown/;
 export class Scatter {
   constructor(R, W, world) {
     this.R = R; const F = worldF(SURFACE), two = { side: THREE.DoubleSide }, both = f => [{ INST: 1, SINK: 1 }, { INST: 1 }].flatMap(f);      // each twice: what goes down with the ground, and the crown of a tree that is pulled out of it
     this.mats = both(I => [mat(WORLD_V, F, { defines: { ...I } }), mat(WORLD_V, F, { ...two, defines: { ...I, CUT: 1 } })]); this.deep = both(I => [mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: I }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: I })]); this.sets = []; U.uSink.value = 0; this.at = new THREE.Vector3(1e9, 0, 0); this.dir = new THREE.Vector3();
     for (const k of W.J.kinds) {
-      const src = { m: W.arr(Float32Array, k.m), t: W.arr(Uint8Array, k.t), g: W.arr(Uint8Array, k.g) }, L = k.lods.map(c => this.make(c, k, W)); this.sets.push({ k, L, src, cells: k.cells.map(c => ({ from: c[0], n: c[1], s: new THREE.Sphere(new THREE.Vector3(c[2], c[3], c[4]), c[5]) })) });
+      const src = { m: hide(W.hide, k.name, W.arr(Float32Array, k.m)), t: W.arr(Uint8Array, k.t), g: W.arr(Uint8Array, k.g) }, L = k.lods.map(c => this.make(c, k, W)); this.sets.push({ k, L, src, cells: k.cells.map(c => ({ from: c[0], n: c[1], s: new THREE.Sphere(new THREE.Vector3(c[2], c[3], c[4]), c[5]) })) });
     }
   }
   // one step of nearness: a mesh whose list of places is filled as he walks

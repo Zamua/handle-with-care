@@ -99,7 +99,7 @@ def dress_run():
     for pts, end in ((LIFTA, 0), (LIFTB, -1)):
         R_ = through(pts); [W.pipe(R_ + V(0, 0, s_ * 1.3), .035, IRON, 5, solid=False) for s_ in (-1, 1)]; x, y, z = pts[end]; b = gy(x, z); W.box((x, b - 1, z), (.7, y - b + 1.6, .7), TIMB); W.cyl((x, y - .12, z), 1.42, .24, REDR.but(layer='plain'), 28, solid=False); W.box((x, y + .3, z), (3.6, .35, 3.6), TIMBD, solid=False); W.box((x, y + .65, z), (4., .28, 4.), SNOWP, solid=False)
         for f in (.36, .7): p = R_[int(len(R_) * f)]; b = gy(p[0], p[2]); W.beam((p[0], max(b - 1, p[1] - 60), p[2]), (p[0], p[1] + .3, p[2]), .5, .5, TIMB, solid=False); W.beam((p[0], p[1] + .25, p[2] - 1.7), (p[0], p[1] + .25, p[2] + 1.7), .3, .3, TIMB, solid=False)
-    W.box((-83.6, 98.6, 67.4), (.16, .8, 2.6), M('planks', '#3d5a56', 1.4), a=-20, solid=False); text('UP', (-83.45, 99.2, 67.4), .5, M('plain', '#ffe6a8', 2, .45), 70)
+    signs.made(W, 'UP', (-83.5, 99.0, 67.4), .56, '#8e2f22', '#ffe6a8', 70, kind='tag', w=2.6, hb=.9, wood='#d9a771')
     # ---- what the game moves about: one chair, and the board (an ironing board)
     W.group = 'own:chair'
     with W.set(solid=False), W.at(560, 0, 0):

@@ -1,7 +1,7 @@
 // the story files of the later places, as far as they exist: [[id, lines], ...]
 import fs from 'fs';
 export const more = [];
-for (const id of ['hall', 'snow', 'cloud', 'city', 'works', 'home']) { const u = new URL(`../../src/places/${id}_story.js`, import.meta.url); if (fs.existsSync(u)) more.push([id, await import(u)]); }
+for (const id of ['hall', 'snow', 'cloud', 'city', 'works', 'home', 'ship']) { const u = new URL(`../../src/places/${id}_story.js`, import.meta.url); if (fs.existsSync(u)) more.push([id, await import(u)]); }
 // what the people of the harbor and of the forest say to each other
 for (const id of ['quay', 'wood', 'hall', 'snow', 'cloud']) { const u = new URL(`../../src/places/${id}_talk.js`, import.meta.url); if (fs.existsSync(u)) { const T = await import(u); more.push([id, { TALK: { heard: T.HEARD.flatMap(h => h.L), hail: T.HAIL.flatMap(h => h.filter(Array.isArray)), hooray: T.HOORAY }, LINES: {} }]); } }
 // and what they say there at night

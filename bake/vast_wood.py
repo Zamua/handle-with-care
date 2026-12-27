@@ -163,6 +163,11 @@ wall_of([(163, -18.3), (145, -18.6), (138.4, -17), (134.6, -10)]); wall_of([(173
 # trunks across over the gate, so that nobody jumps it while it is shut
 for i in range(4): filmlog(168, YK + 3.75 + i * 2.05, -19., 0, 1.12, 11.6 - .5 * (i % 2))
 for x in (164.6, 171.4): lantern(x, YK + 3.7, -17.5, .3)
+# no gaps in the wall and between it and the trunks over the gate: one could climb in from a container and not get out
+with W.set(show=False, solid=True):
+    for P in ([(162, -18.3), (145, -18.6), (138.4, -17), (134.6, -10)], [(174, -18.3), (200, -19.6), (228, -18), (238, -15.6), (243.4, -22)]):
+        for (x, z), (X, Z) in zip(P, P[1:]): W.box(((x + X) / 2, -1, (z + Z) / 2), (math.hypot(X - x, Z - z) + .6, YK + 12.2, 1.9), BARK, a=math.degrees(math.atan2(-(Z - z), X - x)), bevel=0)
+    for x in (162.25, 173.75): W.box((x, -1, -18.7), (3.9, YK + 13.1, 3.1), BARK, bevel=0)
 q = np.random.RandomState(55); LC = sg.Polygon(LAND_C)
 STUMPS = []
 for _ in range(900):
@@ -171,6 +176,13 @@ for _ in range(900):
     STUMPS.append((x, z, r)); y = low_y(x, z); k = r * .97; W.put('stumpk', x, y + .1, z, q.uniform(0, 360), r, np.array([1, 1, 1]) * q.uniform(.85, 1.05))
     with W.set(show=False, solid=True): W.cyl((x, y - .6, z), r, .7 + r * .5, BARK, 12)
 
+# mossy humps where a root and the trunk leave a hole that Hob slides into and does not get out of (found by dev/stuck.mjs)
+HUMPS = [(-58.1, 87.4, 1.5), (-54.5, 84.0, 1.3), (-48.8, 84.0, 1.3), (138.4, -107.1, 2.0), (-57.8, 94.0, 1.2)]
+with W.set(show=False, solid=True):          # the posts of the market gate are hollow: nobody pulls himself up into one
+    for s_ in (-1, 1): [W.box((55.25, YD + h_, MK[1] + s_ * 3.3), (1.0, .1, .5), OAK, bevel=0) for h_ in (.5, 1.3)]
+# from root to root round the great tree, just over the water: whoever falls down there walks back to the foot of the lifts on them
+for i, (t, y) in enumerate(((35, 6.0), (25, 5.9), (98, 6.5), (109, 6.2), (120, 5.9), (147.5, 5.7), (156, 5.7), (182.5, 5.8), (191.5, 5.5), (216, 5.4), (227.5, 5.7), (239, 5.5), (260.5, 5.6), (270, 5.9), (279.5, 5.6), (300.5, 5.6), (310, 5.9), (319.5, 5.6))): shelf(GT, t, 19.3, y, 1.8, i)
+def humps(): [W.blob((x, low_y(x, z) + r * .35, z), r, GRASS.but(tint=np.array([.50, .86, .42])), i, .16, 1.3, 14, .95, solid=True) for i, (x, z, r) in enumerate(HUMPS)]
 # ================================================================ the forest
 q = np.random.RandomState(91); LANDS_ = unary_union([sg.Polygon(p) for p in (LAND_S, LAND_N, LAND_W)]); TREES = []
 WAYS_ = [(0, 66, 19), (2, 46, 12), (3, 32, 16), (*T1, 21), (*MK, 31), (ST + 8, MK[1], 14), (*CP, 34), (bx, -48, 19), (bx, -70, 17), (*GT, 45), (8, -12, 11), (18, -10, 11), (34, 104, 10), (24, 92, 9), (-15, 80, 11), (17, 84, 10), (112.5, -33, 12), (127, 0, 11), (92, -30, 9), (103, -62, 10), (142, -38, 10), (98, 6, 10), (122, 30, 10), (bx - 19, z0 - 22, 10), (bx + 16, z0 - 38, 10)] + [(CS(t)[0], CS(t)[2], 11) for t in np.linspace(0, _t[-1], 24)]
@@ -201,3 +213,4 @@ def grow(P, n, dens, seed, dry=False):
         if F_.contains(sg.Point(x, z)) or (dry and math.hypot((x - CP[0]) / 25, (z - CP[1]) / 22) < 1): continue
         W.put('grassA' if v < .44 else 'weed' if v < .60 else 'grassB' if v < .76 else 'fern' if v < .90 and not dry else 'fernB' if v < .93 and not dry else 'toad' if v < .96 else 'daisy_', x, y - .03, z, q.uniform(0, 360), q.uniform(.6, 1.2) * (1 + .8 * max(0, cl)), (np.array([.72, .95, .42]) if v < .60 else np.array([.85, 1., .62]) if v < .93 else np.ones(3)) * q.uniform(.8, 1.12) * (np.array([1.15, 1., .8]) if dry else 1))
 with W.set(solid=False): grow(LAND_S, 7000, .12, 5); grow(LAND_N, 6000, .12, 6); grow(LAND_W, 900, .12, 7); grow(LAND_C, 5000, .30, 8, True)
+humps()

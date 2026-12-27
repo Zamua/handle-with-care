@@ -31,7 +31,7 @@ def khouse(x, y, z, a, k, s=1., foot=0., solid=True):
             W.box((w_ * .24, h_ + H * .3, -d_ * .2), (.8, H * .9 + .7, .8), TIMB)
             if h_ > 5: W.box((0, 3.1, d_ / 2 + .55), (w_ - .4, .14, 1.1), TIMB); W.box((0, 3.24, d_ / 2 + 1.04), (w_ - .4, .86, .1), TIMB)
 def sign(x, y, z, a, t, c='#3d5a56', h=.38):
-    with W.at(x, y, z, a), W.set(solid=False): W.box((0, -h * .8, 0), (len(t) * h * 1.1 + .5, h * 1.6, .12), M('planks', c, 1.4), bevel=.03); text(t, (0, 0, .08), h, M('plain', '#ffe6a8', 2, .45))
+    with W.at(x, y, z, a), W.set(solid=False): signs.made(W, t, (0, 0, 0), h * 1.08, c, '#ffe6a8', kind='arch' if len(t) < 9 else 'notch', wood='#d9a771')
 # ---- small things
 def _pile(w): [w.lathe(((i - (4 - j) / 2) * .46, .23 + j * .40, -1.1), [(0, 0), (.22, .0), (.23, 2.2), (0, 2.2)], M('bark', '#9a7a5e', 1.) if (i + j) % 3 else M('planks', '#c79a6a', 1.), 7 if w.low else 10, R=rot(90)) for j in range(4) for i in range(5 - j)]; w.box((0, 1.72, 0), (1.5, .16, 2.1), SNOWP, bevel=.05)
 def _sled(w): [w.pipe([(s * .28, .06, -.6), (s * .28, .05, .45), (s * .28, .16, .68), (s * .28, .34, .74)], .03, IRONB, 5) for s in (-1, 1)]; [w.box((x, .24, 0), (.13, .04, 1.2), M('planks', '#c8402f', 1.2), bevel=.01) for x in (-.24, -.08, .08, .24)]; [w.box((0, .06, z), (.5, .18, .07), TIMB, bevel=0) for z in (-.4, .35)]
@@ -99,7 +99,7 @@ def post(x, z, y, a, *names):
     W.cyl((x, y - .3, z), .09, 2.9, TIMBD, 8); W.blob((x, y + 2.65, z), (.2, .14, .2), SNOWP, 2, .1, 1, 8, solid=False)
     for i, (t, s_) in enumerate(names):
         w_ = len(t) * .27 + .7
-        with W.at(x, y + 2.2 - i * .52, z, a), W.set(solid=False): W.box((s_ * .12, -.2, .12), (w_, .42, .07), M('planks', '#f0dcb0', 1.4), bevel=.02); e = s_ * (.12 + 0) + s_ * w_ / 2; W.mesh([(e, -.2, .155), (e, .22, .155), (e + s_ * .3, .01, .155)], [[0, 2, 1] if s_ > 0 else [0, 1, 2]], [(0, 0), (.4, 0), (.2, .3)], M('planks', '#f0dcb0', 1.4)); W.mesh([(e, -.2, .085), (e, .22, .085), (e + s_ * .3, .01, .085)], [[0, 1, 2] if s_ > 0 else [0, 2, 1]], [(0, 0), (.4, 0), (.2, .3)], M('planks', '#f0dcb0', 1.4)); text(t, (s_ * .06, .01, .16), .24, M('plain', '#5a2f22', 2), 0)
+        with W.at(x, y + 2.2 - i * .52, z, a), W.set(solid=False): W.box((s_ * .12, -.2, .12), (w_, .42, .07), M('planks', '#f0dcb0', 1.4), bevel=.02); e = s_ * (.12 + 0) + s_ * w_ / 2; W.mesh([(e, -.2, .155), (e, .22, .155), (e + s_ * .3, .01, .155)], [[0, 2, 1] if s_ > 0 else [0, 1, 2]], [(0, 0), (.4, 0), (.2, .3)], M('planks', '#f0dcb0', 1.4)); W.mesh([(e, -.2, .085), (e, .22, .085), (e + s_ * .3, .01, .085)], [[0, 1, 2] if s_ > 0 else [0, 2, 1]], [(0, 0), (.4, 0), (.2, .3)], M('planks', '#f0dcb0', 1.4)); text(t, (s_ * .06, .01, .16), .25, M('plain', '#5a2f22', 2), 0, .008, style='burn')
 post(47.5, 118, gy(47.5, 118), 180, ('VILLAGE', 1), ('SLEDGES', -1)); post(-59.6, 83, 96., 180, ('TOWN', -1)); post(-54.2, 112.4, YT, 0, ('LIFT', -1)); post(-60.8, 126.6, YT, 180, ('LAKE', 1)); post(-62.3, 161, YC, 180, ('LAKE', -1)); post(-60.6, 173, gy(-60.6, 173), 0, ('TOWN', 1))
 
 # ================================================================ Long Street and the church square
@@ -197,7 +197,7 @@ def shed(x, z, y):
         [W.box((X, -.5, 0), (1.4, 7.6, 15), BR, bevel=.05) for X in (-13.3, -4.6, 4.6, 13.3)]; W.box((0, -.5, -7.), (28, 7.6, 1.), BR, bevel=.05); W.box((0, 6.2, 7), (28, 2.4, 1.2), BR, bevel=.05); W.box((0, 7.1, 0), (29, .4, 16.4), M('panel', '#4d5a68', 2.4), top=SNOW, bevel=.08)
         for X in (-8.95, 0, 8.95):
             [W.quad((X + sg * 4.4, 7.5, z_ * 8.3), (X + sg * 4.4, 7.5, -z_ * 8.3), (X, 10.6, -z_ * 8.3), (X, 10.6, z_ * 8.3), M('corrugated', '#7f95a8', 2.6)) for sg, z_ in ((1, 1), (-1, -1))]; [W.mesh([(X - 4.4, 7.5, e), (X + 4.4, 7.5, e), (X, 10.6, e)], [[0, 1, 2] if e > 0 else [0, 2, 1]], [(0, 0), (8.8, 0), (4.4, 3)], M('panel', '#5f7f86', 2.)) for e in (8.2, -8.2)]; W.quad((X + 2.6, 8.9, 8.3), (X + 2.6, 8.9, -8.3), (X, 10.72, -8.3), (X, 10.72, 8.3), SNOW, solid=False); W.lathe((X, 9.1, 8.25), [(.9, 0), (0, .02)], WARM, 20, R=rot(90), solid=False); W.light(X, 4.5, 1, '#ffbf78', 10.); W.box((X, 5.9, 3), (.8, .3, .8), IRONB, solid=False); W.blob((X, 5.8, 3), .22, M('plain', '#ffe0a0', 1., 1.2), 1, 0, 1, 8, solid=False)
-        text('ENGINES', (0, 6.65, 7.72), .72, M('plain', '#ffe6a8', 2, .4)); [W.box((X, -.06, 0), (7.4, .08, 14), M('concrete', '#8f8a86', 3.), bevel=0) for X in (-8.95, 0, 8.95)]
+        text('ENGINES', (0, 6.65, 7.72), .9, M('plain', '#ffd98a', 2, .4)); [W.box((X, -.06, 0), (7.4, .08, 14), M('concrete', '#8f8a86', 3.), bevel=0) for X in (-8.95, 0, 8.95)]
         track([(-8.95, 0, -6), (-8.95, 0, 7)], 1.64); track([(8.95, 0, -6), (8.95, 0, 7)], 1.64)
 shed(-34, -184.6, YS)
 # an old engine in the left stall, cold, with a lid off

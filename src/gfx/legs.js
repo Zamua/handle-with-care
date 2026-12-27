@@ -43,8 +43,8 @@ export class Legs {
   after() {
     const o = this.B.b.root, h = this.hang; if (!this.L.length) { o.o.y = 0; return; }
     o.o.set(this.side.x, max(-.11, this.sink.x), 0); eu(o.q, this.nod.x * .55, sin(this.W + .2) * .030 * this.go, this.roll.x);
-    inv.copy(this.B.root).invert(); for (const f of this.L) {
-      P.copy(f.leg.l).applyQuaternion(o.q).add(o.o).add(o.l); T.copy(f.p); T.y += f.h + f.rest.y; T.applyMatrix4(inv); T.x += f.x * f.out; const py = wrap(f.yaw - this.yaw); if (h > .01) { const q = this.T * 7 + f.i * 1.7 + f.x; T.set(T.x + f.x * (-.16 + sin(q) * .05) * h, T.y + (-.10 + cos(q) * .07) * h, T.z + sin(q * .8 + 1) * .09 * h); }
+    const R = this.B.root.elements, k = hypot(R[4], R[5], R[6]); inv.copy(this.B.root).invert(); for (const f of this.L) {
+      P.copy(f.leg.l).applyQuaternion(o.q).add(o.o).add(o.l); T.copy(f.p); T.y += f.h + f.rest.y * k; T.applyMatrix4(inv); T.x += f.x * f.out; const py = wrap(f.yaw - this.yaw); if (h > .01) { const q = this.T * 7 + f.i * 1.7 + f.x; T.set(T.x + f.x * (-.16 + sin(q) * .05) * h, T.y + (-.10 + cos(q) * .07) * h, T.z + sin(q * .8 + 1) * .09 * h); }
       // when the toe goes down the ankle comes up, or the shoe would go through the floor
       T.y += abs(sin(f.pitch)) * .085; limb(f.leg, f.shin, f.foot.l, P, o.q, T, f.pole, f.pole, qA, qB); eu(qF, f.pitch, py, 0); f.foot.q.copy(qB).invert().multiply(qF);
     }

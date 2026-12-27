@@ -4,7 +4,6 @@ here = os.path.dirname(os.path.abspath(__file__)); part = lambda f, a, b: open(o
 exec(open(os.path.join(here, 'quay.py')).read().split('# ================================================================ the ground')[0])
 exec('def inline(' + part('gear.py', 'def inline(', 'def torn('))
 exec('RD, Y0' + part('hall.py', 'RD, Y0', 'ROUTE = []')); cos, sin, pi = math.cos, math.sin, math.pi; exec('PAL = [' + part('hall.py', 'PAL = [', 'for k in range(6): W.kind('))
-FONT |= {'5': '11111100001111000001000011000101110', '1': '00100011000010000100001000010001110', '7': '11111000010001000100010000100001000', '8': '01110100011000101110100011000101110', '6': '01110100001000011110100011000101110'}
 G = {}; TAPE, INK, KRAFT, RUB, WHT = M('plain', '#dcc79c', 1), M('plain', '#3a2f28', 1), M('cardboard', '#c49a66', 1.6), M('plain', '#1f2328', 1), M('plain', '#f2ecdc', 1)
 def kind(name, f, near): W.kind(name, whole(f), near=near); G[name] = W.kinds[name]
 def arrow(w, x, y, z, s, m): # this way up

@@ -11,6 +11,6 @@ export class Net {
     const push = Math.hypot(I.x || 0, I.z || 0) > .3 || I.jump; if (push) this.t += dt; if (++this.n % NET.every) return;
     const { n, slot } = this.look(); if (n <= NET.open && H.st === 'ground' && !H.gnd?.mover) { (this.good ??= H.pos.clone()).copy(H.pos); this.yaw = H.yaw; }
     if (n <= NET.open || this.at.distanceTo(H.pos) > NET.on) { this.t = 0; this.at.copy(H.pos); return; } if (n < NET.walls || !slot) { this.t = Math.max(0, this.t - .5); return; }
-    if (this.t < NET.sec) return; this.t = 0; this.hits++; if (this.good) { H.safe.copy(this.good); H.safeYaw = this.yaw; } G.lose(null, { free: true, stay: true });
+    if (this.t < NET.sec) return; this.t = 0; this.hits++; G.pit = null; if (this.good) { H.safe.copy(this.good); H.safeYaw = this.yaw; } G.lose(null, { free: true, stay: true });
   }
 }

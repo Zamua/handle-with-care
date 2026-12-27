@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import { Hover } from '../sim/hover.js'; import { Life } from './city_life.js'; import { Fauna } from './city_fauna.js'; import { Mover } from '../sim/phys.js'; import { overhear } from './city/overhear.js'; import { PARTS } from './city/parts.js';
 const V3 = THREE.Vector3, { hypot, abs, min, max, sin, cos, PI } = Math, NONE = () => false; export const state = G => G.city ??= { board: null, life: null, streets: null, spots: null, seen: NONE, lifts: [], hear: null, wake: () => wake(G, G.city) };
 // the people and animals. A scene may ask for them before the first step of play
-const wake = (G, S) => { if (!S.streets || S.life) return; S.life = new Life(G.ph, S.streets, S.spots, S.lifts); S.life.keep = S.keep ??= []; S.fauna = new Fauna(S.life, S.streets.blocks); };
+const wake = (G, S) => { if (!S.streets || S.life) return; S.life = new Life(G.ph, S.streets, S.spots, S.lifts); S.life.around(G.nudge?.people); S.life.keep = S.keep ??= []; S.fauna = new Fauna(S.life, S.streets.blocks); };
 // a glass lift outside a house: it waits, takes him to the other end when he stands in it, and comes when he stands at an end where it is not
 export class Elevator {
   constructor(G, e) {

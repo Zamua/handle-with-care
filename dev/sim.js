@@ -1,5 +1,6 @@
 // the rules and all places in one piece, for the tests that run in node (so that who works only in one place is known too)
-export { Game } from '../src/sim/game.js'; export { PLACES } from '../src/places/index.js'; export { KIND } from '../src/sim/foes.js';
+export { Game, moved } from '../src/sim/game.js'; export { PLACES } from '../src/places/index.js'; export { KIND } from '../src/sim/foes.js';
 export { Mover } from '../src/sim/phys.js';
 export { Cam } from '../src/cam.js'; export { camStep } from '../src/gfx/boots.js'; export { steer, follow } from '../src/sim/tilt.js';
 export { mount } from '../src/sim/plate.js';
+export { layout } from '../src/sim/edge.js';

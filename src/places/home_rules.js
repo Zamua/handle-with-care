@@ -7,7 +7,7 @@ export const THREE_ = ['market', 'front', 'hill'], ready = G => THREE_.every(id 
 export const district = (L, x, z) => L.find(([, b]) => x >= b[0] && x < b[1] && z >= b[2] && z < b[3])?.[0];
 // a basket under a balloon: it waits at one end, goes when he stands in it, and comes to the end where he is
 class Balloon {
-  constructor(G, e) { const m = this.m = new Mover('balloon:' + e.id, 3, .3, 3, 5); this.id = e.id; this.a = new V3(...e.p); this.b = new V3(...e.to); this.a.y += .3; this.b.y += .3; m.pos.copy(this.a); G.ph.movers.push(m); this.k = 0; this.v = 0; this.goal = 0; this.t = 0; this.up = max(this.a.y, this.b.y) + 1.2; this.len = abs(this.up - this.a.y) + hypot(this.a.x - this.b.x, this.a.z - this.b.z); }
+  constructor(G, e) { const m = this.m = new Mover('balloon:' + e.id, 3, .3, 3, 5); this.id = e.id; this.a = new V3(...e.p); this.b = new V3(...e.to); this.a.y += .3; this.b.y += .3; m.pos.copy(this.a); G.ph.movers.push(m); this.k = 0; this.v = 0; this.goal = 0; this.t = 0; this.up = max(this.a.y, this.b.y) + 3.6; this.len = abs(this.up - this.a.y) + hypot(this.a.x - this.b.x, this.a.z - this.b.z); }
   // up first, then across, then down on to the place
   at(k, o) { const { a, b, up } = this, s = k * k * (3 - 2 * k), u = min(1, s / .55), w = max(0, (s - .4) / .6), q = w * w * (3 - 2 * w); o.set(a.x + (b.x - a.x) * q, 0, a.z + (b.z - a.z) * q); const h = u * u * (3 - 2 * u); o.y = a.y + (up - a.y) * h + (b.y - up) * max(0, (s - .85) / .15); return o; }
   step(G, dt) {

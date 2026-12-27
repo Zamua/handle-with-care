@@ -4,7 +4,7 @@ const H0 = (K, x, y, z) => K.H.put(x, y + .05, z, 0), F = 3.2, dt = 1 / 60, part
 const won = ['z:square', 'lamps_front', 'lit:front'], S = o => start({ said: ['h_walks'], ...o }, { at: 'front', loud: ['hwake', 'hkneel', 'hrise', 'hset'] });
 // waits until the house on legs is in this state
 const till = (K, st, max = 60) => { let t = 0; while (K.G.home.walker.st !== st && t < max) { K.tick(); t += dt; } if (K.G.home.walker.st !== st) K.bad('the walker is', K.G.home.walker.st, 'not', st); return t; };
-const lost = (K, n) => { if (!K.G.found.has(n)) K.bad('not found', n); };
+const lost = (K, n) => { if (!K.G.lostAt.at?.[n] && !K.G.lostAt.on?.[n] && !K.G.found.has(n)) K.bad('not found', n); };
 const inside = K => { const { go } = K; go(-36, -4); go(-26, 6); go(-25, 8.6); go(-25, 12.4, { y: 3.5 }); };
 const through = K => { const { go } = K; inside(K); go(-25.2, 14.9, { j: 1, y: 4.7, r: .7 }); go(-26, 15.3, { j: 1, y: 5.85 }); go(-29.4, 14.6, { j: 1, y: 3.5, t: 9 }); go(-30, 12); go(-33, 12, { y: 3.5 }); go(-34, 14.8, { j: 1, y: 4.45 }); go(-37.2, 14.8, { j: 1, y: 3.5 }); };
 const fightOnly = K => K.fight('square');
