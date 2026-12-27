@@ -13,6 +13,6 @@ const L = await p.evaluate(arms => {
     do { const had = !!g.up()?.F, t0 = performance.now(); tick(early === 1 && was && at > .6 && at < .63 || early === 2 && n === 60 ? { jump: true } : {}); if (g.up()?.on) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const ms = performance.now() - t0; if (!had && g.up()?.F) build = ms; if (g.up()?.F?.on) { was = true; at = g.up().F.t; T.push(ms); } n++; } while ((n < 5 || g.up()?.on) && n < 1200);
     T.sort((a, b) => a - b); out.push({ arm, early, s: +(n / 60).toFixed(1), stage: was, back: !g.up().on, safe: +g.G.hero.inv.toFixed(2), build: +build.toFixed(0), mid: +T[T.length >> 1]?.toFixed(1), worst: +T.at(-1)?.toFixed(0) });
   } return out;
-}, (process.argv[2] || 'tacker,paint,horn,phone,cables,flat,piano,toast,crank').split(','));
+}, (process.argv[2] || 'tacker,paint,horn,phone,cables,flat,piano,toast,cuckoo,lamp,crank').split(','));
 for (const l of L) { const ok = l.stage && l.back && l.safe > 1 && (l.early === 2 ? l.s < 4.5 : l.early ? l.s < 7 : l.s > 7); if (!ok) bad++; console.log(ok ? 'ok ' : 'BAD', l.arm.padEnd(7), ['whole  ', 'skipped', 'early  '][l.early], `${l.s} s, safe ${l.safe}, build ${l.build} ms, picture ${l.mid} ms, longest ${l.worst} ms`); }
 console.log(bad ? bad + ' bad' : 'all ok'); await b.close(); process.exit(bad ? 1 : 0);

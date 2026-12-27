@@ -8,6 +8,8 @@ export const ARMS = {
   cables: { name: 'Jumper Cables', top: 'The Mains', model: 'w_cables', worth: 800, ammo: [70, 80, 95, 110, 140], dmg: [9, 11, 13, 16, 19], rate: [.16, .16, .15, .15, .14], xp: [210, 410, 1240, 2135], reach: 13, jumps: [2, 2, 3, 3, 5], special: 'Two more jumps', col: '#8fe6ff', band: '#1fa0e4' },
   flat: { name: 'Flatpacker', top: 'Some Assembly', model: 'w_flat', worth: 1000, ammo: [40, 48, 56, 64, 80], dmg: [16, 20, 24, 30, 38], rate: [.11, .11, .11, .11, .1], xp: [210, 410, 1240, 2135], reach: 11, special: 'Folds quicker', col: '#9ff06a', band: '#4fb23a' },
   piano: { name: 'The Upright', top: 'Concert Grand', model: 'w_piano', worth: 1800, ammo: [2, 2, 3, 3, 4], dmg: [260, 310, 370, 440, 560], rate: [1.3, 1.3, 1.25, 1.2, 1.1], xp: [350, 695, 2135, 3645], r: [4.6, 4.9, 5.2, 5.6, 6.6], special: 'Lands harder', col: '#fff3c4', band: '#7b4cd6' },
+  cuckoo: { name: 'Cuckoo', top: 'Twelve O\'Clock', model: 'w_cuckoo', worth: 1400, ammo: [10, 12, 14, 16, 18], dmg: [27, 33, 40, 48, 34], rate: [.95, .92, .9, .86, 1.5], xp: [260, 520, 1560, 2700], birds: [2, 2, 3, 3, 12], speed: 21, special: 'One more bird', col: '#ffd889', band: '#2b78c4' },
+  lamp: { name: 'Night Light', top: 'Broad Daylight', model: 'w_lamp', worth: 1600, ammo: [90, 105, 120, 140, 180], dmg: [6, 7.5, 9, 11, 13], rate: [.1, .1, .1, .1, .1], xp: [280, 560, 1680, 2900], reach: 22, special: 'Warms up faster', col: '#ffe2a0', band: '#3a4fc4' },
 };
 export const ORDER = Object.keys(ARMS), PERK = [1, 2, 3]; // solder for more ammo, more damage, and the special
 // what Nan takes in washers: for one of the three upgrades, and for filling a weapon up. worth: the bigger the weapon, the dearer. band: the colour of the ribbon with its name

@@ -10,6 +10,8 @@ export const U = {
   uScreen: { value: null }, uScreenOn: { value: 0 }, uRes: { value: new THREE.Vector4(1, 1, 1, 1) }, uEnv: { value: null }, uEnvOn: { value: 0 }, uDepth: { value: null }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
   uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uSink: { value: 0 }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
+  // lamps that go on over a whole city: the middle (x, z), how far they are on, how bright the others still are (1: nothing of the kind)
+  uWave: { value: new THREE.Vector4(0, 0, 0, 1) },
 };
 export const SOFT = /* glsl */`
 #ifndef VERT
@@ -18,7 +20,7 @@ float softZ(float fade){float w=1./gl_FragCoord.w,z=texture(uDepth,gl_FragCoord.
 `;
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;
-uniform float uTime, uCloud, uStars; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero; uniform sampler2D uNoise;
+uniform float uTime, uCloud, uStars; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWave; uniform sampler2D uNoise;
 #define LAMPS ${LAMPS}
 uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS]; uniform int uLampN; uniform vec4 uRes; uniform vec2 uNearFar; uniform sampler2D uDepth;
 // for see-through things: 0 behind what is solid, 1 when it is fade metres in front
@@ -66,11 +68,11 @@ void main(){
 #ifdef FADE
  if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<9.&&vN.y<.75)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
- Surf s=surface(V,dist,Ng);
+ Surf s=surface(V,dist,Ng);vec3 gi=vG.rgb;if(uWave.w<1.){float q=smoothstep(uWave.z,uWave.z-9.,distance(vP.xz,uWave.xy));s.emit*=mix(uWave.w,1.,q);gi*=mix(.72,1.,q);}
  float sh=shadowAt(vP,Ng,vT.a)*smoothstep(0.,.1,dot(Ng,uSun)+.03),ao=s.ao;
  // where he stands
  {vec2 h=vP.xz-uHero.xz;float dy=uHero.y-.7-vP.y;if(dy>-.35&&Ng.y>.4){float r=length(h);float bl=smoothstep(.55,.05,r)*exp(-max(dy,0.)*.35)*smoothstep(-.35,-.05,dy);ao*=1.-bl*.7;if(uHero.w>.5&&dy>.4)sh*=1.-.75*smoothstep(.42,.30,r);}}
- vec3 c=lit(s.alb,s.n,vP,V,s.rough,s.metal,sh,s.sky,vG.rgb*vG.rgb*2.*uGi,ao);
+ vec3 c=lit(s.alb,s.n,vP,V,s.rough,s.metal,sh,s.sky,gi*gi*2.*uGi,ao);
  // leaves and cloth let light through
  if(s.thin>0.){float sb=shadowAt(vP,-Ng,vT.a);float th=max(dot(-s.n,uSun),0.);float fw=pow(max(dot(-V,uSun),0.),4.);c+=s.alb*uSunCol*sb*s.thin*(.30*th+.35*fw+.06)*vec3(1.1,1.12,.62)*mix(ao,1.,.4);}
  c+=s.emit;c=air(c,vP);if(!(luma(c)<1e4))c=vec3(0.);

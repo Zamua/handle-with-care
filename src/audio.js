@@ -79,6 +79,11 @@ export class Audio {
       case 'burp': { const b = S.bus(1.2, p, .3); for (let i = 0; i < 9; i++) S.tone(b, (88 + 26 * sin2(i)) * r, .075, .8, { at: i * .055, f1: 60, type: 'sawtooth' }); S.hiss(b, 420, .5, .5, { f1: 180, q: 1 }); break; }
       case 'boxed': { const b = S.bus(.9, p, .2); for (let i = 0; i < 5; i++) S.hiss(b, 700 + i * 260, .06, .8, { at: i * .05, q: 2 }); S.tone(b, 600, .3, .4, { at: .26, f1: 1200, type: 'triangle' }); S.hiss(b, 3000, .18, .5, { at: .28, q: 1.5, f1: 5000 }); break; }
       case 'whistle': { const b = S.bus(.5, p, .3); S.tone(b, 1900, .9, .5, { f1: 520 }); break; }
+      case 'cuckoo': { const b = S.bus(.6, p, .3); for (const [f, t] of [[740, 0], [587, .17]]) { S.tone(b, f, .20, .55, { at: t, a: .012, type: 'triangle' }); S.tone(b, f * 2, .14, .10, { at: t, a: .01 }); S.hiss(b, f * 1.6, .16, .22, { at: t, a: .012 }); } S.tone(b, 190, .05, .5, { f1: 90, type: 'square' }); break; }
+      case 'flutter': { const b = S.bus(.3, p, .06); for (let i = 0; i < 4; i++) S.hiss(b, 900 + i * 160, .035, .5, { at: i * .05, a: .008 }); break; }
+      case 'peck': { const b = S.bus(.6, p, .08); for (let i = 0; i < 3; i++) S.ping(b, rnd(1500, 1900) * r, .05, .35, { at: i * .035 }); S.tone(b, 260, .06, .7, { f1: 110 }); S.hiss(b, 2600, .10, .5); break; }
+      case 'lampon': { const b = S.bus(.5, p, .1); S.ping(b, 2100, .05, .3); S.tone(b, 150, .08, .6, { f1: 90 }); S.tone(b, 220, .5, .2, { type: 'triangle', f1: 440, a: .05 }); break; }
+      case 'sunray': { const b = S.bus(.32, p, .2), u = 1 + .03 * k; for (const [m, v] of [[50, .5], [57, .34], [62, .26], [66, .20 * k + .001]]) S.tone(b, midi(m) * u, .26, v, { type: 'triangle', a: .05 }); S.hiss(b, 1400 + 2600 * k, .22, .14 + .2 * k, { a: .05, q: .6 }); break; }
       case 'piano': { const b = S.bus(1.1, p, .6); for (const m of [28, 35, 41, 44, 50, 53, 57, 60, 63, 66]) S.ping(b, midi(m) * rnd(.99, 1.01), .16, 1.8, { at: rnd(0, .03) }); S.tone(b, 90, .5, 1, { f1: 30 }); S.hiss(b, 900, .35, .9, { f1: 200 }); break; }
       case 'boom': { const b = S.bus(1.05 * k, p, .4); S.tone(b, 150, .55, 1, { f1: 32 }); S.hiss(b, 1400, .5, 1, { f1: 110, type: 'lowpass' }); S.hiss(b, 3000, .07, .6); break; }
       case 'hit': { const b = S.bus(.55, p, .08); S.hiss(b, 1900 * r, .05, .7, { q: 1.5 }); S.tone(b, 380 * r, .07, .5, { f1: 160, type: 'square' }); break; }
@@ -95,6 +100,8 @@ export class Audio {
       case 'chest': { S.made(S.bus(1.1, p, .5), tank, (k < 0 ? .90 : 1.12) * rnd(.97, 1.03)); break; }
       case 'yell': { S.made(S.bus(1.7 * k, p, .6), yell, (k < 1 ? 1.14 : 1) * rnd(.98, 1.02)); const t = S.c.currentTime; S.duck.gain.cancelScheduledValues(t); S.duck.gain.setTargetAtTime(.45, t, .05); S.duck.gain.setTargetAtTime(1, t + 1.3, .3); break; }
 // high in the snow: a bell on the line, an engine's whistle, wind, ice
+      // the bell of a clock tower
+      case 'toll': { const b = S.bus(.9 * k, p, .6); for (const [f, v, d] of [[98, .55, 5.5], [196, .5, 4.2], [233, .34, 3.4], [294, .22, 2.6], [392, .26, 2.2], [523, .12, 1.4], [784, .08, .8]]) S.tone(b, f, d, v, { a: .006 }); S.hiss(b, 900, .12, .4); break; }
       case 'bell': { const b = S.bus(.75, p, .45); for (let i = 0; i < 7; i++) S.ping(b, 1046 * (i % 2 ? 1 : 1.19), .3, .28, { at: i * .20 }); break; }
       case 'trainhorn': { const b = S.bus(.8, p, .6); for (const f of [466, 554, 698]) { S.tone(b, f, .95, .22, { type: 'triangle', a: .05, f1: f * 1.012 }); S.tone(b, f * 2, .9, .05, { type: 'sawtooth', a: .06 }); } S.hiss(b, 2600, 1, .22, { a: .05, q: 1.5 }); break; }
       case 'gust': { const b = S.bus(.9, p, .3); S.hiss(b, 260, 2.4, .9, { f1: 900, a: .8, q: 1.2 }); S.hiss(b, 1500, 1.9, .22, { f1: 700, a: 1, q: 5 }); break; }
@@ -123,6 +130,9 @@ export class Audio {
       case 'show_baa': { const b = S.bus(.20, null, .5), f = 420 * r; for (let i = 0; i < 6; i++) S.tone(b, f * (i & 1 ? 1.07 : 1), .085, .6, { type: 'sawtooth', at: i * .07, a: .01 }); S.hiss(b, 1400, .4, .3, { q: 3 }); break; }
       case 'show_clack': { const b = S.bus(.42, null, .25), f = 210 + (k * 53) % 170; S.tone(b, f, .07, .9, { f1: f * .5 }); S.hiss(b, 1700 * r, .035, .8); S.ping(b, f * 3.1, .10, .08); break; }
       case 'show_sunup': { const b = S.bus(.34, null, .7); [58, 62, 65, 70, 74, 77, 82].forEach((m, i) => { S.tone(b, midi(m), 1.6 - i * .1, .20, { type: 'triangle', at: i * .075, a: .05 }); S.ping(b, midi(m + 12), .14, 1, { at: i * .075 }); }); break; }
+      case 'show_tick': { const b = S.bus(.4, null, .3); S.ping(b, k & 1 ? 1250 : 1650, .05, .5); S.tone(b, k & 1 ? 320 : 430, .035, .5, { f1: 180, type: 'square' }); break; }
+      case 'show_cuck': { const b = S.bus(.42, null, .35), f = k & 1 ? 587 : 740; S.tone(b, f, .17, .55, { a: .010, type: 'triangle' }); S.tone(b, f * 2, .11, .10, { a: .01 }); S.hiss(b, f * 1.6, .13, .22, { a: .01 }); for (let i = 0; i < 4; i++) S.hiss(b, 900 + i * 160, .035, .3, { at: .06 + i * .045, a: .008 }); break; }
+      case 'show_noon': { const b = S.bus(.19, null, .6); for (let i = 0; i < 3; i++) for (const [f, t, v] of [[740, 0, .5], [587, .20, .5], [932, 0, .26], [740, .20, .26]]) { S.tone(b, f, .20, v, { at: .36 + i * .425 + t, a: .012, type: 'triangle' }); S.hiss(b, f * 1.6, .15, v * .3, { at: .36 + i * .425 + t, a: .012 }); } for (const m of [50, 62, 69, 74]) S.ping(b, midi(m), 1.6, .13, { at: .36 }); break; }
       case 'show_flap': { const b = S.bus(.30, null, .2); S.hiss(b, 2300 * r, .018, .9); S.tone(b, 620 * r, .02, .5, { f1: 300 }); break; }
       case 'show_ring': { const b = S.bus(.22, null, .4), f = 1180 * [1, 1.12, .94, 1.26][k & 3]; for (let i = 0; i < 9; i++) { S.ping(b, f, .5, .10, { at: i * .042 }); S.ping(b, f * 1.27, .35, .10, { at: i * .042 + .02 }); } break; }
       case 'show_zap': { const b = S.bus(.38, null, .5); S.hiss(b, 4200, .30, .9, { f1: 900, q: .4 }); for (let i = 0; i < 5; i++) S.tone(b, 90 + random() * 160, .05, .6, { type: 'sawtooth', at: i * .045, f1: 60 }); S.tone(b, 70, .6, .9, { f1: 36 }); S.hiss(b, 220, 1.2, .8, { type: 'lowpass', a: .05, at: .05 }); break; }
@@ -165,4 +175,4 @@ export class Audio {
   }
 }
 const sin2 = i => Math.sin(i * 1.1);
-const GAP = { crumple: .06, rip: .12, chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };
+const GAP = { crumple: .06, rip: .12, chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, sunray: .13, flutter: .06, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };

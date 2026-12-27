@@ -150,9 +150,9 @@ def relief(c, rad, y0, y1, tint='#b08d68', w=.80, h=2.5, deep=.17, da=.20, dy=.3
     return lambda a_, y_: float(rad(a_, y_)) + deep * .6
 _bole3 = bole
 def bole(x, z, r, h, y0=-5., seed=0, *a, **k):
-    rad = _bole3(x, z, r, h, y0, seed, *a, **k); far_ = r >= 2.4 and 25 <= h <= 100 and math.hypot(x, z - 67) < 75; near_ = {(MK[0], MK[1]): (YD - .3, YD + 17), (T1[0], T1[1]): (2.6, YD + 10), (-15, 80): (0., 15), (17, 84): (0., 15)}.get((x, z), (-1.5, 26.) if far_ else None)
+    rad = _bole3(x, z, r, h, y0, seed, *a, **k); near_ = {(MK[0], MK[1]): (YD - .3, YD + 17), (T1[0], T1[1]): (2.6, YD + 10), (-15, 80): (0., 15), (17, 84): (0., 15)}.get((x, z)) or NEAR.get((x, z))
     if W.low or not near_: return rad
-    q = np.random.RandomState(seed + 5); rough_ = near_ == (-1.5, 26.); f = relief((x, z), rad, *near_, seed=seed, **(dict(da=.27, dy=.5, w=1.1, h=3.2, deep=.24) if rough_ else {}))
+    q = np.random.RandomState(seed + 5); rough_ = (x, z) in NEAR; f = relief((x, z), rad, *near_, seed=seed, **(dict(da=.27, dy=.5, w=1.1, h=3.2, deep=.24) if rough_ else {}))
     with W.set(solid=False):
         for i in range(9 if near_[0] > 5 else 6):        # brackets, in families
             t, yy = q.uniform(0, 6.28), q.uniform(near_[0] + 2.2, near_[1] - 4); [small_shelf(x + sin(t + j * .13) * (f(t, yy) - .02), yy + j * .42, z + cos(t + j * .13) * (f(t, yy) - .02), q.uniform(.30, .72)) for j in range(q.randint(3, 7))]

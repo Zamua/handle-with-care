@@ -3,9 +3,10 @@ import * as THREE from 'three'; import { CAST, ERRANDS, SELLERS, PAPER } from '.
 const V3 = THREE.Vector3, { sin, cos, PI, min, max, abs, hypot, atan2, floor, random } = Math, wrap = d => atan2(sin(d), cos(d)), RAD = PI / 180, Y = 4.16, SAND = 4.1, OFF = 1e9;
 // [x, y, z, looks at (degrees), what he does]
 const AT = {
-  poppy: [-150, Y, 14, 0, 'talk'], plum: [159, Y, 33, 180, 'talk'], pickle: [172.6, 52, 24.2, -60, 'stand'], penny: [173.6, 52, 25.4, -90, 'stand'], cook: [263.3, Y, -262, 270, 'talk'], reed: [215, SAND, 340, 0, 'sit'], lola: [-30, 4.55, 343.3, 0, 'stand'], moss: [72, Y, 81, 60, 'talk'], rudi: [99.6, 4, 94.6, 0, 'talk'], hatter: [301, Y, -203, 0, 'talk'],
-  news: [139, Y, 85, 90, 'talk'], noodles: [205, Y, 125.8, 180, 'talk'], tea: [161, Y, -15.5, 0, 'talk'], ice: [18, SAND, 323.4, 180, 'talk'], balloon: [98.5, Y, 216.5, 180, 'stand'],
+  poppy: [-150, Y, 14, 180, 'talk'], plum: [159, Y, 36.5, 270, 'talk'], pickle: [172.6, 52, 24.2, -60, 'stand'], penny: [173.6, 52, 25.4, -90, 'stand'], cook: [263.3, Y, -262, 270, 'talk'], reed: [215, SAND, 340, 0, 'sit'], lola: [-30, 4.55, 343.3, 0, 'stand'], moss: [72, Y, 81, 60, 'talk'], rudi: [99.6, 4, 94.6, 0, 'talk'], hatter: [301, Y, -203, 180, 'talk'],
+  news: [139, Y, 85, 90, 'talk'], noodles: [205, Y, 125.8, 180, 'talk'], tea: [161, Y, -15.5, 0, 'talk'], ice: [18, SAND, 323.4, 180, 'talk'], balloon: [101.2, Y, 216.5, 180, 'stand'],
 };
+const FACES = ['child', 'singer', 'local', 'clerk', 'keeper', 'elder', 'baker', 'sailor', 'waiter'];      // as dev/face-city.mjs draws them
 const DOG = [-161.5, 23.4, 38], BAR = [22, Y, 193], REST = [60, SAND, 352], LAMPS = [[-34.6, SAND, 345.4, 128], [-25.4, SAND, 345.4, 232], [-30, SAND, 348.6, 180]], STALL = [98.5, 29.15], CANAL = 105, HALF = 7, RAMP = 103.25, WASH = 300, HOT = 60, FLEE = 14, COL = '#ffd36a';
 export const ORDER = ['dog', 'keys', 'pigeons', 'lights', 'beach', 'hat', 'soup', 'jump'], OWNER = { dog: 'poppy', keys: 'plum', soup: 'cook', lights: 'lola', pigeons: 'moss', beach: 'waiter', jump: 'rudi', hat: 'hatter' };
 const AFTER = { ...OWNER, soup: 'reed' };
@@ -82,7 +83,7 @@ function shop(G, P, H, I, dt) {
 }
 export default {
   id: 'people',
-  who: Object.fromEntries(Object.entries(CAST).map(([k, [n, kind]], i) => [k, [n, -1, { child: 560, elder: 360, singer: 450, keeper: 250, baker: 230, sailor: 270, local: 320 }[kind] || 640]])),
+  who: Object.fromEntries(Object.entries(CAST).map(([k, [n, kind]], i) => [k, [n, FACES.indexOf(kind || 'waiter'), { child: 560, elder: 360, singer: 450, keeper: 250, baker: 230, sailor: 270, local: 320 }[kind] || 640, 'city_face2.webp', FACES.length]])),
   talk: { ...Object.fromEntries(Object.entries(ERRANDS).flatMap(([id, q]) => Object.entries(q).map(([k, L]) => [`${id}_${k}`, L]))), ...Object.fromEntries(Object.entries(PAPER).map(([k, t]) => ['paper_' + k, [['news', t]]])) },
   before(G, dt, I) {
     const S = G.city, L = S.life, H = G.hero; if (!L || !S.cast) return; const P = S.people ??= start(G); P.t += dt; P.mute = max(0, P.mute - dt); P.cold = max(0, (P.cold || 0) - dt); if (P.tip && (P.tip.t -= dt) <= 0) P.tip = null;
@@ -108,7 +109,7 @@ export default {
   make(X) {
     const { R, U, snd, v, sm } = X, M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), a = v(), b = v(), sz = v(), W = Object.fromEntries(Object.entries({ dog: 1, cat: 1, leg: 8, tail: 2, pigeon: 1, waiter: 1, board: 1, lampP: 3, cathat: 21, balloonP: 2, soupP: 1 }).map(([k, n]) => [k, new X.Gear(R, k, n)])), S = { t: 0, line: null, b: null, str: [] };
     const put = (g, x, y, z, yaw, col = [1, 1, 1], pitch = 0, roll = 0, s = 1) => W[g].add(M.compose(a.set(x, y, z), q.setFromEuler(e.set(pitch, yaw, roll)), sz.setScalar(s)), ...col), yes = () => true, beast = (y, o) => Fauna.prototype.draw.call({ Y: y - .16, t: S.t, dogs: [], cats: [], birds: [], ducks: [], ...o }, put, yes, 1);
-    const pot = document.createElement('div'); pot.id = 'pot'; document.body.append(pot);
+    const pot = document.createElement('div'); pot.id = 'pot'; if (globalThis.Image) new Image().src = 'city_face2.webp'; document.body.append(pot);
     return {
       reset() { S.b = null; S.str.length = 0; pot.style.opacity = 0; }, leave() { for (const k in W) W[k].dispose(); pot.remove(); },
       on: { errand({ p }) { X.audio.sting('won'); X.fx.puff(a.set(p.x, p.y + 1, p.z), 10, '#ffe9a8', .3, 2.4, .6); X.store(); }, bought({ id, p }) { snd('solder', p); if (id === 'noodles') X.fx.puff(a.set(p.x, p.y + 1.1, p.z), 6, '#ffffff', .22, .6, .9, 1.4); X.store(); }, poor() { snd('squeak', X.G.hero.pos); }, lamp({ p }) { snd('clang', p); X.fx.puff(a.set(p.x, p.y, p.z), 5, '#ffe0a0', .2, 1.6, .4); }, asked() { X.store(); }, cold() { snd('fold2', X.G.hero.pos); }, meow({ p }) { snd('squeak', a.set(p.x, p.y, p.z)); } },
@@ -121,9 +122,9 @@ export default {
           LAMPS.forEach(([x, y, z, r], i) => { if (!close({ x, z }, 90)) return; put('lampP', x, y, z, r * RAD, P.lamps[i] ? [1, 1, 1] : [.3, .3, .34]); if (P.lamps[i]) { const s = sin(r * RAD), k = cos(r * RAD), t = a.set(AT.lola[0], AT.lola[1] + .9, AT.lola[2]).clone(), n = new V3(x + s * .3, y + 1.25, z + k * .3); fx.rib.strip([n, t], u => .10 + u * .85, '#ffe2a0', u => .16 * (1 - u * .75), E); if (i === 0) fx.lamp(b.copy(t), '#ffdf9a', 5, .9, .06); } });
           if (P.jump !== undefined && close(by.rudi, 90)) put('board', by.rudi.x, by.rudi.y - .06, by.rudi.z, by.rudi.yaw, [1, .75, .4], by.rudi.tip || 0);
           // the way to what is asked for
-          if (play && !G.fight) for (const [p] of marks(G, P)) { const d = hypot(p.x - E.x, p.z - E.z), y = p.y ?? Y; if (d < 7 || d > 520) continue; const k = sm(7, 20, d) * (.34 + .06 * sin(T * 2)); fx.rib.strip([new V3(p.x, y + 1.4, p.z), new V3(p.x, y + 9, p.z), new V3(p.x, y + 30 + d * .09, p.z)], () => .10 + d * .0045, COL, u => k * (1 - u), E); }
+          if (play && !G.fight) for (const [p] of marks(G, P)) { const d = hypot(p.x - E.x, p.z - E.z), y = p.y ?? Y; if (d < 7 || d > 900) continue; const k = sm(7, 20, d) * (.34 + min(.3, d * .001) + .06 * sin(T * 2)); fx.rib.strip([new V3(p.x, y + 1.4, p.z), new V3(p.x, y + 9, p.z), new V3(p.x, y + 30 + d * .2, p.z)], () => .10 + d * .0045, COL, u => k * (1 - u), E); }
           // soup: a bowl in front of him that steams, and how long it stays hot
-          const hot = P.soup > 0; pot.style.opacity = hot && play ? 1 : 0; if (hot) { const s = Math.ceil(P.soup); if (S.s !== s) { S.s = s; pot.textContent = `Soup 0:${String(min(59, s)).padStart(2, '0')}`; pot.style.color = s < 11 ? '#ffb4a0' : '#fff6e4'; } const y = H.yaw + .5; put('soupP', H.pos.x + sin(y) * .42, H.pos.y + .78, H.pos.z + cos(y) * .42, y); if (random() < dt * 9) fx.puff(b.set(H.pos.x + sin(y) * .42, H.pos.y + .95, H.pos.z + cos(y) * .42), 1, '#ffffff', .10, .2, .8, 1); }
+          const hot = P.soup > 0; pot.style.opacity = hot && play ? 1 : 0; if (hot) { const s = Math.ceil(P.soup); if (S.s !== s) { S.s = s; pot.style.top = `calc(env(safe-area-inset-top,0px) + ${document.body.classList.contains('touch') ? 72 : 14}px)`; pot.textContent = `Soup 0:${String(min(59, s)).padStart(2, '0')}`; pot.style.color = s < 11 ? '#ffb4a0' : '#fff6e4'; } const y = H.yaw + 1.25; put('soupP', H.pos.x + sin(y) * .58, H.pos.y + .92, H.pos.z + cos(y) * .58, y); if (random() < dt * 9) fx.puff(b.set(H.pos.x + sin(y) * .58, H.pos.y + 1.09, H.pos.z + cos(y) * .58), 1, '#ffffff', .10, .2, .8, 1); }
           if (P.cold > 0 && random() < dt * 5) fx.puff(b.set(H.pos.x + sin(H.yaw) * .35, H.pos.y + 1.35, H.pos.z + cos(H.yaw) * .35), 1, '#dff4ff', .09, .5, .8, .3);
           // his balloon: it is let go of when the clock's parts are all found
           if (G.done.has('balloon') && !['wheel', 'pendulum', 'hand'].every(k => G.done.has('part:' + k)) && play) { const n = X.back().p, to = b.set(n.x + sin(T * .9) * .12, n.y + 1.35, n.z + cos(T * .7) * .12), s = S.b ??= { p: to.clone(), v: v() }; if (s.p.distanceTo(to) > 6) { s.p.copy(to); s.v.set(0, 0, 0); } const h = min(dt, .033); s.v.addScaledVector(a.copy(to).sub(s.p), 26 * h).multiplyScalar(Math.exp(-3.4 * h)); s.p.addScaledVector(s.v, h); a.copy(s.p).sub(n); const l = a.length(); if (l > 1.6) s.p.copy(n).addScaledVector(a, 1.6 / l); const x = s.p.x - n.x, z = s.p.z - n.z; put('balloonP', s.p.x, s.p.y, s.p.z, 0, [1, 1, 1], z * .5, -x * .5); const m = n.clone().lerp(s.p, .5); m.y -= .10; fx.rib.strip([n.clone(), m, s.p.clone()], () => .006, '#fff4e0', () => .8, E); } else S.b = null;

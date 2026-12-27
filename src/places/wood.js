@@ -1,5 +1,5 @@
 // Tall Acre: the last of the evening sun comes sideways through very big trees, mist over dark water
-import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Voice } from '../gfx/voice.js'; import { WHO, NAMES, TALK, NEAR } from './wood_story.js'; import films from './wood_film.js';
+import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Voice } from '../gfx/voice.js'; import { WHO, NAMES, TALK, NEAR } from './wood_story.js'; import films from './wood_film.js'; import * as VAST from './wood_vast.js'; import people from './wood_people.js';
 // crates off the path and small finds that are not in the baked file: x, y, z, the lowest two and the one on top
 const HEAPS = [[-5, 3.2, 6, 'wwm'], [4, 3.2, 14, 'ww'], [-5, 17.5, 14, 'wwa'], [7, 17.5, 9, 'ws'], [22, 17.5, -34, 'wmw'], [29, 17.5, -36, 'wwa'], [31, 17.5, -29, 'ww'], [38, 17.5, -31, 'wws'], [41, 17.5, -40, 'wwm'], [51, 17.5, -18, 'wwa'], [55, 17.49, -24, 'wm'], [142, 38, -111, 'aws'], [145, 25, -84, 'was'], [149, 38, -84, 'aas'], [149, 31, -82, 'wwa'], [152, 9.9, -81, 'wws'], [160, 38, -85, 'aw'], [166, 38, -112, 'sa'], [170, 38, -105, 'aws']];
 const more = HEAPS.flatMap(([x, y, z, t], i) => { const a = i * 1.3, c = Math.cos(a) * .47, d = Math.sin(a) * .47; return [...t].map((t, j) => ({ k: 'crate', t, a: -a * 57.3 + j * 5, p: j === 2 ? [x, y + .92, z] : [x + (j ? c : -c), y, z + (j ? d : -d)] })); });
@@ -9,6 +9,7 @@ const post = (x, y, z, a) => ({ k: 'foe', zone: 'camp', wave: 1, t: 'mover', p: 
 more.push({ k: 'box', zone: 'deck', wave: 2, p: [27, 17.5, -20], a: 55, foes: ['packer', 'packer', 'packer'] }, post(183.7, 7.45, -8, -90), post(183.8, 9.95, -3.5, -90), post(161, 7.45, 8, 130), post(160.2, 7.45, -14.5, 60));
 // bolts for his wrench: two lifts he winds up himself, standing on them, and the gate of the post line
 more.push({ k: 'valve', id: 'u1', lift: 'u1', turns: 3, p: [-2.688, 10.5, 1.726], a: 75 }, { k: 'valve', id: 'shutter', opens: 'shutter', after: 'deck', p: [48.6, 17.52, -26], a: 90, to: [54.8, -26] }, { k: 'valve', id: 'u3', lift: 'u3', turns: 4, p: [150.038, 27.8, -120.011], a: 11 });
+more.push(...VAST.more);      // always last: a saved game knows crates by their number
 const less = e => e.zone === 'deck' && e.wave === 2 && e.t === 'packer' && e.p[0] < 43 || e.zone === 'camp' && e.wave === 1 && e.t === 'mover' && !e.post;
 const { sin, cos, min, max, abs, PI, random, hypot, atan2, exp } = Math, TREE = [154, -100], TOP = 38, HALL = [60, 142.25, -22.4], SHIP = 13.8, BOARD = [24, 143.75, -21.5];
 const evening = { az: 247, el: 27, sun: [1, .68, .36], sunI: 8.0, zen: [.10, .26, .42], hor: [.62, .74, .62], haze: [.36, .52, .47], hazeSun: [1.5, .86, .34], gi: [2.9, 3.5, 4.0], gnd: [.16, .17, .13], fog: [.0036, .085, 0, .0013], air: 1.1, cloud: .34, stars: 0, exposure: .92, sat: 1.18, bloom: 1.3, rays: .34 };
@@ -22,9 +23,9 @@ export default {
   // crates that are something else than the bake says: x, y, z, kind. Explosive ones moved away from an edge he would be blown off
   crateAs: [[141.6, 12.92, -85.74, 'w'], [20.68, 17.5, -28.56, 'b']],
   more, less, sway: { a: [7.990, 17.5, 2.010], b: [22.777, 17.5, -12.777], sag: 1.1, w: 1.3 },
-  id: 'wood', deep: true, next: 'hall', name: 'Tall Acre', sub: 'Muchelm', first: 'land', sea: [-60, -160, 230, 130], water: { shallow: [.20, .19, .07], deep: [.022, .034, .026], calm: .35, mirror: [.66, .74, .56] }, models: 'wood_models.bin', saw: true, shutter: 'shutter2', swap: { cardboard: 'trunk', tiles: 'shingle' },
+  id: 'wood', deep: true, next: 'hall', name: 'Tall Acre', sub: 'Muchelm', first: 'land', sea: [-130, -190, 290, 170], water: { shallow: [.20, .19, .07], deep: [.022, .034, .026], calm: .35, mirror: [.66, .74, .56] }, models: 'wood_models.bin', saw: true, shutter: 'shutter2', swap: { cardboard: 'trunk', tiles: 'shingle' },
   sayAt: { w_top: [150, 27.8, -120, 5] },
-  env: evening, tough: 1.6, arena: 16.1, bossAt: 16.4, plan: [['hook', 'log'], ['log', 'charge', 'sweep', 'hook'], ['stamp', 'log', 'charge', 'load', 'hook']], boss: 'wood_boss', bossName: 'The Night Foreman', barge: [140, 118, -190], who: WHO, names: NAMES, talk: TALK, films,
+  env: evening, tough: 1.6, arena: 16.1, bossAt: 16.4, plan: [['hook', 'log'], ['log', 'charge', 'sweep', 'hook'], ['stamp', 'log', 'charge', 'load', 'hook']], boss: 'wood_boss', bossName: 'The Night Foreman', barge: [140, 118, -190], who: WHO, names: { ...NAMES, ...VAST.NAMES }, people, life: VAST.life, talk: TALK, films,
   dark, end: { h: 'Locked in!', back: 'Back to Tall Acre' },
   title: { hob: [-1.4, 2.65, 66.4, 2.5], fill: [-.4, 4.8, 63.8], cam: (t, tall) => [[1.6 + sin(t) * 1.2, 4.0, 63.0 + cos(t * .8) * .5], [tall ? -2.2 : -4.4 + sin(t * .7) * .4, tall ? 3.3 : 4.0, 68.4], tall ? 52 : 42] },
   // what a visitor from a link has with him, as if he had come here the long way
@@ -33,7 +34,8 @@ export default {
   guest: { wrench: { lvl: 2 }, suit: ['boots'], money: 3200, solder: 5, lvl: 5, cur: 'tacker', open: ['quay', 'wood'], at: { quay: { check: 'light', done: ['end'], said: [], gone: [] } }, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 3, ammo: 90 }, paint: { lvl: 2, ammo: 14 }, horn: { lvl: 2, ammo: 10 } } },
   planets: [{ at: [.74, .34, -.50], r: .20, a: [.55, .66, .72], b: [.80, .86, .82], ax: [.2, 1, .4], haze: .62 }, { at: [.42, .52, -.75], r: .045, a: [.95, .62, .42], b: [.98, .86, .66], ax: [.35, 1, .25], ring: 1.1, haze: .42 }],
   make(X) {
-    const { THREE, R, act, snd, say, v, rnd, sm, damp, eu, wrap, rgb } = X, P = new X.Body(R, 'ambrose'), M4 = THREE.Matrix4, q = new THREE.Quaternion(), UP = v(0, 1, 0), one = v(1, 1, 1), a = v(), S = { logs: new Map(), rise: 0, k: -1, at: null, look: 0 };
+    const { THREE, R, act, snd, say, v, rnd, sm, damp, eu, wrap, rgb } = X, P = new X.Body(R, 'ambrose'), M4 = THREE.Matrix4, q = new THREE.Quaternion(), UP = v(0, 1, 0), one = v(1, 1, 1), a = v(), S = { logs: new Map(), rise: 0, h: 0, k: -1, at: null, look: 0 };
+    const vast = VAST.make(X), away = () => S.h > 2 || !!S.hall || !!S.in; people.away = away;
     const chunks = () => X.world().chunks, lift = h => { for (const m of chunks()) if (!m.userData.tower) { m.position.y = m.userData.y0 - h; m.updateMatrix(); m.updateMatrixWorld(true); } X.water().material.uniforms.uY.value = -h; X.world().scatter?.sink(h); };
     const store = on => { for (const m of chunks()) m.visible = m.userData.y0 > 100 ? on : !on; X.water().visible = X.sky().visible = !on; X.stage.barge.on = !on; };
     // on the big floor at the top the low sun stands behind whoever he fights: less gold in the air there
@@ -67,6 +69,7 @@ export default {
       },
       won(id) { if (id === 'camp') X.G.later.push([.8, () => X.G.open('bar2')]); },
       on: {
+        'h:swing'() { vast.swing(); },
         door({ d }) { if (d.id === 'shutter') say('w_gate'); },
         logfall({ q }) { snd('beam', q.p); }, logland({ q }) { snd('boom', q.p, .7); snd('crate', q.p, 1); X.fx.puff(q.p, 16, '#e8cfa0', 1.6, 5, .9); X.cam.hit(max(0, .7 - q.p.distanceTo(X.G.hero.pos) / 30)); },
         roar({ ph }) { if (ph === 1 && !S.rise) { S.rise = .01; snd('beam'); X.cam.hit(1); } }, splash() { if (S.rise) { a.copy(X.G.hero.pos).setY(TOP - 7); X.fx.puff(a, 14, '#d8d4e6', 1.2, 4, 1); } },
@@ -85,7 +88,7 @@ export default {
         if (S.shut && S.door) { const t = S.shut.t += dt, h = 25 * sm(0, 4.2, t); S.door.begin(); S.door.add(S.dm ??= new M4(), .8, .85, 1); S.dm.compose(a.set(60, 165 - h, -16.6), q.identity(), v(1.95, 3.6, 2)); S.door.end(); if (random() < dt * 20) fx.puff(a.set(rnd(53, 67), 140.2, -16), 1, '#a8a49c', .6, .8, 1, 1); }
       },
       tick(dt, G) {
-        const fx = X.fx, C = R.cam.position, H = G.hero, T = X.T;
+        const fx = X.fx, C = R.cam.position, H = G.hero, T = X.T; vast.tick(dt, away()); for (const m of X.stage.life?.all || []) m.visible = !away();
         // evening things in the air
         if (!S.hall && S.h < 5) { if (random() < dt * 9) { const w = rnd(0, 6.28), r = rnd(3, 22); fx.p({ x: C.x + cos(w) * r, y: C.y + rnd(-3, 4), z: C.z + sin(w) * r, vx: rnd(-.4, .4), vy: rnd(-.15, .3), vz: rnd(-.4, .4), life: rnd(2, 4), s0: .055, s1: .03, c: [1, .85, .35], k: 3.6, kind: 0 }); } if (random() < dt * 5) { const w = rnd(0, 6.28), r = rnd(4, 20); fx.p({ x: C.x + cos(w) * r, y: C.y + rnd(3, 8), z: C.z + sin(w) * r, vx: rnd(.4, 1), vy: rnd(-1.1, -.5), vz: rnd(-.3, .5), life: 5, s0: .10, s1: .10, c: random() < .5 ? [.62, .55, .12] : [.70, .34, .10], kind: 5 }, false); } }
         // the tree goes up with everybody on it

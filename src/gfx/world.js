@@ -81,15 +81,15 @@ export class WorldGfx {
     for (const [c, G, lo, hi] of all) {
       const kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]), u = m.userData; u.kinds = kinds; const live = c.own === 'bridge', N = kinds && !live && mid && !c.far && farther(G, c, MID), Z = kinds && !live && farther(N || G, c, FAR); if (N || Z) { u.lod = [G, N || G, Z || N]; m.L = [G, G]; } u.bulk = kinds && !live ? bulk(Z || N || G, c) : null; u.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); u.small = !!c.small; u.big = hi[1] - lo[1] > 22; u.tower = c.tower; u.own = c.own; u.back = !!c.far; u.still = true; this.chunks.push(m);
     }
-    { const h = J.ents?.find(e => e.k === 'hides'); this.hides = h ? new Hides(h.L) : null; if (h) for (const m of this.chunks) if (!m.L) m.L = [m.geometry, m.geometry]; } this.scatter = J.kinds ? new Scatter(R, W, this) : null; this.scatter?.mats.forEach((m, i) => { m.userData.rank = 2 + i * 2; });
+    { const h = J.ents?.find(e => e.k === 'hides'); this.eye = new THREE.Vector3(1e9, 0, 0); this.hides = h ? new Hides(h.L) : null; if (h) for (const m of this.chunks) if (!m.L) m.L = [m.geometry, m.geometry]; } this.scatter = J.kinds ? new Scatter(R, W, this) : null; this.scatter?.mats.forEach((m, i) => { m.userData.rank = 2 + i * 2; });
     const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = t; U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
   }
   // once a picture, before it is drawn
   step(focus) {
     const qn = this.R.qn, p = this.R.cam.position, edge = { high: 60, mid: 34, low: 24, least: 18 }[qn] || 42, full = { high: 11, mid: 9 }[qn] || 12, far = { high: 48, mid: 32, low: 24, least: 18 }[qn] || 38;
-    const O = this.hides; O?.see(p); let turn = 0;
+    const O = this.hides; O?.see(p); let turn = 0; const cut = this.eye.distanceToSquared(p) > 16; this.eye.copy(p);   // after a cut everything is looked at anew at once, or walls are missing for a few pictures
     for (const m of this.chunks) {
-      if (O) { const u = m.userData, b = u.box; u.own_ ??= m.L[0]; if ((turn++ + O.n) % (u.hid ? 2 : 5) === 0 || O.off) u.hid = u.off > 6 && !u.back && O.box(b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z); }
+      if (O) { const u = m.userData, b = u.box; u.own_ ??= m.L[0]; if (cut) u.off = b.distanceToPoint(p); if ((turn++ + O.n) % (u.hid ? 2 : 5) === 0 || cut || O.off) u.hid = u.off > 6 && !u.back && O.box(b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z); }
       const u = m.userData, k = u.kinds, e = u.off = u.box.distanceToPoint(p), n = e < 9; if (O && !u.lod) m.geometry = m.L[0] = u.hid ? NONE : u.own_; if (!k) continue;
       if (u.lod) { const w = u.away || 0, f = u.back || e > edge * (w > 1 ? .92 : 1) ? 2 : e > full * (w > 0 ? .85 : 1) ? 1 : 0; if (f !== u.away) { u.away = f; m.geometry = m.L[0] = u.lod[f]; } m.L[1] = u.lod[u.back || e > 9 ? 2 : 1]; if (O) m.geometry = m.L[0] = u.hid ? NONE : u.lod[f]; }
       if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); }

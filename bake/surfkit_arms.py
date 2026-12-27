@@ -53,7 +53,7 @@ def text(s, P, c, right, up, size, font='DejaVuSans-Bold', soft=.6):
     k = (s, font)
     if k not in _F:
         f = None
-        for d in ('/usr/share/fonts/truetype/dejavu/', '/usr/share/fonts/'):
+        for d in ('/usr/share/fonts/truetype/dejavu/', '/usr/share/fonts/', '/tmp/'):
             if os.path.exists(d + font + '.ttf'): f = ImageFont.truetype(d + font + '.ttf', 160); break
         f = f or ImageFont.load_default(160); L = s.split('\n'); b = [f.getbbox(q) for q in L]; W = max(q[2] for q in b) + 40; H = 190 * len(L); im = Image.new('L', (W, H)); D = ImageDraw.Draw(im); [D.text(((W - q[2]) / 2, i * 190 + 5), t, 255, font=f) for i, (t, q) in enumerate(zip(L, b))]; _F[k] = gaussian_filter(np.asarray(im, np.float32) / 255, 1.5)
     im = _F[k]; H, W = im.shape; right, up = V(*right), V(*up); right = right / np.linalg.norm(right); up = up / np.linalg.norm(up); q = P - V(*c); k = H / size; return map_coordinates(im, [H / 2 - q @ up * k, W / 2 + q @ right * k], order=1, mode='constant')

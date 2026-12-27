@@ -1,9 +1,9 @@
 // node dev/touch-swing.mjs: the three swings of the second place in the built game (dist), on the touch buttons
-import { createRequire } from 'module'; const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium, CHROME, GL } from './chrome.mjs';
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const T={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp',png:'image/png',woff2:'font/woff2',json:'application/json',webmanifest:'application/json'};
 const s=http.createServer((q,r)=>{let p=path.join('dist',decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';if(!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[p.split('.').pop()]||'application/octet-stream'});fs.createReadStream(p).pipe(r)}).listen(8899);
-const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const b=await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', ...GL, '--ignore-gpu-blocklist'] });
 const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(/error/i.test(m.type()))er.push(m.text().slice(0,200))});
 await p.goto('http://localhost:8899/?place=wood',{timeout:90000});await p.waitForFunction(()=>window.game?.G,{timeout:120000}).catch(()=>console.log('no game hook'));
 await p.evaluate(()=>{try{game.R.quality('least')}catch(e){}; if(game.mode!=='play'){game.newGame({place:'wood'});game.begin();}});await p.waitForTimeout(2500);

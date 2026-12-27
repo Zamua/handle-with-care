@@ -158,19 +158,19 @@ def dial():  # the round window of the weapon, brass, with marks for the way to 
     save('dial', rgb, ss(127, 125.4, r), 90)
 
 
-def drum():  # the wheel of weapons
-    n = 1000
+def drum():  # the wheel of weapons, ten places
+    n, M = 1000, 10
     x, y = grid(n, n); X, Y = x - n / 2, y - n / 2; r = np.hypot(X, Y); th = np.arctan2(Y, X)
     N = noise(n, n, 2.6, 31) * .6 + noise(n, n, 1, 32) * .4; B = noise(n, n, 30, 33)
     H = 11 * ss(498, 486, r) - 8 * ss(470, 462, r) + .10 * N; bare = ss(462, 466, r)
     brass = bare.copy()
-    pk = np.full((n, n), 1e9); PR, RR = 116, 330
-    for i in range(8):
-        a = i * np.pi / 4; pk = np.minimum(pk, np.hypot(X - RR * np.cos(a), Y - RR * np.sin(a)))
+    pk = np.full((n, n), 1e9); PR, RR = 95, 350
+    for i in range(M):
+        a = i * 2 * np.pi / M - np.pi / 2; pk = np.minimum(pk, np.hypot(X - RR * np.cos(a), Y - RR * np.sin(a)))
     H += 6 * ss(PR + 12, PR + 5, pk) - 14 * ss(PR + 1, PR - 7, pk)
-    hub = r; H += 9 * ss(196, 186, hub) - 12 * ss(176, 166, hub)
+    hub = r - 16; H += 9 * ss(196, 186, hub) - 12 * ss(176, 166, hub)
     ringb = np.maximum(ss(PR + 13, PR + 10, pk) * ss(PR - 6, PR - 2, pk), ss(198, 194, hub) * ss(164, 170, hub)); brass = np.maximum(brass, ringb)
-    P = [(n / 2 + 432 * np.cos((i + .5) * np.pi / 4), n / 2 + 432 * np.sin((i + .5) * np.pi / 4)) for i in range(8)] + [(n / 2 + 236 * np.cos((i + .5) * np.pi / 4), n / 2 + 236 * np.sin((i + .5) * np.pi / 4)) for i in range(8)]
+    P = [(n / 2 + d * np.cos((i + .5) * 2 * np.pi / M - np.pi / 2), n / 2 + d * np.sin((i + .5) * 2 * np.pi / M - np.pi / 2)) for d in (432, 252) for i in range(M)]
     H, rv = rivets(H, 0 * r, x, y, P, 9)
     chips = np.maximum.reduce([worn(np.abs(pk - PR - 13), N, 9, .0), worn(np.abs(r - 461), N, 9, .0), worn(np.abs(hub - 199), N, 9, .0), .8 * (N * .5 + B * .45 > 1.55)])
     paint = np.array([.085, .22, .30]) * (1 + .10 * B[..., None] + .03 * N[..., None])

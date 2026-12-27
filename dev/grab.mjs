@@ -1,9 +1,9 @@
 // node dev/grab.mjs [out.jpg]: the ledge grab in the built game (dist), by keys and on the touch buttons: catch, stay, pull up by stick and by jump, let go by stick
-import { createRequire } from 'module'; const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium, CHROME, GL } from './chrome.mjs';
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', json: 'application/json' };
 const s = http.createServer((q, r) => { let p = path.join('dist', decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[p.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(8897);
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0; const ok = (n, v, x) => { if (!v) bad++; console.log(v ? 'ok  ' : 'BAD ', n, v ? '' : JSON.stringify(x)); };
+const b = await chromium.launch({ executablePath: CHROME, args: [...GL, '--no-sandbox', '--ignore-gpu-blocklist'] }); let bad = 0; const ok = (n, v, x) => { if (!v) bad++; console.log(v ? 'ok  ' : 'BAD ', n, v ? '' : JSON.stringify(x)); };
 const run = async touch => {
   const c = await b.newContext({ viewport: { width: 951, height: 585 }, hasTouch: touch, isMobile: touch }), p = await c.newPage(), er = [], W = ms => p.waitForTimeout(ms), who = touch ? 'touch' : 'keys'; p.on('pageerror', e => er.push(e.message)); await p.goto('http://localhost:8897/', { timeout: 90000 }); await p.waitForFunction(() => window.ready, null, { timeout: 200000 });
   await p.evaluate(() => { game.R.quality('least'); game.newGame({ done: ['z:pier1'], arms: { tacker: { lvl: 1, ammo: 90 } } }); game.begin(); if (game.mode !== 'play') game.mode = 'play'; window.KEEP = {}; for (const k of ['render', 'draw', 'frame']) if (typeof game.R[k] === 'function') { KEEP[k] = game.R[k]; game.R[k] = () => { }; } game.G.foes.length = 0; });

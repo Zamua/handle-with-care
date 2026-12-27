@@ -72,6 +72,10 @@ def cabin(w):       # the glass lift: floor, three sides, a roof of light; open 
     [w.box((sx * 1.4, 0, sz * 1.4), (.09, 2.75, .09), CHR, bevel=0) for sx in (-1, 1) for sz in (-1, 1)]; [w.beam(p, q_, .07, .07, CHR, bevel=0) for p, q_ in (((-1.4, 1.05, 1.4), (1.4, 1.05, 1.4)), ((-1.4, 1.05, -1.4), (-1.4, 1.05, 1.4)), ((1.4, 1.05, -1.4), (1.4, 1.05, 1.4)))]
     [w.quad(*p, GLS.but(tint='#bfeaf2'), uv=[[.5, .6]] * 4) for p in ([(-1.4, 0, 1.42), (1.4, 0, 1.42), (1.4, .95, 1.42), (-1.4, .95, 1.42)], [(1.42, 0, 1.4), (1.42, 0, -1.4), (1.42, .95, -1.4), (1.42, .95, 1.4)], [(-1.42, 0, -1.4), (-1.42, 0, 1.4), (-1.42, .95, 1.4), (-1.42, .95, -1.4)])]
 kind('cabin', cabin, 60)
+def buoy(w):        # out where the board turns round: a float, a cage and a lamp on top. The sea is at 0
+    n = 10 if w.low else 26; w.lathe((0, -.7, 0), [(0, 0), (.9, .10), (1.15, .5), (1.15, .95), (.95, 1.12), (.0, 1.16)], M('panel', '#ff8a2a', 2.), n); w.lathe((0, .06, 0), [(1.16, 0), (1.17, .05), (1.16, .10)], M('panel', '#fff4e0', 2.), n)
+    [w.beam((cos(a) * .72, .44, sin(a) * .72), (cos(a) * .24, 2.5, sin(a) * .24), .08, .08, M('panel', '#ff8a2a', 2.), bevel=0) for a in (0, pi / 2, pi, pi * 1.5)]; w.lathe((0, 1.35, 0), [(.50, 0), (.55, .05), (.50, .10), (.45, .05), (.50, 0)], M('panel', '#fff4e0', 2.), n); w.lathe((0, 2.45, 0), [(0, 0), (.34, 0), (.34, .10), (0, .12)], DARK, n); w.lathe((0, 2.56, 0), [(.20, 0), (.25, .14), (.20, .32), (0, .40)], GD, 8 if w.low else 18)
+kind('buoy', buoy, 60)
 # ---------------------------------------------------------------- animals: a body, and legs, tails and wings of their own that src/places/city_make.js moves. All white paint, each gets its color
 FUR, NOSE, EYE, BEAK = M('cloth', '#ffffff', .8), M('plain', '#1c1a1e', 1), M('plain', '#120f14', 1), M('plain', '#ff9a3a', 1)
 def ball(w, p, r, m, n=12, sq=(1, 1, 1)): w.lathe(p, [(0, -r * sq[1]), (r * .7 * sq[0], -r * .7 * sq[1]), (r * sq[0], 0), (r * .7 * sq[0], r * .7 * sq[1]), (0, r * sq[1])], m, 6 if w.low else n)

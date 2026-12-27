@@ -198,5 +198,29 @@
   "end": 75.25,
   "length": 75.0,
   "bpm": 153.6
+ },
+ "city_calm": {
+  "file": "city_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 89.138889,
+  "length": 88.888889,
+  "bpm": 108.0
+ },
+ "city_fight": {
+  "file": "city_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 89.138889,
+  "length": 88.888889,
+  "bpm": 108.0
+ },
+ "city_boss": {
+  "file": "city_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 80.25,
+  "length": 80.0,
+  "bpm": 144.0
  }
 }

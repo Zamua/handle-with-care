@@ -109,6 +109,8 @@ export class People {
   }
   // Hob is on his way: who sees a fight close by runs for the nearest door, who sees one from a street above it watches, and cheers when it is won
   step(dt, G, town) {
+    // the place is gone for a while (the tree of Tall Acre goes up into the ship): nobody is there
+    if (this.D.away?.()) { if (!this.off) { this.off = 1; this.quit(); this.crowd.begin(); this.crowd.end(); for (const k in this.kit) { this.kit[k].begin(); this.kit[k].end(); } this.spots.end(); for (const b of this.near) { if (b.p) { b.p.body = null; b.p = null; } b.k = 0; b.g.on = b.g.B.on = false; } } return; } this.off = 0;
     const R = this.R, cam = R.cam.position, H = G.hero, small = R.qn === 'low' || R.qn === 'least', reach = small ? 75 : 150, C0 = this.crowd; this.t += dt; const war = !!G.fight && !G.quiet; if (this.war && !war && !H.dead) { this.joy = 5; this.say(HOORAY(this.D), G, 26); } this.war = war; this.joy = max(0, this.joy - dt); this.calm = war ? 3.5 : max(0, (this.calm || 0) - dt);
     for (const l of this.loops) if (!l.done && hypot(l.cx - H.pos.x, l.cz - H.pos.z) < l.r + 110) { l.learn(G.ph, 60); break; }
     const X = H.pos, o = this.o ??= {};

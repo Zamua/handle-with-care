@@ -2,6 +2,7 @@
 export const WHO = { dot: ['Dot', 0, 620, 'city_face.webp', 8], crumb: ['Mrs Crumb', 1, 400, 'city_face.webp', 8] };
 export const NAMES = { c6_glove: 'Glove, still waving', c6_kite: 'Paper plane, forty floors old', c6_spoon: 'Very long spoon', c6_phone: 'Phone, somebody is still on it', c6_duck: 'Bath duck, size large', c6_ticket: 'Ticket for yesterday', c6_wig: 'Wig, freshly washed', c6_ball: 'Ball from floor nine', c6_medal: 'Medal for coming fourth', c6_plant: 'Plant that likes music', c6_lunch: 'Lunch, half eaten', c6_key: 'Key to the city' };
 export const TALK = {
+  c6_sea: [['dennis', 'The board is turning round all by itself!'], ['hob', 'I think it wants to go home.']],
   c6_down: [['dennis', 'There\'s a lift, but it would be quicker to jump!']],
   c6_cafe: [['hob', 'That table is the wheel from the big clock!'], ['crumb', 'Is it? I found it in the street, and it\'s just right for a big cake.'], ['crumb', 'You can have it if you bring me my new table. They delivered it to the roof.'], ['dennis', 'Why didn\'t you fetch it?'], ['crumb', 'Because of the stairs. And because of the cake.']],
   c6_again: [['crumb', 'My new table is still up on the roof. The stairs are inside.']],

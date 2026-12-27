@@ -55,7 +55,7 @@ export const HAIL = [
 ];
 // who they are when they speak for longer: [the name on the screen, the kind of person]. A voice belongs to the kind
 export const CAST = {
-  poppy: ['Poppy', 'child'], plum: ['Mrs Plum', 'elder'], pickle: ['Mr Pickle', 'local'], penny: ['Penny Pickle', 'child'], cook: ['The cook', 'keeper'], reed: ['Mr Reed', 'elder'], lola: ['Lola', 'singer'], moss: ['Mrs Moss', 'elder'], waiter: ['The waiter', null], rudi: ['Rudi', 'sailor'], hatter: ['The hat maker', 'keeper'],
+  poppy: ['Poppy', 'child'], plum: ['Mrs Plum', 'singer'], pickle: ['Mr Pickle', 'clerk'], penny: ['Penny Pickle', 'child'], cook: ['The cook', 'keeper'], reed: ['Mr Reed', 'elder'], lola: ['Lola', 'singer'], moss: ['Mrs Moss', 'local'], waiter: ['The waiter', null], rudi: ['Rudi', 'sailor'], hatter: ['The hat maker', 'keeper'],
   news: ['Paper boy', 'child'], noodles: ['Noodle seller', 'baker'], tea: ['Tea seller', 'singer'], ice: ['Ice cream seller', 'baker'], balloon: ['Balloon seller', 'elder'], sock: ['Sock seller', 'local'],
 };
 // the small errands. ask: when he comes near the first time; again: when he comes back too early; end: when it is done; after: one line whenever he passes later

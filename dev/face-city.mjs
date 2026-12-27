@@ -1,4 +1,4 @@
-// node dev/face-city.mjs: the faces beside the talk box in the city, eight in a row -> public/city_face.webp. A last entry is a colour laid over it, for bodies that wear one in the game
+// node dev/face-city.mjs: the faces beside the talk box in the city, eight in a row -> public/city_face.webp, and those of the side stories -> public/city_face2.webp. A last entry is a colour laid over it, for bodies that wear one in the game
 import { chromium, CHROME, GL } from './chrome.mjs'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
 const src = fs.readFileSync('dev/icons.js', 'utf8').replace("'snow_models.bin']", "'snow_models.bin', 'wood_models.bin', 'cloud_models.bin', 'works_models.bin', 'city_models.bin']") + '\nwindow.models_ = () => models;';
 await esbuild.build({ stdin: { contents: src, resolveDir: 'dev' }, bundle: true, format: 'esm', outfile: '/tmp/view/faces.js', target: 'es2022', logLevel: 'warning' });
@@ -7,11 +7,12 @@ const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox',
 const F = { ambrose: [[-.32, .85, -.1], [.32, 1.72, .6]], singer: [[-.26, 1.42, -.2], [.26, 1.96, .35]], baker: null, keeper: null, child: null, drone: null, elder: null };
 // a head is what stands above the neck
 const L = [['ambrose', .3, .02, F.ambrose, 0, '#33bfff57'], ['singer', -.35, .05, F.singer, 0, '#ff8cb84d'], ['baker', .3, .02], ['keeper', -.3, .02], ['child', .3, .02], ['drone', .4, .1], ['tock', .3, .02], ['tow', -.3, .02]];
-const url = await p.evaluate(async L => {
-  const c = document.createElement('canvas'), n = 192, x = c.getContext('2d'); c.width = n * 8; c.height = n;
+const P = [['child', .3, .02], ['singer', -.35, .05, F.singer], ['local', .3, .02], ['clerk', -.3, .02], ['keeper', -.3, .02], ['elder', .3, .02], ['baker', .3, .02], ['sailor', -.3, .02], ['pic']];      // the last one is a machine: its picture is a piece of what dev/city-people-look.mjs calls face
+const pic = 'data:image/jpeg;base64,' + fs.readFileSync('dev/faces/waiter.jpg').toString('base64'), draw = L => p.evaluate(async ([L, pic]) => {
+  const c = document.createElement('canvas'), n = 192, x = c.getContext('2d'); c.width = n * L.length; c.height = n;
   for (let i = 0; i < L.length; i++) {
-    let [k, ry, rx, box, face, tint] = L[i]; const M = models_()[k]; if (!M) { console.log('no body', k); continue; }
+    let [k, ry, rx, box, face, tint] = L[i]; if (k === 'pic') { { const I = new Image(); I.src = pic; await I.decode(); x.drawImage(I, i * n, 0, n, n); } continue; } const M = models_()[k]; if (!M) { console.log('no body', k); continue; }
     if (!box) { const b = M.G.boundingBox, h = M.bones.find(b => b.n === 'head' || b.n === 'neck'); if (h) { const y = h.r.y, t = b.max.y - y, w = t * .62; box = [[h.r.x - w, y - t * .12, h.r.z - w], [h.r.x + w, b.max.y, h.r.z + w]]; } }
     const d = document.createElement('canvas'); d.width = d.height = n; const y = d.getContext('2d'); y.drawImage(icon(k, n, n, ry, rx, box, face), 0, 0); if (tint) { y.globalCompositeOperation = 'source-atop'; y.fillStyle = tint; y.fillRect(0, 0, n, n); } x.drawImage(d, i * n, 0);
-  } return c.toDataURL('image/webp', .9); }, L);
-fs.writeFileSync(process.argv[2] ?? 'public/city_face.webp', Buffer.from(url.split(',')[1], 'base64')); await b.close(); process.exit(0);
+  } return c.toDataURL('image/webp', .9); }, [L, pic]), save = (f, url) => fs.writeFileSync(f, Buffer.from(url.split(',')[1], 'base64'));
+save(process.argv[2] ?? 'public/city_face.webp', await draw(L)); save(process.argv[3] ?? 'public/city_face2.webp', await draw(P)); await b.close(); process.exit(0);

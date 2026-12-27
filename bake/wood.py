@@ -128,18 +128,37 @@ def bloom(x, y, z, s=1., seed=0):
     q = np.random.RandomState(seed); m = M('plain', ['#ff8f6a', '#ffd35a', '#f6e8ff', '#c98aff'][seed % 4])
     with W.set(solid=False, flex=.2):
         for i in range(6): X, Z, h = q.normal(0, .3 * s), q.normal(0, .3 * s), q.uniform(.3, .75) * s; W.beam((x + X, y - .05, z + Z), (x + X * 1.2, y + h, z + Z * 1.2), .025, .025, LEAF, bevel=0); W.dome((x + X * 1.2, y + h - .02, z + Z * 1.2), .10 * s, .07 * s, m, 7, 2)
+bole_plain = bole; NEAR = {}       # NEAR: trunks somebody stands beside, (x, z): (from height, to height)
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wood_look.py')).read(), 'wood_look.py', 'exec')); exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wood_ground.py')).read(), 'wood_ground.py', 'exec'))        # the same things again, as they are seen from near
 
 # ================================================================ the ground: a few islands, the rest is water
+# the shores round them: outlines (x, z). bake/vast_wood.py says what stands on them
+LAND_S = [(-90, 61), (-70, 57.5), (-48, 60.5), (-26, 57), (-12, 58), (12, 58), (30, 57), (52, 60), (70, 70), (76, 92), (60, 112), (30, 120), (-4, 122), (-40, 120), (-72, 114), (-96, 94)]
+LAND_N = [(-78, 40), (-56, 42), (-40, 39), (-22, 42), (-6, 40.5), (12, 40.5), (24, 42), (42, 39), (58, 42), (70, 34), (69, 18), (56, 7), (36, 5), (20, 7), (9, 4), (-9, 4), (-24, 7), (-44, 3), (-70, 9), (-88, 15), (-104, 30), (-104, 41)]
+LAND_W = [(-106, 36), (-92, 34), (-90, 48), (-88, 66), (-94, 80), (-106, 72)]
+LAND_C = [(139, -8), (143, -18), (200, -19), (226, -17), (254, -6), (268, 22), (260, 56), (236, 78), (200, 86), (168, 82), (146, 64), (138, 40), (140, 14)]
+def inside(P, x, z):
+    """metres to the outline, less than 0 inside"""
+    d, c = np.full(np.shape(x), 1e9), np.zeros(np.shape(x), bool)
+    for (a, b), (A, B) in zip(P, P[1:] + P[:1]):
+        t = np.clip(((x - a) * (A - a) + (z - b) * (B - b)) / ((A - a) ** 2 + (B - b) ** 2), 0, 1); d = np.minimum(d, np.hypot(x - a - t * (A - a), z - b - t * (B - b))); c ^= ((b > z) != (B > z)) & (x < (A - a) * (z - b) / ((B - b) if B != b else 1e-9) + a)
+    return np.where(c, -d, d)
+FLAT = [(0, 66, 16), (3, 32, 14), (0, 10, 13), (-52, 90, 13), (50, 92, 17), (-76, 64, 10), (242, 18, 17), (204, 52, 24), (212, 6, 10), (168, -4, 30)]
+def shores(x, z, h, p):
+    hill = np.clip(noise(p, .035) * 3.2 + noise(p, .09) * 1.1, -.5, 9); k = np.ones(np.shape(x))
+    for a, b, r in FLAT: t = np.clip((np.hypot(x - a, z - b) - r) / 12, 0, 1); k = k * t * t * (3 - 2 * t)
+    for P, y, m in ((LAND_S, 2.5, 1.), (LAND_N, 2.9, .9), (LAND_W, 2.6, .3), (LAND_C, 4.75, .55)):
+        d = inside(P, x, z); s_ = np.clip(-d / 12, 0, 1); d = d + noise(p, .16) * 1.0 + noise(p, .45) * .4; f = np.clip(d / 5.5, 0, 1); h = np.maximum(h, y + hill * k * s_ * m + noise(p, .3) * .08 - (y + 7) * f * f * (3 - 2 * f))
+    return h
 ISLES = [(0, 67, 13.5, 11, 2.6), (3, 32, 10., 9, 3.), (0, 10, 8.6, 8.6, 3.2), (*CP, 25.5, 22.5, YC - .06), (152, -78, 8, 4, -.7), (131, -114, 9, 9, .4)]
 def ground(x, z):
     p = np.stack([x, np.zeros_like(x), z], -1); h = np.full(np.shape(x), -7.); w = noise(p, .16) * 1.5 + noise(p, .45) * .5
     for a, b, rx, rz, y in ISLES: d = (np.hypot((x - a) / rx, (z - b) / rz) - 1) * min(rx, rz) + w; k = np.clip(d / 5.5, 0, 1); h = np.maximum(h, y - (y + 7) * k * k * (3 - 2 * k) + noise(p, .3) * .10 * (d > -2))
-    c = np.clip((-22.4 - z) / 2.4, 0, 1) * (np.abs(x - CP[0]) < 34) * (z > -40); return h * (1 - c) - 7 * c      # the camp ends at a bank: the gap behind it is too wide to jump
+    h = shores(x, z, h, p); c = np.clip((-22.4 - z) / 2.4, 0, 1) * (np.abs(x - CP[0]) < 34) * (z > -40); return h * (1 - c) - 7 * c      # the camp ends at a bank: the gap behind it is too wide to jump
 GRASS = M('grass', '#a4d68c', 2.6)
 MOSS = lambda p: np.clip(np.array([.50, .86, .42]) + noise(p, .09)[:, None] * np.array([.12, .05, .06]), 0, 1)
-for g_ in ((-22, 26, -2, 86), (134, 204, -34, 28), (116, 166, -130, -68)): W.grid(*g_, 2.2, lambda x, z: ground(x, z) - .5, M('sand', '#4a4a30'), hole=lambda x, z, y: y < -3.5, solid=False)
-W.grid(-22, 26, -2, 86, 1.1, ground, GRASS, MOSS, hole=lambda x, z, y: y < -4.5); W.grid(134, 204, -34, 28, 1.4, ground, GRASS, MOSS, hole=lambda x, z, y: y < -4.5); W.grid(116, 166, -130, -68, 2., ground, GRASS, MOSS, hole=lambda x, z, y: y < -4.5)
+SHORE_ = ((-112, 82, -4, 128, 1.9), (130, 274, -34, 92, 2.2), (116, 166, -130, -68, 2.))
+for x0, x1, z0, z1, g_ in SHORE_: W.grid(x0, x1, z0, z1, 3.4, lambda x, z: ground(x, z) - .5, M('sand', '#4a4a30'), hole=lambda x, z, y: (y < -3.5) | (y > 1.5), solid=False); W.grid(x0, x1, z0, z1, g_, ground, GRASS, MOSS, hole=lambda x, z, y: y < -4.5)
 
 # ================================================================ A the landing
 Y = 2.6
@@ -175,7 +194,7 @@ x, z = pol(T1, 198, 6.9); crates(x, Y1, z, -100, (1,), 's'); x, z = pol(T1, 234,
 x, z = pol(T1, 252, 8.7); E_('lift', x, Y1 - .1, z, id='u1', size=[3.4, .5, 2.8], to=[0, 6.95, 0], bob=0, sway=[0, 0, 0], T=9.); LIFT1 = (x, z)
 [W.pipe([(LIFT1[0] + q, YD + 9, LIFT1[1]), (LIFT1[0] + q * .2, YD + 10.5, LIFT1[1])], .05, IRON, 6, solid=False) for q in (-1.2, 1.2)]; X, Z = pol(T1, 252, 5); W.beam((X, YD + 10.7, Z), (LIFT1[0] + (LIFT1[0] - X) * .3, YD + 10.7, LIFT1[1] + (LIFT1[1] - Z) * .3), .4, .5, LOG); W.beam((X, YD + 7.6, Z), (LIFT1[0], YD + 10.4, LIFT1[1]), .3, .36, LOG); W.cyl((LIFT1[0], YD + 10.1, LIFT1[1]), .5, .3, BRASS, 14, solid=False)
 # the ring, all the way round but for the lift
-ring(T1, 5.3, 11.4, 267, 267 + 324, YD); ropes(arc(T1, 11.2, 322, 591, YD, 24)); ropes(arc(T1, 11.2, 267, 308, YD, 5)); x, z = pol(T1, 272, 9.4); E_('check', x, YD, z, -10, id='ring', r=4)
+ring(T1, 5.3, 11.4, 267, 267 + 324, YD); ropes(arc(T1, 11.2, 322, 550.4, YD, 20)); ropes(arc(T1, 11.2, 567, 591, YD, 3)); ropes(arc(T1, 11.2, 267, 308, YD, 5)); x, z = pol(T1, 272, 9.4); E_('check', x, YD, z, -10, id='ring', r=4)
 x, z = pol(T1, 291, 7.2); hut(x, YD, z, 90 - 291, 1.9, 2.7, M('planks', '#c95a48', 1.8), SHINGB, 41, True, False, 'POST'); x, z = pol(T1, 303, 9.3); E_('npc', x, YD, z, 90 - 240, id='a1'); x, z = pol(T1, 290, 10); E_('say', x, YD, z, id='w_post', r=5)
 [(lambda p: lpost(p[0], YD, p[1], 90 - t + 180))(pol(T1, t, 10.7)) for t in (330, 380, 430, 490, 550)]; x, z = pol(T1, 392, 9); crates(x, YD, z, 60, (2, 2, 1), 'wwwmw'); x, z = pol(T1, 440, 7.4); crates(x, YD, z, 20, (3, 1), 'wbws'); x, z = pol(T1, 540, 9); crates(x, YD, z, -80, (2, 1), 'waw'); x, z = pol(T1, 577, 8.4); crates(x, YD, z, 0, (1, 1), 'mm')
 x, z = pol(T1, 470, 8.2); W.box((x, YD, z), (2.4, .5, .7), DECK, a=90 - 470); x, z = pol(T1, 510, 7.2); W.cyl((x, YD, z), .75, 1.5, M('planks', '#8f6a48', 1.2), 14); W.dome((x, YD + 1.5, z), .8, .35, BRASS, 14, 4)
@@ -187,18 +206,18 @@ tb = -45.; A = pol(T1, tb, 11.3); B = pol(MK, 180 + tb - 0, 18.7); bridge((A[0],
 mx, mz = (A[0] + B[0]) / 2, (A[1] + B[1]) / 2; foe('drone', mx - 3, YD - 2, mz - 4, 0, 'bridge'); foe('drone', mx + 4, YD - 2, mz + 4, 0, 'bridge'); E_('say', mx, YD - 1, mz, id='w_bridge', r=5)
 Y = YD; RM = 18.8
 bole(*MK, 4.1, 64, seed=12, seg=56, flare=.5); [root(*MK, t, 4.6, 8, i + 30, .8) for i, t in enumerate((20, 95, 170, 240, 300))]; canopy(MK[0], 60, MK[1], 23, 12, 14); ring(MK, 3.6, RM, 0, 360, YD, step=5.); [W.beam((MK[0] + cos(t) * 3.6, 8.5, MK[1] + sin(t) * 3.6), (MK[0] + cos(t) * 14, YD - .5, MK[1] + sin(t) * 14), .5, .6, LOG) for t in np.linspace(0, 2 * pi, 13)[:-1]]
-HUTS = [(38, 2.7, 'BREAD'), (72, 2.5, None), (104, 2.7, 'HATS'), (170, 2.5, None), (204, 2.8, 'KEYS'), (240, 2.6, None), (272, 2.9, 'TEA'), (304, 2.5, None), (334, 2.6, None)]
-for i, (t, r_, s) in enumerate(HUTS): x, z = pol(MK, t, 19.4); hut(x, YD, z, 270 - t, r_, 3.1 + .3 * (i % 3), None, None, 50 + i, s is not None, True, s)
-gaps = [-7.5] + sorted([(135 - 6.6), (135 + 6.6)] + [7.5]); edge = [h[0] for h in HUTS]; spans = [(7.5, 32), (44, 66), (78, 98), (110, 128.4), (141.6, 164), (176, 198), (210, 234), (246, 266), (278, 298), (310, 328), (340, 352.5)]
+HUTS = [(38, 2.7, 'BREAD'), (72, 2.5, None), (104, 2.7, 'HATS'), (170, 2.5, None), (204, 2.8, 'KEYS'), (272, 2.9, 'TEA'), (334, 2.6, None)]
+for i, (t, r_, s) in zip((0, 1, 2, 3, 4, 6, 8), HUTS): x, z = pol(MK, t, 19.4); hut(x, YD, z, 270 - t, r_, 3.1 + .3 * (i % 3), None, None, 50 + i, s is not None, True, s)
+gaps = [-7.5] + sorted([(135 - 6.6), (135 + 6.6)] + [7.5]); edge = [h[0] for h in HUTS]; spans = [(7.5, 32), (44, 66), (80, 83.4), (92.6, 97), (110, 128.4), (141.6, 164), (176, 198), (210, 238.6), (248.2, 266), (278, 305), (314.4, 328), (340, 352.5)]
 for a_, b_ in spans: ropes(arc(MK, RM - .2, a_, b_, YD, max(2, int((b_ - a_) / 9))))
-for t in (20, 55, 88, 120, 152, 187, 222, 256, 288, 319, 346): x, z = pol(MK, t, 17.9); lpost(x, YD, z, 270 - t, 3.4)
+for t in (20, 55, 82, 120, 152, 187, 222, 256, 288, 319, 346): x, z = pol(MK, t, 17.9); lpost(x, YD, z, 270 - t, 3.4)
 for i, t in enumerate((38, 104, 170, 240, 304)): x, z = pol(MK, t, 17.6); garland((MK[0] + cos(math.radians(t)) * 4, YD + 7.4, MK[1] + sin(math.radians(t)) * 4), (x, YD + 4.2, z), 1.3)
 def stall2(t, R, c, goods):
     x, z = pol(MK, t, R)
     with W.at(x, YD, z, 270 - t):
         W.box((0, 0, 0), (3., .95, 1.2), LOG, top=DECK); [W.cyl((X, 0, Z), .05, 2.6, LOG, 6) for X in (-1.4, 1.4) for Z in (-.7, .7)]; awning(0, 2.85, -.9, 0, 3.4, 2.1, c, .5); q = np.random.RandomState(int(t))
         for i in range(3): W.box((-1. + i, .95, .1), (.85, .2, .85), DECK, bevel=.02, skip='Y'); [W.blob((-1. + i + q.uniform(-.28, .28), 1.1 + q.uniform(0, .08), .1 + q.uniform(-.28, .28)), .13, M('plain', goods[i % len(goods)]), k, .08, 1, 6, solid=False) for k in range(8)]
-stall2(88, 13.6, '#5f5f9f', ['#d8483a', '#f0dfc2']); stall2(222, 14.2, '#e2a33a', ['#8fc04f', '#f29a3a']); stall2(290, 13.8, '#3f8f94', ['#f4d34a', '#a85a2c'])
+stall2(222, 14.2, '#e2a33a', ['#8fc04f', '#f29a3a']); stall2(290, 13.8, '#3f8f94', ['#f4d34a', '#a85a2c'])
 for t in range(0, 360, 60): x, z = pol(MK, t + 14, 4.7); W.box((x, YD, z), (2.2, .48, .7), DECK, a=90 - t - 14)
 [glims(*(lambda p: (p[0], YD, p[1]))(pol(MK, t, 4.5)), 90 - t, 7, t, 1.3) for t in (40, 130, 200, 310)]
 x, z = pol(MK, 158, 13.4); E_('vendor', x, YD, z, 110, id='deck'); x, z = pol(MK, 135, 15.5); E_('check', x, YD, z, 135, id='deck', r=5); E_('say', x, YD, z, id='w_deck', r=5); E_('zone', MK[0], YD, MK[1], id='deck', size=[14.6, 8, 14.6], round=1, door='shutter', music='fight')
@@ -333,19 +352,7 @@ x, z = G(259, 14.6); E_('check', x, YT, z, 90 - 79, id='top', r=4); E_('say', x,
 for t, a, n, k in ((30, 60, (2, 1), 'saa'), (135, -50, (2, 1), 'saa'), (290, -20, (2, 1), 'saa'), (200, 70, (2,), 'aa')): x, z = G(t, 14.8); crates(x, YT, z, 90 - t, n, k)
 
 # ================================================================ H the wood all round
-q = np.random.RandomState(31); keep = [(0, 66, 21), (3, 32, 20), (*T1, 20), (*MK, 32), (66, -26, 14), (*CP, 36), (bx, -48, 19), (bx, -70, 17), (*GT, 40), (8, 0, 24), (18, -10, 20), (-15, 80, 12), (17, 84, 11), (112.5, -33, 12), (127, 0, 11), (92, -30, 9), (103, -62, 10), (142, -38, 10), (98, 6, 10), (122, 30, 10)] + [(CS(t)[0], CS(t)[2], 11) for t in np.linspace(0, _t[-1], 24)]
-W.low = True; n = 0
-for k in range(3000):
-    x, z = q.uniform(-110, 290), q.uniform(-235, 190)
-    if any(math.hypot(x - a, z - b) < c for a, b, c in keep) or n > 88: continue
-    d = min(math.hypot(x - a, z - b) for a, b, c in keep[:9]); r_ = q.uniform(2., 4.6) * (1 + .3 * (d > 70)); n += 1; W.group = 'far' if d > 58 else 'main'; keep.append((x, z, 13 + r_)); h_ = q.uniform(50, 72); m_ = q.choice([BARK, BARKD]); close = d < 26 + r_ * 2 or math.hypot(x, z - 67) < 75; W.show = not close; bole(x, z, r_, h_, seed=200 + k, m=m_); W.show = True
-    if close:
-        W.low = False
-        with W.set(solid=False): bole(x, z, r_, h_, seed=200 + k, m=m_, solid=False)
-        W.low = True
-    canopy(x, h_ - 6, z, q.uniform(13, 20), 200 + k, 6); [shelf((x, z), q.uniform(0, 360), r_ + .4, q.uniform(4, 26), q.uniform(.9, 2.)) for _ in range(3)]
-    if d < 60: [root(x, z, t + q.uniform(-30, 30), r_, 7, int(t) + k, .8, .8) for t in (0, 120, 240)]
-W.low = False; W.group = 'main'
+q = np.random.RandomState(31); keep = [(0, 66, 21), (3, 32, 20), (*T1, 20), (*MK, 32), (66, -26, 14), (*CP, 36), (bx, -48, 19), (bx, -70, 17), (*GT, 40)]
 for k in range(120):      # lily pads
     a = q.randint(0, 9); x, z = keep[a][0] + q.normal(0, keep[a][2] * 1.1), keep[a][1] + q.normal(0, keep[a][2] * 1.1)
     if float(ground(np.array([x]), np.array([z]))[0]) > -1.: continue
@@ -369,10 +376,7 @@ for t in range(0, 360, 24): p = pol(GT, t, 18.3); liana(p[0], YT - 6 + q.uniform
 W.group = 'main'
 for i, t in enumerate((20, 72, 135, 200, 256, 320)): p, o = pol(MK, t, 17.7), pol(MK, t + 50, 17.7); bunting((p[0], YD + 3.6, p[1]), (o[0], YD + 3.6, o[1]), .9, 22)
 bunting((-3.6, 5.9, 63), (-7.6, 6.4, 70), .5, 10); p, o = pol(T1, 330, 10.7), pol(T1, 380, 10.7); bunting((p[0], YD + 3, p[1]), (o[0], YD + 3, o[1]), .6, 12)
-# more of the town: decks and lit huts on other trees, with bridges nobody can reach
-for i, (x, z, y) in enumerate(((-34, -8, 20), (-30, 36, 14), (6, -58, 23), (64, -72, 18), (70, 22, 20), (38, 26, 13))):
-    if any(math.hypot(x - a, z - b) < 7 for a, b, c in keep[20 + 24:]): pass
-    bole(x, z, 3.2, 60, seed=300 + i, seg=24); canopy(x, 56, z, 17, 300 + i, 7); ring((x, z), 2.8, 7.2, 0, 360, y); ropes(arc((x, z), 7., 0, 360, y, 13), wall=False); t = math.degrees(math.atan2(0 - z + 0, 30 - x)); [(lambda p: hut(p[0], y, p[1], 90 - (t + d), 1.9, 2.8, None, None, 80 + i * 3 + j))(pol((x, z), t + d, 5.2)) for j, d in enumerate((30, 160, 260))]; [(lambda p: lantern(p[0], y + 2.6, p[1], .2, 1.2))(pol((x, z), t + d, 6.6)) for d in (-20, 80, 200)]
+VW = dict(globals()); exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vast_wood.py')).read(), 'vast_wood.py', 'exec'), VW); TT, HX, HZ = VW['TT'], VW['HX'], VW['HZ']      # names of its own, so that nothing here is overwritten
 
 # ================================================================ I unit 4118: only the last scene goes there
 SY = 140.; SX, SZ = 60., -20.
@@ -407,9 +411,12 @@ T = SY + 17.6; W.lathe((LX, T, LZ), [(2.7, 0), (3.2, .4), (3.6, .6), (3.6, .9), 
 house(SX + 18, SY, SZ - 7, 0, 9, 8, 5.6, ROSE, 'dome', TILET, 'door', 3, foot=.2); filmlog(SX + 36, SY, SZ - 5, 84, 2.2, 13); filmlog(SX + 40, SY, SZ - 6, 88, 1.9, 13); house(SX - 36, SY, SZ - 7, 0, 10, 8, 7., BUTTER, 'hip', TILE, 'shop', 2, foot=.2); [container(SX + 54 + (k % 2) * 3, SY + (k // 2) * 2.5, SZ - 7, 90, c) for k, c in enumerate(('#d94a35', '#3b6fd6', '#4f9f94', '#ef8a3a'))]; boat_ = SX - 54; W.dome((boat_, SY, SZ - 6), 5, 6.5, TILET, 24, 8)
 
 ROUTE = np.array([(0, 70), (0, 50), (3, 30), (-7, 14), (-6, 4), (8, 2), (36, -26), (66, -26), (80, -29), (98, -45), (116, -49), (129, -35), (123, -17), (112, -4), (117, 12), (133, 15), (150, 0), (178, -4), (168, -26), (168, -70), (164, -80), (148, -78), (133, -90), (132, -106), (146, -120), (154, -100)], float)
+NEAR2 = [(a, b, 12) for a, b in TT] + [(HX, HZ, 8), (50, 92, 14), (-45, 49, 12), (242, 18, 12), (204, 52, 20), (213, 7, 6), (-63, 22, 10)]
 def near(c):
     d = np.full(len(c), 1e9)
     for a, b in zip(ROUTE, ROUTE[1:]): e = b - a; t = np.clip(((c[:, 0] - a[0]) * e[0] + (c[:, 2] - a[1]) * e[1]) / (e @ e), 0, 1); d = np.minimum(d, np.hypot(c[:, 0] - a[0] - e[0] * t, c[:, 2] - a[1] - e[1] * t))
+    # decks, houses and logs off the way are fine enough to stand beside, the ground between them is coarser
+    for a, b, r in NEAR2: d = np.minimum(d, 13 + 1.5 * np.maximum(0, np.hypot(c[:, 0] - a, c[:, 2] - b) - r))
     d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - MK[0], c[:, 2] - MK[1]) - 19)); d = np.minimum(d, np.maximum(0, np.hypot(c[:, 0] - GT[0], c[:, 2] - GT[1]) - 18)); hi = np.where(np.hypot(c[:, 0] - GT[0], c[:, 2] - GT[1]) < 26, 42, 25); return np.where(c[:, 1] > 100, np.where(c[:, 1] < SY - 1.2, 20, np.where(c[:, 2] < SZ + 4, 8, 22)), np.maximum(d - 7, 0) + np.maximum(0, c[:, 1] - hi) * .8 + np.maximum(0, -c[:, 1]) * 6)
 def scatter():
     """what grows on the islands, thick at the edges and round the trunks, thin where one walks"""
@@ -424,5 +431,5 @@ with W.set(solid=False): scatter()
 if __name__ == '__main__':
     quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=247, el=27, sun=[1., .72, .42], sunI=4.2, sky=[1.05, 1.12, 1.2])
     from PIL import Image
-    gx, gz = np.meshgrid(np.linspace(-60, 230, 512), np.linspace(-160, 130, 512)); h = ground(gx, gz); Image.fromarray(np.clip((h + 7) / 8 * 255, 0, 255).astype(np.uint8)).save('public/wood_sea.png')
-    W.finish('wood', fine=1.6 if quick else 1.5, coarse=9 if quick else 8., near=near, rays=20 if quick else 128, light=LIGHT, probe=((-24, -1, -128), (200, 53, 92), 4. if quick else 3.))
+    gx, gz = np.meshgrid(np.linspace(-130, 290, 512), np.linspace(-190, 170, 512)); h = ground(gx, gz); Image.fromarray(np.clip((h + 7) / 8 * 255, 0, 255).astype(np.uint8)).save('public/wood_sea.png')
+    W.finish('wood', fine=1.6 if quick else 1.5, coarse=9 if quick else 8., near=near, rays=20 if quick else 128, light=LIGHT, probe=((-110, -1, -128), (276, 55, 128), 4.))

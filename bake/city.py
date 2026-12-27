@@ -65,11 +65,11 @@ def solar(w): w.box((0, .55, 0), (3.2, .06, 1.7), M('plain', '#122a5c', 1), R=ro
 def mast(w): w.lathe((0, 0, 0), [(.34, 0), (.30, 1), (.12, 9), (.05, 16), (0, 16.4)], M('panel', '#e8e4dc', 2., wear=.3), 6 if w.low else 10); w.lathe((0, 16.2, 0), [(.0, 0), (.22, .16), (.0, .34)], M('plain', '#ff3320', 1, 1.), 7)
 def stop(w):        # where the tram and the bus stop
     w.box((0, 2.6, 0), (6.4, .14, 2.2), WHT, bevel=.03); [w.box((x, 0, -.9), (.12, 2.6, .12), DARK, bevel=0) for x in (-3, 0, 3)]; w.quad((-3, .4, -.92), (3, .4, -.92), (3, 2.3, -.92), (-3, 2.3, -.92), M('plain', '#9fd4e0', 1, .12)); w.box((0, .45, -.55), (4.6, .07, .5), DECKW, bevel=.01); [w.box((x, 0, -.55), (.08, .45, .4), DARK, bevel=0) for x in (-1.9, 1.9)]; w.box((0, 2.52, 1.02), (6.4, .10, .08), neon('cyan', .6), bevel=0)
-def stallC(w):      # a cart with a striped roof
+def stallC(w, fruit=True):      # a cart with a striped roof
     w.box((0, .35, 0), (2.6, .75, 1.3), M('paintwood', '#ffffff', 1.4, wear=.3), bevel=.04); w.box((0, 1.1, .05), (2.8, .08, 1.6), DECKW, bevel=.02); [w.lathe((x, .34, .70), [(.0, 0), (.33, 0), (.33, .06), (.0, .06)], DARK, 9 if w.low else 18, R=rot(90)) for x in (-.8, .8)]; [w.box((x, 1.1, z), (.06, 1.5, .06), DARK, bevel=0) for x in (-1.3, 1.3) for z in (-.6, .7)]
     for i in range(8): x0, x1 = -1.5 + i * .375, -1.5 + (i + 1) * .375; c = M('cloth', '#ffffff' if i % 2 else '#fff4dc', 2.); c = c.but(tint=V(1, 1, 1) if i % 2 else V(1., .55, .42)); w.quad((x0, 2.45, 1.1), (x1, 2.45, 1.1), (x1, 2.95, -.1), (x0, 2.95, -.1), c); w.quad((x0, 2.95, -.1), (x1, 2.95, -.1), (x1, 2.45, -1.0), (x0, 2.45, -1.0), c); w.quad((x1, 2.43, 1.1), (x0, 2.43, 1.1), (x0, 2.93, -.1), (x1, 2.93, -.1), c); w.quad((x0, 2.25, 1.1), (x1, 2.25, 1.1), (x1, 2.45, 1.1), (x0, 2.45, 1.1), c)
     w.pipe([(-1.3, 2.4, .9), (0, 2.25, .9), (1.3, 2.4, .9)], .012, DARK, 3); [w.lathe((x, 2.2, .9), [(0, 0), (.07, .05), (0, .13)], M('plain', '#ffd28a', 1, 1.), 6) for x in (-.9, -.3, .3, .9)]
-    if not w.low: q = np.random.RandomState(5); [w.blob((q.uniform(-1.15, 1.15), 1.24, q.uniform(-.5, .7)), .11, M('plain', q.choice(['#ff8a1e', '#ff3f4a', '#8ed04a', '#ffd23a', '#b04ad0']), 1), i, .05, 1, 7) for i in range(26)]
+    if fruit and not w.low: q = np.random.RandomState(5); [w.blob((q.uniform(-1.15, 1.15), 1.24, q.uniform(-.5, .7)), .11, M('plain', q.choice(['#ff8a1e', '#ff3f4a', '#8ed04a', '#ffd23a', '#b04ad0']), 1), i, .05, 1, 7) for i in range(26)]
 def palmT(w):       # the trunk of a palm of eight metres that leans a little; its crown is the kind palmhead
     n = 5 if w.low else 9; P = [(.7 * t ** 1.7, 8 * t, 0) for t in np.linspace(0, 1, n)]; w.pipe([(0, -.6, 0)] + P, [.36] + list(np.interp(np.linspace(0, 1, n), [0, .15, .5, 1], [.30, .22, .165, .17])), M('bark', '#a58a68', 1.1, dirt=.08), 6 if w.low else 11)
     if not w.low: [w.lathe((.7 * t ** 1.7, 8 * t, 0), [(np.interp(t, [0, .15, .5, 1], [.31, .235, .18, .18]), 0), (np.interp(t, [0, .15, .5, 1], [.35, .275, .215, .21]), .07), (.12, .08)], M('bark', '#8a6e4c', .8), 9) for t in np.linspace(.04, .97, 17)]
@@ -180,6 +180,14 @@ def openhouse(x, z, w, d, h, seed=0, name=None):
         W.lathe((-X + 8.2, b, 3.2), [(1.9, 0), (1.9, 1.0), (2.1, 1.04), (2.1, 1.14), (1.3, 1.14), (1.3, 0)], M('panel', '#2f7f86', 1.6), 28); W.lathe((1.6, b, -1.0), [(2.6, 0), (2.6, .03), (0, .03)], RUG, 36, solid=False)
         for t in (40, 160, 280): X_, Z_ = 1.6 + sin(math.radians(t)) * 2.5, -1.0 + cos(math.radians(t)) * 2.5; (lambda c_: [W.box((X_, b, Z_), (1.9, .44, .85), c_, t + 180, bevel=.1), W.box((X_ + sin(math.radians(t)) * .36, b + .3, Z_ + cos(math.radians(t)) * .36), (1.9, .65, .22), c_, t + 180, bevel=.08)])(M('cloth', '#ffb84a', 1.6))
         [W.put('plantC', px, b, pz, k * 70, 1.2) for k, (px, pz) in enumerate(((X - 1.4, -Z + 1.4), (X - 1.4, Z - 1.4), (X - 1.3, 4.0), (-X + 7, Z - 1.3)))]
+        # the rest of the lobby: columns, more places to sit, tables to drink something at, people who wait. The ways from the door to the desk, the stairs and the lift stay free
+        for cx, cz in ((X * .42, -Z * .52), (X * .42, Z * .56), (-X * .18, -Z * .52), (-X * .18, Z * .56)): W.lathe((cx, b, cz), [(.62, 0), (.62, .25), (.42, .34), (.40, F - .8), (.62, F - .5), (.62, F - .3)], WHT, 20); W.lathe((cx, b + 3.1, cz), [(.43, 0), (.47, .05), (.43, .10)], neon('gold', .5), 20, solid=False)
+        for gx, gz, c_, turn_ in ((X * .12, -Z * .70, '#5fb8b0', 30), (X * .12, Z * .74, '#d9789a', 80), (-X * .52, Z * .70, '#7fa8dc', 0)):
+            W.lathe((gx, b, gz), [(2.2, 0), (2.2, .03), (0, .03)], RUG, 30, solid=False); W.lathe((gx, b, gz), [(.55, 0), (.55, .38), (.62, .40), (0, .42)], OAK, 18)
+            for t in (turn_, turn_ + 180): X_, Z_ = gx + sin(math.radians(t)) * 1.75, gz + cos(math.radians(t)) * 1.75; W.box((X_, b, Z_), (1.9, .44, .85), M('cloth', c_, 1.6), t + 180, bevel=.1); W.box((X_ + sin(math.radians(t)) * .36, b + .3, Z_ + cos(math.radians(t)) * .36), (1.9, .65, .22), M('cloth', c_, 1.6), t + 180, bevel=.08)
+            W.light(gx, b + 2.6, gz, '#ffd0a0', 5.)
+        [W.put('cafe', px, b, pz, k * 63, 1., c_) for k, (px, pz, c_) in enumerate(((X * .66, -Z * .42, '#ffd28a'), (X * .70, -Z * .72, '#a8dcd4'), (X * .30, -Z * .30, '#ffb0cc')))]; [W.put('plantC', px, b, pz, k * 50, 1.3) for k, (px, pz) in enumerate(((X * .42 + 1.1, -Z * .52), (X * .42 + 1.1, Z * .56), (-X * .18 - 1.1, Z * .56), (-X * .18, -Z * .52 + 1.2), (-X * .52, Z * .92)))]
+        if name is None: [folk_(px, pz, a_, act, b) for px, pz, a_, act in ((-X + 11.2, 3.0, -90, 'talk'), (-X + 11.4, 4.6, -100, 'stand'), (X * .30 + 2.2, 1.2, 60, 'talk'), (X * .30 + 3.6, 2.0, 240, 'talk'), (X * .10, Z * .45, 160, 'stand'), (-X * .30, -Z * .30, 40, 'stand'))]
         for r_, y_ in ((1.7, 5.9), (1.15, 5.4), (.6, 4.9)): W.lathe((1.6, b + y_, -1.0), [(r_, 0), (r_ + .09, .04), (r_, .1), (r_ - .09, .04), (r_, 0)], M('plain', '#ffe6b0', 1, 1.), 30, solid=False)
         W.light(1.6, b + 4.6, -1.0, '#ffd9a0', 24.); W.light(-X + 3, g + 2.4, 0, '#ffd0a0', 9.); W.light(-X + 3, g - .8, 2, '#ffd0a0', 8.); W.light(X - 1.5, b + 3, L0, '#a0e8ff', 6.)
         # the house above, and the rail the lift climbs
@@ -353,9 +361,9 @@ def skybridge(a, b, y, w=4.4):
     a, b = V(a[0], y, a[1]), V(b[0], y, b[1]); L = np.linalg.norm(b - a); A = math.degrees(math.atan2(*(b - a)[[0, 2]])); m = (a + b) / 2
     with W.at(*m, A): W.box((0, -.5, 0), (w, .5, L), WHT, bevel=0, top=DECKW); [W.beam((s * w / 2, 1.1, -L / 2), (s * w / 2, 1.1, L / 2), .10, .10, CHROME, bevel=0) for s in (-1, 1)]; [W.quad(*((s * w / 2, 0, -s * L / 2), (s * w / 2, 0, s * L / 2), (s * w / 2, 1.1, s * L / 2), (s * w / 2, 1.1, -s * L / 2)), M('plain', '#a8dce8', 1, .10)) for s in (-1, 1)]; [W.beam((s * w / 2, -.45, -L / 2), (s * w / 2, -.45, L / 2), .12, .12, neon('pink', .7), bevel=0, solid=False) for s in (-1, 1)]; [W.pipe([(-w / 2, 0, z), (-w / 2, 2.6, z), (-w / 4, 3.5, z), (w / 4, 3.5, z), (w / 2, 2.6, z), (w / 2, 0, z)], .06, DARK, 5, solid=False) for z in np.arange(-L / 2 + 2, L / 2, 4)]
 # ---------------------------------------------------------------- all of it
-# parts of the city, each in a file of its own (bake/city_parts/*.py): LOT[(block, lot)] = f(x, z, w, d, block, face) puts a building of its own on a lot; AFTER.append(f) adds what comes last.
+# parts of the city, each in a file of its own (bake/city_parts/*.py): LOT[(block, lot)] = f(x, z, w, d, block, face) puts a building of its own on a lot; FINE.append((x0, y0, z0, x1, y1, z1, k)) is a room high up that gets fine light; AFTER.append(f) adds what comes last.
 # block = row * 6 + column in PLAN; lots of a T block: 0 north-west, 1 north-east, 2 south-east, 3 south-west; of an M block: 0 to 2 the north side from the west, 3 to 5 the south side
-LOT, AFTER = {}, []; PARTS_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'city_parts')
+LOT, AFTER, FINE = {}, [], []; PARTS_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'city_parts')
 for p_ in sorted(os.listdir(PARTS_)):
     if p_.endswith('.py'): exec(compile(open(os.path.join(PARTS_, p_)).read(), p_, 'exec'))
 roads(); monorail()
@@ -388,7 +396,10 @@ E_('streets', 0, Y, 0, blocks=[[round(q, 2) for q in (x, z, w, d)] + [PLAN[j][i]
 E_('hides', 0, 0, 0, L=HIDES); E_('spots', 0, Y, 0, bench=spots('benchC'), cafe=spots('cafe'), stall=spots('stallC'))
 E_('check', 58.4, Y + .2, 60, 180, id='street', r=4); E_('check', -9, Y + 1, -160 + 24, 0, id='park', r=4); E_('check', 95, Y + 1.2, -20, 180, id='clock', r=4); E_('check', 0, Y, 367, 0, id='sea', r=4); E_('check', 95, Y + .2, 80, 180, id='market', r=4)
 # how the light is spread: fine where people walk, coarse high up
-def near(c): return np.maximum(0, c[:, 1] - Y - 6) * 2.5 + np.maximum(0, np.maximum(np.abs(c[:, 0]), np.abs(c[:, 2])) - EDGE) * .2
+def near(c):
+    n = np.maximum(0, c[:, 1] - Y - 6) * 2.5 + np.maximum(0, np.maximum(np.abs(c[:, 0]), np.abs(c[:, 2])) - EDGE) * .2
+    for x0, y0, z0, x1, y1, z1, k in FINE: n = np.where((c >= (x0, y0, z0)).all(1) & (c <= (x1, y1, z1)).all(1), np.minimum(n, k), n)       # rooms high up, where he walks too
+    return n
 if __name__ == '__main__':
     quick = 'quick' in sys.argv
     if 'dry' in sys.argv:

@@ -7,6 +7,8 @@ const boxes = L => { const T = []; for (const [x0, x1, y0, y1, z0, z1] of L) T.p
 const BOB = [], b8 = new THREE.CylinderGeometry(1.5, 1.5, .5, 10).rotateX(PI / 2).translate(0, K.DROP, 0).toNonIndexed().attributes.position.array; BOB.push(...b8);
 // a closed or an open way through points, run through at even speed
 class Way { constructor(P, closed) { this.c = new THREE.CatmullRomCurve3(P.map(p => new V3(...p)), closed, 'centripetal'); this.c.arcLengthDivisions = 300; this.len = this.c.getLength(); this.closed = closed; } at(s, o) { const u = this.closed ? ((s / this.len) % 1 + 1) % 1 : clamp(s / this.len, 0, 1); return this.c.getPointAt(u, o); } dir(s, o) { const u = this.closed ? ((s / this.len) % 1 + 1) % 1 : clamp(s / this.len, 0, 1); return this.c.getTangentAt(u, o); } }
+// for the scene of the swap: all six look back over the tail, where the camera is
+const POSE = [[-.66, .15, 0, PI - .25, 'talk'], [.66, .1, 0, PI + .25, 'stand'], [0, -.45, 0, PI, 'talk'], [-.42, 1.08, .06, PI, 'sit'], [.42, 1.08, .06, PI, 'sit'], [.02, .5, 0, PI, 'stand']];
 export class Park {
   constructor(G, e) {
     const [x, y, z] = e.p; this.G = G; this.p = new V3(x, y, z); this.pin = new V3(x, y + e.top, z); this.tree = new V3(e.tree[0], y + e.tree[2], e.tree[1]); this.t = 0; this.a = 0; this.w = 0; this.A = K.kids; this.ph = 0; this.kids = []; this.ev = null; this.carry = null; this.help = 0;
@@ -62,10 +64,11 @@ export class Park {
   // the scene of the swap is over, or was skipped
   finish() { const G = this.G; if (G.done.has('part:pendulum')) return; this.mode = 'done'; this.carry = null; this.A = max(this.A, .2); G.done.add('part:pendulum'); G.emit('part', { id: 'pendulum', p: G.hero.pos.clone() }); }
   // ---- the children: each has a place to be, and runs there
+  wake() { const G = this.G, S = G.city; if (this.kids.length) return; S.wake(); if (S.life) { this.cast(S.life.talk); people(G, S, this); this.snap(); } }
   cast(L) { const P = this.p, g = (x, z) => this.G.ph.ray(new V3(x, P.y + 3, z), DOWN, 9, true)?.p.y ?? P.y; this.goal = new V3(P.x + 9.5, g(P.x + 9.5, P.z + 7.6), P.z + 7.6); this.foot = new V3(this.tree.x + 3.6, P.y, this.tree.z + 1.2); for (let i = 0; i < 6; i++) { const k = { who: 'child', x: 0, y: 0, z: 0, yaw: 0, clip: 'stand', off: (i * .37) % 1, size: i === 2 ? .92 : .74 + (i * 7 % 5) * .03, tint: [[1, .86, .8], [.8, .95, 1.05], [1.05, 1, .8], [.86, 1.05, .86], [1, .82, 1], [1.05, .92, .72]][i], i, path: [], home: false }; const w = this.want(i); k.x = w.x; k.y = w.y; k.z = w.z; k.yaw = w.yaw; this.kids.push(k); L.push(k); } }
   want(i) {
     const P = this.p, s = this.seat.pos, w = (this.W ??= {}); w.ride = null; w.clip = 'stand'; const lawn = j => { const q = [[9.5, 7.6], [7.6, 9.4], [11.2, 5.6], [5.4, 10.2], [12.2, 8.8], [3.2, 10.8]][j]; w.x = P.x + q[0]; w.z = P.z + q[1]; w.y = P.y + .06; w.yaw = atan2(-q[0], -q[1]); w.clip = (this.t * .4 + j * 1.7) % 4 < 1.4 ? 'talk' : 'stand'; };
-    if (this.mode === 'done' || this.hold === 'swan') { const m = this.swan, [x, z, y, yaw, clip] = [[-.42, -1.42, .06, 0, 'sit'], [.42, -1.42, .06, 0, 'sit'], [0, .55, 0, .3, 'talk'], [-.42, 1.08, .06, PI, 'sit'], [.42, 1.08, .06, PI, 'sit'], [.55, -.5, 0, -1.2, 'talk']][i], c = cos(m.yaw), n = sin(m.yaw); w.x = m.pos.x + x * c + z * n; w.z = m.pos.z - x * n + z * c; w.y = m.pos.y + y; w.yaw = m.yaw + yaw; w.clip = clip; w.ride = m; return w; }
+    if (this.mode === 'done' || this.hold === 'swan') { const m = this.swan, [x, z, y, yaw, clip] = (this.hold === 'swan' ? POSE : [[-.42, -1.42, .06, 0, 'sit'], [.42, -1.42, .06, 0, 'sit'], [0, .55, 0, .3, 'talk'], [-.42, 1.08, .06, PI, 'sit'], [.42, 1.08, .06, PI, 'sit'], [.55, -.5, 0, -1.2, 'talk']])[i], c = cos(m.yaw), n = sin(m.yaw); w.x = m.pos.x + x * c + z * n; w.z = m.pos.z - x * n + z * c; w.y = m.pos.y + y; w.yaw = m.yaw + yaw; w.clip = clip; w.ride = m; return w; }
     if (this.mode === 'fight' && this.zone?.fin !== true) { const q = i / 6 * 6.28 + .5, T = this.tree; w.x = T.x + sin(q) * 1.7; w.z = T.z + cos(q) * 1.7; w.y = T.y; w.yaw = PI / 2; w.clip = (this.t + i) % 3 < 1.5 ? 'talk' : 'stand'; w.tree = true; return w; } w.tree = false;
     if (i < 2 && !this.up && this.mode === 'swing') { w.x = s.x; w.z = s.z + (i ? 1.25 : -1.25); w.y = s.y; w.yaw = this.w > 0 ? PI / 2 : -PI / 2; w.yaw = PI / 2; w.ride = this.seat; return w; } lawn([4, 5, 0, 1, 2, 3][i]); return w;
   }
@@ -91,7 +94,7 @@ export class Park {
   }
   // he can't walk off the plank by mistake, only jump. What stands on the swan turns with it, and whoever jumps off the swing keeps its speed
   after() {
-    const H = this.G.hero, m = this.swan; if (this.rides(m) && this.turned && (this.mode === 'swing' || this.mode === 'ride')) { const q = this.turned, x = H.pos.x - m.pos.x, z = H.pos.z - m.pos.z, c = cos(q), s = sin(q); H.pos.x = m.pos.x + x * c + z * s; H.pos.z = m.pos.z - x * s + z * c; H.yaw += q; } this.turned = 0;
+    const H = this.G.hero, m = this.swan; if (this.rides(m) && this.turned && (this.mode === 'swing' || this.mode === 'ride')) { const q = this.turned, x = H.pos.x - m.pos.x, z = H.pos.z - m.pos.z, c = cos(q), s = sin(q); H.pos.x = m.pos.x + x * c + z * s; H.pos.z = m.pos.z - x * s + z * c; H.yaw += q; this.spun = (this.spun || 0) + q; } this.turned = 0;
     const on = this.rides(this.seat), s = this.seat.pos; if (on) { H.pos.x = clamp(H.pos.x, s.x - 1.1, s.x + 1.1); H.pos.z = clamp(H.pos.z, s.z - 1.5, s.z + 1.5); } if (this.was && !on && H.st === 'air' && H.vel.y > 1) H.vel.x += this.seat.vel.x * .8; this.was = on;
   }
   // a Spotter, up there and with nothing to do but look
@@ -135,6 +138,6 @@ const spotter = {
 export default {
   id: 'park', who: WHO, talk: TALK, cast: { spotter }, make, films,
   ent(G, e) { if (e.k === 'swing') { G.city.park = new Park(G, e); return true; } if (e.k === 'spotpark') { G.city.watch = new Watch(G, e); return true; } return false; },
-  before(G, dt, I) { const S = G.city, P = S?.park; if (!P) return; if (!P.ready) { P.ready = true; G.obst = G.obst.filter(o => o.r.id !== 'parkwire'); } if (S.life && !P.kids.length) { P.cast(S.life.talk); people(G, S, P); P.snap(); } if (!P.kids.length) return; P.step(dt, I); if (!G.done.has('beat')) S.watch?.step(dt); hear(G, S, P); },
+  before(G, dt, I) { const S = G.city, P = S?.park; if (!P) return; if (!P.ready) { P.ready = true; G.obst = G.obst.filter(o => o.r.id !== 'parkwire'); } P.wake(); if (!P.kids.length) return; P.step(dt, I); if (!G.done.has('beat')) S.watch?.step(dt); hear(G, S, P); },
   after(G) { G.city?.park?.after(); },
 };

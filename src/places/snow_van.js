@@ -47,7 +47,7 @@ export class VanCrash {
   }
   step(dt) { if (this.done) return; this.acc = min(.1, (this.acc || 0) + dt); while (this.acc >= S && !this.done) { this.acc -= S; this.one(true); } }
   // as it lies there in the end
-  end() { while (!this.done) this.one(false); for (let i = this.bank.L.length - 1; i >= 0; i--) if (!this.bank.L[i].held) this.bank.L.splice(i, 1); this.den = null; }
+  end() { if (!this.said) this.start(); while (!this.done) this.one(false); for (let i = this.bank.L.length - 1; i >= 0; i--) if (!this.bank.L[i].held) this.bank.L.splice(i, 1); this.den = null; }
   // out of the snow comes somebody
   burst(x, z, loud = true) { const B = this.bank, y = B.at(x, z); B.heap(x, z, .8, -2.6); for (let i = 0; i < 26; i++) { const w = i * .61, r = B.rnd(.6, 2.6); B.toss(x + sin(w) * .25, y - .1, z + cos(w) * .25, sin(w) * r, B.rnd(2.2, 5.2), cos(w) * r, B.rnd(.06, .22)); } if (loud) { this.fx.puff(v(x, y, z), 4, C, .5, 4.4, .6, 1.2); this.snd('snowpuff', v(x, y, z)); } }
   // he wades through it: the snow stays open behind him

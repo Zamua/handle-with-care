@@ -3,7 +3,7 @@ import * as THREE from 'three'; import { Mover } from '../../sim/phys.js';  impo
 const V3 = THREE.Vector3, { sin, cos, min, max, hypot, PI, abs } = Math, sm = t => t * t * (3 - 2 * t), RAD = PI / 180;
 export const PIECES = ['wheel', 'pendulum', 'hand'], met = G => G.done.has('met:dot'), got = (G, id) => G.done.has('part:' + id), count = G => PIECES.filter(p => got(G, p)).length;
 // where to go now: before Dot to her, then to each part he hasn't got, then to the clock
-export const goals = G => { const L = G.city?.goals || {}; return !met(G) ? ['dot'] : count(G) < 3 ? PIECES.filter(p => !got(G, p) && L[p]) : G.done.has('beat') || G.done.has('tower:in') ? [] : ['tower'].filter(p => L[p]); };
+export const goals = G => { const L = G.city?.goals || {}; return G.tower?.war ? G.tower.war.mode === 'chase' ? ['tower'] : [] : !met(G) ? ['dot'] : count(G) < 3 ? PIECES.filter(p => !got(G, p) && L[p]) : G.done.has('beat') || G.done.has('tower:in') ? [] : ['tower'].filter(p => L[p]); };
 // the table on its way down from the roof: up over the edge, then under its sunshade to the pavement. t: 0 to FLY seconds
 const FLY = 11; export function sail(e, t, o = new V3()) { const [x0, y0, z0] = e.roof, [x1, y1, z1] = e.land, u = min(1, t / 2.2), w = min(1, max(0, (t - 1.7) / (FLY - 1.7))), k = sm(w), g = max(0, (w - .24) / .76), d = g * .55 + sm(g) * .45; o.set(x0 + (x1 - x0) * k + sin(w * 9) * 1.1 * (1 - w) * w * 3, y0 + 2.0 * sm(u) + (y1 - y0 - 2.0) * d, z0 + (z1 - z0) * sm(min(1, w * 3.2)) - 3.6 * sm(min(1, w * 3.2)) * (1 - sm(max(0, w * 2 - 1)))); return o; }
 const part = {

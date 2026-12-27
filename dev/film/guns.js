@@ -1,0 +1,17 @@
+// the designs of src/gfx/newguns.js at work: window.GUN = [arm, level, what]. what: reveal | play | side | hold. Films with dev/film.mjs, the script before this one sets GUN
+const g = window.game, [arm, lvl, what] = window.GUN, hall = g.place.id === 'hall'; window.put = (x, y, z, yaw) => { const H = g.G.hero; H.put(x, y, z, yaw); g.cam().snap(H, yaw); step(.05); };
+g.newGame({ place: g.place.id, check: '', open: [g.place.id], arms: { tacker: { lvl: 2, ammo: 60 }, ...(what === 'reveal' ? {} : { [arm]: { lvl, ammo: 160 } }) }, cur: what === 'reveal' ? 'tacker' : arm, wrench: { lvl: 1, xp: 0 }, said: ['gate', 'lane', 'idle', 'idle2', 'idle3', 'locks', 't:boom', 't:hot', 't:solder', 'low'] }); g.begin(); for (let i = 0; g.scene() && i < 9; i++) { g.skip(); step(.05); } g.gifts.length = 0; g.rises.length = 0;
+const G = g.G, H = G.hero; G.quiet = true; if (G.says) G.says.length = 0; for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes.length = 0; if (!hall) { for (const c of G.crates) if (c.m) c.m.on = false; G.crates.length = 0; }
+if (!hall) { G.other = G.other.filter(e => e.k !== 'folk'); g.town(G, []); }
+const z = Object.values(G.zones).find(z => z.boss), O = hall ? [z.p.x, z.p.y + .1, z.p.z - 7, 0] : [-62, 11.1, -46, -Math.PI * .56]; put(...O); H.hpMax = H.hp = 900; H.yaw = O[3]; const S = Math.sin(O[3]), C = Math.cos(O[3]), at = (s, y, f) => [O[0] + s * C + f * S, O[1] + y, O[2] - s * S + f * C];
+const foes = what === 'reveal' || what === 'hold' ? [] : (lvl > 4 ? [[0, 6.5, 'mover'], [-2.2, 7.5, 'packer'], [2.4, 7.2, 'packer'], [-4, 9, 'mover'], [4.2, 8.8, 'mover'], [.9, 10, 'mover'], [-1.5, 11, 'packer'], [3, 11.5, 'mover'], [-3.4, 12, 'mover']] : [[-.3, 7, 'mover'], [.5, 9.3, 'mover'], [-3.2, 8, 'packer'], [3.2, 8.4, 'mover'], [.2, 11.6, 'mover']]).map(([s, f, t]) => { const p = at(s, 0, f), q = G.spawnAt(t, p[0], O[1], p[2], null, O[3] + Math.PI); q.drop = false; q.hp = q.max = { mover: lvl > 4 ? 95 : 62, packer: 30 }[t]; return q; }); step(.6); for (const f of foes) f.wake?.();
+if (what === 'reveal') g.gifts.push({ arm });
+const n = { reveal: 4.6, play: lvl > 4 ? 6 : 7, side: 3.6, hold: 4 }[what], fps = window.FPS || 30, eye = { side: [[-2.5, 1.35, 1.9], [.2, .85, 1.4], 48] }[what];
+return { n: Math.round(n * fps), at(i, t) {
+  H.inv = 9; H.hp = 900; for (const q of foes) if (!q.dead && what === 'side') q.stag = Math.max(q.stag || 0, .1);
+  if (what === 'reveal') return {}; if (what === 'hold') { const a = O[3] + .5 + t * 1.55; window.VIEW = [[O[0] + Math.sin(a) * 1.9, O[1] + 1.05, O[2] + Math.cos(a) * 1.9], [O[0] + S * .25, O[1] + .74, O[2] + C * .25], 34, 1]; return { aim: true }; }
+  if (eye) { window.VIEW = [at(...eye[0]), at(...eye[1]), eye[2], 1]; const c = g.cam(); if (!c.told) { c.told = 1; const s = c.step; c.step = function (...a) { s.apply(this, a); this.c.position.set(...VIEW[0]); }; } } // the ribbons turn towards the camera, so it has to stand there before they are drawn
+  // the camera follows whoever is still standing
+  const q = foes.filter(f => !f.dead).sort((a, b) => a.pos.distanceTo(H.pos) - b.pos.distanceTo(H.pos))[0]; if (q && what === 'play') { const c = g.cam(), d = Math.atan2(q.pos.x - H.pos.x, q.pos.z - H.pos.z), e = Math.atan2(Math.sin(d - c.yaw), Math.cos(d - c.yaw)); c.yaw += e * .10; }
+  const alive = foes.some(f => !f.dead); return { fire: t > .5 && alive, aim: t > .35, x: what === 'play' ? .35 * Math.sin(t * 1.3) : 0 };
+} };
