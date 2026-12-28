@@ -56,7 +56,8 @@ export class Phys {
     if (best && (best.back = best.n.dot(d) > 0)) best.n.negate(); return best;
   }
   clear(a, b, statics = true) { const d = t2.copy(b).sub(a), l = d.length(); return l < .01 || !this.ray(a.clone(), d.clone().divideScalar(l), l - .05, statics); }
-  floor(x, y, z, down = 3, into) { return this.ray(t3.set(x, y, z), DOWN, down, undefined, into); }
+  // into true: only what stands still counts
+  floor(x, y, z, down = 3, into) { return into === true ? this.ray(t3.set(x, y, z), DOWN, down, true) : this.ray(t3.set(x, y, z), DOWN, down, undefined, into); }
   // moves c out of everything nearer than r
   push(c, r) {
     let hit = false; for (const o of this.out) { const x0 = o[0], y0 = o[1], z0 = o[2], x1 = o[3], y1 = o[4], z1 = o[5]; if (c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1 && c.z > z0 && c.z < z1) { c.z = c.z - z0 < z1 - c.z ? z0 - r : z1 + r; hit = true; } }

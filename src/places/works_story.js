@@ -9,7 +9,7 @@ export const TALK = {
   k_count: [['bombs', 'One! Two! Five! Eleven!'], ['dennis', 'They\'re coming with us, Hob!']],
   k_wind: [['dennis', 'That robot has stopped. Is it all right?'], ['hob', 'I think it needs somebody to wind it up.']],
   k_high: [['tock', 'I can see you through my telescope! You\'re over halfway now.']],
-  k_tick: [['tock', 'Be careful in the next hall. When the copper starts to tick, it\'s about to let go!']],
+  k_tick: [['tock', 'Be careful in the next hall. When the arrows start to tick, that piece is about to let go!']],
   k_dial: [['dennis', 'Mrs Tock? Does it hurt when you open somebody?'], ['tock', 'Not a bit. It only tickles.']],
   k_key: [['dennis', 'He\'s run down! There\'s a key in his back!']],
   phase1: [['sergeant', 'Wind me up again! This lesson isn\'t over!']],
@@ -18,13 +18,14 @@ export const TALK = {
   idle: [['dennis', 'Do you think the big wheels ever get dizzy?'], ['hob', 'I do, and I\'m only looking at them.']],
   idle2: [['hob', 'What time is it?'], ['dennis', 'Which clock should I ask?']],
   idle3: [['dennis', 'I like the sound in here. It\'s like everybody\'s snoring.']],
-  k_boots: [['dennis', 'That copper goes all the way up. Try your new boots!']],
+  k_need: [['dennis', 'It\'s too steep, Hob. We need those boots first!']],
+  k_boots: [['dennis', 'Those arrows go all the way up. Try your new boots!']],
   k_great: [['dennis', 'If you turn that bolt, the big wheel might wake up!']],
   k_run: [['dennis', 'We can run inside the big wheel, right over the top!']],
 };
 // a line's name for a voice is scene.number, counted from 0
 export const LINES = {
-  arrive: [['tock', 'Here we are. This is my factory.'], ['dennis', 'It\'s like being inside a giant clock!'], ['tock', 'My workbench is behind that round window, right at the far end.'], ['hob', 'How do we get all the way over there?'], ['tock', 'In these boots. They stick to copper, even when it\'s on the ceiling.'], ['tock', 'I\'m too old for ceilings now, so I\'ll talk to you through the brass horns.']],
+  arrive: [['tock', 'Here we are. This is my factory.'], ['dennis', 'It\'s like being inside a giant clock!'], ['tock', 'My workbench is behind that round window, right at the far end.'], ['hob', 'How do we get all the way over there?'], ['tock', 'With my magnet boots. I left them just down there, by the big red magnet.'], ['tock', 'I\'m too old for ceilings now, so I\'ll talk to you through the brass horns.']],
   school: [['sergeant', 'Listen up, bombs! What does a good bomb do?'], ['bombs', 'Goes bang, Sergeant!'], ['sergeant', 'Dennis! You were supposed to go bang days ago!'], ['dennis', 'Sorry, Sergeant. I\'m a van now.'], ['pip', 'Are we allowed to be vans?'], ['dennis', 'You can be anything you like. Nobody has to go bang.'], ['pip', 'Then I\'d like to be a boat, please.'], ['sergeant', 'Come back here! That\'s an order!'], ['bombs', 'Sorry, Sergeant!']],
   pots: [['stowe', 'No, this isn\'t the one either.'], ['stowe', 'I was very small, Derek. I went out to look for shells, and when I came back, the sea had taken my teapot.'], ['stowe', 'It was the only house I ever liked.'], ['stowe', 'Put this one with the others. We\'ll keep looking.'], ['dennis', 'All those houses, and he\'s looking for a teapot?'], ['dennis', 'Hob?'], ['hob', 'Come on. Mrs Tock is waiting for us.']],
   boss: [['sergeant', 'Dennis! My whole class has walked out, and every one of them said sorry!'], ['dennis', 'That was very polite of them.'], ['sergeant', 'They were the best bombs I ever had!'], ['hob', 'They don\'t want to go bang, Sergeant.'], ['sergeant', 'Bombs do as they\'re told, and so will you! Quick march!']],

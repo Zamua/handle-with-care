@@ -1,0 +1,9 @@
+// up the lighthouse in the real picture, by a thumb that only points up and a jump at every edge (as dev/dawn-lamp-eye.mjs); then the bolt. window.SEC: how long
+const g = window.game; g.newGame({ ...g.place.guest, done: ['z:rock'], check: 'rock2', place: 'dawn' }); g.begin(); const G = g.G, H = G.hero; step(.3); g.skip?.(); step(.3); G.quiet = true; H.put(79.6, 37.2, 57.9, 1.2); step(.1); g.cam().snap(H, 1.2);
+const { sin, cos, hypot, PI } = Math, S = G.lamp; let stand = 0, end = 0; const say = [];
+return { n: (window.SEC || 40) * 30, at: i => {
+  for (const f of G.foes) if (!f.dead) { f.drop = false; f.die({}); } G.fight = null; H.hp = H.hpMax = 999; const cam = g.cam(), k = S.last + 1, q = S.pieces.find(q => q.i === k), n = S.way[k]; if (S.last >= S.way.length) { if (!end) console.log('up there after', (i / 30).toFixed(1) + 's'); end++; return {}; }
+  const w = (q ? q.w : n?.[1] ?? S.deckYaw * 180 / PI + 14) * PI / 180, r = 5.6, px = S.c.x + sin(w) * r, py = S.c.y + S.y + (q ? q.h : n?.[2] ?? S.deckH), pz = S.c.z + cos(w) * r, d = hypot(px - H.pos.x, pz - H.pos.z), on = H.st === 'ground', cur = H.gnd?.mover?.lampway, ready = on && !(cur && cur.k < 1) && !(q && q.kind !== 'awning' && q.k > 0); stand = ready ? stand + 1 / 30 : 0;
+  const go = !on || ready && stand > .25, x = sin(cam.yaw), z = cos(cam.yaw), past = !on && !H.cling && (d < 1.1 || x * (px - H.pos.x) + z * (pz - H.pos.z) < 0), edge = on && (!G.ph.floor(H.pos.x + x * .7, H.pos.y + .3, H.pos.z + z * .7, 1) || !!H.wallN); if (H.lost && !say[k]) { say[k] = 1; console.log('fell after', S.last, 'at', (i / 30).toFixed(1) + 's'); }
+  return { x: 0, y: go && !past ? -1 : 0, held: !past, jump: go && (edge || !on && H.jumps < 2 && !past && H.vel.y < (H.kind === 'bounce' ? -1 : 0) && H.pos.y < py + .3 && d > 1.4) };
+} };

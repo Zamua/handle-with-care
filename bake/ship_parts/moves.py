@@ -100,7 +100,7 @@ rug(69.6, HY, 64, 7, 5, RUGB); fit('sofa', 70, HY, 70.9, 180, '#3f7f78'); fit('a
 floor(56.2, 64.4, 72.35, 77., HY, WOOD); house_(56.2, 64.4, 72.3, 77., HY, 3.5, 5, sides='SEW'); rug(60, HY, 74.8, 3.6, 2.8); fit('arm', 58.4, HY, 75.2, 60, '#6f8f4c'); E_('folk', 58.5, HY, 75.26, 60, who='elder', act='sit', seat=.56, id='knitter'); E_('say', 59.4, HY, 74.8, id='t9_knit', r=2.7); fit('fire', 63.9, HY, 74.8, -90); fit('books', 61, HY, 76.6, 180, '#a8432f'); fit('lamp', 57., HY, 76.4); fit('win', 58.6, HY + .9, 76.8, 180, '#b5483c'); W.light(60, HY + 2.6, 74.6, '#ffc07a', 6., 10.)
 with W.set(solid=False): [W.dome((58.9 + i * .22, HY, 74.2 - i * .1), .12, .2, M('cloth', c, 1), 9, 4) for i, c in enumerate(('#b5483c', '#d6a03e', '#3f7f78'))]
 # ---- over there: a bedroom floor with the first big fan, and behind it whoever packs the beds
-floor(54, 82, 2, 22, HY); bar([(54, 11.6), (54, 22), (62.4, 22)], HY); bar([(67.6, 22), (82, 22), (82, 2), (54, 2), (54, 4.4)], HY); crates(80.4, HY, 20, 0, (3, 1), 'wwsw'); drop(73, HY + 14, 12, 7., 13.); drop(57, HY + 14, 18, 7., 13.)
+floor(54, 82, 2, 22, HY); bar([(54, 11.6), (54, 22), (62.4, 22)], HY); bar([(67.6, 22), (70.6, 22)], HY); bar([(75.4, 22), (82, 22), (82, 2), (54, 2), (54, 4.4)], HY); crates(80.4, HY, 20, 0, (3, 1), 'wwsw'); drop(73, HY + 14, 12, 7., 13.); drop(57, HY + 14, 18, 7., 13.)
 [fit('bed', x, HY, 4.2, 0, c) for x, c in ((72, '#b5483c'), (75, '#5a6fa8'), (78, '#d6a03e'))]; fit('cup', 80.8, HY, 9, -90, '#b98a5c'); fit('cup', 80.8, HY, 11, -90, '#8fae9f'); fit('stand', 80.6, HY, 14); rug(74, HY, 12, 7, 6, RUGR); fit('trunk', 69, HY, 3.4, 0, '#8a5a86'); foes('coatbelt', [[('sticker', 71, 14), ('sticker', 78, 16), ('packer', 74, 10)]], HY)
 wind(58.6, HY, 8, 3., 8.6); belt('b2', 46.8, 17.5, 8, 270, 14.6, 3.6); [hung(x, 17.5, 8, 2.1, 20) for x in (42.4, 51.2)]; E_('say', 60, HY, 14, id='k9_wind', r=.1) if 0 else None
 wind(34., 14.4, 3.4, 3., 10.4, beat=[6., .72, .1]); hung(34, 14.4, 3.4, 2.3, 18)
@@ -164,9 +164,9 @@ for i in (10, 34, 52, 80, 98):       # door frames of the rooms it goes through
     W.light(*(a + V(0, 4.2, 0)), '#ffc98a', 3., 14.); hung(a[0], a[1] + 7, a[2], 2.2, 30)
 lip_ = int(np.searchsorted(u_, LIP - .1)); e_ = SP[lip_]; [W.beam(tuple(SP[k] - NS[k] * SW + V(0, y, 0)), tuple(SP[k] + NS[k] * SW + V(0, y, 0)), .25, .2, M('plain', '#d94a35', 1), solid=False) for k, y in ((lip_, -.12),)]
 E_('slide', 0, 0, 0, id='sh', pts=np.round(S_, 2).tolist(), w=SW, jumps=[[LIP, GAP_]], checks=[2.2, 44., 76.]); [way(*(q + V(0, 1, 0))) for q in S_[::3]]
-DY_ = 8.; floor(-48, -30, -76, -56, DY_); sheet((-42.6, DY_ + .02, -66.6), (0, 1, 0), (1, 0, 0), 7, 10., back=0); bar([(-30, -71.6), (-30, -76), (-48, -76)], DY_); bar([(-48, -56), (-30, -56), (-30, -61.6)], DY_); drop(-37, 22, -71, 7., 11.); [fit('trunk', x, DY_, z, a, c) for x, z, a, c in ((-46.6, -74.6, 0, '#8a5a86'), (-44.6, -74.9, 8, '#4f7a6c'))]; fit('cup', -46.8, DY_, -58, 90, '#b98a5c'); crates(-33, DY_, -57.4, 0, (2, 1), 'was')
+DY_ = 8.; floor(-48, -30, -76, -56, DY_); bar([(-30, -71.6), (-30, -76), (-48, -76)], DY_); bar([(-48, -56), (-30, -56), (-30, -61.6)], DY_); drop(-37, 22, -71, 7., 11.); [fit('trunk', x, DY_, z, a, c) for x, z, a, c in ((-46.6, -74.6, 0, '#8a5a86'), (-44.6, -74.9, 8, '#4f7a6c'))]; fit('cup', -46.8, DY_, -58, 90, '#b98a5c'); crates(-33, DY_, -57.4, 0, (2, 1), 'was')
 # the wall: copper at its foot and at its top, between them two rows that let go in turns
-CW = -47.7; sheet((CW, DY_ + 2.2, -66.6), (1, 0, 0), (0, 1, 0), 8, 4.4, back=.3); sheet((CW, 22.2, -66.6), (1, 0, 0), (0, 1, 0), 8, 4.4, back=.3); hard(-49.5, -48.05, DY_, 23.3, -70.6, -62.6)
+CW = -47.7; strip([(-39.6, DY_ + .03, -66.6), (CW, DY_ + .03, -66.6), (CW, DY_ + 4.4, -66.6)], (0, 1, 0), 8, r=2.8); strip([(CW, 20., -66.6), (CW, 24.4, -66.6), (-49.4, 24.4, -66.6), (-50., 24.06, -66.6)], (1, 0, 0), 8, r=[1.2, .8]); hard(-49.5, -48.05, DY_, 23.3, -70.6, -62.6)
 for j, y in enumerate((14.4, 18.)): [lets(f'cw{j}{k}', (CW - .22, y, -66.6 + s * 2.01), (1, 0, 0), (0, 1, 0), 4., 3.56, on=2.8, off=1.5, at=(j + k) % 2 * 2.15) for k, s in enumerate((-1, 1))]
 with W.set(solid=False): box((-48.6, DY_ - .7, -66.6), (.9, 17., 8.8), paper(2), bevel=0); [box((-48.1, DY_, -66.6 + s * 4.25), (.7, 16.3, .3), SKIRT, bevel=.03) for s in (-1, 1)]
 
@@ -191,8 +191,8 @@ rug(-82, SY, -20, 5, 7, RUGR); fit('clock', -92.9, SY, -17.4, 90); fit('stand', 
 # a bathroom beside it, somebody in the bath
 floor(-69.7, -61.4, -23.4, -13.6, SY, TILEB); house_(-69.9, -61.4, -23.4, -13.6, SY, 3.6, 7, We=[(4.9, 0, 2., 2.7)], p=TILEB); fit('tub', -63.4, SY, -17.6, 90, hit=False); hard(-64.3, -62.4, SY, SY + .7, -18.8, -16.4); E_('folk', -63.4, SY - .12, -17.9, 270, who='local', act='sit', seat=.42, id='bather'); E_('say', -65.6, SY, -18, id='t9_bath', r=3.); fit('basin', -68.6, SY, -13.95, 180); fit('basin', -67.2, SY, -13.95, 180); fit('cup', -65, SY, -14.1, 180, '#dfe9e4'); fit('win', -66, SY + 1., -23.2, 0, '#5a6fa8'); rug(-66.2, SY, -18, 2.2, 1.5, RUGB); W.light(-66, SY + 2.8, -18.4, '#ffe0b0', 4.5, 9.)
 # copper up the wall and on to the ceiling, then two flights: steps, brass rods and a runner, all of it hanging down
-CX = -88.6; TOP_ = 32.; sheet((-93.6, SY + 6, -11), (1, 0, 0), (0, 1, 0), 9, 12.); hard(-95, -93.9, SY, TOP_, -15.6, -6)
-CE = [(-15.5, TOP_), (-4., TOP_), (3.2, 28.), (10.4, 28.), (15.8, 31.), (24.4, 31.)]; CWD = 10.
+CX = -88.6; TOP_ = 32.; strip([(-86.4, SY + .03, -11), (-93.6, SY + .03, -11), (-93.6, TOP_, -11), (-83.6, TOP_, -11)], (0, 1, 0), 9, r=[2.8, 2.8], rims=([(18.4, 99)], [])); hard(-95, -93.9, SY, TOP_, -15.6, -6)
+CE = [(-6.5, TOP_), (-4., TOP_), (3.2, 28.), (10.4, 28.), (15.8, 31.), (24.4, 31.)]; CWD = 10.
 def ceil_(z0, y0, z1, y1):
     """a piece of ceiling to walk on, seen as a floor from the other side"""
     a, b = CX - CWD / 2, CX + CWD / 2
@@ -201,7 +201,7 @@ def ceil_(z0, y0, z1, y1):
     n = round(abs(y1 - y0) / .34); d = 1 if y1 < y0 else -1
     with W.set(solid=False):
         for i in range(n):
-            zz, hh = z0 + (i + .5) * (z1 - z0) / n, y0 + (i + (1 if d > 0 else 0)) * (y1 - y0) / n; hh = min(y0 + i * (y1 - y0) / n, y0 + (i + 1) * (y1 - y0) / n) + .02; box((CX, hh, zz), (CWD, .7, abs(z1 - z0) / n + .01), COP, bevel=0); box((CX, hh - .012, zz), (3., .03, abs(z1 - z0) / n + .02), RUGR, bevel=0)
+            zz, hh = z0 + (i + .5) * (z1 - z0) / n, y0 + (i + (1 if d > 0 else 0)) * (y1 - y0) / n; hh = min(y0 + i * (y1 - y0) / n, y0 + (i + 1) * (y1 - y0) / n) + .02; box((CX, hh, zz), (CWD, .7, abs(z1 - z0) / n + .01), COP, bevel=0); i % 2 or arrows_(lambda s, t, d: (CX + t, hh - d, zz - .28 + s), .56, CWD - .6, LINE, .04, False)
         for s in (-1, 1): W.beam((CX + s * (CWD / 2 + .1), y0 + .3, z0), (CX + s * (CWD / 2 + .1), y1 + .3, z1), .3, 1.1, SKIRT); W.beam((CX + s * (CWD / 2 - .16), y0 - .03, z0), (CX + s * (CWD / 2 - .16), y1 - .03, z1), .08, .05, LINE)
     W.beam((CX, y0 + .8, z0), (CX, y1 + .8, z1), CWD + .2, .3, IRONG)       # its upper side has a body, should somebody glide down on to it
     [way(CX, y0 + (y1 - y0) * t - 1, z0 + (z1 - z0) * t) for t in (.25, .75)]

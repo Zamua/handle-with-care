@@ -282,6 +282,8 @@
     [-10, 130.5, 426.5, "the cloth of the balloon"],
     [42, 130, 444, "the cloth of the balloon"],
     [42, 130, 433.5, "the cloth of the balloon"],
+    [42, 130, 426, "the cloth of the balloon"],
+    [42, 130, 438, "the cloth of the balloon"],
     [42.0, 130.0, 450.0, "the edge of a panel, the solid wall is right behind it"],
     [42.0, 130.0, 414.0, "the edge of a panel, the solid wall is right behind it"],
     [-12.0, 136.9, 767.0, "the edge of a panel, the solid wall is right behind it"],
@@ -334,6 +336,7 @@
     [-8.6, 90.5, 441.0, "bake: a post, step or rock that still needs a body"],
     [13.5, 136.9, 767.0, "bake: a post, step or rock that still needs a body"],
     [24.7, 90.5, 306.0, "bake: a post, step or rock that still needs a body"],
+    [-9, 92.9, 440.3, "bake: a post, step or rock that still needs a body"],
     [41.3, 92.9, 440.3, "bake: a post, step or rock that still needs a body"],
     [11.5, 136.9, 767.0, "bake: a post, step or rock that still needs a body"]
   ]
@@ -445,7 +448,7 @@
   "ground": [
     [-48.9, 7.3, -70.9, "inside of a tub, slide or wall, off the way"],
     [-48.9, 7.3, -62.4, "inside of a tub, slide or wall, off the way"],
-    [-2.9, 18.5, -0.4, "inside of a tub, slide or wall, off the way"]
+    [-2.9, 18.5, -0.4, "inside of a tub, slide or wall, off the way"], [2.1, 18.5, -0.4, "inside of a tub, slide or wall, off the way"]
   ],
   "twice": [
     [45.9, 47.4, -66.8, "floor boards a centimetre apart in the house that hangs up there"],
@@ -456,6 +459,9 @@
   ]
 },
 "dawn": { "stairs": [[-73, 23.5, 118, "loose planks round the tree, a climb with jumps"], [-15, 2.7, 6, "lobster pots, not stairs"]],
+  "hollow": [
+    [-90.8, 17.2, -20.2, "a cloth on a line"]
+  ],
   "clip": [
     [-150.7, 30.8, -25.4, "stands on a sloping roof or sill"],
     [-127.7, 38.5, -38.7, "stands on a sloping roof or sill"]

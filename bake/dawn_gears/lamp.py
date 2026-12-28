@@ -22,3 +22,29 @@ def lamptug(w):
     w.lathe((0, 0, 0), [(1.2, .05), (1.9, 0), (2.1, .3), (2.1, .8)], HAZ, n); w.lathe((0, 0, 0), [(0, .3), (1.2, .28)], LIT, n)
     for s in (-1, 1): w.box((s * 3.6, .5, 0), (2.4, .25, 3.2), WHITE_, bevel=bv(.06)); [w.lathe((s * 3.6 + a, .44, b), [(0, 0), (.24, 0), (.3, .1)], LIT, 6 if lo else 12) for a in (-.8, .8) for b in (-1.1, 1.1)]
 kind('lamptug', lamptug, 120)
+def ring_(w, a0, a1, r0, r1, h0, h1, m, rise=0.):
+    """a piece of a ring round 0, 0 (angles in degrees, 0 is +z): from a0 to a1, r0 out to r1, foot and top. rise: how much higher it is inside"""
+    q = lambda a, r, h: (sin(a * pi / 180) * r, h, cos(a * pi / 180) * r)
+    for c in ((q(a0, r1, h1), q(a1, r1, h1), q(a1, r0, h1 + rise), q(a0, r0, h1 + rise)), (q(a0, r0, h0 + rise), q(a1, r0, h0 + rise), q(a1, r1, h0), q(a0, r1, h0)), (q(a0, r1, h0), q(a1, r1, h0), q(a1, r1, h1), q(a0, r1, h1)), (q(a1, r1, h0), q(a1, r0, h0 + rise), q(a1, r0, h1 + rise), q(a1, r1, h1)), (q(a0, r0, h0 + rise), q(a0, r1, h0), q(a0, r1, h1), q(a0, r0, h1 + rise))): w.quad(*c, m)
+def lampawning(w):
+    """the awning on the lighthouse that throws him up: 28 degrees of a ring round 0, 0, from the wall (3.6) out to 7.2. Its outer edge is y 0"""
+    RED, CREAM_, IRON2 = M('plain', '#e2452f', 1.), M('plain', '#fff2d8', 1.), M('plain', '#33524a', 1.); n = 8; d = 28 / n; q = lambda a, r, h: (sin(a * pi / 180) * r, h, cos(a * pi / 180) * r)
+    for i in range(n):
+        a = -14 + i * d; m = CREAM_ if i % 2 else RED
+        for j in range(3): r0, r1, y0, y1 = 3.6 + j * 1.2, 4.8 + j * 1.2, .5 - j / 6 - (.05 if j else 0), .5 - (j + 1) / 6 - (.05 if j < 2 else 0); w.quad(q(a, r1, y1), q(a + d, r1, y1), q(a + d, r0, y0), q(a, r0, y0), m); w.quad(q(a, r0, y0 - .05), q(a + d, r0, y0 - .05), q(a + d, r1, y1 - .05), q(a, r1, y1 - .05), m)
+        k = 1 if w.low else 5; E = [(a + d * u / k, -.34 - .14 * sin(pi * u / k)) for u in range(k + 1)]       # its scalloped edge
+        for (a0, y0), (a1, y1) in zip(E, E[1:]): w.quad(q(a0, 7.2, y0), q(a1, 7.2, y1), q(a1, 7.2, 0), q(a0, 7.2, 0), m); w.quad(q(a1, 7.17, y1), q(a0, 7.17, y0), q(a0, 7.17, 0), q(a1, 7.17, 0), m)
+    k = 4 if w.low else 7; w.pipe([q(-14 + 28 * i / 8, 7.18, .0) for i in range(9)], .06, IRON2, k)
+    for s in (-13.8, 13.8): w.pipe([q(s, 3.7, .48), q(s, 7.18, .0)], .05, IRON2, k); w.pipe([q(s, 3.9, -1.7), q(s, 7.1, -.05)], .05, IRON2, k)
+kind('lampawning', lampawning, 90)
+def lampbasket(w):
+    """the basket that goes up the lighthouse or round it: 28 degrees of a ring round 0, 0, from 4.12 out to 7.2. Its floor is y 0, a railing outside and at the end he goes towards (-14)"""
+    OAK_, OAK2, WICK, GOLD = M('planks', '#c98f52', 1.2, wear=.2), M('planks', '#b07a44', 1.2, wear=.2), M('plain', '#ffc52e', 1.), M('plain', '#d9a03c', 1.); q = lambda a, r, h: (sin(a * pi / 180) * r, h, cos(a * pi / 180) * r); n = 7; d = 28 / n; k = 4 if w.low else 7
+    for i in range(n): ring_(w, -14 + i * d + .1, -14 + (i + 1) * d - .1, 4.12, 7.18, -.14, 0, OAK2 if i % 2 else OAK_)
+    for i in range(n): ring_(w, -14 + i * d, -14 + (i + 1) * d, 7.08, 7.22, -.3, .34, WICK); ring_(w, -14 + i * d, -14 + (i + 1) * d, 4.12, 4.3, -.3, -.14, WICK)
+    for s in (-1, 1): ring_(w, s * 13.4 - .6, s * 13.4 + .6, 4.12, 7.1, -.3, -.13, WICK)
+    w.pipe([q(-14 + 28 * i / 8, 7.15, .78) for i in range(9)], .055, GOLD, k); [w.pipe([q(-14 + 28 * i / 6, 7.15, .3), q(-14 + 28 * i / 6, 7.15, .78)], .035, GOLD, k) for i in range(7)]
+    w.pipe([q(-13.8, 7.15, .55), q(-13.8, 4.3, .55), q(-13.8, 4.3, 0)], .055, GOLD, k); w.pipe([q(-13.8, 7.1, .28), q(-13.8, 4.3, .28)], .03, GOLD, k); [w.pipe([q(-13.8, r, 0), q(-13.8, r, .55)], .035, GOLD, k) for r in (5.2, 6.2)]
+    for s in (-11, 11):       # where the ropes hold it: a yoke from inside to outside
+        for r in (4.5, 6.9): w.pipe([q(s, r, 0), q(s, r, .42)], .05, GOLD, k); w.dome(q(s, r, .4), .1, .1, GOLD, 8, 4)
+kind('lampbasket', lampbasket, 90)

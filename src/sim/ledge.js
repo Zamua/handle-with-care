@@ -40,7 +40,7 @@ export function drop(H, k = 0) { const n = H.cling?.hold?.n; H.cling = null; H.e
 export function onCling(H, dt, I) {
   const c = H.cling, q = c.hold, p = H.pos; if (I.jump) H.buf = .2; else H.buf = max(0, H.buf - dt);
   // what he holds on to may move, or be gone
-  if (c.mover) { const m = c.mover; b.copy(m.pos).sub(c.at); c.at.copy(m.pos); if (!m.on || !H.ph.movers.includes(m) || b.lengthSq() > 1) return drop(H); for (const v of [c.from, c.to, q?.p, q?.e]) v?.add(b); }
+  if (c.mover) { const m = c.mover; b.copy(m.pos).sub(c.at); c.at.copy(m.pos); if (!m.on || !H.ph.movers.includes(m) || b.lengthSq() > 1) return drop(H); for (const v of [c.from, c.to, q?.p, q?.e]) if (m.ride) v?.applyMatrix4(m.ride); else v?.add(b); }
   if (q) {
     q.t += dt; H.tAir += dt; const k = smooth(min(1, q.t / L.snap)), yaw = atan2(-q.n.x, -q.n.z); p.lerpVectors(c.from, q.p, k); H.yaw = q.yaw + atan2(sin(yaw - q.yaw), cos(yaw - q.yaw)) * k; if (k < 1) return;
     const on = -(I.x * q.n.x + I.z * q.n.z), low = c.mover && H.ph.ray(a.set(p.x, p.y + .5, p.z), DOWN, .48);

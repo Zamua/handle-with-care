@@ -1,7 +1,7 @@
 // The parts of the last level. Each is one file here (what happens) and one in bake/dawn_parts (what stands there), so that several people can build at the same time.
 // A part: { id, ent(G, e), before(G, dt, I), after(G, dt, I), held(G, z), make(X) -> { on, tick(dt, G), reset(), leave(), who, go, over }, who, names, talk, films(X), cast, more, lend (model files of other levels, as 'hall_models.bin') }. All of it may be left out
-import calls from '../home/calls.js'; import ride from './ride.js'; import sky from './sky.js'; import lamp from './lamp.js'; import stack from './stack.js'; import chase from './chase.js'; import engine from './engine.js'; import carry from './carry.js'; import cast from './cast.js'; import end from './end.js'; import scenes from './scenes.js';
-export const PARTS = [calls, ride, chase, sky, carry, lamp, stack, engine, cast, end, scenes];
+import calls from '../home/calls.js'; import ride from './ride.js'; import sky from './sky.js'; import lamp from './lamp.js'; import stack from './stack.js'; import chase from './chase.js'; import engine from './engine.js'; import carry from './carry.js'; import haul from './haul.js'; import downline from './downline.js'; import cast from './cast.js'; import end from './end.js'; import scenes from './scenes.js';
+export const PARTS = [calls, ride, chase, sky, carry, lamp, stack, haul, downline, engine, cast, end, scenes];
 export const all = k => Object.assign({}, ...PARTS.map(p => p[k] || {})), list = k => PARTS.flatMap(p => p[k] || []);
 // what the drawing sides of all parts do, as one
 export function join(X) {

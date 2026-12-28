@@ -69,6 +69,10 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
 #ifdef INST
  if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L;if(t<L-.6&&L<12.)fade*=mix(.25,1.,smoothstep(.45,.95,length(q-b*(t/L))));}
 #endif
+#ifdef GIVE
+ // somebody as big as a house: what of him is between the camera and Hob makes way, like a wall
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(2.4,1.,dist),r=mix(2.,.95,clamp(t/max(L,.1),0.,1.));if(t<L-.7&&L<14.)k=max(k,smoothstep(r,r*.55,length(q-b*(t/L))));fade*=1.-k;}
+#endif
  if(fade<.99&&fade<.01+.98*dither())discard;
  float rough,metal,ao,glow,skin=0.,cloth=0.,wet=0.;vec3 alb;
 #if TEX == 1

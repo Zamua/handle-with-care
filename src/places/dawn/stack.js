@@ -1,6 +1,6 @@
 // The market. The Stacker catches houses and puts them one on top of the other, and his tower goes crooked. Hob climbs it, by balconies and through kitchens, and puts it straight at three bolts; then three more houses go in underneath while he stands on the roof, and he slides down a rain gutter.
 // What stands there is made in bake/dawn_parts/stack.py: { k: 'stack', p: the middle of the lowest floor, pitch, w, d, h }, { k: 'stackpart', id, p, boxes }: houses that move as one, { k: 'stackrail', pts }, { k: 'stacklift' }, { k: 'stacklost' }: Lost Property on the tower, { k: 'stackwho' }: where the two big ones stand.
-// All of it is baked as it stands at the end. What the fights up there and the bolts say of themselves is true for a straight tower that is still three houses lower ("low")
+// All of it is baked as it stands at the end. What the bolts and the two terraces (G.zones.stack2, stack3) say of themselves is true for a straight tower that is still three houses lower ("low"). What there is to work out: haul_market.js
 import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { Rail } from '../../sim/game.js'; import { right, isRight, mild } from '../dawn_rules.js'; import { Folk } from '../../gfx/folk.js'; import { KIND } from '../../sim/foes.js'; import { loudAt } from '../../speech.js'; import { mat } from '../../gfx/render.js'; import { COMMON } from '../../gfx/shaders.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, Q4 = THREE.Quaternion, { sin, cos, min, max, abs, hypot, PI, random } = Math, DEG = PI / 180, UP = new V3(0, 1, 0), X1 = new V3(1, 0, 0), Z1 = new V3(0, 0, 1), one = new V3(1, 1, 1);
 const a = new V3(), b = new V3(), qa = new Q4(), A = new M4(), B = new M4(), sm = (x, y, t) => { const k = min(1, max(0, (t - x) / (y - x))); return k * k * (3 - 2 * k); }, UNDER = ['st2', 'st1', 'st0'];
@@ -12,7 +12,7 @@ const LIFT = { v: 6.5, wait: .6, back: 3 };
 const solid = (id, boxes, tag) => { const P = [], q = [0, 0, 0]; for (const [x, y, z, w, h, d] of boxes) { P.push(...new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z).toNonIndexed().attributes.position.array); q[0] = max(q[0], abs(x) + w / 2); q[1] = max(q[1], abs(y), abs(y + h)); q[2] = max(q[2], abs(z) + d / 2); } return new Mover(id, q[0] * 2, q[1], q[2] * 2, tag, P); };
 const OVER = [new V3(-62, 31, -30), new V3(-83, 30, -61)];
 class Tower {
-  constructor(G, e) { this.p = new V3(...e.p); this.P = e.pitch; this.w = e.w; this.d = e.d; this.h = e.h; this.parts = {}; this.lost = []; this.who = {}; this.k = [0, 0, 0]; this.g = 0; this.t = -1; this.T = 0; this.shake = 0; this.lean = LEAN.map(() => new M4()); }
+  constructor(G, e) { this.p = new V3(...e.p); this.P = e.pitch; this.w = e.w; this.d = e.d; this.h = e.h; this.parts = {}; this.lost = []; this.who = {}; this.k = [0, 0, 0]; this.g = 0; this.t = -1; this.T = 0; this.shake = 0; this.help = [0, 0, 0]; this.lean = LEAN.map(() => new M4()); }
   part(G, e) { const m = solid('stack', e.boxes, 4), q = this.parts[e.id] = { id: e.id, m, o: new V3(...e.p), M: new M4(), was: new M4(), D: new M4(), go: false }; m.q = new Q4(); m.has = () => false; m.at = (p, o = new V3()) => q.go ? o.copy(p).applyMatrix4(q.D).sub(p).divideScalar(q.dt) : o.set(0, 0, 0); m.pos.copy(q.o); G.ph.movers.push(m); }
   // straight, or not yet
   bent(G, i) { return !(isRight(G, 'market') || G.done.has('d:stack' + (i + 1))); }
@@ -22,7 +22,7 @@ class Tower {
   init(G) {
     this.ready = true; if (this.grown(G)) { this.g = 3; this.t = WHOLE; } this.rail.off = this.t < WHOLE ? 1e9 : 0; G.rails.push(this.rail);
     this.bolts = LEAN.map((l, i) => { const o = G.valves.find(o => o.id === 'stack' + (i + 1)); if (o && !this.bent(G, i)) { o.k = 1; o.st = 'done'; o.up = 0; G.done.add('d:stack' + (i + 1)); } return { o, p: o.p.clone(), n: i }; });      // each stands on the houses over the bends before it: the second is on the house that it puts straight
-    this.bolts[1].n = 2; this.bolts[2].n = 3; for (const [id, n] of [['stack2', 2], ['stack3', 3]]) { const z = G.zones[id]; z.low = z.p.clone(); z.n = n; for (const w of z.waves) for (const e of w || []) e.low = new V3(...e.p); }
+    this.bolts[1].n = 2; this.bolts[2].n = 3; for (const [id, n] of [['stack2', 2], ['stack3', 3]]) { const z = G.zones[id]; z.low = z.p.clone(); z.n = n; }
   }
   // the state that G.done tells, at once (pictures jump from one to another)
   again(G) {
@@ -31,9 +31,9 @@ class Tower {
   }
   step(G, dt) {
     if (!this.ready) this.init(G); const H = G.hero, was = this.g; this.T += dt;
-    for (let i = 0; i < 3; i++) { const o = this.bolts[i].o; if (o.k >= 1 && !G.done.has('d:stack' + (i + 1))) { G.done.add('d:stack' + (i + 1)); G.emit('straight', { i, p: o.p.clone() }); } const to = this.bent(G, i) ? o.k * .96 : 1; this.k[i] = this.first === undefined ? to : this.k[i] + (to - this.k[i]) * min(1, dt * 9); }
+    for (let i = 0; i < 3; i++) { const o = this.bolts[i].o; if (o.k >= 1 && !G.done.has('d:stack' + (i + 1))) { G.done.add('d:stack' + (i + 1)); G.emit('straight', { i, p: o.p.clone() }); } const to = this.bent(G, i) ? max(o.k * .96, this.help[i]) : 1; this.k[i] = this.first === undefined ? to : this.k[i] + (to - this.k[i]) * min(1, dt * 9); }
     this.first = false; this.grow(G, dt); this.up = this.g * this.P;
-    // while they pull at it, it trembles
+    // as long as something is wrong with it, it trembles
     const pull = i => { const z = i && G.zones['stack' + (i + 1)]; return z?.on && !z.fin ? 1 : 0; };
     LEAN.forEach((l, i) => { const w = l.w * (1 - this.k[i]) + (pull(i) * sin(this.T * 2.3) * .22 * DEG) + this.shake * sin(this.T * 17) * .25 * DEG * (i === 0 ? 1 : 0), y = this.p.y + l.i * this.P - .25; this.lean[i].makeTranslation(this.p.x + l.e[0], y, this.p.z + l.e[1]).multiply(B.makeRotationAxis(l.ax, w)).multiply(B.makeTranslation(-this.p.x - l.e[0], -y, -this.p.z - l.e[1])); }); this.shake = max(0, this.shake - dt * 1.4);
     for (const q of Object.values(this.parts)) {
@@ -43,14 +43,14 @@ class Tower {
     this.moved = true;
     for (const { o, p, n } of this.bolts) { if (n) { o.p.copy(p).applyMatrix4(this.now(n, A)); (o.q ??= new Q4()).setFromRotationMatrix(A); } for (const m of o.pads) if (n) { m.pos.copy(o.p); m.pos.y += .045; (m.q ??= new Q4()).copy(o.q).multiply(qa.setFromAxisAngle(UP, m.yaw)); } }
     for (const l of this.lost) l.q.p.copy(l.p).applyMatrix4(this.parts[l.on].M);
-    for (const id of ['stack2', 'stack3']) { const z = G.zones[id]; this.now(z.n, A); z.p.copy(z.low).applyMatrix4(A); if (z.wave < z.waves.length) for (const w of z.waves) for (const e of w || []) e.p = b.copy(e.low).applyMatrix4(A).setY(b.y + .05).toArray(); }
+    for (const id of ['stack2', 'stack3']) { const z = G.zones[id]; this.now(z.n, A); z.p.copy(z.low).applyMatrix4(A); }
     this.ride(G, dt);
   }
   // number k of the three: in the sky, in his hands, on the ground before him, in its place
   under(q) {
-    const k = UNDER.indexOf(q.id), i = 2 - k, t = this.t - GROW.first - k * GROW.each, C = this.who.stacker, dy = (this.g - 3) * this.P; q.m.on = t >= GROW.in; q.off = k > 0 && t < 0; if (t >= GROW.in) { q.M.makeTranslation(0, dy, 0); return; }
+    const k = UNDER.indexOf(q.id), i = 2 - k, t = this.t - GROW.first - k * GROW.each, C = this.who.stacker, dy = (this.g - 3) * this.P; q.m.on = t >= GROW.in; const C2 = k ? null : this.herd, W = k === 1 && this.t < 0 && this.swing && !this.swing.gone() ? this.swing : null; q.off = k > 0 && t < 0 && !W; if (W) { W.put(q.M, this, i); q.m.on = W.t < 0; return; } if (t >= GROW.in) { q.M.makeTranslation(0, dy, 0); return; }
     const S = C.now, hold = 8.95 + .25, x = S.x + sin(C.yaw) * .15, z = S.z + cos(C.yaw) * .15, fall = k ? min(1, t / GROW.fall) : 1, y0 = 11.05 + hold + (1 - fall * fall) * 48 - (k ? .5 : .25) * max(0, sin(min(1, (t - GROW.fall) / .45) * PI)), sl = sm(GROW.slam, GROW.down, t), fx = S.x + sin(C.yaw) * 3.9, fz = S.z + cos(C.yaw) * 3.9, s2 = sm(GROW.over - .05, GROW.in, t);
-    const px = x + (fx - x) * sm(0, .7, sl) + (this.p.x - fx) * s2, pz = z + (fz - z) * sm(0, .7, sl) + (this.p.z - fz) * s2, py = y0 + (this.p.y - y0) * sl * sl; q.M.makeRotationY((1 - s2) * .12 * sin(this.T * 1.1 + k)); q.M.setPosition(px, py, pz).multiply(B.makeTranslation(-this.p.x, -this.p.y - i * this.P, -this.p.z));
+    const px = x + (fx - x) * sm(0, .7, sl) + (this.p.x - fx) * s2, pz = z + (fz - z) * sm(0, .7, sl) + (this.p.z - fz) * s2, py = y0 + (this.p.y - y0) * sl * sl; q.M.makeRotationY((1 - s2) * .12 * sin(this.T * 1.1 + k)); q.M.setPosition(px, py, pz).multiply(B.makeTranslation(-this.p.x, -this.p.y - i * this.P, -this.p.z)); C2?.put(q.M, this, i);
   }
   roof() { return this.p.y + (6 + this.g) * this.P + this.h + .25; }
   grow(G, dt) {
@@ -94,17 +94,14 @@ export default {
     else if (e.k === 'stacklost') { G.lostAll = (G.lostAll || 0) + 1; if (!G.found.has(e.id)) { const q = { id: e.id, p: new V3(...e.p) }; G.lost.push(q); S.lost.push({ q, on: e.on, p: q.p.clone() }); } }
     else if (e.k === 'stackwho') { const m = new Mover('big', 2.6, 6.5, 2.2, 4), p = new V3(...e.p); m.has = () => false; m.pos.copy(p).y += 6.5; m.yaw = (e.a || 0) * DEG; G.ph.movers.push(m); S.who[e.who] = { m, p, now: p.clone(), to: e.to && new V3(...e.to), yaw: m.yaw, yaw0: m.yaw }; } return true;
   },
-  // the two fights up there begin when he stands on the terrace, one after the other
-  held(G, z) { const S = G.stack; if (!S || z.id !== 'stack2' && z.id !== 'stack3') return false; if (isRight(G, 'market') || S.bent(G, z.id === 'stack2' ? 0 : 1) || G.hero.st !== 'ground') return true; const q = S.spot(G.hero.pos); return z.id === 'stack2' ? !(q.i === 2 && q.z > 3.3) : !(q.i === 4 && q.x > 3.5); },
   before(G, dt) {
     const S = G.stack; if (!S) return; const C = S.who.stacker, k = isRight(G, 'market') || S.t > WHOLE ? 1 : sm(0, GROW.first - .4, S.t); C.now.lerpVectors(C.p, C.to, k); C.v = S.t > 0 && k < 1 ? C.p.distanceTo(C.to) / (GROW.first - .4) : 0; C.yaw = C.yaw0 + (-PI / 2 - C.yaw0) * sm(0, .8, k); C.m.pos.copy(C.now).y += 6.5; C.m.yaw = C.yaw;
     S.step(G, dt);
   },
-  // who is thrown off up there does not come back
-  after(G) { const z = G.fight; if (z?.low) for (const f of G.foes) if (!f.dead && f.zone === z && f.pos.y < z.p.y - 3.2) f.die({ quiet: true }); },
   talk: {
+    m_0: [['stacker', 'Hob, could you pull that pink house over to me, please?']], m_13: [['dennis', 'That blue house is caught on the tower!'], ['hob', 'I\'ll pull each time it swings towards us.']],
     m_1: [['stacker', 'Oh no, that one\'s crooked. Hob, could you push it, please?']], m_2: [['auction', 'A pink house with a cat in the window! Who\'s missing a pink house?']], m_3: [['local', 'Come in, come in! Mind the butter, it keeps sliding down the table!']], m_4: [['stacker', 'That\'s the highest one I\'ve ever made. Can we leave it like this until Sunday?']],
-    m_5: [['stacker', 'Oh, that\'s much better, thank you! But now the next one up is crooked.']], m_6: [['dennis', 'Those little robots are pulling the houses crooked!'], ['hob', 'Then we\'d better stop them.']], m_7: [['elder', 'Have you seen my egg? It rolled out of the door when the house tipped over.']], m_8: [['child', 'The whole house moved! Can you do it again?']], m_9: [['stacker', 'Hold on tight up there! I\'ve got three more to put underneath!']],
+    m_5: [['stacker', 'Oh, that\'s much better, thank you! But now the next one up is crooked.']], m_6: [['dennis', 'Everything\'s slid down to one side!'], ['hob', 'Then we\'ll pull it up again. The light things first.']], m_7: [['elder', 'Have you seen my egg? It rolled out of the door when the house tipped over.']], m_8: [['child', 'The whole house moved! Can you do it again?']], m_9: [['stacker', 'Hold on tight up there! I\'ve got three more to put underneath!']],
     m_10: [['auction', 'A blue house with a very wet umbrella! Does anybody know this umbrella?']], m_11: [['auction', 'And a green house with a tuba in the bath! I think we all know whose that is.']], m_12: [['dennis', 'Look, Hob! There\'s a slide that goes all the way down!']],
   },
   lend: ['hall_models.bin', 'cloud_models.bin'],
@@ -135,7 +132,7 @@ export default {
     return {
       who: { stacker: o => big.stacker?.g.B.on ? big.stacker.g.B.at('cab', o) : X.G?.stack ? o.copy(X.G.stack.who.stacker.now).setY(18) : o, auction: o => X.G?.stack ? o.copy(X.G.stack.who.auction.now).setY(16) : o, tower: o => X.G?.stack ? o.copy(X.G.stack.p) : o },
       on: {
-        won({ z }) { if (z.id === 'market') once('m_1', .8); }, zone({ z }) { if (z?.id === 'stack2') once('m_6', .6); },
+        won({ z }) { if (z.id === 'market') once('m_1', 1.6); }, haul({ id }) { if (id === 'stack2') once('m_6', .6); if (id === 'stack3') once('m_13', .6); if (id === 'market') once('m_0', 7); },
         straight({ i, p }) { snd('ding', p); snd('crumple', p); X.cam.hit(.5); X.fx.puff(p, 14, '#d6cbb6', .6, 3, .7); if (i === 0) once('m_5', .6); if (X.town?.crowd) X.town.crowd.joy = 4; },
         stacklift({ p }) { snd('clack', p, .7); }, stackgo() { once('m_9', .1); X.cam.hit(.2); }, stackcall({ k }) { once(['m_2', 'm_10', 'm_11'][k], k ? 0 : .3); },
         stackhouse({ k, n, p }) { const S = X.G.stack, A_ = big.auction?.f; if (n === 'fall' && k) { snd('slam', p, .7); X.cam.hit(.25); } if (n === 'slam') snd('whoosh', p); if (n === 'down') { snd('slam', p); X.cam.hit(.5); if (A_) { A_.words = [0, .35, .7]; A_.st = 'gavel'; A_.s = 0; } } if (n === 'up') { snd('whoosh', X.G.hero.pos, .8); X.fx.puff(p, 26, '#d6cbb6', 1, 6, .9); } if (n === 'in') { snd('boom', p, .5); X.cam.hit(.6); X.fx.puff(p, 20, '#d6cbb6', .9, 5, .9); } },
@@ -146,9 +143,8 @@ export default {
         const S = G?.stack; if (!S?.moved) return; T += dt; if (!own || G0 !== G) { find(); G0 = G; for (const q of folk) q.at = null; } gear ??= { tug: new X.Gear(R, 'tug', 1), butter: new X.Gear(R, 'butter', 1), egg: new X.Gear(R, 'egg', 1) };
         for (const [n, q] of Object.entries(S.parts)) { if (q.off) A.makeTranslation(0, -400, 0); else A.copy(q.M); put(n, A); }
         put('stSlide', A.makeTranslation(0, S.t >= WHOLE ? 0 : S.t > WHOLE - GROW.slide ? 40 * (1 - sm(WHOLE - GROW.slide, WHOLE, S.t)) : -400, 0)); const L = S.lift, m = L.m.pos; put('stLift', A.makeTranslation(0, m.y - L.y0, 0));
-        // what the lift hangs from, the ropes they pull at the houses with, the butter, the egg
-        for (const k in gear) gear[k].begin(); const y = 66 + sin(T * .6) * .15; gear.tug.add(A.compose(a.set(m.x, y, m.z), qe.setFromAxisAngle(UP, .7), one)); rope(0, v(m.x, m.y + 4.4, m.z), v(m.x, y, m.z)); let i = 1;
-        for (const f of G.foes) if (!f.dead && f.t === 'drone' && f.zone?.low && i < 4) { const n = f.zone.n, id = n === 2 ? 'stB' : 'stC'; rope(i++, v(S.p.x + (n === 2 ? 3.1 : 1.6 * (i - 2.5)), S.p.y + (n === 2 ? 6.9 : 8.9) * S.P, S.p.z + (n === 2 ? 1.6 * (i - 2.5) : -2.9)).applyMatrix4(S.parts[id].M), f.mid.clone()); } for (; i < 4; i++) rope(i);
+        // what the lift hangs from, the butter, the egg
+        for (const k in gear) gear[k].begin(); const y = 66 + sin(T * .6) * .15; gear.tug.add(A.compose(a.set(m.x, y, m.z), qe.setFromAxisAngle(UP, .7), one)); rope(0, v(m.x, m.y + 4.4, m.z), v(m.x, y, m.z));
         // it slides down the table, and somebody pushes it up again
         const u = T % 5, k1 = 1 - S.k[1], s = k1 * (u < 1.6 ? sm(.4, 1.6, u) ** 2 : 1 - sm(3.2, 4.6, u)), e = S.parts.stB.M; gear.butter.add(A.copy(e).multiply(B.makeTranslation(S.p.x - 2.25 + s * .95, S.p.y + 5 * S.P + .776, S.p.z + .25))); gear.egg.add(A.copy(S.parts.stC.M).multiply(B.makeTranslation(S.p.x + 4.4, S.p.y + 7 * S.P + .07, S.p.z - 4.1 + .3 * sin(T * .8)))); for (const k in gear) gear[k].end();
         const at = S.air(G.hero.pos, U.uAirM.value); U.uAirBox.value.set(S.p.x, S.p.z, at ? 9 : 0, 0); if (X.mode === 'play') { S.eye(X.cam, G.hero, at, dt); S.over(R.cam); }

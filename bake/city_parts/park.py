@@ -31,8 +31,8 @@ def playground(at):
         X, Z = tx + dx, tz + dz; W.box((X, SH + h - .9, Z), (1.7, .9, 1.7), M('paintwood', c, 1.3, wear=.3), bevel=.05); [W.box((X + a * .7, min(at(X, Z), SH) - .2, Z + b * .7), (.14, h - .7 + SH - min(at(X, Z), SH) + .2, .14), DECKW, bevel=0) for a in (-1, 1) for b in (-1, 1)] if h > 1.8 else W.box((X, SH - .6, Z), (1.5, h - .3, 1.5), DECKW, bevel=0)
     E_('way', tx + 1.2, SH, tz + 8, w=[[round(v, 2) for v in p] for p in ((tx + 1.2, at(tx + 1.2, tz + 8.4), tz + 8.4), (tx + 1.2, SH + 1.7, tz + 5.6), (tx - 1.6, SH + 3.3, tz + 5.2), (tx - .2, SH + 4.9, tz + 3.95), (tx + 1.3, SH + TD, tz + 1.5))])
     # a wire over the pond, from the tree house to the far corner
-    R_ = [(tx + 3.1, SH + TD + .9, tz + 1.4), (-48, SH + 6.3, -171), (-34, SH + 5.4, -155.5), (-16, SH + 4.2, -141.5), (-3, SH + 2.0, -133.5)]; E_('rail', pts=[[round(v, 2) for v in p] for p in R_], id='parkwire'); from scipy.interpolate import CubicSpline as Cs
-    P = Cs(np.linspace(0, 1, 5), np.array(R_))(np.linspace(0, 1, 30)); W.pipe(P - V(0, .08, 0), .07, M('panel', '#ffc93f', 1.), 6, solid=False)
+    R_ = [(tx + 3.1, SH + TD + .9, tz + 1.4), (-48, SH + 6.3, -171), (-34, SH + 5.4, -155.5), (-16, SH + 4.2, -141.5), (-3, SH + 2.0, -133.5)]; from scipy.interpolate import CubicSpline as Cs
+    P = Cs(np.linspace(0, 1, 5), np.array(R_))(np.linspace(0, 1, 30)); E_('rail', pts=[[round(float(v), 2) for v in p] for p in P], id='parkwire'); W.pipe(P - V(0, .08, 0), .07, M('panel', '#ffc93f', 1.), 6, solid=False)
     for i in (12, 20, 28): p = P[i]; W.lathe((p[0], at(p[0], p[2]) - .2, p[2]), [(.16, 0), (.10, p[1] - .25 - at(p[0], p[2]) + .2)], CRMW, 7, solid=False)
     # the merry-go-round. One pole is empty, and its chain hangs down
     cx, cz = 3.5, -186.5; c0 = at(cx, cz) - .1

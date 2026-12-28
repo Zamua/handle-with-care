@@ -38,7 +38,7 @@ export const WHEN = {
   },
   works: {
     k_village: { over: past('line') }, k_nan: { over: past('line') }, k_line: { over: past('school') }, k_tip: now({ wait: 3 }), k_count: { over: past('wheel') }, k_wind: { war: 1, over: past('village'), ok: G => G.foes.some(f => f.t === 'winder' && !f.dead && (f.st === 'sleep' || f.st === 'empty') && f.pos.distanceTo(G.hero.pos) < 16) }, k_high: { over: past('rings') }, k_tick: { over: past('plates') },
-    k_dial: { over: any(bolt('dial'), past('bench')) }, k_key: fight({ wait: 2 }), left_right: SHOUT, k_boots: { over: past('hall') }, k_great: { over: any(bolt('great'), past('line')) }, k_run: { over: past('rings') },
+    k_dial: { over: any(bolt('dial'), past('bench')) }, k_key: fight({ wait: 2 }), left_right: SHOUT, k_boots: now({ wait: 4 }), k_need: { over: any(done('boots'), past('hall')) }, k_great: { over: any(bolt('great'), past('line')) }, k_run: { over: past('rings') },
   },
   home: {
     h_oakley: { over: any(won('harbour'), done('lit:harbour')) }, h_harbour: {}, h_shaker: { war: 1, ok: foe('shaker', 18), over: won('market') }, h_caught: now(), h_clang: now({ wait: 2.5, ok: foe('shaker', 26) }), h_cable: { over: won('market') }, h_baker: { war: 1, over: won('market') }, h_market: {}, h_open: { over: done('lit:front', 'lit:hill') },
@@ -48,16 +48,16 @@ export const WHEN = {
   ship: {
     t9_oakley: { over: beat }, t9_baker: { over: beat }, t9_finch: { over: beat }, t9_nan: { over: beat }, k9_belts: { over: bolt('room1') }, k9_room1: { ok: bolt('room1'), over: bolt('room2') }, k9_frost: { over: bolt('room2') }, k9_rings: { over: bolt('room2') }, k9_seen: now({ wait: 3 }), t9_knit: {}, t9_bath: {},
     k9_room2: now({ wait: 3 }), k9_stairs: { over: won('stairs') }, k9_room3: now({ wait: 3 }), k9_ride: { over: won('ball') }, k9_clocks: { over: won('ball') }, d9_snow: SHOUT, d9_logs: SHOUT, d9_belt: SHOUT, d9_kitchen: now({ wait: 4 }), d9_knock: SHOUT, d9_manners: now({ wait: 4, ok: G => G.fight?.id === 'ball' }), d9_after: {},
-    k9_house: { war: 1, over: won('shop') }, b9_oakley: now({ wait: 4 }), k9_pot: {}, k9_roof: now({ wait: 3 }), k9_hole: now({ wait: 2 }), k9_missed: now({ wait: 2 }), k9_back: now({ wait: 3 }), b9_baker: SHOUT, b9_bye: { war: 1 }, k9_out: { over: beat },
+    k9_house: { war: 1, over: won('shop') }, b9_oakley: now({ wait: 4 }), k9_pot: {}, k9_fell: now({ wait: 4 }), k9_roof: now({ wait: 3 }), k9_hole: now({ wait: 2 }), k9_missed: now({ wait: 2 }), k9_back: now({ wait: 3 }), b9_baker: SHOUT, b9_bye: { war: 1 }, k9_out: { over: beat },
     // they talk while they search, not once they have seen him
     o9_rug: { war: 1, ok: G => !G.fight && band('search')(G) && !G.foes.some(f => f.zone?.id === 'search' && f.st !== 'sleep' && f.st !== 'work') }, o9_sock: { war: 1, ok: G => !G.fight && band('search')(G) && !G.foes.some(f => f.zone?.id === 'search' && f.st !== 'sleep' && f.st !== 'work') },
     phase3: SHOUT, b9_fit1: SHOUT, b9_fit2: SHOUT, b9_fit3: SHOUT, b9_fit4: SHOUT, b9_fit5: SHOUT, k9_head: now({ wait: 3 }), k9_bare: now({ wait: 4 }), k9_small: fight({ wait: 3 }), k9_derek: fight({ wait: 3 }), idle: { over: beat }, idle2: { over: beat }, idle3: { over: beat },
   },
   dawn: {
-    // three places in any order; their first words come while the robots there are awake
-    d_start: { wait: 15, far: 60, over: any(won('market'), won('hill'), won('rock')) }, d_market: { war: 1, over: any(beat, done('lit:market')) }, d_hill: { war: 1, over: any(beat, done('lit:hill')) }, d_rock: { war: 1, over: any(beat, done('lit:rock')) }, d_market2: { wait: 15 }, d_hill2: { wait: 15 }, d_rock2: { wait: 15 }, d_two: { wait: 15, far: 60, over: any(beat, done('one')) }, d_last: { wait: 15, far: 60, over: any(beat, done('one')) },
-    ...lines('m_1 m_2 m_3 m_4 m_5 m_6 m_7 m_8 m_9 m_10 m_11 m_12', { over: any(beat, done('lit:market')) }), m_1: now({ wait: 6, over: any(beat, done('lit:market')) }),
-    ...lines('h_1 h_2 h_4 h_ok h_plot', { over: any(beat, done('lit:hill')) }), h_go: now({ wait: 6, over: any(beat, done('lit:hill')) }), h_3: now({ wait: 6, over: any(beat, done('c:tip1')) }), h_block: now({ wait: 6, over: any(beat, done('c:tree')) }), h_tip2: now({ wait: 6, over: any(beat, done('c:tip2')) }), h_bolt: now({ wait: 12, over: any(beat, done('lit:hill')) }),
+    // three places in any order; their first words come as soon as he sees what is wrong, at the rock while the robots are awake
+    d_start: { wait: 15, far: 60, over: any(won('market'), won('hill'), won('rock')) }, d_market: { over: any(beat, done('lit:market')) }, d_hill: { over: any(beat, done('lit:hill')) }, d_rock: { war: 1, over: any(beat, done('lit:rock')) }, d_market2: { wait: 15 }, d_hill2: { wait: 15 }, d_rock2: { wait: 15 }, d_two: { wait: 15, far: 60, over: any(beat, done('one')) }, d_last: { wait: 15, far: 60, over: any(beat, done('one')) },
+    ...lines('m_0 m_1 m_2 m_3 m_4 m_5 m_6 m_7 m_8 m_9 m_10 m_11 m_12 m_13', { over: any(beat, done('lit:market')) }), m_1: now({ wait: 6, over: any(beat, done('lit:market')) }), m_0: { over: any(beat, won('market')) }, m_6: now({ wait: 6, over: any(beat, won('stack2')) }), m_13: now({ wait: 6, over: any(beat, won('stack3')) }),
+    ...lines('h_1 h_2 h_4 h_ok h_plot h_thin h_hook', { over: any(beat, done('lit:hill')) }), h_thin: now({ wait: 5, over: any(beat, done('c:tree'), done('lit:hill')) }), h_hook: now({ wait: 8, over: any(beat, won('hill3'), done('lit:hill')) }), h_go: now({ wait: 6, over: any(beat, done('lit:hill')) }), h_3: now({ wait: 6, over: any(beat, done('c:tip1')) }), h_block: now({ wait: 6, over: any(beat, done('c:tree')) }), h_tip2: now({ wait: 6, over: any(beat, done('c:tip2')) }), h_bolt: now({ wait: 12, over: any(beat, done('lit:hill')) }),
     ...lines('r_1 r_2 r_5 r_6', { over: any(beat, done('lit:rock')) }), r_3: now({ wait: 6, far: 60 }), r_4: now({ wait: 9, far: 60 }),
     // over the bay he is a long way off in no time
     d_chase: now({ wait: 8, far: 400, over: any(G => !!G.fight, beat) }), run1: now({ wait: 5, far: 400, over: any(beat, done('chased')) }), run2: now({ wait: 5, far: 400, over: any(beat, done('chased')) }),

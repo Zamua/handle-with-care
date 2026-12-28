@@ -1,6 +1,7 @@
 // How the Foreman moves: a crane that walks on its fists like a gorilla, with other people's houses on its back. The rules of the fight are in src/sim/foes.js, this only shows them.
 // Fists and feet are planted on the ground and only leave it in steps (gait); the body takes its sway, roll, twist and bob from which of them carry it. On top of that lie the moves of the fight (CLIPS): what the
 // pelvis, the spine, the head and the fists do over time. The spine comes a little after the pelvis and the head after the spine, so nothing starts or stops all at once.
+// g.ground(p), if a place sets it: how high the ground is there, for hands and feet on a slope, steps or a low wall. f.free: which way it is open, 1 ahead of him, -1 behind, for the elbow of the jib. f.tuck: how much closer to himself he sets his hands, 0 to 1. g.room(limb): how far out there is room for this hand, as a share of its place.
 // Places are in the body's own space: x to his left, z forward. Turns: + pitch bows, + yaw turns to his left, + roll lifts his left side.
 import * as THREE from 'three'; import { eu, damp, clamp, sm, mix, reach, curve, Spring, wrap } from './pose.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, { sin, cos, abs, PI, max, min, random, hypot, exp } = Math, v = (x, y, z) => new V3(x, y, z), rnd = (a, b) => a + random() * (b - a), UP = v(0, 1, 0), ONE = v(1, 1, 1);
@@ -122,9 +123,10 @@ export class Foreman {
   land(q, k, fx) { this.dip.kick(-(q.hand ? 1.1 : .7) * k); this.nod.kick((q.hand ? .55 : -.30) * k); fx.puff(a.copy(q.p).setY(this.g.f.pos.y + .1), (q.hand ? 5 : 3) + (k > 1.5 ? 9 : 0), '#b8ab98', .6 + k * .22, 1.4 + k * .9, .8); this.thud(q.p, k); }
   // ---- the steps. The stride runs on while he moves; a limb that is due swings to where it will be needed, half a stance ahead
   gait(dt, fx, free) {
-    const f = this.g.f, q0 = this.last_ ??= { p: f.pos.clone(), y: f.yaw }, ix = (f.pos.x - q0.p.x) / dt, iz = (f.pos.z - q0.p.z) / dt; if (hypot(ix, iz) > 40) { q0.p.copy(f.pos); for (const q of this.L) q.p = null; } else { this.vel.x = damp(this.vel.x, ix, 14, dt); this.vel.z = damp(this.vel.z, iz, 14, dt); } this.om = damp(this.om, clamp(wrap(f.yaw - q0.y) / dt, -5, 5), 12, dt); q0.p.copy(f.pos); q0.y = f.yaw;
+    const g_ = this.g, f = g_.f, q0 = this.last_ ??= { p: f.pos.clone(), y: f.yaw }, ix = (f.pos.x - q0.p.x) / dt, iz = (f.pos.z - q0.p.z) / dt; if (hypot(ix, iz) > 40) { q0.p.copy(f.pos); for (const q of this.L) q.p = null; } else { this.vel.x = damp(this.vel.x, ix, 14, dt); this.vel.z = damp(this.vel.z, iz, 14, dt); } this.om = damp(this.om, clamp(wrap(f.yaw - q0.y) / dt, -5, 5), 12, dt); q0.p.copy(f.pos); q0.y = f.yaw;
     const sp = this.speed = hypot(this.vel.x, this.vel.z), eff = max(sp, abs(this.om) * 3.0), run = this.run = damp(this.run || 0, sm(5, 7.5, sp), 9, dt), R = run > .5, T = mix(mix(1.55, .92, sm(1, 6, eff)), .74, run), duty = mix(.66, .40, run), go = eff > .45, half = this.half = damp(this.half || 0, go ? duty * T * .5 : 0, 9, dt);
-    const spot = (q, y, o) => { const c = cos(y), s = sin(y), x = q.x * (1 - run * .12); return o.set(f.pos.x + x * c + q.z * s, f.pos.y, f.pos.z - x * s + q.z * c); };
+    const spot = (q, y, o) => { const c = cos(y), s = sin(y), x = q.x * (1 - run * .12) * (q.hand ? 1 - (f.tuck || 0) * (q.x < 0 ? 1 : .6) : 1) * (q.k ?? 1); return o.set(f.pos.x + x * c + q.z * s, f.pos.y, f.pos.z - x * s + q.z * c); };
+    if (g_.room) for (const q of this.L) if (q.hand) q.k = damp(q.k ?? 1, g_.room(q), 4, dt);
     // set off with the limb that has been left furthest behind
     if (go && !this.go) { let m = -9; for (const q of this.L) if (q.p && !free[q.n]) { spot(q, f.yaw, a); const e = ((a.x - q.p.x) * this.vel.x + (a.z - q.p.z) * this.vel.z) / (sp + .01) + (q.hand ? 0 : .15); if (e > m) { m = e; this.ph0 = (R ? q.run : q.walk) + duty; } } for (const q of this.L) q.cy = -1; } this.go = go; if (go) this.ph0 += dt / T;
     let busy = this.L.filter(q => q.t < 1).length, far = null, fd = .6;
@@ -143,6 +145,8 @@ export class Foreman {
   }
   // the side an elbow points to turns there at its own pace: a hand that passes close by that side would throw it over in one picture. Returns the pole for reach()
   bend(q, from, L, pole, dt) { const d = b0.copy(L).sub(from).normalize(); pole.addScaledVector(d, -pole.dot(d)); const sure = pole.length() / 1.6; if (sure > .02) pole.normalize(); if (!q.pole) return (q.pole = pole.clone()); q.pole.addScaledVector(d, -q.pole.dot(d)).normalize(); const w = Math.acos(clamp(q.pole.dot(pole), -1, 1)); if (w > 1e-3 && sure > .02) q.pole.applyAxisAngle(d, Math.sign(d.dot(b1.crossVectors(q.pole, pole))) * w * (1 - exp(-dt * 16 * min(1, sure * 2)))); return pole.copy(q.pole); }
+  // whoever carries a house keeps the jib stretched, or its elbow would come up in the house. The wire does the rest
+  jib(from, L) { const d = L.distanceTo(from), o = this.far ??= v(); return o.copy(L).sub(from).multiplyScalar(max(1, 4.75 / d)).add(from); }
   step(dt, t, fx, G, LX, LZ, TW) {
     if (dt < 1e-4) { if (this.out) return; dt = 1e-3; }
     const g = this.g, f = g.f, b = g.b, st = f.st, s = f.s, enter = st === 'enter', H = G.hero, ph = f.phase || 0, fast = 1 - ph * (st === 'hook' ? .04 : .13), [fist, grab, fL, fR] = this.L; f.stag = 0; if (!enter && f.phase !== undefined) this.damage(ph, G, fx);
@@ -204,7 +208,7 @@ export class Foreman {
         a.y = max(a.y, y0 - .4); L.copy(q.l0).lerp(a, sm(0, .16, q.lift)); q.p.set(f.pos.x + L.x * cy + L.z * sy, f.pos.y, f.pos.z - L.x * sy + L.z * cy); q.t = 1; q.yw = f.yaw; q.cy = -1;
       } else {
         if (was && q.hand) { if (st === 'load' || (st === 'hook' && u > 1.5) || L.y > y0 + 1.2 && !(C && u > .4)) { q.t = 0; q.d = .4; q.h = 0; q.from.copy(q.p); q.y0 = q.yw; q.dy = L.y - y0; } else { this.land(q, 2.4, fx); q.dy = 0; } }
-        const k = q.t < 1 ? sin(PI * q.t ** .85) * q.h + (q.dy || 0) * (1 - sm(0, 1, q.t)) : 0; if (q.t >= 1) q.dy = 0; L.copy(local(q.p, y0 + k)); if (dn) { const e = clamp(dn); L.x += SPREAD[q.n][0] * e; L.z += SPREAD[q.n][1] * e; }
+        const k = q.t < 1 ? sin(PI * q.t ** .85) * q.h + (q.dy || 0) * (1 - sm(0, 1, q.t)) : 0; if (q.t >= 1) q.dy = 0; L.copy(local(q.p, y0 + k)); if (g.ground) { let y = g.ground(q.p, q.hand); if (q.t < 1 && q.hand) y = max(y, g.ground(b1.copy(q.p).addScaledVector(this.vel, .25), true)); y -= f.pos.y; q.gy = q.gy === undefined ? y : damp(q.gy, y, q.t < 1 ? 16 : 40, dt); L.y += q.gy; if (g.tilt) L.applyQuaternion(eu(qb, g.tilt[0], g.tilt[2] || 0, g.tilt[1]).invert()); } if (dn) { const e = clamp(dn); L.x += SPREAD[q.n][0] * e; L.z += SPREAD[q.n][1] * e; }
       }
       // where a limb goes from one hold to the next (planted, a move, a move broken off) it does not jump: what it is off by dies away
       if (q.L1 && cl === this.cl0 && (was !== q.free || cut)) { q.e = b0.copy(q.L1).sub(L).clone(); q.et = 0; } if (q.e) { q.et += dt; const e = (1 + 15 * q.et) * exp(-15 * q.et); L.addScaledVector(q.e, e); if (e < .003) q.e = null; } (q.L1 ??= v()).copy(L);
@@ -215,7 +219,7 @@ export class Foreman {
         const from = P0.copy(B.l).add(B.o).applyQuaternion(Qh).add(Hp);
         if (q.n === 'fist') { reach(g.B, b.arm, b.fore, b.fist, from, Qh, L, this.bend(q, from, L, a.set(-1.1, .15, -1.3).lerp(b1.set(-1.5, -.1, -.4), air), dt), eu(qb, sw ? mix(.95, -.35, sm(.25, .85, sw)) * sin(min(1, sw * 1.15) * PI) : 0, yw + .1, 0)); if (air > 0) b.fist.q.slerp(eu(qb, st === 'roar' && s < 1.45 ? -.5 : -.25, 0, 0), air); }
         else {
-          reach(g.B, b.boom, b.boom2, b.hook, from, Qh, L, this.bend(q, from, L, a.set(.55, 1, -.55).lerp(b1.set(1.5, .35, -.25), air), dt), eu(qb, 0, yw, 0)); b.hook.o.set(0, 0, 0);
+          const T = f.tuck ? this.jib(from, L) : L; reach(g.B, b.boom, b.boom2, b.hook, from, Qh, T, this.bend(q, from, T, a.set(.55 + (f.tuck || 0) * 12 * (q.k ?? 1) ** 3, f.tuck ? 1.2 * (q.k ?? 1) - .9 : 1, f.free ? f.free * (.55 + 3 * (1 - (q.k ?? 1) ** 3)) : -.55).lerp(b1.set(1.5, .35, -.25), air), dt), eu(qb, 0, yw, 0)); b.hook.o.set(0, 0, 0);
           // what the jib can't reach the wire does
           const Q1 = qa.copy(Qh).multiply(b.boom.q), e1 = b.boom2.l.clone().applyQuaternion(Q1).add(P0), Q2 = Q1.clone().multiply(b.boom2.q), tip = b.hook.l.clone().applyQuaternion(Q2).add(e1), d = L.clone().sub(tip); if (d.length() > .02) b.hook.o.copy(d.applyQuaternion(Q2.invert())); const w1 = this.sp('op', op + sin(PI * sw) * .25, dt, 300, 24); for (let i = 0; i < 4; i++) { const w = i * PI / 2 + .5; b['tal' + i].q.setFromAxisAngle(a.set(sin(w), 0, -cos(w)), w1 * .85); }
         }

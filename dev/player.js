@@ -29,17 +29,17 @@ export function hands(g, glass, o) {
     if (best) { const q = way(H, C, ...best), e = way(H, C, ...best, C.yaw + .01), W = atan2(x, z), r = wrap(W - atan2(q.x, q.z)), k = wrap(atan2(e.x, e.z) - atan2(q.x, q.z)); if (abs(r) > .02) steer = r * (k < 0 ? -1 : 1); }
     const [sx, sy] = v ? best : [0, 0]; key('KeyD', sx > .3); key('KeyA', sx < -.3); key('KeyS', sy > .3); key('KeyW', sy < -.3);
   };
-  let tired = 0, jump = 0, use = 0, fell = 0, riding = 0;
+  let hauling = 0, tired = 0, jump = 0, use = 0, fell = 0, riding = 0;
   // one moment. I: what the bot wants, f: whom it shoots at
   P.step = (I, f) => {
-    const G = g.G, H = G.hero, C = g.cam(); let lx = 0, ly = 0, close = 9;
+    const G = g.G, H = G.hero, C = g.cam(); let lx = 0, ly = 0, close = 9; hauling = H.pull ? 1 : hauling - dt; const hauls = hauling > 0; /* whoever hauls lets the camera be */
     if (!H.tilt && !C.tilt && !H.turn && !H.board && !H.rail) {
       const most = (o.clumsy ? 2.2 : o.touch ? 3.6 : 5) * dt, k = min(1, dt * (o.clumsy ? 4 : 11)); if (f && I.fire) { const p = f.mid, dx = p.x - C.eye.x, dy = (f.k.boss ? f.pos.y + ([f.k.aim ?? [4.6, 3.9]].flat()[f.st === 'hot' ? 1 : 0] ?? 4.6) : p.y) - C.eye.y, dz = p.z - C.eye.z, a = wrap(atan2(dx, dz) - atan2(C.fwd.x, C.fwd.z)), b = asin(max(-1, min(1, C.fwd.y))) - atan2(dy, hypot(dx, dz)); close = hypot(a, b); lx = -max(-most, min(most, a * k)); ly = max(-most, min(most, b * k)); if (close < .02) lx = ly = 0; }
-      else if (H.seat || hypot(H.vel.x, H.vel.z) > 3) { const d = wrap((H.seat ? H.seat.yaw : atan2(H.vel.x, H.vel.z)) - C.yaw); if (abs(d) > .2) lx = -max(-most, min(most, d * dt * (H.seat ? 4 : 2.4))); }
+      else if (H.seat || !hauls && hypot(H.vel.x, H.vel.z) > 3) { const d = wrap((H.seat ? H.seat.yaw : atan2(H.vel.x, H.vel.z)) - C.yaw); if (abs(d) > .2) lx = -max(-most, min(most, d * dt * (H.seat ? 4 : 2.4))); }
     }
     // up on a wall he leaves the picture alone and shoots at what is in it
     else if (H.tilt && f && I.fire) { const y = f.k.boss ? f.pos.y + ([f.k.aim ?? [4.6, 3.9]].flat()[f.st === 'hot' ? 1 : 0] ?? 4.6) : f.mid.y, dx = f.mid.x - C.eye.x, dy = y - C.eye.y, dz = f.mid.z - C.eye.z, l = hypot(dx, dy, dz) || 1; close = Math.acos(max(-1, min(1, (dx * C.fwd.x + dy * C.fwd.y + dz * C.fwd.z) / l))); }
-    if (!o.touch && !(f && I.fire) && !H.turn && !H.board && !H.rail && !H.seat && steer) lx = -max(-.09, min(.09, steer * .2));
+    if (!o.touch && !(f && I.fire) && !H.turn && !H.board && !H.rail && !H.seat && !hauls && steer) lx = -max(-.09, min(.09, steer * .2));
     turn(lx, ly); run(H, I.x || 0, I.z || 0); // clumsy: his thumb leaves the button a quarter of the time
     if (o.clumsy) { tired += dt; if (tired > 4) tired = 0; } B.fire(!!(f && I.fire && close < .4 && tired < 3));
     // jump: pressed anew each time, and kept as long as the bot holds it. In the air with nothing held it is pressed again, as one does to glide

@@ -9,7 +9,7 @@ KIN = {16: 3, 17: 2, 18: 3, 19: 5, 20: 5, 21: 8, 22: 3, 23: 2, 24: 5, 25: 5, 26:
 V = lambda *a: np.array(a, float)
 rgb = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 class M:
-    """a surface. scale: metres per tile, glow: 0..1, tint: hex, wear: how much of the skin is gone (edges of boxes take it as it is, faces a third), wet and dirt: 0..1"""
+    """a surface. scale: metres per tile, glow: 0..1, tint: hex, wear: how much of the skin is gone (edges of boxes take it as it is, faces a third), wet and dirt: 0..1. A glow over 1 throws more light on what is around it in the bake, the thing itself is then as bright as SHINE"""
     def __init__(s, layer, tint='#ffffff', scale=2.4, glow=0., wear=0., wet=0., dirt=0.): s.layer = LAYERS.index(layer); s.tint = rgb(tint) if isinstance(tint, str) else np.array(tint, float); s.scale = scale; s.glow = glow; s.wear, s.wet, s.dirt = wear, wet, dirt
     def but(s, tint=None, scale=None, glow=None, layer=None, **k): return M(layer or LAYERS[s.layer], s.tint if tint is None else tint, scale or s.scale, s.glow if glow is None else glow, k.get('wear', s.wear), k.get('wet', s.wet), k.get('dirt', s.dirt))
 def yaw(a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
@@ -261,6 +261,7 @@ def join(P):
     """pieces as one list of corners, each corner once"""
     d = np.concatenate([np.c_[p['v'], p['n'], p['uv'], np.broadcast_to(p['tint'], (len(p['v']), 3)), p['code'] // 64 % 8, p['code'] // 512 % 8, p['code'] // 4096] for p in P]); l = np.concatenate([np.full(len(p['v']), p['layer']) for p in P]); e_ = np.concatenate([np.full(len(p['v']), p['glow']) for p in P]); of = np.cumsum([0] + [len(p['v']) for p in P]); t = np.concatenate([p['t'] + a for p, a in zip(P, of)]); d[:, 3:6] /= np.linalg.norm(d[:, 3:6], axis=1, keepdims=True) + 1e-9; w = np.unique(np.round(np.c_[d[:, :3] * 2000, d[:, 3:6] * 60, d[:, 6:8] * 400, d[:, 8:] * 200, l, e_ * 99]).astype(np.int32), axis=0, return_index=True, return_inverse=True); d, l, e_, t = d[w[1]], l[w[1]], e_[w[1]], w[2].ravel()[t]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])]
     return d, l, e_, t
+SHINE = .5
 C8 = c8 = lambda x: np.clip(np.round(x * 255), 0, 255).astype(np.uint8)
 LW = lambda d, l: (l + 64 * np.round(d[:, 11]) + 512 * np.round(d[:, 12]) + 4096 * np.round(d[:, 13])).astype(np.uint16)
 def pack(add, d, l, e_, t, sun, g, least=0., **k):
@@ -268,7 +269,7 @@ def pack(add, d, l, e_, t, sun, g, least=0., **k):
     # texture coordinates: move every piece back by whole tiles
     for q_ in np.unique(l): uv[l == q_] -= np.floor(np.median(uv[l == q_], 0)) if q_ not in (40, 41) else 0
     uv = np.where((np.abs(uv) > 31.9) & ~np.isin(l, (41,))[:, None], np.mod(uv, 1), uv)
-    return dict(n=len(d), lo=[round(float(x), 4) for x in lo], hi=[round(float(x), 4) for x in hi], e=round(e, 5), p=add(np.c_[np.round((d[:, :3] - lo) / e * 65535).astype(np.uint16), LW(d, l)]), nn=add(np.c_[np.round(d[:, 3:6] * 127).astype(np.int8), np.round(e_ * 127).astype(np.int8)]), uv=add(np.round(np.clip(uv / 32, -1, 1) * 32767).astype(np.int16)), c=add(np.c_[c8(d[:, 8:11]), c8(sun)]), g=add(c8(g)), i=add(t.astype(np.uint32 if len(d) > 65535 else np.uint16).ravel()), big=int(len(d) > 65535), **k)
+    return dict(n=len(d), lo=[round(float(x), 4) for x in lo], hi=[round(float(x), 4) for x in hi], e=round(e, 5), p=add(np.c_[np.round((d[:, :3] - lo) / e * 65535).astype(np.uint16), LW(d, l)]), nn=add(np.c_[np.round(d[:, 3:6] * 127).astype(np.int8), np.round(np.where(e_ > 1, SHINE, e_) * 127).astype(np.int8)]), uv=add(np.round(np.clip(uv / 32, -1, 1) * 32767).astype(np.int16)), c=add(np.c_[c8(d[:, 8:11]), c8(sun)]), g=add(c8(g)), i=add(t.astype(np.uint32 if len(d) > 65535 else np.uint16).ravel()), big=int(len(d) > 65535), **k)
 def things(kinds, path):
     """things that move, each with its simpler self: they take their light from the air where they stand"""
     kinds = {k: dict(q, L=[[p for p in P if not p.get('maybe')] for P in q['L']]) for k, q in kinds.items()}        # built whole already

@@ -3,13 +3,30 @@ def goto(x, y, z): return dict(p=[x, y, z])
 shell(); [grating(x, z) for x, z in ((-36, 30), (30, 96), (-50, 168), (6, 240), (-40, 300), (44, 372), (22, 440), (-30, 500), (40, 560), (-20, 640), (10, 700))]
 def drop(x, y, z, L=14, k=2.2): lamp_(x, y + L, z, L - 6 if L > 7 else 1, k, reach=20.)
 # ================ 1 the lift: a wide landing. A clock case as big as a house stands across the only way on; copper goes up its face and down its back
-deck(-46, 14, -16, 14, 60); rail3([(-46, 14), (-14.6, 14)], 60); rail3([(-46, -16), (-46, 14)], 60); rail3([(14, -16), (14, 14)], 60)
+deck(-46, 14, -16, 14, 60); rail3([(-46, 14), (-43, 14)], 60); rail3([(-37.4, 14), (-27.6, 14)], 60); rail3([(-20.4, 14), (-14.6, 14)], 60); rail3([(-46, -16), (-46, 14)], 60); rail3([(14, -16), (14, 14)], 60)
 E_('start', -30, 60, -8, 60); E_('check', -30, 60, -8, 60, id='lift', r=5); E_('things', -30, 60, -14.6, 0, lift=1)
 box((-30, 60, -17.4), (9, 11, 2.4), IRONG, bevel=.1); clockface((-30, 68.6, -16.1), 1.5); W.quad((-32.6, 60, -16.15), (-27.4, 60, -16.15), (-27.4, 66.4, -16.15), (-32.6, 66.4, -16.15), INKM, solid=False); [box((-30 + s * 2.75, 60, -16.05), (.4, 6.7, .3), BRA_, bevel=.04) for s in (-1, 1)]; box((-30, 66.4, -16.05), (5.9, .5, .3), BRA_, bevel=.04)
+# below it, with a gap in the rail right above: the yard with her boots, under a magnet as big as a house. The only way back up is the first copper of all, short and safe
+BY_ = 53.; MX, MZ = -40.2, 29.; deck(-46, -17, 15.2, 37, BY_); rail3([(-46, 15.4), (-46, 37), (-17, 37), (-17, 15.4)], BY_); box((-31.5, BY_ - .6, 14.6), (29.4, 6.95, .5), IRONG, bevel=.05); [box((x, BY_, 14.95), (.5, 6.3, .3), BRA_, bevel=.05) for x in (-45.6, -36.6, -29., -19., -17.4)]
+strip([(-24, BY_ + .03, 24), (-24, BY_ + .03, 15.3), (-24, 60.56, 15.3), (-24, 60.56, 11.2), (-24, 60.03, 8.8)], (0, 1, 0), 5.6, r=[2.8, 1.7, 2.4])
+for x in (-43, -37.4, -27.6, -20.4): W.lathe((x, 60, 14), [(.24, 0), (.24, .1), (.13, .2), (.13, 1.5), (.2, 1.6), (0, 1.8)], SYL if x < -30 else RIMC, 14)
+[box((-40.2 + dx, 60.01, 12.6), (.9, .02, .3), SYL, bevel=0, solid=False, a=a) for dx, a in ((-.32, 40), (.32, -40))]
+# the stand, three flat round steps (the camera of the reveal looks over them) with a ring of light, and the red magnet over it on its chain
+for r_, h_, m_ in ((2.3, .12, IRONG), (1.7, .12, RIMC), (.62, .10, IRONG)): W.lathe((MX, BY_ + (0 if r_ > 2 else .12 if r_ > 1.5 else .24), MZ), [(r_, 0), (r_, h_ - .05), (r_ - .05, h_), (0, h_)], m_, 28)
+with W.set(solid=False): W.lathe((MX, BY_ + .24, MZ), [(1.5, .0), (1.5, .03), (1.3, .03), (1.3, 0)], LINE, 28)
+MRED = M('plain', '#c8321f', 2.2, .1); k_ = 16; ring_ = [(-1, -1.25)] + [(cos(t), sin(t)) for t in np.linspace(pi, 0, k_ + 1)] + [(1, -1.25)]; MY_, MS = 61.6, 3.6
+with W.at(MX, MY_, MZ):
+    for (c0, s0), (c1, s1) in zip(ring_, ring_[1:]):
+        o_ = lambda c, s, k: (c * MS * k, s * MS * (k if s > 0 else 1)); A, B, C, D = o_(c0, s0, 1), o_(c1, s1, 1), o_(c1, s1, .56), o_(c0, s0, .56)
+        for z_, f_ in ((.8, 1), (-.8, 0)): q_ = [(*p, z_) for p in ((D, C, B, A) if f_ else (A, B, C, D))]; W.quad(*q_, MRED)
+        W.quad((*A, .8), (*B, .8), (*B, -.8), (*A, -.8), MRED); W.quad((*D, -.8), (*C, -.8), (*C, .8), (*D, .8), MRED)
+    for s in (-1, 1): box((s * MS * .78, -MS * 1.25 - 1.1, 0), (MS * .44, 1.1, 1.6), M('plain', '#e8ecee', 1.6), bevel=.05); box((s * MS * .78, -MS * 1.25 - 1.16, 0), (MS * .40, .06, 1.5), LINE, bevel=0, solid=False)
+W.pipe([(MX, MY_ + MS, MZ), (MX, MY_ + 60, MZ)], .16, IRONG, 8, solid=False); W.lathe((MX, MY_ + MS - .1, MZ), [(.7, 0), (.7, .5), (.3, .8), (0, .8)], BRA_, 16)
+E_('boots', MX, BY_ + .74, MZ, 0); W.light(MX, BY_ + 5.5, MZ + 1.5, '#d8f6ff', 2.6, 13.); drop(-24, BY_, 22, 13, 2.4); crates(-32, BY_, 33, 10, (3, 2), 'wwwwa'); crates(-21, BY_, 33, -14, (2, 1), 'wwm')
 CX = 0.
 box((CX, 59.4, 26), (30, 9.8, 23.6), IRONG, bevel=.2, top=PLK); [box((CX + s * 15.2, 56, z), (1.2, 14.4, 1.2), BRA_, bevel=.1) for s in (-1, 1) for z in (14.8, 37.2)]
 with W.set(solid=False): [box((CX, 68.75, z), (30.4, .45, .5), BRA_, bevel=.05) for z in (14.1, 37.9)]
-sheet((CX + 6, 64.62, 14.14), (0, 0, -1), (0, 1, 0), 7, 9.2, back=0); clockface((CX - 7, 64.4, 14.1), 3.6, 180); sheet((CX, 65.1, 37.86), (0, 0, 1), (0, 1, 0), 8, 8.2, back=0)
+strip([(CX + 6, 60.03, 7.6), (CX + 6, 60.03, 13.6), (CX + 6, 69.76, 13.6), (CX + 6, 69.76, 18.6), (CX + 6, 69.2, 21.4)], (0, 1, 0), 7, r=[2.8, 1.8, 3.]); clockface((CX - 7, 64.4, 14.1), 3.6, 180); strip([(CX, 69.2, 30.4), (CX, 69.76, 33.2), (CX, 69.76, 38.4), (CX, 60.03, 38.4), (CX, 60.03, 44.4)], (0, 1, 0), 8, r=[3., 1.8, 2.8])
 crates(CX - 9, 69.2, 20, 0, (3, 2), 'wwwwm'); crates(CX + 10, 69.2, 31, 90, (2, 1), 'wws'); drop(CX, 69.2, 20, 16); drop(CX - 8, 69.2, 32, 16); drop(-30, 60, 2, 20, 2.6); drop(0, 60, 6, 20); drop(-20, 60, -8, 20); horn(-22, 63.4, 11, 200); [crates(x, 60, z, a, r_, k) for x, z, a, r_, k in ((8, -10, 20, (3, 2, 1), 'wwwwwm'), (-41, 8, 0, (2, 1), 'wwa'), (-8, -12, 0, (3,), 'wmw'))]
 cog('cog48', -58, 58, 4, 4.4, (0, 1, 0), .07); cog('cog24', -63.5, 58, -7.2, 4.4, (0, 1, 0), -.14)
 # ================ 2 a landing with the first of her people, and the old weight shaft: a round tube of copper, whole at both ends, with pieces missing in between
@@ -18,7 +35,9 @@ TR, TY, TX, TN = 5.6, 65.3, 2., 12
 def tubes(z0, z1, on):
     for i in range(TN):
         a, b = [(TX + TR * sin(q), TY - TR * cos(q)) for q in ((i - .5) / TN * 2 * pi, (i + .5) / TN * 2 * pi)]; mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2; w = math.hypot(b[0] - a[0], b[1] - a[1])
-        if i in on: sheet((mx, my, (z0 + z1) / 2), (TX - mx, TY - my, 0), (0, 0, 1), w + .01, z1 - z0, line=False, back=0, seams=False)
+        if i in on:
+            R3 = sheet((mx, my, (z0 + z1) / 2), (TX - mx, TY - my, 0), (0, 0, 1), w + .01, z1 - z0, line=False, back=0, seams=False)
+            with W.set(solid=False): arrows_(on_(R3, (mx, my, z0)), z1 - z0, w, LINE, .05, True, lane=2.9)
     e = {i for i in on if (i + 1) % TN not in on or (i - 1) % TN not in on}
     with W.set(solid=False):
         for i in range(TN):
@@ -28,9 +47,13 @@ def tubes(z0, z1, on):
 ALL = set(range(12)); tubes(54, 62, ALL); tubes(62, 73, ALL - {11, 0, 1, 2}); tubes(73, 84, ALL - {2, 3, 4, 5, 6}); tubes(84, 94, ALL - {8, 9, 10, 11, 0}); tubes(94, 100, ALL)
 with W.set(solid=False): [W.lathe((TX, TY, z), [(TR + .55, -.25), (TR + .02, -.25), (TR + .02, .25), (TR + .55, .25), (TR + .55, -.25)], IRONG if 0 < k < 5 else BRA_, 36, R=rot(x=90)) for k, z in enumerate((54.2, 62, 73, 84, 94, 99.8))]; [W.pipe([(TX + s * 6.1, TY + h, 54), (TX + s * 6.1, TY + h, 100)], .14, BRA_, 8) for s in (-1, 1) for h in (-1.6, 1.6)]
 [W.light(TX, TY, z, '#ffd09a', 2.1, 14.) for z in (58, 67, 78, 89, 97)]; [E_('crate', TX + dx, y, z, 0, t='w') for dx, y, z in ((-.6, 59.72, 57), (.6, 59.72, 57))]
+# a ring of light round both mouths
+with W.set(solid=False):
+    for z, s in ((53.88, -1), (100.1, 1)):
+        for i in range(36): p_ = [(TX + r * sin(q), TY - r * cos(q), z) for q, r in ((i * pi / 18, TR + .16), ((i + 1) * pi / 18, TR + .16), ((i + 1) * pi / 18, TR + .40), (i * pi / 18, TR + .40))]; W.quad(*(p_ if s > 0 else p_[::-1]), LINE)
 # ================ 3 over the gap along a ceiling, down on to a wheel that turns, and off it into the village
 deck(-10, 16, 100, 113, 60); E_('check', 4, 60, 105, 0, id='hall', r=5); rail3([(-10, 100), (-10, 113)], 60); crates(-6, 60, 104, 0, (3, 1), 'wwaw'); drop(-2, 60, 106, 18); horn(-9, 63.2, 111, 150)
-sheet((14.6, 65.1, 107), (-1, 0, 0), (0, 1, 0), 9, 9.9); sheet((10, 70, 120.5), (0, -1, 0), (0, 0, 1), 9, 36.8); [W.beam((10 + s * 3.4, 70.5, z), (10 + s * 3.4, 98, z), .3, .3, IRONG, solid=False) for s in (-1, 1) for z in (104, 120, 137)]
+strip([(7.4, 60.03, 107), (14.6, 60.03, 107), (14.6, 70, 107), (5.5, 70, 107)], (0, 1, 0), 9, r=[2.8, 2.8], rims=([], [])); sheet((10, 70, 125.2), (0, -1, 0), (0, 0, 1), 9, 27.4); [W.beam((10 + s * 3.4, 70.5, z), (10 + s * 3.4, 98, z), .3, .3, IRONG, solid=False) for s in (-1, 1) for z in (104, 120, 137)]
 wheel('w1', (10, 54.4, 148.4), 9, 7, .36); train(10, 41, 148.4, 5., ['cog24g', 'cog36', 'cog24'], [180, 200], v=-.3); [W.light(10 + dx, 66, z, '#ffd09a', 1.8) for dx, z in ((-5, 118), (-5, 134), (5, 126))]
 # the village: her people live between the wheels
 deck(-30, 34, 155.6, 196, 60); rail3([(-30, 158), (-30, 170)], 60); rail3([(-30, 180), (-30, 196), (12, 196)], 60); rail3([(34, 158), (34, 186)], 60)
@@ -60,8 +83,8 @@ crates(-27, 60, 176, 90, (2, 1), 'wwm'); crates(20, 60, 160, 0, (3, 2), 'wwwwa')
 # off the way: a small wheel lying flat takes one over to the big slow one where they play football
 W.group = 'main'; E_('spin', -39.5, 60, 175, id='step', r=6.4, h=.7, v=.22, look='cog24', scale=6.9); E_('spin', -72, 60, 175, id='pitch', r=24, h=.8, v=-.055, look='cog72', scale=8.4); way(-39.5, 60, 175); way(-60, 60, 175); way(-80, 60, 180); E_('lost', -88, 60.4, 186, id='w7_ball'); W.light(-60, 68, 175, '#ffd09a', 4.); W.light(-82, 68, 170, '#ffd09a', 4.)
 # ================ 4 the first bolt wakes a wheel as high as a house: up to it over two copper steps, and over its top
-box((23, 60, 193), (16, 8.4, 6), IRONG, bevel=.1, top=PLK); sheet((26.6, 64.1, 189.9), (0, 0, -1), (0, 1, 0), 6, 8., back=0); deck(15, 31, 196, 201.4, 68.4, feet=False); box((23, 68.4, 200.2), (16, 8.4, 2.6), IRONG, bevel=.1, top=PLK); sheet((19, 72.5, 198.8), (0, 0, -1), (0, 1, 0), 6, 8., back=0)
-deck(13, 33, 201.4, 212.6, 76.8, feet=True); rail3([(13, 201.6), (13, 212.4)], 76.8); rail3([(33, 201.6), (33, 212.4)], 76.8); E_('valve', 28.4, 76.82, 205.4, 180, id='great', starts='w2', to=[20, 232]); E_('say', 28, 76.8, 205, id='k_great', r=4); crates(16, 76.8, 204, 0, (2, 1), 'wwa'); drop(23, 76.8, 206, 16)
+box((23, 60, 193), (16, 8.4, 6), IRONG, bevel=.1, top=PLK); strip([(26.6, 60.03, 183.6), (26.6, 60.03, 189.4), (26.6, 68.95, 189.4), (26.6, 68.95, 193.2), (26.6, 68.42, 195.4)], (0, 1, 0), 6, r=[2.8, 1.8, 2.4]); deck(15, 31, 196, 201.4, 68.4, feet=False); box((23, 68.4, 200.2), (16, 8.4, 2.6), IRONG, bevel=.1, top=PLK); strip([(19, 68.42, 192.8), (19, 68.42, 198.3), (19, 77.35, 198.3), (19, 77.35, 202.), (19, 76.82, 204.2)], (0, 1, 0), 6, r=[2.8, 1.8, 2.4])
+deck(13, 33, 201.4, 212.6, 76.8, feet=True); rail3([(13, 201.6), (13, 212.4)], 76.8); rail3([(33, 201.6), (33, 212.4)], 76.8); E_('valve', 28.4, 76.82, 205.4, 180, id='great', starts='w2', to=[20, 232]); E_('say', 28, 76.8, 205, id='k_great', r=4); crates(15.4, 76.8, 209, 0, (2, 1), 'wwa'); drop(23, 76.8, 206, 16)
 wheel('w2', (21, 77, 233), 20, 9, .23, on='great', look='cog72'); train(33, 77, 233, 7., ['cog24', 'cog48', 'cog24g'], [120, 60], v=-1.4 * .23); train(8, 77, 233, 7., ['cog24', 'cog36'], [240], v=-1.4 * .23)
 # ================ 5 the line where they are made. Everything of hers painted over in blue and yellow
 LY = 90.; Lz0 = 233 + math.sqrt(400 - 169) + .3; deck(6, 40, Lz0, 318, LY, his=True); rail3([(6, Lz0 + 2), (6, 316)], LY); rail3([(40, Lz0 + 2), (40, 316)], LY); E_('check', 23, LY, 253, 0, id='line', r=5)
@@ -134,11 +157,11 @@ for c_, z in ((8, 424), (24, 424), (8, 444), (24, 444), (16, 460)): # islands of
     [box((c_ + s * 4.5, LY, z), (.3, 13.4, 3.3), PLKD, bevel=.03) for s in (-1, 1)]; box((c_, LY, z), (9, 13.4, .3), PLKD, bevel=0); box((c_, LY + 13.4, z), (9.6, .4, 3.8), PLKD, bevel=.05)
 POTS = [o for o in POTS if not (o[0] > 36 and abs(o[2] - 419.5) < 2.4 and abs(o[1] - 93.2) < 2.4)]; E_('pots', 0, 0, 0, L=POTS); [drop(x, LY, z, 30, 3.4) for x, z in ((0, 414), (16, 414), (32, 414), (0, 434), (16, 434), (33, 434), (0, 454), (24, 454), (34, 466), (8, 468))]; [lamp_(x, LY + 44, z, 22, 16., big=True, reach=46.) for x, z in ((3, 420), (29, 424), (3, 452), (29, 456), (16, 440))]; E_('say', 0, LY, 415, id='pots', r=5); E_('things', 34, LY, 418, 0, drawing=1); E_('vendor', 37, LY, 412, -120, id='pots'); crates(38, LY, 424, 90, (2, 2), 'wwwa'); E_('lost', 24, LY + 14.2, 444, id='w7_egg')
 # out of it: copper up the end wall to the door under the roof
-sheet((20, LY + 10.9, PZ1 - .06), (0, 0, -1), (0, 1, 0), 8, 21.8, back=0)
+strip([(20, LY + .03, PZ1 - 7), (20, LY + .03, PZ1 - .5), (20, LY + 22.55, PZ1 - .5), (20, LY + 22.55, PZ1 + 3.4), (20, LY + 22.02, PZ1 + 5.6)], (0, 1, 0), 7, r=[3.2, 1.7, 2.4])
 # ================ 8 the second bolt, and the wheel one runs inside
 HY = LY + 22; BWX, BWZ, BWR = 20., 528., 28.; BWY = HY + BWR; deck(8, 34, PZ1 + 1, 497, HY); rail3([(8, 478), (8, 497)], HY); rail3([(34, 478), (34, 497)], HY); E_('check', 21, HY, 481, 0, id='wheel', r=5); drop(21, HY, 487, 15); E_('valve', 29, HY + .02, 491, 180, id='big', starts='w3', to=[20, 528]); crates(12, HY, 482, 0, (3, 1), 'wwma')
 deck(5.6, 14.6, 497, 540, HY); rail3([(5.6, 497), (5.6, 540), (14.6, 540)], HY); rail3([(14.6, 497), (14.6, 520)], HY); wheel('w3', (BWX, BWY, BWZ), BWR + 2.6, 10, -.16, r0=BWR, on='big', look='cog72'); train(BWX, BWY - BWR - 2.6 - 6, BWZ, 10., ['cog24', 'cog48', 'cog36'], [140, 60], v=.49)
-TPY = BWY + BWR; sheet((30.2, TPY, BWZ), (0, -1, 0), (1, 0, 0), 16, 10); sheet((35.2, TPY - 6.1, BWZ), (-1, 0, 0), (0, 1, 0), 16, 12.2); GY = TPY - 12.4; deck(27, 35.4, BWZ - 9, BWZ + 22, GY, feet=False, hang=30); rail3([(27, BWZ - 9), (27, BWZ + 18)], GY); drop(31, GY, BWZ + 14, 10); crates(33.6, GY, BWZ + 12, 90, (2, 1), 'wwm')
+TPY = BWY + BWR; GY = TPY - 12.4; strip([(25.2, TPY, BWZ), (35.1, TPY, BWZ), (35.1, GY + .03, BWZ), (28.4, GY + .03, BWZ)], (0, -1, 0), 14, r=[3.2, 3.2]); deck(27, 35.4, BWZ - 9, BWZ + 22, GY, feet=False, hang=30); rail3([(27, BWZ - 9), (27, BWZ + 18)], GY); drop(31, GY, BWZ + 14, 10); crates(33.6, GY, BWZ + 12, 90, (2, 1), 'wwm')
 [W.light(20, y, 528 + dz, '#ffd09a', 16., 40.) for y, dz in ((BWY - 18, 0), (BWY, -18), (BWY, 18), (BWY + 18, 0))]
 def chain_(id, P):
     from scipy.interpolate import CubicSpline
@@ -149,11 +172,17 @@ chain_('chain', [(31, GY + .9, BWZ + 21), (31, GY + .7, BWZ + 26), (28, GY - 2, 
 deck(-8, 8, 662, 674, 128); E_('check', 0, 128, 665, 0, id='rings', r=4.5); drop(0, 128, 668, 13); crates(5, 128, 665, 0, (2, 1), 'wwa'); [E_('hook', x, y, z, id=i, len=6.2) for i, x, y, z in (('k1', 0, 137, 686), ('k2', 3, 133, 702.5), ('k3', 0, 129, 719))]; [W.beam((x, y + .6, z), (x, y + 50, z), .3, .3, IRONG, solid=False) for x, y, z in ((0, 137, 686), (3, 133, 702.5), (0, 129, 719))]; [W.light(x, 137, z, '#ffd09a', 14., 34.) for x, z in ((0, 686), (3, 702), (0, 719))]
 # ================ 9 the plates that let go, side by side, and robots on all four of them
 FY, FZ0, FZ1, FW, FH = 118., 725., 762., 13., 13.; deck(-FW, FW, FZ0, FZ1, FY, m=PLKD); E_('zone', 0, FY, 747, id='plates', size=[12.6, 13, 14.6], music='fight'); E_('check', 0, FY, 729, 0, id='plates', r=5)
-for i, z in enumerate((739.4, 747, 754.6)): lets(f'f{i}0', (0, FY + .02 - .2, z), (0, 1, 0), (0, 0, 1), 16, 7.2, side=0); lets(f'f{i}1', (-FW + .1, FY + FH / 2, z), (1, 0, 0), (0, 0, 1), FH - .4, 7.2, side=1); lets(f'f{i}2', (0, FY + FH, z), (0, -1, 0), (0, 0, 1), 2 * FW - .4, 7.2, side=2); lets(f'f{i}3', (FW - .1, FY + FH / 2, z), (-1, 0, 0), (0, 0, 1), FH - .4, 7.2, side=3)
-[box((s * (FW + .5), FY, z), (.8, FH + 1.2, .9), IRONG, bevel=.08) for s in (-1, 1) for z in (735.4, 743.2, 750.8, 758.6)]; [box((0, FY + FH + .3, z), (2 * FW + 1.8, .9, .9), IRONG, bevel=.08) for z in (735.4, 743.2, 750.8, 758.6)]; [W.light(dx, FY + 7.5, z, '#ffd09a', 4.2, 24.) for dx, z in ((-6, 738), (6, 747), (-6, 756))]
+for i, z in enumerate((739.4, 747, 754.6)): lets(f'f{i}0', (0, FY + .02 - .2, z), (0, 1, 0), (0, 0, 1), 16, 7.2, side=0); lets(f'f{i}1', (-FW + .1, FY + FH / 2, z), (1, 0, 0), (0, 0, 1), FH - .4, 7.2, side=1, show=FH - 5.6); lets(f'f{i}2', (0, FY + FH, z), (0, -1, 0), (0, 0, 1), 2 * FW - .4, 7.2, side=2, show=2 * FW - 6); lets(f'f{i}3', (FW - .1, FY + FH / 2, z), (-1, 0, 0), (0, 0, 1), FH - .4, 7.2, side=3, show=FH - 5.6)
+
+for z in (739.4, 747, 754.6):
+    for sx in (-1, 1):
+        for yc, sy in ((FY + .03, -1), (FY + FH - .2, 1)): # behind each bend it is shut, or somebody gets in there
+            c_ = [(sx * (FW - .3), yc + sy * -2.7, z), (sx * (FW - .3), yc, z), (sx * (FW - .3 - 2.7), yc, z)]; strip(c_, (-sx, 0, 0), 7.2, r=2.6, back=.05); P_ = rounded(c_, (-sx, 0, 0), 2.6)[0]
+            for e in (-1, 1): Q_ = [(sx * (FW + .1), yc + sy * .15, z + e * 3.6)] + [(q[0], q[1], z + e * 3.6) for q in P_]; k_ = len(Q_); W.mesh(Q_, [[0, i, i + 1] if sx * sy * e < 0 else [0, i + 1, i] for i in range(1, k_ - 1)], [(q[0], q[1]) for q in Q_], RIMC)
+[box((s * (FW + .5), FY, z), (.8, FH + 1.2, .9), IRONG, bevel=.08) for s in (-1, 1) for z in (735.4, 743.2, 750.8, 758.6)]; [box((0, FY + FH + .3, z), (2 * FW + 1.8, .9, .9), IRONG, bevel=.08) for z in (735.4, 743.2, 750.8, 758.6)]; [W.light(dx, FY + 7.5, z, '#ffd09a', 2.6, 24.) for dx, z in ((-6, 738), (6, 747), (-6, 756))]
 for w_, L_ in enumerate(([('packer', 0, 0, 750), ('packer', 1, 3, 746), ('packer', 3, 3, 746), ('mover', 0, 0, 757)], [('packer', 2, -5, 747), ('packer', 2, 5, 747), ('packer', 1, 2, 754), ('packer', 3, 2, 740), ('mover', 0, 4, 756), ('mover', 0, -5, 756)])): # t, side, how far along it, z
     for t, sd, q, z in L_: p_, u_ = ((q, FY + .05, z), None) if sd == 0 else ((-FW + .35, FY + FH / 2 + q - 2, z), [1, 0, 0]) if sd == 1 else ((q, FY + FH - .25, z), [0, -1, 0]) if sd == 2 else ((FW - .35, FY + FH / 2 + q - 2, z), [-1, 0, 0]); E_('foe', *p_, 180, t=t, zone='plates', wave=w_, **(dict(up=u_) if u_ else {}))
-WZ_ = 768.; E_('valve', 8.6, FY + .02, 759, 180, id='dial', after='plates', starts='dial', to=[0, 768]); box((0, FY - 6, WZ_ - 2.325), (30, 24.4, 5.15), IRONG, bevel=.15, top=PLK); sheet((0, FY + 9.2, WZ_ - 5), (0, 0, -1), (0, 1, 0), 8, 18., back=0) # up to the sill of the dial
+WZ_ = 768.; E_('valve', 8.6, FY + .02, 759, 180, id='dial', after='plates', starts='dial', to=[0, 768]); box((0, FY - 6, WZ_ - 2.325), (30, 24.4, 5.15), IRONG, bevel=.15, top=PLK); strip([(0, FY + .03, WZ_ - 11.6), (0, FY + .03, WZ_ - 5.5), (0, FY + 18.95, WZ_ - 5.5), (0, FY + 18.95, WZ_ - 3.2), (0, FY + 18.42, WZ_ - 1.)], (0, 1, 0), 8, r=[3., 1.7, 1.6]) # up to the sill of the dial
 # ================ 10 the great dial: her window, to be seen from the first step on. Behind it the drum
 DY, DR_ = 152., 16.; SILL = DY - DR_ + .4
 with W.set(solid=False, group='own:dial'): W.lathe((0, DY, WZ_), [(DR_ - .1, 0), (0, 0)], MILK, 72, R=rot(x=90)); W.lathe((0, DY, WZ_ + .16), [(DR_ - .1, 0), (0, 0)], MILK.but(tint='#a89c80', glow=.06), 72, R=rot(x=-90)); W.lathe((0, DY, WZ_ + .12), [(DR_ - .1, 0), (0, 0)], MILK.but(tint='#a89c80', glow=.06), 72, R=rot(x=90)); [box((0, DY - .15, WZ_), (2 * DR_, .3, .3), IRONG, R=None, bevel=0), box((0, DY - DR_, WZ_), (.3, 2 * DR_, .3), IRONG, bevel=0)]
@@ -165,7 +194,8 @@ with W.set(solid=False):
 # the drum begins right behind the window (more), so that nobody lands on a sill between the two
 E_('drum', 0, DY, WZ_ + 15, id='boss', r=DR_, w=26, more=1.75); E_('zone', 0, DY - DR_, WZ_ + 15, id='boss', size=[17, 40, 13], boss=1, round=0, music='boss'); E_('check', 0, SILL, WZ_ - 2.6, 0, id='bench', r=4)
 with W.set(solid=False, group='own:drum'), W.at(0, DY, WZ_ + 15):
-    for i in range(24): q = i * pi / 12; c_ = IRONG.but(tint='#5b8c98') if i % 2 == 0 else COP.but(tint='#c67a4e'); a, b = [(DR_ * sin(t), -DR_ * cos(t)) for t in (q - pi / 24, q + pi / 24)]; W.quad((*b, 13), (*b, -14.75), (*a, -14.75), (*a, 13), c_); box((a[0] * .998, a[1] * .998 - .03, -.875), (.10, .06, 27.75), LINE.but(tint='#cfe2ea', glow=.6) if i % 3 == 0 else BRA_, bevel=0)
+    for i in range(24): q = i * pi / 12; c_ = COP if i % 2 == 0 else COP.but(tint='#486f9e'); a, b = [(DR_ * sin(t), -DR_ * cos(t)) for t in (q - pi / 24, q + pi / 24)]; W.quad((*b, 13), (*b, -14.75), (*a, -14.75), (*a, 13), c_)
+    arrows_(lambda s, t, d: (sin(s / DR_) * (DR_ - d), -cos(s / DR_) * (DR_ - d), t - .875), DR_ * 2 * pi, 27.2, LINE.but(glow=.28), .1, True, lane=2.7, every=4.19)
 for zz in (WZ_ + .22, WZ_ + 28.25): # the ends of the drum: nobody gets under it or beside it
     for i in range(24): q = (i + .5) * pi / 12; W.quad(*[(sin(t) * r2, DY + cos(t) * r2, zz) for r2, t in ((DR_ + .02, q - pi / 24), (DR_ + 6, q - pi / 24), (DR_ + 6, q + pi / 24), (DR_ + .02, q + pi / 24))], IRONG); W.quad(*[(sin(t) * r2, DY + cos(t) * r2, zz) for r2, t in ((DR_ + 6, q - pi / 24), (DR_ + .02, q - pi / 24), (DR_ + .02, q + pi / 24), (DR_ + 6, q + pi / 24))], IRONG)
 [W.light(sin(a) * 9, DY + cos(a) * 9, WZ_ + 15 + dz, '#e2ecf4', 5.) for a in np.arange(6) * pi / 3 for dz in (-7, 7)]
@@ -192,9 +222,9 @@ foe('winder', -4, LY, 398, 180); foe('winder', -1.4, LY, 401, 180); foe('packer'
 foe('mover', 13, HY, 494, 180); foe('winder', 18, HY, 493, 180); foe('winder', 25, HY, 494, 180); foe('packer', 21, HY, 495, 180)
 [E_('foe', x, FY + .05, 757, 180, t='winder', zone='plates', wave=1) for x in (-7, 7)]
 for x, y, z, i in ((-12.6, 69.6, 34.6, 'duck'), (-28.4, 60.4, 194.2, 'oil'), (31.4, 77.2, 211, 'cuckoo'), (37.8, 93.8, 300, 'music'), (37.4, 90.4, 393.4, 'train'), (16, 90.4, 473.4, 'watch'), (28.6, GY + .4, 521, 'metro'), (-6.8, 128.4, 672.6, 'top'), (13, BY + .4, BZ + 26, 'alarm')): E_('lost', x, y, z, id='w7_' + i)
-for x, y, z, r_, i in ((3, 60, 8, 5, 'k_boots'), (7, 60, 164, 5, 'k_village'), (11, 60, 189, 4, 'k_nan'), (23, LY, 255, 6, 'k_line'), (-4, LY, 389, 5, 'k_count'), (10, HY, 518, 4, 'k_run'), (31, GY, BWZ + 6, 5, 'k_high'), (0, 128, 667, 4.4, 'k_tick')): E_('say', x, y, z, id=i, r=r_)
+for x, y, z, r_, i in ((4, 60, 9, 4.5, 'k_need'), (7, 60, 164, 5, 'k_village'), (11, 60, 189, 4, 'k_nan'), (23, LY, 255, 6, 'k_line'), (-4, LY, 389, 5, 'k_count'), (10, HY, 518, 4, 'k_run'), (31, GY, BWZ + 6, 5, 'k_high'), (0, 128, 667, 4.4, 'k_tick')): E_('say', x, y, z, id=i, r=r_)
 E_('tell', 6, FY, 757, id='k_dial', r=5, after='plates')
-crates(26, 60, 192.4, 0, (3, 2, 1), 'wwwwmw'); crates(9, 60, 158, 20, (2, 1), 'wws'); crates(-22, 60, 158.4, -10, (3,), 'www'); crates(37, LY, 256, 90, (3, 2), 'wwwwa'); crates(9, LY, 314, 0, (3, 1), 'wwmw'); crates(37.4, LY, 352, 90, (2, 2), 'wwws'); crates(37, LY, 387, 90, (3, 2, 1), 'wwwwwm'); crates(-6.4, LY, 398, 90, (2, 1), 'wwa'); crates(-7, LY, 440, 90, (3, 2), 'wwwwm'); crates(38, LY, 458, 90, (3, 1), 'wwww'); crates(32, HY, 486, 90, (3, 2), 'wwwwa'); crates(-10, FY, 728, 90, (2, 1), 'wws'); crates(10.6, FY, 728, 90, (2, 1), 'wwa')
+crates(26, 60, 192.4, 0, (3, 2, 1), 'wwwwmw'); crates(16, 60, 157, 20, (2, 1), 'wws'); crates(-22, 60, 158.4, -10, (3,), 'www'); crates(37, LY, 256, 90, (3, 2), 'wwwwa'); crates(9, LY, 314, 0, (3, 1), 'wwmw'); crates(37.4, LY, 352, 90, (2, 2), 'wwws'); crates(37, LY, 387, 90, (3, 2, 1), 'wwwwwm'); crates(-6.4, LY, 398, 90, (2, 1), 'wwa'); crates(-7, LY, 440, 90, (3, 2), 'wwwwm'); crates(38, LY, 458, 90, (3, 1), 'wwww'); crates(32, HY, 486, 90, (3, 2), 'wwwwa'); crates(-10, FY, 728, 90, (2, 1), 'wws'); crates(10.6, FY, 728, 90, (2, 1), 'wwa')
 # ================ all around: wheels that drive each other, as big as houses, up the walls and down into the dark
 def field():
     q = np.random.RandomState(77); keep = lambda x, z, y, r_: True

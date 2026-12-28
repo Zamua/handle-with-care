@@ -1,0 +1,5 @@
+// the magnet strips of the great ship, one picture a second
+const g = window.game; g.newGame({ ...g.place.guest, check: '', place: 'ship' }); g.begin(); const G = g.G, H = G.hero; step(.3); g.skip?.(); step(.3); G.quiet = true; G.time = 9;
+let eye = null; const frame = g.R.frame.bind(g.R), C = g.R.cam; g.R.frame = p => { if (eye) { C.position.set(...eye[0]); C.up.set(0, 1, 0); C.lookAt(...eye[1]); C.fov = eye[2] || 60; C.updateProjectionMatrix(); C.updateMatrixWorld(); C.matrixWorldInverse.copy(C.matrixWorld).invert(); } frame(p); };
+const S = [[[-36, 8.1, -62, -1.57], [[-31, 11, -59], [-47, 15, -67], 66]], [[-52, 24.1, -70, 0], [[-55, 27, -72], [-48, 24, -66], 66]], [[-84, 20.1, -14, -1.57], [[-80, 23, -18], [-93, 27, -10], 70]], [[-88, 20.1, -4, 0], [[-84, 22, -16], [-89, 31, 4], 76]]];
+return { n: S.length * 3, at: i => { if (i % 3 === 0) { const [p, e] = S[i / 3]; H.put(...p); eye = e; } for (const f of G.foes) if (!f.dead) { f.drop = false; f.die({}); } H.hp = H.hpMax = 999; G.fight = null; return {}; } };

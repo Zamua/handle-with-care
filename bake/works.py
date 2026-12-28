@@ -5,7 +5,7 @@ import sys, os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quay.py')).read().split('# ================================================================ the ground')[0])
 cos, sin, pi = math.cos, math.sin, math.pi; MAG = 12; QR = np.random.RandomState(7001); box = W.box; ROUTE = []
 # her part: old, polished, looked after. His: painted over it
-BRICK, IRONG, IROND, BRA_, COP, LINE = M('brick', '#a8755a', 4., dirt=.25), M('panel', '#33524a', 2.6, wear=.35, dirt=.15), M('panel', '#22302d', 2.6, dirt=.25), M('plain', '#d9a03c', 1.6), M('panel', '#e07a3c', 3.2, .09, wear=.2, dirt=.06), M('plain', '#ffd9a0', 1, .9)
+BRICK, IRONG, IROND, BRA_, COP, LINE = M('brick', '#a8755a', 4., dirt=.25), M('panel', '#33524a', 2.6, wear=.35, dirt=.15), M('panel', '#22302d', 2.6, dirt=.25), M('plain', '#d9a03c', 1.6), M('steel', '#5b88bd', 3.4, .03, dirt=.03), M('plain', '#2fd9ff', 1, 1.01)
 PLK, PLKD, GRT, STN = M('planks', '#b98452', 1.8, wear=.25), M('planks', '#7d5636', 1.8, wear=.2), M('steel', '#8a7a5c', 1.6, dirt=.3), M('ashlar', '#a58d74', 3.2, dirt=.2)
 SBL, SYL, SCON, BELTM = M('panel', '#3b6fd6', 2.6, wear=.4, dirt=.12), M('panel', '#f2b233', 2.6, wear=.4, dirt=.12), M('concrete', '#a9a49a', 4., dirt=.25), M('plain', '#22262c', 1.)
 WIN = M('plain', '#ffb347', 1, 1.); LITW, MILK, INKM, WHTM = M('plain', '#ffd08a', 1, .8), M('plain', '#fff0cf', 2, 1.), M('plain', '#2a2320', 1), M('plain', '#f2ecdc', 1)
@@ -16,22 +16,62 @@ def basis(up, along):
     y = np.array(up, float); y /= np.linalg.norm(y); z = np.array(along, float); z = z - y * (z @ y); z /= np.linalg.norm(z); return np.stack([np.cross(y, z), y, z], 1)
 def quat(R):
     K = np.array([[R[0, 0] - R[1, 1] - R[2, 2], 0, 0, 0], [R[0, 1] + R[1, 0], R[1, 1] - R[0, 0] - R[2, 2], 0, 0], [R[0, 2] + R[2, 0], R[1, 2] + R[2, 1], R[2, 2] - R[0, 0] - R[1, 1], 0], [R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1], R.trace()]]) / 3; w, v = np.linalg.eigh(K, 'L'); return [round(float(x), 5) for x in v[:, -1]]
-def sheet(p, up, along, w, l, line=True, back=.3, seams=True):
-    """copper: p the middle of its face, w across, l along; an iron back behind it"""
-    R = basis(up, along)
-    with W.at(*p, R=R):
-        with W.set(tag=MAG): W.quad((-w / 2, 0, l / 2), (w / 2, 0, l / 2), (w / 2, 0, -l / 2), (-w / 2, 0, -l / 2), COP)
-        if back: box((0, -back - .02, 0), (w + .16, back, l + .16), IRONG, bevel=.03, solid=back > .1)
-        with W.set(solid=False):
-            if seams: k = max(1, round(l / 3.2)); [box((0, 0, -l / 2 + i * l / k), (w - .3, .012, .05), BRA_, bevel=0, skip='y') for i in range(1, k)]
-            if line: [box((s * (w / 2 - .09), 0, 0), (.07, .022, l), LINE, bevel=0, skip='y') for s in (-1, 1)]; [box((0, 0, s * (l / 2 - .09)), (w - .2, .022, .07), LINE, bevel=0, skip='y') for s in (-1, 1)]
-    way(*(np.array(p) + np.array(up) * 1.)); return R
-def lets(id, p, up, along, w, l, on=0, off=0, at=0, **k):
-    """copper that can let go: by the clock (on, off, at), or as the game says (k)"""
+RIMC, OFFL, OFFA = M('steel', '#2a3f5e', 2.2, dirt=.05), M('plain', '#5f7f8c', 1, .10), M('plain', '#1c3050', 1)
+# every magnet surface is of the one blue steel (COP, once copper), and has arrows from edge to edge that say where it goes
+def arrows_(at, l, w, m, d=.05, flip=False, lane=2.0, every=2.4, n=1):
+    """at(s, t, d): the spot s along, t across (0 in the middle), d off the face. n: pieces of an arm, for a bend"""
+    k = max(1, round(w / lane)); b = w / k; k2 = max(1, round(l / every)); e = l / k2; W_ = min(.80, b * .36)
+    for i in range(k):
+        t0 = -w / 2 + (i + .5) * b
+        for j in range(k2):
+            c = (j + .5) * e; f = lambda t: c + .52 - abs(t) * .72
+            for s in (-1, 1):
+                for q in range(n): a_, b_ = sorted((s * W_ * q / n, s * W_ * (q + 1) / n)); P = [at(f(a_) - .5, t0 + a_, d), at(f(b_) - .5, t0 + b_, d), at(f(b_), t0 + b_, d), at(f(a_), t0 + a_, d)]; W.quad(*(P[::-1] if flip else P), m, keep=True)
+def on_(R, p): return lambda s, t, d: tuple(np.array(p, float) + R[:, 0] * t + R[:, 1] * d + R[:, 2] * s)
+def ribbon(P, N, w, back=.3, rims=((), ()), solid_back=None):
+    """a magnet strip through the points P with the normals N, w across: copper between two raised blue iron rims with a line of glass in each. What glows is drawn by src/gfx/strips.js from the entity: dark until he has the boots.
+    rims: for the right and the left side (as one goes) the stretches (from, to) in metres without a rim, where another strip joins"""
+    P, N = np.array(P, float), np.array(N, float); N /= np.linalg.norm(N, axis=1, keepdims=True); T = np.gradient(P, axis=0); S = np.cross(N, T); S /= np.linalg.norm(S, axis=1, keepdims=True); k = len(P); D = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; h = w / 2
+    def skin(a, b, m, nn, **o):     # a: right edge, b: left edge, each (across, out)
+        A, B = P + S * a[0] + N * a[1], P + S * b[0] + N * b[1]; l = math.hypot(b[0] - a[0], b[1] - a[1]); q = np.arange(k - 1); W.mesh(np.r_[A, B], np.r_[np.c_[q, q + 1, q + k + 1], np.c_[q, q + k + 1, q + k]], np.r_[np.c_[np.zeros(k), D], np.c_[np.full(k, l), D]], m, n=np.r_[nn, nn], **o)
+    with W.set(tag=MAG): skin((-h, 0), (h, 0), COP, N)
+    if back:
+        with W.set(solid=back > .1 if solid_back is None else solid_back): skin((h + .24, -back), (-h - .24, -back), IRONG, -N)
+        for e, d in ((0, -1), (-1, 1)): # both ends shut
+            a, b = P[e] - S[e] * (h + .24) - N[e] * back, P[e] + S[e] * (h + .24) - N[e] * back; u = N[e] * back; W.quad(*((a, b, b + u, a + u) if d > 0 else (b, a, a + u, b + u)), RIMC, solid=False)
+    with W.set(solid=False):
+        for s, gaps in ((1, rims[0]), (-1, rims[1])):
+            on = np.array([not any(a - 1e-6 <= (D[i] + D[i + 1]) / 2 <= b + 1e-6 for a, b in gaps) for i in range(k - 1)]); X = [(h - .04, 0), (h - .04, .10), (h + .02, .16), (h + .24, .16), (h + .30, .08), (h + .30, -back if back else 0)]
+            for (x0, y0), (x1, y1) in zip(X, X[1:]):
+                l = math.hypot(x1 - x0, y1 - y0)
+                if l < .01: continue
+                nx, ny = -(y1 - y0) / l, (x1 - x0) / l; nn = S * s * nx + N * ny; a, b = P + S * s * x0 + N * y0, P + S * s * x1 + N * y1; q = np.arange(k - 1)[on]
+                if not len(q): continue
+                t = np.r_[np.c_[q, q + 1, q + k + 1], np.c_[q, q + k + 1, q + k]]; t = t if s > 0 else t[:, ::-1]; W.mesh(np.r_[a, b], t, np.r_[np.c_[np.zeros(k), D], np.c_[np.full(k, l), D]], OFFL if x0 == h + .02 else RIMC, n=np.r_[nn, nn])
+        for d in np.arange(2.4, D[-1] - .5, 4.8): i = min(k - 2, int(np.searchsorted(D, d)) - 1); f = (d - D[i]) / (D[i + 1] - D[i]); p, n = P[i] + (P[i + 1] - P[i]) * f, N[i] + (N[i + 1] - N[i]) * f; t = np.cross(S[i], n); W.box(tuple(p), (w - .1, .008, .035), RIMC, bevel=0, skip='y', R=np.stack([S[i], n / np.linalg.norm(n), t / np.linalg.norm(t)], 1))
+    R0 = W.stack[-1][0]; E_('strip', 0, 0, 0, w=round(w, 2), P=[[round(float(v), 3) for v in W.world(*p)] for p in P], N=[[round(float(v), 3) for v in R0 @ n] for n in N], gaps=[[list(map(float, g)) for g in r] for r in rims]); [way(*(p + n)) for p, n in list(zip(P, N))[::4]]
+def rounded(pts, up, r=2.6, step=8.):
+    """points and normals of a way with round corners. up: the normal at its beginning. r: how round, one number or one for each corner"""
+    pts = [np.array(p, float) for p in pts]; d = [(b - a) / np.linalg.norm(b - a) for a, b in zip(pts, pts[1:])]; n = np.array(up, float); r = r if isinstance(r, (list, tuple)) else [r] * (len(pts) - 2); P, N = [pts[0]], [n]
+    for c, a, b, r_ in zip(pts[1:-1], d, d[1:], r):
+        q = math.acos(np.clip(a @ b, -1, 1)); x = np.cross(a, b); x /= np.linalg.norm(x); l = r_ * math.tan(q / 2); m = max(2, round(math.degrees(q) / step)); o = np.cross(x, a); s = c - a * l        # o: towards the middle of the bend
+        for i in range(m + 1): t = q * i / m; P.append(s + a * r_ * sin(t) + o * r_ * (1 - cos(t))); N.append(n * cos(t) + np.cross(x, n) * sin(t) + x * (x @ n) * (1 - cos(t)))
+        n = N[-1]
+    P.append(pts[-1]); N.append(n); keep = [0] + [i for i in range(1, len(P)) if np.linalg.norm(P[i] - P[i - 1]) > .02]; return [P[i] for i in keep], [N[i] for i in keep]
+def strip(pts, up, w, r=2.6, back=.3, rims=((), ()), **k): P, N = rounded(pts, up, r); ribbon(P, N, w, back, rims, **k)
+def sheet(p, up, along, w, l, line=True, back=.35, seams=True):
+    """a straight one: p the middle of its face, w across, l along"""
+    R = basis(up, along); p = np.array(p, float)
+    if line: return ribbon([p - R[:, 2] * l / 2, p + R[:, 2] * l / 2], [R[:, 1]] * 2, w, back) or R
+    with W.at(*p, R=R), W.set(tag=MAG): W.quad((-w / 2, 0, l / 2), (w / 2, 0, l / 2), (w / 2, 0, -l / 2), (-w / 2, 0, -l / 2), COP)
+    way(*(p + np.array(up) * 1.)); return R
+def lets(id, p, up, along, w, l, on=0, off=0, at=0, show=None, **k):
+    """copper that can let go: by the clock (on, off, at), or as the game says (k). show: between two bends, how much of w is to be seen; its lines of light then go on where those in the rims of the bends end"""
+    sw, e, f = (w, l / 2 - .12, .09) if show is None else (show, l / 2 + .13, .16)
     R = basis(up, along); P = np.array(p, float); top = P + R[:, 1] * .22; E_('plate', *top, id=id, size=[w, .22, l], q=quat(R), on=on, off=off, at=at, **k); way(*(P + R[:, 1]))
     with W.at(*P, R=R), W.set(solid=False):
-        with W.set(group='own:' + id): box((0, 0, 0), (w, .22, l), COP, bevel=.03); [box((0, .22, -l / 2 + (i + .5) * l / 3), (w - .3, .012, .05), BRA_, bevel=0) for i in range(3)]
-        with W.set(group='own:' + id + '_l'): [box((s * (w / 2 - .12), .22, 0), (.09, .025, l - .2), LINE, bevel=0) for s in (-1, 1)]; [box((0, .22, s * (l / 2 - .12)), (w - .2, .025, .09), LINE, bevel=0) for s in (-1, 1)]
+        with W.set(group='own:' + id): box((0, 0, 0), (w, .22, l), COP, bevel=.03); arrows_(lambda s, t, d: (t, d, s - l / 2), l, sw - .5, OFFA, .235, True); show and [box((0, .05, s * e), (sw, .14, .24), RIMC, bevel=0) for s in (-1, 1)]
+        with W.set(group='own:' + id + '_l'): arrows_(lambda s, t, d: (t, d, s - l / 2), l, sw - .5, LINE, .262, True); [box((s * (sw / 2 - .12), .22, 0), (.09, .025, l - .2), LINE, bevel=0) for s in (-1, 1)]; [box((0, .19 if show else .22, s * e), (sw if show else w - .2, .025, f), LINE, bevel=0) for s in (-1, 1)]
 # ---- what turns. cog: only to look at; by its own kind, r = how big, pitch says the size of a tooth
 TEETH = dict(cog12=12, cog24=24, cog24g=24, cog24b=24, cog36=36, cog36b=36, cog48=48, cog72=72, escape=24, drum=24); COGS = []
 def cog(k, x, y, z, s, up=(1, 0, 0), v=.2, a=0, h=None): p = W.world(x, y, z); COGS.append(dict(k=k, p=p, s=round(s, 3), h=h or 0, q=quat(W.stack[-1][0] @ basis(up, (0, 1, 0) if abs(up[1]) < .9 else (0, 0, 1))), v=round(v, 4), a=round(a, 3))); return p
@@ -56,9 +96,12 @@ def wheel(id, p, r, w, v, r0=0, on='', look='cog48', copper=True):
                             if r0: continue
                             W.beam((0, y, 0), (cos(a) * (r - .3), y, sin(a) * (r - .3)), w * .5, r * .07, IRONG); W.lathe((cos(a) * r * .55, y - w * .28, sin(a) * r * .55), [(r * .06, 0), (r * .06, w * .56), (0, w * .56)], BRA_, 14)
                     if not r0: W.cyl((0, -w / 2 - .5, 0), r * .17, w + 1., BRA_, 28); W.cyl((0, -w / 2 - .8, 0), r * .09, w + 1.6, IRONG, 20)
-                    for i in range(n // 2): a = i * 4 * pi / n; box((cos(a) * (r + .01), -w / 2 + .3, sin(a) * (r + .01)), (.04, w - .6, .04), BRA_, a=-math.degrees(a), bevel=0)
-                    if r0: [box((cos(a) * (r0 - .01), -w / 2 + .3, sin(a) * (r0 - .01)), (.04, w - .6, .05), BRA_, a=-math.degrees(a), bevel=0) for a in np.arange(n // 2) * 4 * pi / n]
-                else: [W.lathe((0, y, 0), [(q + s * .012, 0), (q + s * .012, .09)] if s > 0 else [(q + s * .012, .09), (q + s * .012, 0)], LINE, n) for y in (-w / 2 + .1, w / 2 - .19) for q, s in ([(r, 1)] + ([(r0, -1)] if r0 else []))]
+                    for i in range(n // 4): a = i * 8 * pi / n; box((cos(a) * (r + .01), -w / 2 + .3, sin(a) * (r + .01)), (.03, w - .6, .04), RIMC, a=-math.degrees(a), bevel=0)
+                    if r0: [box((cos(a) * (r0 - .01), -w / 2 + .3, sin(a) * (r0 - .01)), (.03, w - .6, .05), RIMC, a=-math.degrees(a), bevel=0) for a in np.arange(n // 4) * 8 * pi / n]
+                e_ = .04 if m is None else .07        # arrows all round, the way he runs: over the top of a full one, up inside a hollow one
+                if r0: arrows_(lambda s, t, d: (cos(s / r0) * (r0 - d), t, sin(s / r0) * (r0 - d)), r0 * 2 * pi, w - .7, m or OFFA, e_, True)
+                else: arrows_(lambda s, t, d: (cos(-s / r) * (r + d), t, sin(-s / r) * (r + d)), r * 2 * pi, w - .7, m or OFFA, e_, True)
+                if m is not None: [W.lathe((0, y, 0), [(q + s * .012, 0), (q + s * .012, .09)] if s > 0 else [(q + s * .012, .09), (q + s * .012, 0)], LINE, n) for y in (-w / 2 + .1, w / 2 - .19) for q, s in ([(r, 1)] + ([(r0, -1)] if r0 else []))]
 # ---- the room itself
 def lamp_(x, y, z, L=2., k=2., big=False, reach=16.):
     """hangs straight down: so that he always sees where down is"""

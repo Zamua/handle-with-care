@@ -142,4 +142,4 @@ W.light(83.6, KY + 4.8, 28.6, '#ffe0b0', 7., 14.); W.light(88.4, KY + 5, 33, '#f
 E_('dance', 60, KY, 29, id='doorman', kit=KIT, up=27., west=13.2, east=[78, KY, 28, .36, DH, 22], halves=[[42, KY, 19.5, .34, DH, 19], [42, KY, 38.5, .34, DH, 19]], tall=CASES, cuckoo=CUCKOO)
 E_('zone', 60, KY, 29, id='ball', size=[17.4, 12, 18.6], music='fight'); E_('door', 60, KY, 10, 0, id='ballout', w=5, h=5); foe('doorman', 60, KY, 17, 180, 'ball', 0)
 crates(45.4, KY, 44.6, 10, (2, 1), 'awa'); crates(75.4, KY, 45, 0, (2, 1), 'aws'); crates(45.4, KY, 13.2, 0, (2, 1), 'saw')
-E_('rail', 0, 0, 0, pts=[[60, KY + 1.2, 8.4], [60, KY + 2.6, 2], [66, KY + 8, -8], [76, KY + 11, -18], [76, KY + 11, -28], [66, KY + 8, -36], [60, KY + 6., -41.4]], id='line', free=1)
+grind('line', [[60, KY + 1.2, 8.4], [60, KY + 2.6, 2], [66, KY + 8, -8], [76, KY + 11, -18], [76, KY + 11, -28], [66, KY + 8, -36], [60, KY + 6., -41.4]])

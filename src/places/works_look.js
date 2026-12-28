@@ -1,5 +1,5 @@
 // What turns, swings, hangs and falls in the works, drawn from what bake/works_way.py tells (G.show) and what the rules move (G.copper, G.turn, G.dial, G.belts, G.arms_)
-import * as THREE from 'three'; import { lamps } from '../gfx/hobgfx.js'; import { Bombs } from '../gfx/bombs.js'; import { mat } from '../gfx/render.js'; import { Dress } from './works_foes.js';
+import * as THREE from 'three'; import { lamps } from '../gfx/hobgfx.js'; import { Bombs } from '../gfx/bombs.js'; import { mat } from '../gfx/render.js'; import { Dress } from './works_foes.js'; import { Strips } from '../gfx/strips.js'; import { MagBoots } from '../gfx/magboots.js';
 const { sin, cos, min, max, abs, PI, random, hypot, floor } = Math, V3 = THREE.Vector3, M4 = THREE.Matrix4, Q4 = THREE.Quaternion, X1 = new V3(1, 0, 0), Y1 = new V3(0, 1, 0), Z1 = new V3(0, 0, 1);
 const M = new M4(), A = new M4(), N = new M4(), q = new Q4(), q2 = new Q4(), a = new V3(), b = new V3(), c = new V3(), one = new V3(1, 1, 1);
 // glazes of the teapots
@@ -15,7 +15,7 @@ export class Look {
   constructor(X, G, people) {
     this.X = X; this.people = people; const show = k => (G.show || []).filter(e => e.k === k); this.G_ = Object.fromEntries(Object.entries(MOST).map(([n, k]) => [n, new X.Gear(X.R, n, k)]));
     this.cogs = show('cogs').flatMap(e => e.L).map(e => ({ ...e, p: new V3(...e.p), q: new Q4(...e.q), r: e.s * 3, far: e.s * parseInt(e.k.slice(3)) / 24 * 55 || 1e9 })); this.pots = show('pots').flatMap(e => e.L); this.clocks = show('clocks').flatMap(e => e.L); this.pends = show('pends').flatMap(e => e.L); this.class = show('pupils')[0]; this.hang = show('hanging').map(e => ({ ...e, loop: new Loop(e.pts) })); this.chain = show('chain').map(e => ({ ...e, P: e.pts.map(p => new V3(...p)) }));
-    this.row = new Bombs(X.R, 1); this.dress = new Dress(X, this, this.row.hat); this.bombs = new X.Many(X.R, 'bomb', 24); this.beam = beams(show('shafts').flatMap(e => e.L), 236 - 18.1); this.beam.frustumCulled = false; this.beam.renderOrder = 6; X.R.scene.add(this.beam);
+    this.strips = new Strips(X.R, show('strip')); this.row = new Bombs(X.R, 1); this.dress = new Dress(X, this, this.row.hat); this.bombs = new X.Many(X.R, 'bomb', 24); this.beam = beams(show('shafts').flatMap(e => e.L), 236 - 18.1); this.beam.frustumCulled = false; this.beam.renderOrder = 6; X.R.scene.add(this.beam);
     const f = X.models.hob.extra?.face || X.models.hob.face, d = X.models.hob.bones.find(o => o.n === 'dennis').r; this.off = new V3(-d.x, -d.y, -d.z); this.f = f; const n = 110, g = this.fg = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 12), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [0, 0, 1, 0, 1, 1, 0, 1]).flat(), 2)); g.setIndex(Array.from({ length: n }, (_, i) => [0, 1, 2, 0, 2, 3].map(k => k + i * 4)).flat()); this.fn = 0;
     this.pupils = this.class ? Array.from({ length: this.class.rows * this.class.cols }, (_, i) => ({ i, x: this.class.p[0] + (i % this.class.cols - (this.class.cols - 1) / 2) * this.class.dx, y: this.class.p[1] + .34, z: this.class.p[2] + ((i / this.class.cols | 0) - (this.class.rows - 1) / 2) * this.class.dz, yaw: 0, at: random() * 9 })) : [];
   }
@@ -24,7 +24,7 @@ export class Look {
   // a small bomb with its eyes to +z of m, as big as Dennis times s
   bomb(x, y, z, yaw = 0, s = 1, tip = 0, roll = 0) { q.setFromAxisAngle(Y1, yaw + PI); if (tip) q.multiply(q2.setFromAxisAngle(X1, tip)); if (roll) q.multiply(q2.setFromAxisAngle(Z1, roll)); M.compose(a.set(x, y + .245 * s, z), q, c.setScalar(s)); const C = this.X.R.cam.position, near = this.bombs.n < 24 && hypot(C.x - x, C.y - y, C.z - z) < 7 + s * 2; if (!near) this.put('bomblet'); M.multiply(N.makeTranslation(this.off.x, this.off.y, this.off.z)); if (near) this.bombs.add(M); if (this.fn < 110) { const f = this.f, P = this.fg.attributes.position, i = this.fn++ * 4; [[1, -1], [-1, -1], [-1, 1], [1, 1]].forEach(([u, v], k) => { b.set(f[0] + u * f[3], f[1] + v * f[4], f[2] - .006).applyMatrix4(M); P.setXYZ(i + k, b.x, b.y, b.z); }); } }
   step(dt, G) {
-    const X = this.X, T = X.T, C = X.R.cam.position, t = G.time, H = G.hero.pos, fx = X.fx, G_ = this.G_, seen = (x, y, z, r) => hypot(C.x - x, C.y - y, C.z - z) < r; for (const k in G_) G_[k].begin(); this.bombs.begin(); this.fn = 0; this.beam.material.uniforms.uT.value = T;
+    const X = this.X, T = X.T, C = X.R.cam.position, t = G.time, H = G.hero.pos, fx = X.fx, G_ = this.G_, seen = (x, y, z, r) => hypot(C.x - x, C.y - y, C.z - z) < r; for (const k in G_) G_[k].begin(); this.bombs.begin(); this.fn = 0; this.beam.material.uniforms.uT.value = T; this.strips.step(dt, T); this.bootStep(G);
     X.R.cam.getWorldDirection(this.dir ??= new V3()); const vis = (p, r) => { b.copy(p).sub(C); const d = b.dot(this.dir); return d > -r && b.lengthSq() - d * d < (d * 1.35 + r * 1.7) ** 2; };
     // the wheels: only those in the picture
     for (const o of this.cogs) { if (!vis(o.p, o.r) || !seen(o.p.x, o.p.y, o.p.z, o.far)) continue; q.setFromAxisAngle(Y1, o.a + t * o.v).premultiply(o.q); M.compose(o.p, q, c.setScalar(o.s)); if (o.h) M.scale(c.set(1, o.h, 1)); this.put(o.k); }
@@ -47,6 +47,8 @@ export class Look {
     // dust that sinks, everywhere and slowly: it says where down is
     for (let i = dt * 26; i > random(); i--) { a.set(C.x + (random() - .5) * 26, C.y + random() * 11 - 1, C.z + (random() - .5) * 26); fx.p({ x: a.x, y: a.y, z: a.z, vx: .05, vy: -.55 - random() * .3, vz: .03, life: 5, s0: .018, s1: .014, a: .5, c: [1.5, 1.2, .75], in: 1.2, kind: 0 }); }
   }
-  dispose() { for (const k in this.G_) this.G_[k].dispose(); this.bombs.dispose(); for (const m of this.row.all) m.dispose(); for (const f of this.row.faces) this.X.R.scene.remove(f); for (const m of [this.beam, this.face]) if (m) { this.X.R.scene.remove(m); m.geometry.dispose(); m.material.dispose(); } }
+  // the boots: on their stand, on their way to him, on his feet
+  bootStep(G) { const m = this.boots ??= new MagBoots(this.X.R, this.X.Gear, this.X.hob), has = G.done.has('boots') && !this.held; this.strips.on = has; m.begin(); if (m.fly) m.pair(m.fly, m.fit); else if (!has && G.stand) { const t = this.X.T; m.pair(M.compose(a.copy(G.stand.p).setY(G.stand.p.y + .3 + sin(t * 1.6) * .06), q.setFromAxisAngle(Y1, t * .7), c.setScalar(3.4))); } if (has && !m.fly) m.worn(this.X, G); m.end(); }
+  dispose() { this.boots?.dispose(); this.strips.dispose(); for (const k in this.G_) this.G_[k].dispose(); this.bombs.dispose(); for (const m of this.row.all) m.dispose(); for (const f of this.row.faces) this.X.R.scene.remove(f); for (const m of [this.beam, this.face]) if (m) { this.X.R.scene.remove(m); m.geometry.dispose(); m.material.dispose(); } }
 }
 const N0 = new Q4().setFromAxisAngle(Z1, PI / 2);

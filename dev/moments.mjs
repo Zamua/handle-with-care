@@ -25,7 +25,7 @@ for (const [id, P] of Object.entries(PLACES)) {
 const SOFT = { quay: [], hall: ['h_two', 'h_one'], snow: ['s_blower'], city: ['c6_n1', 'c6_n2', 'c6_n3'] };
 for (const [id, P] of Object.entries(PLACES)) {
   const own = Object.entries(WHEN[id]).filter(([, W]) => W.over), G = start(id, { check: P.first, done: [], said: [], gone: [] }).G; for (const [k, W] of own) if (!SOFT[id]?.includes(k)) is(`${id}: ${k} is over before he has begun`, !W.over(G));
-  G.check = G.checks.at(-1); for (const z of Object.values(G.zones)) z.fin = true; for (const o of G.valves) o.k = 1; for (const k of ['beat', 'end', 'met:dot', 'park:met', 'struck', 'part:hand', 'part:wheel', 'part:pendulum', 'net', 'teapot', 'lit:front', 'lit:hill', 'lit:harbour', 'lit:market', 'r:works', 'r:houses', 'r:lock3']) G.done.add(k);
+  G.check = G.checks.at(-1); for (const z of Object.values(G.zones)) z.fin = true; for (const o of G.valves) o.k = 1; for (const k of ['beat', 'end', 'met:dot', 'park:met', 'struck', 'part:hand', 'part:wheel', 'part:pendulum', 'net', 'teapot', 'lit:front', 'lit:hill', 'lit:harbour', 'lit:market', 'r:works', 'r:houses', 'r:lock3', 'boots']) G.done.add(k);
   for (const [k, W] of own) if (k !== 'c6_n3') is(`${id}: ${k} could still be said at the end`, W.over(G)); const K = CALLS[id]; for (const k in K || {}) is(`${id}: "${k}" is still called at the end`, !G.calling(k));
 }
 // ---- on the usual way none is over when he comes to its spot: the last checkpoint he has there (from dev/walk*.mjs)

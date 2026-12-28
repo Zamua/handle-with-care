@@ -30,5 +30,25 @@ def dock(w):        # in Dennis's own space: 0 his middle, y to his nose, -z whe
         w.beam((-.12, y, .206), (.12, y, .206), .034, .014, RED, bevel=0); [w.lathe((s * .105, y, .200), [(.013, 0), (.013, .008), (.006, .009), (.006, .018), (0, .019)], HAZ, 8, R=rot(-90)) for s in (-1, 1)]
         # a wing nut where the hoop is closed, at his side
         w.box((r + .010, y - .010, -.004), (.022, .020, .008), CHR, bevel=0); w.lathe((r + .014, y, .0), [(.006, 0), (.006, .020), (0, .022)], HAZ, 7, R=rot(0, 0, -90)); w.box((r + .030, y - .017, -.003), (.008, .034, .006), HAZ, bevel=0)
-kind('rk_deck', deck, 14); kind('rk_ring', ring, 14); kind('rk_dock', dock, 12); W.rnd = None
+# ---- the magnet boots, worn over his own (src/gfx/magboots.js): a shell round heel and instep that hangs on the bone of his foot, and a cap that hangs on his toes, so that it bends where he does
+CUP, INKB, LIT = M('panel', '#e07a3c', .5, .09, wear=.25), M('panel', '#26384f', .5, wear=.2), M('plain', '#2fd9ff', 1, 1.5)
+def rounds(w, rows, m, n): # rows: y, half as wide, z behind, z in front. One skin through all of them, seen from outside
+    v, uv = [], []
+    for y, a, z0, z1 in rows:
+        for i in range(n + 1): t = i * 2 * math.pi / n; c, s = math.cos(t), math.sin(t); f = lambda q: math.copysign(abs(q) ** .8, q); v.append((a * f(s), y, (z0 + z1) / 2 + (z1 - z0) / 2 * f(c))); uv.append((i / n * .6, y))
+    k = n + 1; t = [q for j in range(len(rows) - 1) for i in range(n) for q in ([j * k + i, j * k + i + 1, (j + 1) * k + i + 1], [j * k + i, (j + 1) * k + i + 1, (j + 1) * k + i])]; w.mesh(v, t, uv, m)
+def magnet(w, p, s, R, d=.018): # the red horseshoe everybody knows, open upwards, flat against x y
+    with w.at(*p, R=R):
+        k = 5 if w.low else 12; r0, r1 = .5 * s, s; q = [(math.cos(t), math.sin(t)) for t in np.linspace(math.pi, 2 * math.pi, k + 1)]; ring = [(-1, .9 * s / s)] + q + [(1, .9)]
+        for (c0, s0), (c1, s1) in zip(ring, ring[1:]):
+            A, B, C, D = (c0 * r1, s0 * r1), (c1 * r1, s1 * r1), (c1 * r0, s1 * r0 if s1 <= 0 else s1 * r1), (c0 * r0, s0 * r0 if s0 <= 0 else s0 * r1)
+            w.quad((*A, d), (*B, d), (*C, d), (*D, d), RED); w.quad((*A, 0), (*B, 0), (*B, d), (*A, d), RED); w.quad((*C, 0), (*D, 0), (*D, d), (*C, d), RED)
+        for x in (-1, 1): w.box((x * .75 * s, .9 * s, d / 2), (.5 * s, .42 * s, d), LIT, bevel=0)
+def magfoot(w):
+    n = 12 if w.low else 28; rounds(w, [(-.128, .070, -.100, .090), (-.128, .094, -.120, .112), (-.108, .098, -.124, .114)], INKB, n); rounds(w, [(-.108, .092, -.118, .110), (-.094, .092, -.118, .110)], LIT, n)
+    rounds(w, [(-.094, .096, -.122, .112), (-.060, .096, -.120, .110), (-.015, .092, -.112, .098), (.030, .088, -.104, .086), (.066, .088, -.102, .082)], CUP, n); rounds(w, [(.060, .096, -.110, .090), (.060, .100, -.114, .094), (.092, .100, -.114, .094), (.092, .078, -.092, .072)], BRA if 'BRA' in globals() else HAZ, n)
+    [magnet(w, (s * .092, -.035, -.012), .036, rot(0, s * 90, 0)) for s in (-1, 1)]; w.box((0, -.05, -.134), (.05, .075, .026), INKB, bevel=.006); w.box((0, -.03, -.149), (.022, .035, .006), LIT, bevel=0)
+def magtoe(w):
+    n = 10 if w.low else 24; rounds(w, [(-.066, .070, -.020, .110), (-.066, .098, -.030, .134), (-.046, .100, -.030, .138)], INKB, n); rounds(w, [(-.046, .094, -.028, .132), (-.033, .094, -.028, .132)], LIT, n); rounds(w, [(-.033, .098, -.032, .136), (.000, .098, -.032, .134), (.040, .088, -.030, .118), (.068, .064, -.026, .088), (.082, .030, -.010, .050), (.084, .001, .018, .022)], CUP, n)
+kind('rk_deck', deck, 14); kind('rk_ring', ring, 14); kind('rk_dock', dock, 12); kind('magfoot', magfoot, 9); kind('magtoe', magtoe, 9); W.rnd = None
 things(G, 'public/rocket.bin')

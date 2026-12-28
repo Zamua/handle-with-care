@@ -68,6 +68,19 @@ def room(id, p, size, frm, valve, h=5., look=0, hooks=(), via=None):
         box((0, -.6, 0), (w, .6, d), WOODD, top=WOOD, bevel=.04); [box((s * (w / 2 - .15), 0, 0), (.3, h, d), paper(look + (s > 0)), bevel=.02) for s in (-1, 1)]; box((0, h, 0), (w + .3, .3, d + .3), HULL, bevel=.04); [box((s * (w / 2 - .34), 0, 0), (.08, .28, d - .1), SKIRT, bevel=0) for s in (-1, 1)]
         box((0, .01, 0), (w * .5, .03, d * .7), RUGR if look % 2 else RUGB, bevel=0); [W.beam((x, h + .3, z), (x * .2, h + 6, 0), .16, .16, IRONG) for x in (-w / 2, w / 2) for z in (-d / 2, d / 2)]; W.lathe((0, h + 5.6, 0), [(.7, 0), (.7, .5), (.3, 1.2), (0, 1.3)], RIB, 16)
     W.light(p[0], p[1] + h - 1, p[2], '#ffc98a', 1.6, 12.)
+def grind(id, pts, every=8., top=124.):
+    """a rail to slide down: the same yellow line as in the other levels, on the very curve the game takes him along (centripetal Catmull-Rom), with small lamps under it. It hangs from arms that go out to one side and up. At its foot stands a post with a lamp, so that one sees where it begins"""
+    p = [np.array(q, float) for q in pts]; p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]; o = []
+    for q in zip(p, p[1:], p[2:], p[3:]):
+        t = np.r_[0, np.cumsum([np.linalg.norm(b - a) ** .5 for a, b in zip(q, q[1:])])]; mix = lambda A, B, i, j, u: (A * (t[j] - u) + B * (u - t[i])) / (t[j] - t[i])
+        for u in np.linspace(t[1], t[2], 12, endpoint=False): a = [mix(q[i], q[i + 1], i, i + 1, u) for i in range(3)]; o.append(mix(mix(a[0], a[1], 0, 2, u), mix(a[1], a[2], 1, 3, u), 1, 2, u))
+    o = np.array(o + [p[-2]]); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))]; at = lambda d: V(*[np.interp(d, l, o[:, k]) for k in range(3)]); u = V(0, 1, 0); n = max(1, round((l[-1] - 10) / every)); rods = []; YEL = M('panel', '#ffc93f', 1., .3)
+    with W.set(solid=False):
+        W.pipe(o - u * .1, .10, YEL, 8); [W.dome(tuple(at(d) - u * .34), .10, -.11, LITW, 8, 3) for d in np.arange(1.5, l[-1] - 1, 2.4)]
+        for i in range(n):
+            d = 7 + i * (l[-1] - 12) / max(1, n - 1); a, b = at(d - .5), at(d + .5); s = V(b[2] - a[2], 0, a[0] - b[0]); s = s / np.linalg.norm(s); q = [at(d) - u * .16, at(d) - u * .16 + s * 1.0, at(d) + s * 2.4 + u * 1.5]; q.append(V(q[2][0], top, q[2][2])); W.pipe(q, .06, IRONG, 6); rods.append([[round(float(v), 2) for v in x] for x in q])
+        a = o[0]; W.lathe((a[0], a[1] - 1.2, a[2]), [(.34, 0), (.34, .08), (.12, .16), (.09, 1.02)], YEL, 12); W.dome((a[0], a[1] - .2, a[2]), .17, .17, LITW, 12, 5)
+    hard(a[0] - .2, a[0] + .2, a[1] - 1.2, a[1] - .15, a[2] - .2, a[2] + .2); W.light(o[0][0], o[0][1] + .3, o[0][2], '#ffd27a', 3., 8.); E_('rail', 0, 0, 0, pts=pts, id=id, free=1, rods=rods)
 def part(name):
     """is this part built yet? then its file is run, else the stand-in after it"""
     f = f'{HERE}/ship_parts/{name}.py'
@@ -163,7 +176,7 @@ BX, BZ_, BR = 60., 28., 16.          # the ballroom: its middle and how far one 
 if not part('doorman'):
     floor(42, 78, 10, 48, KY); bar([(42, 48), (42, 10), (56, 10)], KY); bar([(64, 10), (78, 10), (78, 48)], KY); E_('zone', BX, KY, BZ_, id='ball', size=[BR, 12, BR], round=1, music='fight'); E_('door', BX, KY, 10, 0, id='ballout', w=8, h=4); [drop(x, KY + 18, z, 8., 3.) for x in (50, 70) for z in (19, 37)]
     for w_, L_ in enumerate(([('shaker', 52, 20), ('winder', 68, 20), ('winder', 60, 16), ('blower', 70, 32)], [('lifter', 60, 18), ('floater', 50, 24), ('floater', 70, 24)])): [foe(t, x, KY, z, 0, 'ball', w_) for t, x, z in L_]
-    E_('rail', 0, 0, 0, pts=[[60, KY + 1.2, 8.4], [60, KY + 2.6, 2], [66, KY + 8, -8], [76, KY + 11, -18], [76, KY + 11, -28], [66, KY + 8, -36], [60, KY + 6., -41.4]], id='line', free=1)
+    grind('line', [[60, KY + 1.2, 8.4], [60, KY + 2.6, 2], [66, KY + 8, -8], [76, KY + 11, -18], [76, KY + 11, -28], [66, KY + 8, -36], [60, KY + 6., -41.4]])
 # ================ 8 Hob's own house, stuck on at the very edge
 OY = 44.
 if not part('house'):
@@ -189,7 +202,7 @@ def cage(id, x, z, a, to, by=None):
         for s in (-1, 1): W.beam((s * .9, 0, 1.75), (s * .9, to + 4.2, 1.75), .16, .20, RIB)
         [W.beam((-.9, y, 1.75), (.9, y, 1.75), .10, .12, RIB) for y in np.arange(1.2, to + 4.2, 2.4)]; W.beam((-1.2, to + 4.2, 1.75), (1.2, to + 4.2, 1.75), .34, .34, RIB)
     t = math.radians(a); [W.light(x - sin(t) * 2.4, y + 3, z - cos(t) * 2.4, '#ffcf96', 4.5, 13.) for y in (0, to)]; way(x - sin(t) * 3, 1, z - cos(t) * 3)
-cage('east', 86, -14, 90, 22, 'room1'); cage('west', -96, 32, 270, 20, 'room2')
+cage('east', 86, -14, 90, 22, 'room1'); cage('west', -96, 32, 270, 20, 'room2'); cage('belts', 73, 24, 0, HY, 'check:belts')      # whoever falls off the belts is back beside them at once
 cage('home', -19.6, 72, 270, HY)       # this one always goes: whoever falls down here before the other two come has a way back to the start
 part('base'); part('lost')
 W.box_, W.high_ = 36., 18.; E_('hides', 0, 0, 0, own=1, L=[b for b in HIDES if (b[1] - b[0]) * (b[5] - b[4]) > 90] + [[18.4, 55.6, HY + 8.05, HY + 8.45, 60.4, 77.6], [-18.5, 18.5, HALL_Y - .7, HALL_Y - .1, -18.5, 18.5]])

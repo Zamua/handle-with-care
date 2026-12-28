@@ -1,6 +1,6 @@
 // From the coats to the clocks: what is solid in the rooms that a bolt brings, the big lamp that looks for him and calls robots, doors that fly open before the board, robots that are busy carrying furniture until they notice him. And how all of it is drawn, with every belt, every fan and all copper that lets go in the ship.
 // The rules run without a page. What stands there: bake/ship_parts/moves.py, loose things: bake/ship_gears/moves.py
-import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { Lines, ramps } from '../../sim/grind.js'; import grind from '../city/grind.js'; import { Ironing } from '../../gfx/ironing.js';
+import { Strips } from '../../gfx/strips.js'; import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { Lines, ramps } from '../../sim/grind.js'; import grind from '../city/grind.js'; import { Ironing } from '../../gfx/ironing.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, clamp = (x, a, b) => max(a, min(b, x)), rad = PI / 180, UP = new V3(0, 1, 0), Z1 = new V3(0, 0, 1), a = new V3(), b = new V3(), c = new V3();
 // the lamp: how fast its light walks, how wide it is, how long he may stand in it, how long it holds on to him, when it may call again, and how often in all
 export const LAMP = { v: 5, r: 2.3, seen: .5, hold: 3.2, rest: 10, calls: 3, call: .8 };
@@ -84,7 +84,7 @@ export default {
       const u = (X.T * .42 + w.p.x * .13) % 1; if (d < 45) { const P = [], y = w.p.y + u * w.h, rr = w.r * (1 + .06 * sin(u * 20)); for (let i = 0; i <= 28; i++) P.push(new V3(w.p.x + cos(i / 28 * 6.2832) * rr, y, w.p.z + sin(i / 28 * 6.2832) * rr)); fx.rib.strip(P, .05, [1.2, 1.0, .7], () => .42 * w.s * sin(u * PI) * nr, R.cam.position); }
       if (w.beat && !w.hush && w.s > .2) { w.hush = 1; snd('whoosh', w.p); } } };
     // copper that lets go: shakes while it ticks, then drops back and its line goes out
-    const copper = (dt, G) => { for (const c of G.copper || []) { if (c.k !== 'plate' || !c.e.on) continue; c.k0 = (c.k0 ?? 1) + ((c.on ? 1 : 0) - (c.k0 ?? 1)) * min(1, dt * 14); a.set(0, -(1 - c.k0) * .16 + (c.soon ? sin(G.time * 60) * .012 : 0), 0).applyQuaternion(c.m.q); X.own.move(c.id, M.makeTranslation(a.x, a.y, a.z)); X.own.move(c.id + '_l', M, c.on && !(c.soon && sin(G.time * 28) < 0)); } };
+    let strips = null; const copper = (dt, G) => { for (const c of G.copper || []) { if (c.k !== 'plate' || !c.e.on) continue; c.k0 = (c.k0 ?? 1) + ((c.on ? 1 : 0) - (c.k0 ?? 1)) * min(1, dt * 14); a.set(0, -(1 - c.k0) * .16 + (c.soon ? sin(G.time * 60) * .012 : 0), 0).applyQuaternion(c.m.q); X.own.move(c.id, M.makeTranslation(a.x, a.y, a.z)); X.own.move(c.id + '_l', M, c.on && !(c.soon && sin(G.time * 28) < 0)); } };
     const eye = (dt, G) => { const E = state(G).eye; if (!E) return; const d = c.copy(E.aim).sub(E.p).normalize(); W.mv_eye.add(M.compose(E.p, q.setFromUnitVectors(Z1, d), one)); if (E.k < .02) return; const hot = E.st === 'seen' ? 1 : E.see / LAMP.seen; S.red += (hot - S.red) * min(1, dt * 12); const o = b.copy(E.p).addScaledVector(d, .7).clone(), L = E.aim.distanceTo(o), end = G.ph.ray(o, d, L + 12, true), t = o.clone().addScaledVector(d, end ? min(L + 12, end.d) : L + 6);
       X.stage.fleet.beam(t, LAMP.r, o, .95, E.k * (.5 + .35 * S.red + (hot === 1 ? .15 * sin(X.T * 24) : 0))); fx.fill(0, t.addScaledVector(d, -1), S.red > .5 ? '#ffb08a' : '#bfe4ff', 6.5, E.k * (1.1 + S.red * .6)); };
     const board = (dt, G) => { const B = G.ship?.board, H = G.hero, T = X.T; if (H.board) { if (H.st !== 'air' && !H.board.up && random() < dt * 40) fx.puff(b.set(H.pos.x - sin(H.yaw) * .8, H.pos.y + .08, H.pos.z - cos(H.yaw) * .8), 1, '#f2f8ff', .4, 1.8, .6, .5); X.audio.grind?.set(H.board.up ? 0 : .05, 700); } };
@@ -109,8 +109,8 @@ export default {
         slide() { snd('whoosh', X.G.hero.pos); }, pop() { snd('jump', X.G.hero.pos); },
         hoverup() { snd('high', X.G.hero.pos); }, hoverdown({ k }) { snd('land', X.G.hero.pos, k); X.cam.hit(.12 + k * .4); }, bump({ k }) { snd('metal', X.G.hero.pos); X.cam.hit(min(.6, k * .03)); },
       },
-      tick(dt, G) { if (!G?.ship) return; W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); winds(dt, G); copper(dt, G); eye(dt, G); ironing(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
-      reset() { slip = null; iron.free(); S.red = 0; }, leave() { slides.leave(); if (W) for (const k in W) W[k].dispose(); W = null; },
+      tick(dt, G) { if (!G?.ship) return; if (G.show) { strips ??= new Strips(R, G.show.filter(e => e.k === 'strip')); strips.step(dt, X.T); } W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); winds(dt, G); copper(dt, G); eye(dt, G); ironing(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
+      reset() { slip = null; iron.free(); S.red = 0; }, leave() { slides.leave(); strips?.dispose(); strips = null; if (W) for (const k in W) W[k].dispose(); W = null; },
     };
   },
 };

@@ -137,7 +137,7 @@ with W.at(GX, GY, GZ), W.set(solid=False):
 E_('check', 60, OY, -46, 200, id='house', r=5); E_('zone', 53, OY, -57.6, id='shop', size=[16.4, 8, 15.6], music='fight')
 for t, x, z, a in (('mover', 51.2, -63.2, 200), ('mover', 45.4, -63.4, 120), ('packer', 43.2, -62.6, 60), ('packer', 47, -61.6, 20)): foe(t, x, OY, z, a, 'search')
 for w_, L_ in enumerate(([('mover', 56, -62), ('sticker', 42, -58), ('blower', 63, -60), ('packer', 50, -58), ('packer', 53, -60)], [('lifter', 50, -60), ('winder', 42, -62), ('shaker', 41, -52), ('sticker', 62, -62)], [('mover', 44, -61), ('winder', 60, -62), ('floater', 42, -54), ('floater', 58, -64), ('sticker', 48, -63)])): [foe(t, x, OY, z, 0, 'shop', w_) for t, x, z in L_]
-E_('ring9', 69.2, OY, -53.5, 270, door=[69.74, OY, -52.7]); E_('pot9', HX + 1.75, OY + 1.998, HZ - 3.55, at=[HX + 1.9, OY, HZ - 2.55])
+E_('ring9', 69.2, OY, -53.5, 270, door=[69.74, OY, -52.7]); E_('pot9', HX + .52, OY + .49, HZ - 2.6, at=[HX + .3, OY, HZ - 1.8])
 E_('door', 36.2, OY, -56, 90, id='out', w=5, h=3.6); E_('valve', 39.4, OY + .02, -61.4, 90, id='out', opens='out', after='shop')
 # ================ out of everybody's stairs one stair, down to the glass hall
 STONE8, KIT8, MARB, IRO8 = M('ashlar', '#bfb39b', 1.8, dirt=.3), M('tiles', '#8fb3b0', 1.), M('concrete', '#e6e0d6', 2.4), M('steel', '#5f6d78', 1.4, wear=.4)

@@ -31,6 +31,7 @@ export const TALK = {
   // Hob's house
   k9_house: [['dennis', 'There\'s your house, Hob!'], ['hob', 'And they\'re turning my shop upside down.']],
   b9_oakley: [['oakley', 'We heard the noise, Hob! We\'re coming through!']],
+  k9_fell: [['dennis', 'The teapot! It fell right through my hole!'], ['hob', 'It landed on my armchair. Good chair!']],
   k9_pot: [['dennis', 'Here it is! Can I carry it?'], ['hob', 'You can. Hold on to it tightly.'], ['dennis', 'The kettle\'s still warm. Have we got time for a cup of tea?'], ['hob', 'We\'ll have one when we get home.']],
   k9_roof: [['dennis', 'Hob, they\'ve taken your whole roof off!'], ['hob', 'Hey! I live under that!']],
   k9_hole: [['dennis', 'There\'s still a hole in it, Hob! It\'s exactly our size.']],
