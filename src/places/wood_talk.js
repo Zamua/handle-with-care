@@ -19,7 +19,7 @@ export const HEARD = [
 ];
 export const HAIL = [
   [['elder', 'Mind your head, dear! There are acorns coming down.']],
-  [['fisher', 'Hob! They\'ve cut my favourite tree down, and I was still in it!']],
+  [['fisher', 'Hob! They\'ve cut my favourite tree down!']],
   [['child', 'Is that a real bomb on your back?'], ['dennis', 'Yes, but a very friendly one!']],
   [['keeper', 'If you\'re going up there, hold on to your hat!']],
 ];

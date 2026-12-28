@@ -70,6 +70,8 @@ export class HobGfx {
   reach(p, hand, turn, now, pinch) { if (!p && !hand) { for (const k in this.rch) { this.rch[k].on = false; if (now) this.rch[k].w = 0; } return; } hand ??= 'R'; const r = (this.rch ??= {})[hand] ??= { p: v(), l: v(), w: 0, on: false }; r.on = !!p; if (p) { r.p.copy(p); r.turn = turn; r.pinch = pinch; } }
   watch(p) { this.wp = p ? (this.wp || v()).copy(p) : null; if (!p) this.eyeAt = null; }
   clip(c, w = 1, len = c.len) { this.clips = this.clips.filter(q => q.c !== c); this.clips.push({ c, w, t: 0, len }); }
+  // after a cut to another place: he has stood there for d seconds already, so head, gills and wrench have come to rest
+  settle(d = 1.2) { this.set = d; }
   // whatever changes now, changes over d seconds, starting from how he stands at this moment
   ease(d) { this.jump = max(this.jump || 0, d); }
   // ---- talking. The mouth takes the letters, hands and head take the stress
@@ -92,6 +94,7 @@ export class HobGfx {
   }
   // h: the hero (or something that looks like one). aimP: where the camera looks up or down
   step(dt, h, aimP = 0, gunUp = false) {
+    if (this.set) { let n = this.set * 30 | 0; this.set = 0; h.turnV = 0; while (n--) { this.blink = 2; this.step(1 / 30, h, aimP, gunUp); } this.blink = 2; }
     this.gone = !!h.lost?.hid;
     const ON = h.board || h.seat, y0 = h.yaw; if (h.board) h.yaw += h.board.tail + h.board.spin; // carried by something: it stands firm, only the pose is another
     const b = this.b, A = this.A, t = this.t += dt, S = this.S, onG = !!ON || (h.st === 'ground' || h.lock && !h.held && !h.rail && !h.hook && !h.lost && !h.chute) && !h.cling, vx = h.vel.x, vz = h.vel.z, vy = h.vel.y, sp = hypot(vx, vz), cy = cos(h.yaw), sy = sin(h.yaw), lf = vx * sy + vz * cy, ll = vx * cy - vz * sy, m = h.m, D = h.dodge, idt = 1 / max(dt, .004); this.clock.step(dt, t); if (this.sw > 0) this.sw -= dt; this.shotT -= dt;
