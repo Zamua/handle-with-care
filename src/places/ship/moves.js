@@ -110,7 +110,7 @@ export default {
         hoverup() { snd('high', X.G.hero.pos); }, hoverdown({ k }) { snd('land', X.G.hero.pos, k); X.cam.hit(.12 + k * .4); }, bump({ k }) { snd('metal', X.G.hero.pos); X.cam.hit(min(.6, k * .03)); },
       },
       tick(dt, G) { if (!G?.ship) return; if (G.show) { strips ??= new Strips(R, G.show.filter(e => e.k === 'strip')); strips.step(dt, X.T); } W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); winds(dt, G); copper(dt, G); eye(dt, G); ironing(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
-      reset() { slip = null; iron.free(); S.red = 0; }, leave() { slides.leave(); strips?.dispose(); strips = null; if (W) for (const k in W) W[k].dispose(); W = null; },
+      reset() { slip = null; iron.free(); S.red = 0; }, leave() { iron.leave(); slides.leave(); strips?.dispose(); strips = null; if (W) for (const k in W) W[k].dispose(); W = null; },
     };
   },
 };

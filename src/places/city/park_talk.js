@@ -5,7 +5,7 @@ export const TALK = {
   p_high: [['midge', 'If you swing really high, you can jump on its back!']],
   p_ride: [['dennis', 'Hob, we\'re flying on a swan!'], ['hob', 'I know! Hold on tight!']],
   p_top: [['dennis', 'I can see the big clock from here. It looks so small!']],
-  p_land: [['spotter', 'Nobody has searched this swan yet! Take it away!'], ['dennis', 'But where would a swan hide anything?'], ['midge', 'Quick, everybody up into the tree house!']],
+  p_land: [['spotter', 'Nobody has searched this swan yet! Take it away!'], ['dennis', 'But it\'s only a wooden swan!'], ['midge', 'Quick, everybody up into the tree house!']],
   p_duck: [['midge', 'Out of the way, Hob! We\'re letting the swing go!']],
   p_gone: [['midge', 'They\'re all gone! Come down, everybody!']],
   p_hi: [['midge', 'Hello, Hob! The swan says hello as well!']], p_hi2: [['midge', 'Look, Hob! I can touch the sky!']],

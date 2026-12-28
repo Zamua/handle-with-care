@@ -1,0 +1,19 @@
+// node dev/raft-taps.mjs [sledge|goggles]: the two climbs over the train at the top of level 4, by thumb: from standing on the ground or on the moving raft, two short taps, nothing held (and once more with the second press held, which glides).
+// Set off at 24 moments of the round, 0 to 1 m before the edge. A step passes when there is a stretch of the round of 1.5 s or more in which it always comes off with mere taps
+import { load } from './check/load.mjs'; import * as THREE from 'three'; const V = THREE.Vector3, C = load('snow'), G = C.fresh({ done: ['z:top', 'beat', 'end'], said: C.J.ents.filter(e => e.k === 'say').map(e => e.id) }), H = G.hero, dt = 1 / 60, none = { f: null, p: new V() }, mz = new V(); let bad = 0;
+const tick = I => { G.foes.length = 0; G.fight = null; H.hp = 9999; H.hpMax = 9999; mz.set(H.pos.x, H.pos.y + .9, H.pos.z); G.step(dt, { x: 0, z: 0, face: H.yaw, ...I }, none, mz); }, lift = id => G.lifts.find(l => l.id === id), clamp = (v, h) => Math.max(-h, Math.min(h, v));
+G.check = G.checks.find(c => c.id === 'top');
+const START = { sledge: [[12.3, 46.8], [9.5, 45], [15.5, 48], [18, 49.5]], goggles: [[30.3, 43.8], [27, 45.5], [33, 41], [36, 38]] };
+const setT = T => { G.time = T + 90; for (let i = 0; i < 2; i++) tick({}); };
+// from: a raft or a spot on the ground; T: moment; early: how far before the edge; hold: glide on after the second tap
+const go = (from, to, T, P, early, hold) => {
+  G.settle?.(); H.lock = G.down = H.dead = false; H.put(...(from ? from.p0.toArray() : [from, 160, 0].map(Number).map(v => v || 0)), 0); if (!from) { const h = G.ph.floor(P[0], 152, P[1], 6); if (!h) return null; H.put(P[0], h.p.y + .03, P[1], 0); } H.vel.set(0, 0, 0); setT(T); const m = to.m.pos;
+  if (from) { const q = from.m.pos, dx = m.x - q.x, dz = m.z - q.z, k = Math.min(1.5 / (Math.abs(dx) || 1e-6), 1.3 / (Math.abs(dz) || 1e-6)), l = Math.hypot(dx, dz), s = Math.min(k * l - early - .05, l); H.put(q.x + dx / l * s, q.y + .02, q.z + dz / l * s, Math.atan2(dx, dz)); for (let i = 0; i < 6; i++) tick({}); if (H.gnd?.mover !== from.m) return null; }
+  else for (let i = 0; i < 6; i++) tick({});
+  let n = 0; for (let t = 0; t < 4; t += dt) { const x = m.x - H.pos.x, z = m.z - H.pos.z, d = Math.hypot(x, z) || 1, k = Math.min(1, d / .6), I = { x: x / d * k, z: z / d * k, held: hold && n > 1 && d > .8 }; if (!n || n < 2 && H.st === 'air' && H.vel.y < 1) { I.jump = true; n++; if (hold && n > 1) I.held = true; } tick(I); if (t > .3 && (H.st === 'ground' || H.cling)) return H.gnd?.mover === to.m || !!H.cling; if (H.pos.y < 149 && t > .5 && H.lost) return false; } return false;
+};
+for (const c of process.argv[2] ? [process.argv[2]] : ['sledge', 'goggles']) { const R = [1, 2, 3].map(i => lift(`lp_${c}${i}`)); for (let i = 0; i < 3; i++) {
+  const from = i ? R[i - 1] : null, to = R[i], N = 24, span = from ? from.T * to.T / (from.T % to.T === 0 ? to.T : 1) : to.T, row = hold => { let best = null; for (const P of from ? [null] : START[c]) { let s = '', run = 0, top = 0, n = 0; const M = from ? 72 : N, step = from ? Math.min(span, 72) / M : span / M; for (let k = 0; k < M; k++) { const r = [0, .5, 1].map(e => from ? go(from, to, k * step, P, e, hold) : e ? true : go(from, to, k * step, P, 0, hold)), ok = r.every(v => v === true); s += ok ? 'x' : r.some(v => v) ? '-' : '.'; run = ok ? run + step : 0; top = Math.max(top, run); n += ok; } if (!best || top > best.top) best = { s, top, n: n / M, P }; } return best; };
+  const a = row(false), b = row(true), ok = a.top >= 1.5; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'HARD'} ${c} ${i + 1}, up ${(to.p0.y - (from ? from.p0.y : 150)).toFixed(1)} m ${a.P ? 'from ' + a.P : ''}\n   taps  ${a.s} ${(a.n * 100).toFixed(0)}%, longest ${a.top.toFixed(1)} s\n   glide ${b.s} ${(b.n * 100).toFixed(0)}%, longest ${b.top.toFixed(1)} s`);
+} }
+console.log(bad ? 'TOO HARD: ' + bad : 'EVERY JUMP IS FAIR'); process.exit(bad ? 1 : 0);

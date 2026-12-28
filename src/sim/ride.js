@@ -14,7 +14,7 @@ export function ride(G, B, dt, I, o = {}) {
   if (B.rider) {
     const press = I.act && !o.keep || I.ride; if (!o.keep) G.near = { k: 'off' }; B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch);
     if (H.dead) B.off(); else if (B.t > .5 && !H.lock) { if (G.under && !G.fight && I.grip && !press) B.off(true); else if (press || no) { if (press) G.said.add('t:off'); B.off(B.up); I.act = I.ride = false; } }
-    if (!B.up) B.spent = false; if (!B.up && !B.on && !B.water && B.rider && B.look === .12 && firm(B)) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } G.canRide = !!B.rider; I.fire = I.aim = I.melee = I.throw = I.blow = I.crouch = I.dodge = false; return;
+    if (!B.up) B.spent = false; if (!B.up && !B.on && !B.water && B.rider && B.look === .12 && firm(B)) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } G.canRide = !!B.rider; I.fire = I.melee = I.throw = I.blow = I.crouch = I.dodge = false; return;
   }
   B.boost = B.drift = false; B.own(H); if ((G.canRide = !no && B.ready(H)) && I.ride) { I.ride = false; B.out(H); G.near = null; G.emit('mount', {}); }
 }

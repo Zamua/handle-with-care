@@ -1,0 +1,5 @@
+// the train that stands at the top of level 4. RUN: view = what he sees from the station, run = into a house, then up on the wagon, side = the platforms from beside, their whole round
+const E = window.ENV || {}, G = () => window.game.G, H = G().hero, run = E.RUN || 'view', V = window.game.cam; const A = { view: [[2, 150.75, 33.4], 1.15], run: [[13, 150.05, 24], 1.35], side: [[8, 150.75, 34], 1.2] }[run];
+return { t: +(E.LEN || 9), pre() { game.begin?.(); G().quiet = true; for (const s of G().says) G().said.add(s.id); G().check = G().checks.find(c => c.id === 'top'); H.hp = H.hpMax = 9999; put(...A[0], A[1]); game.cam().snap(H, A[1]); step(.4); },
+  keys: t => run === 'run' ? t < 2.2 ? { x: 0, y: -1 } : t < 2.4 ? { x: 0, y: 1 } : t < 3.2 ? { x: 0, y: 1 } : { x: 0, y: -1, jump: Math.abs(t - 3.6) < .02 || Math.abs(t - 4.05) < .02 || Math.abs(t - 6) < .02 || Math.abs(t - 6.45) < .02, held: true } : {},
+  cam: run === 'side' ? t => [[52 - t * 2, 168, 66 - t * 5], [24, 154, 34], 62] : null };

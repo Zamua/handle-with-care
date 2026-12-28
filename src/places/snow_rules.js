@@ -1,5 +1,5 @@
 // What only happens on Whistle Mountain: slides, icicles, wind, a train that never stands still, a floor that turns. G.snow holds all of it, snow.js draws it
-import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { walkIn } from './snow_engine.js'; import * as Catch from './snow_catch.js';
+import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { walkIn } from './snow_engine.js'; import * as Catch from './snow_catch.js'; import { Mover } from '../sim/phys.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI } = Math, a = new V3(), b = new V3(), c = new V3(), DOWN = new V3(0, -1, 0), wrap = d => atan2(sin(d), cos(d)), clamp = (x, l, h) => min(h, max(l, x));
 // the train runs above this height. The long run is higher still, but far in the west
 export const aboard = p => p.y > TRAIN && p.x > -300;
@@ -41,7 +41,7 @@ export function ride(G, S, dt, I) {
   for (const g of L.gates) if (B.s > g && g > S.gate && !B.up) S.gate = g;
   // too deep: a cloud of snow, and he is back above the last flag
   if (n.up < -11 || H.pos.y < -4) { S.wipe = .01; G.stats.falls++; H.lock = true; G.emit('wipe', { p: H.pos.clone() }); }
-  I.crouch = I.aim = I.fire = I.melee = I.throw = I.dodge = I.blow = false;
+  I.crouch = I.fire = I.melee = I.throw = I.dodge = I.blow = false;
 }
 export function rideAfter(G, S, dt) {
   const H = G.hero, B = H.board; if (H.seat) { H.safe.copy(S.chair.p); H.safeYaw = S.chair.yaw; return; }
@@ -69,9 +69,14 @@ function train(G, S, dt, I) {
   if (o && S.van && S.rear === undefined) { if (o.k >= 1) { S.rear = 0; G.emit('uncoupled', {}); for (const f of G.foes) if (f.pos.z > GAP - .4) { f.gone = true; G.emit('gone', { f }); } G.foes = G.foes.filter(f => !f.gone); } else if (H.pos.z < GAP + .5 && !H.dead) { S.vanT = (S.vanT ?? 1.2) - dt; if (S.vanT < 0 && G.foes.filter(f => f.boxcar && !f.dead).length < 3 && (S.vanN = (S.vanN || 0) + 1) < 13) { S.vanT = 2.3; const x = (Math.random() - .5) * 1.6, f = G.spawnAt('packer', x, DECK + .1, S.van.p[2] + .4, null, PI); f.drop = false; f.boxcar = true; f.vel.set(x, 6.4, -9.5); f.leap = true; f.gnd = false; G.emit('vandoor', { f }); } } }
   else if (S.rear !== undefined) S.rear += dt;
 }
+// while it runs level with him the second train is solid too: two flat wagons with a wall on the far side (own:side in bake/snow_train.py)
+function beside(G, S) {
+  if (!S.beside) { const add = (x, y, z, w, h, d) => { const m = new Mover('side', w, h, d, 3); m.pos.set(x, y, z); G.ph.movers.push(m); return m; }; S.beside = [-82.8, -66.8].flatMap(z => [add(11.5, DECK, z, 5.6, .5, 13), add(13.4, DECK + 2.6, z, .3, 2.6, 12)]); }
+  for (const m of S.beside) m.on = S.side > .98;
+}
 // the second train draws level, and over they come
 function boarders(G, S, dt) {
-  const z = G.zones.flat; if (!z) return; z.rides = true; const live = z.on && !z.fin; S.side = clamp((S.side || 0) + (live ? dt / 1.6 : -dt / 2.5), 0, 1); if (!live && !S.side) return; if (z.wave !== S.sideW) { S.sideW = z.wave; let i = 0; for (const f of G.foes) if (f.zone === z && !f.k.fly && !f.dead) { f.over = { t: (z.wave ? .5 : 1.5) + i++ * .28, to: f.home.clone() }; f.pos.set(11.6, DECK, f.home.z); f.vel.set(0, 0, 0); f.to('alert'); f.gnd = true; } }
+  const z = G.zones.flat; if (!z) return; z.rides = true; const live = z.on && !z.fin; S.side = clamp((S.side || 0) + (live ? dt / 1.6 : -dt / 2.5), 0, 1); beside(G, S); if (!live && !S.side) return; if (z.wave !== S.sideW) { S.sideW = z.wave; let i = 0; for (const f of G.foes) if (f.zone === z && !f.k.fly && !f.dead) { f.over = { t: (z.wave ? .5 : 1.5) + i++ * .28, to: f.home.clone() }; f.pos.set(11.6, DECK, f.home.z); f.vel.set(0, 0, 0); f.to('alert'); f.gnd = true; } }
   for (const f of G.foes) if (f.over && !f.dead) { f.over.t -= dt; if (f.over.t > 0) { f.pos.set(11.6, DECK, f.over.to.z); f.vel.set(0, 0, 0); f.s = 0; f.stag = 0; } else { const T = .95; f.vel.set((f.over.to.x - f.pos.x) / T, 12.5 * T, 0); f.gnd = false; f.leap = true; f.over = null; G.emit('leap', { f }); } }
 }
 // ---------------------------------------------------------------- the goods train in the yard

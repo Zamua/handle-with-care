@@ -18,7 +18,7 @@ export function start(G, S, first) {
 }
 // before he moves
 export function before(G, S, dt, I) {
-  const q = S.hop, H = G.hero, r = line(G); if (r) r.off = 1e9; if (!q) return; q.t += dt; q.m += CATCH.run * dt; H.inv = max(H.inv, .2); I.melee = I.throw = I.dodge = I.crouch = I.aim = I.fire = I.blow = I.grip = false;
+  const q = S.hop, H = G.hero, r = line(G); if (r) r.off = 1e9; if (!q) return; q.t += dt; q.m += CATCH.run * dt; H.inv = max(H.inv, .2); I.melee = I.throw = I.dodge = I.crouch = I.fire = I.blow = I.grip = false;
   if (q.st === 'rail' && H.rail) {
     H.rail.v = CATCH.v; q.m = H.rail.s / CATCH.v * CATCH.run; if (!I.jump) return; I.jump = I.held = false;
     H.rail = null; H.leave('long'); H.jumps = 2; H.vel.set(min(CATCH.side, (CATCH.to - H.pos.x) / CATCH.air), CATCH.up, -CATCH.v); H.yaw = Math.atan2(H.vel.x, H.vel.z); q.st = 'leap'; q.t = 0; H.emit('jump', { kind: 'long' }); G.emit('leapt', {});

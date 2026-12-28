@@ -15,7 +15,9 @@ export const THICK = [['head', [0, .165, .045], [.245, .235, .25]], ['chest', [0
 export const BUTT = { c: new V3(0, -.045, .005), r: .016 };
 // a gill gives way: b is its tip, a where it grows, len its length, t where it would like to be, most: how far it can bend from there. Of all ways round the weapon it takes the nearest, and rather the one of a picture ago (c.was) than a new one. M: where the weapon is
 const qa = new V3(), qb = new V3(), qc = new V3(), qd = new V3(), qe = new V3(), qf = new V3(), im = new THREE.Matrix4(), RINGS = [.2, .4, .65, .9, 1.2, 1.6, 2.1], AT = [.35, .7, 1, 1.25];
-export const aside = (M, size, list) => { im.copy(M).invert(); const into = (a, u, len) => { let k = 0; for (const f of AT) { qa.copy(a).addScaledVector(u, len * f).applyMatrix4(im); for (const B of list) { const l = B.r * size + .095 - qa.distanceTo(B.c) * size; if (l > k) k = l; } } return k; };
+// more: a second thing to keep off at the same time, [M, size, list]
+const im2 = new THREE.Matrix4();
+export const aside = (M, size, list, more) => { im.copy(M).invert(); if (more) im2.copy(more[0]).invert(); const near = (a, u, len, im, size, list) => { let k = 0; for (const f of AT) { qa.copy(a).addScaledVector(u, len * f).applyMatrix4(im); for (const B of list) { const l = B.r * size + .095 - qa.distanceTo(B.c) * size; if (l > k) k = l; } } return k; }, into = (a, u, len) => { const k = near(a, u, len, im, size, list); return more ? Math.max(k, near(a, u, len, im2, more[1], more[2])) : k; };
   return (b, a, len, t, most, c) => {
     qb.copy(b).sub(a).normalize(); const k0 = into(a, qb, len); if (k0 < .002) { c.was = null; return false; }
     qc.copy(t).sub(a).normalize(); qd.set(qb.y, -qb.x, 0); if (qd.lengthSq() < .01) qd.set(0, qb.z, -qb.y); qd.normalize(); qe.crossVectors(qb, qd); const was = c.was; let best = 1e9; qf.copy(qb);

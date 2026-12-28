@@ -3,8 +3,8 @@ const $ = i => document.getElementById(i), { min, max, round, hypot } = Math, el
 // id, name, usual keys, usual pad buttons. An id is what src/input.js listens for
 export const ACTS = [
   ['u', 'Forward', ['KeyW', 'ArrowUp']], ['d', 'Back', ['KeyS', 'ArrowDown']], ['l', 'Left', ['KeyA', 'ArrowLeft']], ['r', 'Right', ['KeyD', 'ArrowRight']],
-  ['jump', 'Jump', ['Space'], [0]], ['c', 'Duck, drift, brake', ['ShiftLeft', 'KeyC'], [1]], ['use', 'Use, swing', ['KeyE']], ['m', 'Wrench', ['KeyF', 'Mouse1'], [2]], ['thr', 'Throw wrench', ['KeyR']],
-  ['fire', 'Fire, go', ['Mouse0', 'KeyX'], [7, 5]], ['aim', 'Aim', ['Mouse2'], [6, 4]], ['w', 'Weapons', ['Tab'], [3]], ['last', 'Last weapon', ['KeyQ']], ['ride', 'Board', ['KeyV'], [12]], ['pause', 'Pause', ['KeyP'], [9]]
+  ['jump', 'Jump', ['Space'], [0]], ['c', 'Duck, drift, brake', ['ShiftLeft', 'KeyC'], [1, 6]], ['use', 'Use, swing', ['KeyE']], ['m', 'Wrench', ['KeyF', 'Mouse1'], [2]], ['thr', 'Throw wrench', ['KeyR']],
+  ['fire', 'Fire, go', ['Mouse0', 'KeyX'], [7, 5]], ['w', 'Weapons', ['Tab'], [3]], ['last', 'Last weapon', ['KeyQ']], ['ride', 'Board', ['KeyV'], [12]], ['pause', 'Pause', ['KeyP'], [9]]
 ];
 const PADNAME = { m: 'Wrench, use' }, BY = Object.fromEntries(ACTS.map(a => [a[0], a])), usual = (id, pad) => BY[id][pad ? 3 : 2] || [];
 // both keys of a pair are one
@@ -14,7 +14,7 @@ const TAKEN = /^(Escape|Enter|Meta|OS|Control|ContextMenu|F\d+$|CapsLock|Unident
 const WORD = { Mouse0: 'Click', Mouse1: 'Middle click', Mouse2: 'Right click', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Shift', AltLeft: 'Alt', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: '\'', Backquote: '`', Comma: ',', Period: '.', Slash: '/', IntlBackslash: '<' };
 const XB = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L stick', 'R stick', '↑', '↓', '←', '→'], PS = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→'];
 // the touch buttons: name, how wide, and where the middle lies, counted from the corner of the safe area
-const TB = { bF: ['Fire, go', 94, 129, 77], bJ: ['Jump', 82, 39, 135], bM: ['Wrench', 74, 37, 47], bC: ['Duck, drift, brake', 60, 214, 38], bW: ['Weapons', 70, 121, 167], bA: ['Aim', 56, 208, 108], bR: ['Board', 58, 48, 209] };
+const TB = { bF: ['Fire, go', 94, 129, 77], bJ: ['Jump', 82, 39, 135], bM: ['Wrench', 74, 37, 47], bC: ['Duck, drift, brake', 60, 213, 62], bW: ['Weapons', 70, 121, 167], bR: ['Board', 58, 48, 209] };
 const num = (v, a, b) => typeof v === 'number' && isFinite(v) ? max(a, min(b, v)) : null;
 export class Controls {
   constructor(I, ui, set, keep, snd) {
@@ -27,6 +27,9 @@ export class Controls {
   read() {
     const L = (kept, pad) => Object.fromEntries(ACTS.filter(a => a[pad ? 3 : 2]).map(([id]) => { const w = kept?.[id]; return [id, Array.isArray(w) && w.length && w.every(x => pad ? Number.isInteger(x) && x >= 0 && x < 17 : typeof x === 'string' && !TAKEN.test(x)) ? w.slice(0, 2) : [...usual(id, pad)]]; }));
     this.keys = L(this.set.keys, false); this.pad = L(this.set.pad, true); const t = this.set.touch || {}; this.left = !!t.left; this.at = {}; for (const id in TB) { const q = t.b?.[id], x = num(q?.x, 0, 4000), y = num(q?.y, 0, 4000), s = num(q?.s, .6, 1.7); if (x !== null && y !== null && s !== null) this.at[id] = { x, y, s }; }
+    // kept by an older game: a usual button that he has given to something else stays there, and Duck, which moved up when the aim button went (2026-12-28), stays below where his own button is in its way
+    for (const [M, kept] of [[this.keys, this.set.keys], [this.pad, this.set.pad]]) for (const id in M) if (!kept?.[id]) { const own = M[id].filter(c => !Object.keys(M).some(o => o !== id && kept?.[o] && M[o].includes(c))); if (own.length) M[id] = own; }
+    { const c = TB.bC; if (!this.at.bC && Object.entries(this.at).some(([id, q]) => hypot(q.x - c[2], q.y - c[3]) < (TB[id][1] * q.s + c[1]) / 2 - 7)) this.at.bC = { x: 214, y: 38, s: 1 }; }
     this.map = {}; for (const id in this.keys) for (const c of this.keys[id]) this.map[c] = id;
   }
   write() { const diff = (now, pad) => Object.fromEntries(Object.entries(now).filter(([id, w]) => w.join() !== usual(id, pad).join())); this.set.keys = diff(this.keys, false); this.set.pad = diff(this.pad, true); this.set.touch = { left: this.left, b: this.at }; this.keep(); this.read(); }

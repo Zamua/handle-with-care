@@ -1,7 +1,7 @@
 // How Hob moves. Everything a hand feels is a number in K.
 import * as THREE from 'three'; import { ledge, onCling, L as EDGE } from './ledge.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, sign } = Math;
 export const K = {
-  run: 6.9, crawl: 2.6, aim: 5.2, acc: 62, dec: 58, turnAcc: 95, airAcc: 30, airDec: 7, up: 23, down: 32, jump: 9.6, dbl: 8.7, high: 14.6, longV: 7.4, longH: 12.6, flipV: 6.6, flipH: 9.8, dodgeH: 12.5, dodgeT: .34, ball: 11, sink: 2.3, glide: 6.6, coyote: .12, buffer: .14, r: .30, top: 1.28,
+  run: 6.9, crawl: 2.6, shoot: 6.1, acc: 62, dec: 58, turnAcc: 95, airAcc: 30, airDec: 7, up: 23, down: 32, jump: 9.6, dbl: 8.7, high: 14.6, longV: 7.4, longH: 12.6, dodgeH: 12.5, dodgeT: .34, ball: 11, sink: 2.3, glide: 6.6, coyote: .12, buffer: .14, r: .30, top: 1.28,
   /* r: up to the third wrench level and from the fourth on. near: up to there nothing asks what stands in between, and explosive crates go off; further out only what the blow can get at */ slam: { dmg: 36, r: [3.2, 5.65], near: [2.6, 4.6] }, throwDmg: 14,
 };
 // the blows with the wrench: k = how he moves (HITS in gfx/moves.js), t = when he is free again, hit = when it lands (hit2 = a second time), next = when the next one may follow, r and at = how far round which point ahead of him, step = how fast he goes in, tail = how long its trail lasts after the hit
@@ -45,7 +45,7 @@ export class Hero {
     const wl = min(1, hypot(I.x, I.z)), onG = this.st === 'ground'; if (I.jump) this.buf = K.buffer; else this.buf = max(0, this.buf - dt); if (I.melee) this.mBuf = .16; else this.mBuf = max(0, this.mBuf - dt);
     if (onG && this.gnd?.mover) { const m = this.gnd.mover; p.addScaledVector(m.at ? m.at(p) : m.vel, dt); if (m.w) this.yaw += m.w * dt; }
     if (onG) { this.co = K.coyote; this.jumps = 0; this.tAir = 0; this.tGnd += dt; } else { this.co = max(0, this.co - dt); this.tAir += dt; }
-    const strafe = I.aim || this.shootT > 0 || !!this.pull?.walk; this.strafe = strafe; this.crouch = onG && !!I.crouch && !this.dodge && !this.m;
+    const strafe = this.shootT > 0 || !!this.pull?.walk; this.strafe = strafe; this.crouch = onG && !!I.crouch && !this.dodge && !this.m;
     // ---- dodge: a roll on the ground, on the spot of the crouch key
     if (I.dodge && onG && !this.dodge && !this.m) { const d = wl > .2 ? atan2(I.x, I.z) : strafe ? this.yaw + PI : this.yaw; this.dodge = { t: 0, d }; this.inv = max(this.inv, K.dodgeT * .8); this.emit('dodge', { rel: wrap(d - this.yaw) }); }
     // with the boots a held crouch at a run is a ball that rolls on for as long as it is held, and can be steered
@@ -54,16 +54,16 @@ export class Hero {
     else if (this.dodge) { const q = this.dodge; q.t += dt; const k = K.dodgeH * (q.t < K.dodgeT * .65 ? 1 : .45); v.x = sin(q.d) * k; v.z = cos(q.d) * k; if (q.t > K.dodgeT || !onG) this.dodge = null; }
     // ---- along the ground
     else if (!this.m || this.m.air) {
-      const long = this.kind === 'long' && !onG, flip = this.kind === 'flip' && !onG; let sp = this.crouch ? K.crawl : this.gliding ? K.glide : strafe ? K.aim + (I.aim ? 0 : .9) : K.run; if (long) sp = K.longH; if (flip) sp = K.flipH; if (this.stun > 0) sp *= .35;
-      const tx = I.x * sp, tz = I.z * sp, dx = tx - v.x, dz = tz - v.z, dl = hypot(dx, dz), against = v.x * I.x + v.z * I.z < 0; let ac = onG ? (wl > .05 ? (against ? K.turnAcc : K.acc) : K.dec) : wl > .05 ? K.airAcc : K.airDec; if (long || flip) ac = wl > .05 ? 10 : 3; if (this.stun > 0) ac *= .3; const st = min(dl, ac * dt); if (dl > 1e-6) { v.x += dx / dl * st; v.z += dz / dl * st; }
-      if (strafe) this.yaw = turn(this.yaw, I.face, dt * 20); else if (wl > .1 && !long && !flip) this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * (onG ? 17 : 10));
+      const long = this.kind === 'long' && !onG; let sp = this.crouch ? K.crawl : this.gliding ? K.glide : strafe ? K.shoot : K.run; if (long) sp = K.longH; if (this.stun > 0) sp *= .35;
+      const tx = I.x * sp, tz = I.z * sp, dx = tx - v.x, dz = tz - v.z, dl = hypot(dx, dz), against = v.x * I.x + v.z * I.z < 0; let ac = onG ? (wl > .05 ? (against ? K.turnAcc : K.acc) : K.dec) : wl > .05 ? K.airAcc : K.airDec; if (long) ac = wl > .05 ? 10 : 3; if (this.stun > 0) ac *= .3; const st = min(dl, ac * dt); if (dl > 1e-6) { v.x += dx / dl * st; v.z += dz / dl * st; }
+      if (strafe) this.yaw = turn(this.yaw, I.face, dt * 20); else if (wl > .1 && !long) this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * (onG ? 17 : 10));
     } else { v.x *= 1 - min(1, dt * 9); v.z *= 1 - min(1, dt * 9); }
-    // ---- up: jump, high jump, long jump, side flip, second jump
+    // ---- up: jump, high jump, long jump, second jump
     const sp = hypot(v.x, v.z), fwd = v.x * sin(this.yaw) + v.z * cos(this.yaw);
     if (this.buf > 0 && (onG || this.co > 0) && !(this.m && !this.m.done)) {
       const lift = onG && this.gnd?.mover ? max(0, this.gnd.mover.vel.y) : 0; let kind = 'jump'; const cr = I.crouch || this.dodge;
       if (cr && this.has.dennis && sp > 3.4 && fwd > 2) { kind = 'long'; v.y = K.longV; const d = wl > .2 ? atan2(I.x, I.z) : this.yaw; this.yaw = d; v.x = sin(d) * K.longH; v.z = cos(d) * K.longH; } else if (cr && this.has.dennis) { kind = 'high'; v.y = K.high; }
-      else if (I.aim && wl > .3 && abs(wrap(atan2(I.x, I.z) - this.yaw)) > .7) { kind = 'flip'; v.y = K.flipV; const d = atan2(I.x, I.z); v.x = sin(d) * K.flipH; v.z = cos(d) * K.flipH; this.flipDir = wrap(d - this.yaw); this.inv = max(this.inv, .3); } else v.y = K.jump;
+      else v.y = K.jump;
       v.y += lift; this.leave(kind); this.jumps = kind === 'jump' ? 1 : 2; this.dodge = null; this.emit('jump', { kind });
     } else if (I.jump && !onG && this.jumps < 2 && this.has.dennis && this.tAir > .06 && !(this.m?.slam)) { v.y = K.dbl; this.jumps = 2; this.kind = 'double'; this.buf = 0; this.tAir = .07; if (wl > .2) { const k = max(sp, 5), d = atan2(I.x, I.z); v.x = v.x * .35 + sin(d) * k * .65; v.z = v.z * .35 + cos(d) * k * .65; } this.m = null; this.emit('jump', { kind: 'double' }); }
     if (!onG || this.st === 'air') {

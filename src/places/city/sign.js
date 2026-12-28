@@ -13,10 +13,10 @@ export default {
   who: { rusk: ['Mr Rusk', 2, 230, 'city_face.webp', 8], churn: ['Mrs Churn', 3, 400, 'city_face.webp', 8] },
   names: { g_crumb: 'The first crumb', g_jam: 'Jam, nearly empty' },
   talk: {
-    g_shop: [['hob', 'Look up there! That\'s the hand from the big clock!'], ['rusk', 'Is it? I thought it was a butter knife.'], ['rusk', 'You can have it if you climb up and get it. I haven\'t got any butter anyway.'], ['dennis', 'Look, the toast goes all the way up!']],
+    g_shop: [['hob', 'Look up there! That\'s the hand from the big clock!'], ['rusk', 'Is it? I thought it was a butter knife.'], ['rusk', 'You can have it if you climb up and get it. I\'ve run out of butter anyway.'], ['dennis', 'Look, the toast goes all the way up!']],
     g_chase: [['dennis', 'Get right behind it, and your wrench can pull the hand out!']],
-    g_caught: [['churn', 'What was that doing in my butter?'], ['hob', 'Sorry! It fell off the sign at the toast shop.'], ['churn', 'A toast shop? But I\'ve got a whole lorry full of butter!']],
-    g_butter: [['rusk', 'Look, butter! On toast! Why did nobody think of this before?']],
+    g_caught: [['churn', 'What was that doing in my butter?'], ['hob', 'Sorry! It fell off the sign at the toast shop. They\'ve run out of butter.'], ['churn', 'Have they? Then I\'ll drive over and bring them some!']],
+    g_butter: [['rusk', 'Look, butter! Now I can make proper toast again!']],
   },
 };
 // ---------------------------------------------------------------- what a saved game says has happened, and all that moves

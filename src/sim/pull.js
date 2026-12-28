@@ -7,7 +7,7 @@ export const PULL = { out: .15, hit: .24, tight: .36, least: .34, beat: .64, cal
 export const strain = u => sm(0, .38, u) * (1 - sm(.62, 1, u)), rate = s => (.25 + .75 * s) / .715;
 const able = H => !H.dead && !H.lock && !H.thrown && !H.m && !H.dodge && !H.turn && !H.hook && !H.rail && !H.cling && (rides(H) || H.st === 'ground' && !(H.stun > 0));
 // on a board his feet and the boost stay his own, and a blow's daze stands still there (hero.js counts it down only on foot)
-const rides = H => !!(H.seat || H.board), quiet = I => { I.melee = I.throw = I.blow = I.more = false; }, hush = (I, H) => { quiet(I); if (!rides(H)) I.fire = I.aim = I.act = false; };
+const rides = H => !!(H.seat || H.board), quiet = I => { I.melee = I.throw = I.blow = I.more = false; }, hush = (I, H) => { quiet(I); if (!rides(H)) I.fire = I.act = false; };
 // id: which thing, p: where the light takes hold of it, k: how far it has come (0 to 1). auto: he holds on by himself, without a button. walk: he may go slowly while he holds it. stuck: it holds but doesn't give, he gets no seconds for it (H.pull.s, 0 to 1, is how hard he hauls right now: let the thing shake with it)
 export function haul(G, dt, I, id, p, k = 0, { auto = false, walk = false, stuck = false } = {}) {
   const H = G.hero; let q = H.pull; if (!auto && I.grip) hush(I, H); if (q && q.id !== id) return 0;

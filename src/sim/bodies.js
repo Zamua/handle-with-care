@@ -2,6 +2,9 @@
 // Every one of a kind gets the body of its kind. Gives back the corners in metres, or nothing
 // Roofs that are drawn fuller than they were solid: skins that follow the drawing, src/places/roofs.js, written by dev/roofs.mjs: { place: [[first x, first z, how wide, "steps in height"], ...] }, heights in centimetres on a grid of 40
 import ALL from '../places/bodies.js'; import ROOFS from '../places/roofs.js'; const C = .4, OFF = .137;
+import { parked } from '../places/snow_parked.js';
+// bodies that are worked out instead of listed
+const MADE = { snow: W => { const e = W.J.ents.find(e => e.k === 'climb'); return e ? parked(e.pts) : []; } };
 export function skin([x0, z0, w, s]) {
   const L = s.split(','), H = new Float32Array(L.length).fill(NaN), T = []; let y = 0; for (let i = 0; i < L.length; i++) if (L[i] !== '') H[i] = (y += +L[i]) / 100; const at = i => [(x0 + (i / w | 0)) * C + OFF, H[i], (z0 + i % w) * C + OFF], tri = (a, b, c) => T.push(...at(a), ...at(b), ...at(c)), ok = i => H[i] === H[i], near = (...I) => { let a = 1e9, b = -1e9; for (const i of I) { a = Math.min(a, H[i]); b = Math.max(b, H[i]); } return b - a < 1.3; };
   for (let i = 0; i + w < L.length; i++) { if (i % w === w - 1) continue; const a = i, b = i + 1, c = i + w, d = c + 1, n = ok(a) + ok(b) + ok(c) + ok(d); if (n < 3) continue; if (n === 4) { if (!near(a, b, c, d)) continue; if (Math.abs(H[a] - H[d]) < Math.abs(H[b] - H[c])) { tri(a, b, d); tri(a, d, c); } else { tri(a, b, c); tri(b, d, c); } } else { const t = !ok(a) ? [b, d, c] : !ok(b) ? [a, d, c] : !ok(c) ? [a, b, d] : [a, b, c]; if (near(...t)) tri(...t); } }
@@ -14,5 +17,5 @@ const deck = ([x, z, r0, r1, a0, a1, y]) => { const T = [], n = Math.ceil((a1 - 
 export function bodies(W, id) {
   const spec = ALL[id] || {}, roofs = ROOFS[id]; if (!ALL[id] && !roofs) return null; const L = [], put = (c, m) => { const v = new Float32Array(c.length); for (let i = 0; i < c.length; i += 3) { const x = c[i] / 100, y = c[i + 1] / 100, z = c[i + 2] / 100; for (let r = 0; r < 3; r++) v[i + r] = m ? m[r * 4] * x + m[r * 4 + 1] * y + m[r * 4 + 2] * z + m[r * 4 + 3] : [x, y, z][r]; } L.push(v); };
   for (const k of W.J.kinds || []) { const c = spec.kinds?.[k.name]; if (c) { const M = W.arr(Float32Array, k.m); for (let i = 0; i < k.n; i++) put(c, M.subarray(i * 12, i * 12 + 12)); } }
-  if (spec.at?.length) put(spec.at); for (const h of spec.huts || []) L.push(hut(h)); for (const d of spec.decks || []) L.push(deck(d)); for (const r of roofs || []) L.push(skin(r)); const P = new Float32Array(L.reduce((n, v) => n + v.length, 0)); let o = 0; for (const v of L) { P.set(v, o); o += v.length; } return P;
+  if (spec.at?.length) put(spec.at); for (const h of spec.huts || []) L.push(hut(h)); for (const d of spec.decks || []) L.push(deck(d)); for (const r of roofs || []) L.push(skin(r)); if (MADE[id]) L.push(MADE[id](W)); const P = new Float32Array(L.reduce((n, v) => n + v.length, 0)); let o = 0; for (const v of L) { P.set(v, o); o += v.length; } return P;
 }

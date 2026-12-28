@@ -1,0 +1,7 @@
+// like slung.js, but on the level ground at the start, so that the slide does not take him along. SIDE=1/-1: from his one or other side
+const E = window.ENV || {}, H = window.game.G.hero, G = window.game.G, hob = window.game.hob(), to = (x, z) => { const cy = game.cam().yaw, d = Math.hypot(x, z) || 1, c = Math.cos(cy), s = Math.sin(cy); return { x: (-x * c + z * s) / d, y: (-x * s - z * c) / d }; }, P = [[15, 99], [25, 103]]; let n = 0;
+return { t: 13, pre() { game.begin?.(); H.hp = H.hpMax = 9999; G.done.add('iron'); G.snow.iron = true; put(24, 106.1, 102, -1.57); step(1); },
+  keys(t) { if (t < .8 || t > 9.5) return {}; const p = P[n % P.length], x = p[0] - H.pos.x, z = p[1] - H.pos.z; if (Math.hypot(x, z) < 1.5) n++; return { ...to(x, z), held: t > 1.6 && t < 3 }; },
+  at: [[1.6, { jump: 1 }], [2.1, { jump: 1 }], [4, { dodge: 1 }], [5.4, { melee: 1 }], [5.8, { melee: 1 }], [6.2, { melee: 1 }], [7.6, { dodge: 1 }]],
+  each(t) { if (Math.abs(t % 1) < .02) console.log(t.toFixed(1), H.pos.x.toFixed(1), H.pos.y.toFixed(1), H.pos.z.toFixed(1), 'on back', !!hob.slung); if (t > 9.8 && t < 12.3) hob.pkT = 1; },
+  cam: E.SIDE ? (t, h) => { const s = +E.SIDE, y = h.yaw; return [[h.pos.x + Math.cos(y) * 2.9 * s - Math.sin(y) * .5, h.pos.y + 1.3, h.pos.z - Math.sin(y) * 2.9 * s - Math.cos(y) * .5], [h.pos.x, h.pos.y + .75, h.pos.z], 46]; } : t => [[H.pos.x - Math.sin(H.yaw) * 3 + .4, H.pos.y + 1.6, H.pos.z - Math.cos(H.yaw) * 3 + .4], [H.pos.x, H.pos.y + .8, H.pos.z], 46] };
