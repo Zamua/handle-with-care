@@ -1,12 +1,12 @@
 // Tock's Clockworks: one enormous room full of wheels, and boots that hold on to copper
-import { WHO, NAMES, TALK } from './works_story.js'; import films from './works_film.js'; import { People } from './works_folk.js'; import { Look } from './works_look.js'; import { bodies } from './works_foes.js'; import rules from './works_rules.js'; import cast from './works_cast.js';
+import { WHO, NAMES, TALK } from './works_story.js'; import films from './works_film.js'; import { People } from './works_folk.js'; import { Look } from './works_look.js'; import { bodies } from './works_foes.js'; import rules from './works_rules.js'; import cast from './works_cast.js'; import { carried, worn } from './carry.js';
 const { sin, cos, max, random } = Math, env = { az: 200, el: 72, sun: [1, .84, .60], sunI: 1.6, zen: [.24, .30, .32], hor: [.92, .62, .34], haze: [.052, .088, .092], hazeSun: [.20, .13, .06], gi: [6.4, 5.9, 5.2], gnd: [.10, .075, .05], fog: [.0024, .010, 0, 0], air: 1, cloud: 0, stars: 0, exposure: 1.45, sat: 1.10, bloom: 1.35, rays: 0 };
 export default {
   id: 'works', name: 'The Clockworks', sub: 'Under Overmuch', first: 'lift', sea: [-120, -60, 120, 840], water: { shallow: [.03, .04, .06], deep: [.01, .015, .025], calm: .1 }, more: [], boots: true, live: true, dry: true, planets: [], gear: 'works_gear.bin', models: 'works_models.bin', swap: {}, next: 'home', boss: 'works_boss',
-  env, tough: 2.7, arena: [0, 783, 16], floorY: 14, plan: [], bossName: 'The Sergeant', barge: [140, 400, -190], who: WHO, names: NAMES, talk: TALK, films, doors: [[-24, 60, 185], [-21.8, 60, 163.5], [0, 60, 188.6], [26.9, 60, 168]], sells: 'cuckoo', beaten: { zone: 'boss', t: 'sergeant', who: 'sergeant', at: [0, 136, 787.4, Math.PI], sink: 0, fall: 1.2 }, cast, rules, clock: '0:05', clockEnd: '0:04',
+  env, tough: 2.7, arena: [0, 783, 16], floorY: 14, plan: [], bossName: 'The Sergeant', barge: [140, 400, -190], who: WHO, names: NAMES, talk: TALK, films, doors: [[-24, 60, 185], [-21.8, 60, 163.5], [0, 60, 188.6], [26.9, 60, 168]], sells: 'cuckoo', beaten: { zone: 'boss', t: 'sergeant', who: 'sergeant', at: [0, 136, 787.4, Math.PI], sink: 0, fall: 1.2 }, cast, rules: carried(rules), clock: '0:05', clockEnd: '0:04',
   end: { h: 'All hands off the line', back: 'Back to the clockworks' }, title: { hob: [-24, 60.02, 6, .5], fill: [-22, 62, 8], cam: (t, tall) => [[-27.5 + sin(t) * .8, 61.6, 1.5], [tall ? -23.5 : -20.5, tall ? 61.6 : 62.6, 12], tall ? 56 : 46] },
   guest: { wrench: { lvl: 4 }, suit: ['boots', 'gloves', 'vest', 'pads'], money: 5200, solder: 9, lvl: 9, cur: 'tacker', open: ['quay', 'works'], at: {}, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 4, ammo: 110 }, paint: { lvl: 3, ammo: 18 }, horn: { lvl: 3, ammo: 14 } } },
-  make(X) {
+  make: worn(X => {
     const { THREE, snd, v, act } = X, W = X.world(), M4 = THREE.Matrix4, own = new Map(), q = new THREE.Quaternion(), a = v(), one = v(1, 1, 1), A = new M4(), B = new M4(), N = new M4(); let look = null, people = null, lit = 1, called = 0; bodies(); const call = w => { X.ui.sub(w, 'sergeant'); X.speak('sergeant', w); called = .8; }; X.water().visible = false;
     for (const m of W.chunks) { const n = m.userData.own; if (!n) continue; m.updateMatrix(); (own.get(n) || own.set(n, []).get(n)).push({ m, base: m.matrix.clone(), box: m.userData.box.clone() }); }
     const move = (n, mat, on = true) => { for (const o of own.get(n) || []) { o.m.visible = on; if (!on) continue; o.m.matrix.multiplyMatrices(mat, o.base); o.m.matrixWorld.copy(o.m.matrix); o.m.userData.box.copy(o.box).applyMatrix4(mat); } };
@@ -37,5 +37,5 @@ export default {
         const D = G.dial, Q = G.turn; if (Q) { turn(Q.m); move('turn', A); } if (D) { A.makeTranslation(D.p.x, D.p.y, D.p.z).multiply(B.makeRotationY(D.m.yaw)).multiply(N.makeTranslation(-D.p.x, -D.p.y, -D.p.z)); move('dial', A); }
         for (const c of G.copper) { if (c.k === 'spin') continue; if (c.k === 'drum') { turn(c.m); move('drum', A); } else if (c.k === 'wheel') { turn(c.m); move(c.id, A); move(c.id + '_l', A, c.on); } else { c.k0 = (c.k0 ?? 1) + ((c.on ? 1 : 0) - (c.k0 ?? 1)) * Math.min(1, dt * 14); a.set(0, -(1 - c.k0) * .16 + (c.soon ? sin(G.time * 60) * .012 : 0), 0).applyQuaternion(c.m.q); move(c.id, A.makeTranslation(a.x, a.y, a.z)); move(c.id + '_l', A, c.on && !(c.soon && sin(G.time * 28) < 0)); } } },
     };
-  },
+  }),
 };

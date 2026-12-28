@@ -6,13 +6,15 @@ export function room(ph, p) {
   a.set(p.x, p.y + 1.3, p.z); if (!ph.ray(a, UP, ROOM.high, 2)) return false; let n = 0;
   for (let i = 0; i < 8; i++) { d.set(sin(i * PI / 4 + .2), 0, cos(i * PI / 4 + .2)); const r = ph.ray(a, d, ROOM.far, 2); if (r && ph.ray(b.copy(r.p).addScaledVector(d, -.5), UP, ROOM.high, 2)) n++; if (n + 7 - i < ROOM.walls) return false; } return true;
 }
-// one step, before he himself moves. o.shut: here it stays where it is, o.keep: an action that belongs to the place and not to the board
+// ground all round the board: only from there he is put back after a fall, never from an edge that he would go over again
+const firm = B => { const { x, y, z } = B.pos; for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(B.floor(x + i * 1.1, z + k * 1.1, y) - y) > .6) return false; return true; };
+// one step, before he himself moves. o.shut: here it stays where it is, o.keep: an action that belongs to the place and not to the board, o.never: in this place it only hangs on his back. G.owns: there is a button for it, G.canRide: and it would do something now
 export function ride(G, B, dt, I, o = {}) {
-  const H = G.hero; if (B.rider && H.seat !== B) B.rider = null; B.mine = true; if ((B.look = (B.look || 0) - dt) < 0) { B.look = .12; B.in = room(G.ph, H.pos); } const no = o.shut || B.in || !!G.fight && !G.fight.ride;
+  const H = G.hero; if (B.rider && H.seat !== B) B.rider = null; B.mine = true; G.owns = !o.never; if ((B.look = (B.look || 0) - dt) < 0) { B.look = .12; B.in = room(G.ph, H.pos); } const no = o.shut || B.in || !!G.fight && !G.fight.ride;
   if (B.rider) {
     const press = I.act && !o.keep || I.ride; if (!o.keep) G.near = { k: 'off' }; B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch);
     if (H.dead) B.off(); else if (B.t > .5 && !H.lock) { if (G.under && !G.fight && I.grip && !press) B.off(true); else if (press || no) { if (press) G.said.add('t:off'); B.off(B.up); I.act = I.ride = false; } }
-    if (!B.up) B.spent = false; if (!B.up && !B.on && !B.water && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } G.canRide = !!B.rider; I.fire = I.aim = I.melee = I.throw = I.blow = I.crouch = I.dodge = false; return;
+    if (!B.up) B.spent = false; if (!B.up && !B.on && !B.water && B.rider && B.look === .12 && firm(B)) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } G.canRide = !!B.rider; I.fire = I.aim = I.melee = I.throw = I.blow = I.crouch = I.dodge = false; return;
   }
   B.boost = B.drift = false; B.own(H); if ((G.canRide = !no && B.ready(H)) && I.ride) { I.ride = false; B.out(H); G.near = null; G.emit('mount', {}); }
 }

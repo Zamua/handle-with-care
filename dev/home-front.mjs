@@ -9,7 +9,7 @@ const inside = K => { const { go } = K; go(-36, -4); go(-26, 6); go(-25, 8.6); g
 const through = K => { const { go } = K; inside(K); go(-25.2, 14.9, { j: 1, y: 4.7, r: .7 }); go(-26, 15.3, { j: 1, y: 5.85 }); go(-29.4, 14.6, { j: 1, y: 3.5, t: 9 }); go(-30, 12); go(-33, 12, { y: 3.5 }); go(-34, 14.8, { j: 1, y: 4.45 }); go(-37.2, 14.8, { j: 1, y: 3.5 }); };
 const fightOnly = K => K.fight('square');
 // a blow may have thrown him into the shop beside the square: out by its door first
-const out = K => { if (K.H.pos.z > 31.9 && K.H.pos.y < 5) { K.go(-36.7, 34, { t: 9 }); K.go(-36.7, 30.5); } };
+const out = K => { if (K.H.pos.z > 31.9 && K.H.pos.y < 5) { K.go(-36.7, 34, { t: 14 }); K.go(-36.7, 30.5, { t: 12 }); } };
 const fight = K => { const { go } = K; go(-37.3, 15); go(-37.3, 19, { y: F }); K.fight('square'); out(K); };
 part('way', () => { const K = S(), { go } = K; through(K); fight(K); go(-29.4, 27, { t: 12 }); K.screw('lamps_front'); till(K, 'low'); if (!K.G.done.has('lit:front')) K.bad('dark'); go(-29, 30); go(-29, 53); K.ride(-30, 55.5, { x: -1, z: .2 }); go(-101, 50, { y: 17 }); return K.ok; });
 part('top', () => { const K = S(), { go } = K; go(-40, 3); go(-46.9, 3.4); go(-46.9, 6.2, { j: 1, y: 5.7 }); go(-46.9, 8.8, { j: 1, y: 8.2 }); go(-41, 8.9, { j: 1, y: 8.2 }); go(-37, 12, { j: 1, y: 9.8 }); go(-30, 13, { y: 9.8 }); go(-31, 19, { y: F, t: 9 }); return K.ok; });

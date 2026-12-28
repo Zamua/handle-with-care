@@ -25,7 +25,7 @@ export class Render {
   }
   // soft: in the middle of play. The mirror stays as it is, and the picture before goes over into the new one
   quality(name, soft) {
-    this.qn = name; const q = this.q = QUALITY[name], ms = this.small && name !== 'high' ? 2 : 4; if (ms !== this.ms) { this.ms = ms; this.fresh = true; } for (const s of this.sun || []) s.rt.dispose(); U.uLampN.value = q.lamps;
+    this.qn = name; const q = this.q = QUALITY[name], ms = this.small && name !== 'high' ? 2 : 4; if (ms !== this.ms) { this.ms = ms; this.fresh = true; } for (const s of this.sun || []) s.rt.dispose();
     this.sun = [['uShadow', 'uShadowM', 'uShadowP', q.near], ['uShadow2', 'uShadowM2', 'uShadowP2', q.far]].map(([t, m, p, range]) => {
       const rt = new THREE.WebGLRenderTarget(q.shadow, q.shadow, { depthBuffer: true, generateMipmaps: false, format: THREE.RedFormat }), d = rt.depthTexture = new THREE.DepthTexture(q.shadow, q.shadow, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; U[t].value = d; U[p].value.set(1 / q.shadow, 2.2 * range / q.shadow, 0, 0); return { rt, t, m, range, at: null };
     });
@@ -84,14 +84,16 @@ void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normaliz
   }
   mirror(focus) {
     const e = this.eye, r = this.r; if (e.ready && this.wide === this.tick) return; if (!e.at) { if (e.last && e.last.distanceTo(focus) < 3 && e.sun.equals(U.uSun.value)) return; e.at = focus.clone(); e.at.y += .9; e.side = 0; }
-    const back = this.cube[1 - e.front], C = this.eyeCam, cam = U.uCam.value.clone(); if (C.coordinateSystem !== r.coordinateSystem) { C.coordinateSystem = r.coordinateSystem; C.updateCoordinateSystem(); } C.position.copy(e.at); C.updateMatrixWorld(true); U.uCam.value.copy(e.at); const on = U.uEnvOn.value; U.uEnvOn.value = 0; U.uScreenOn.value = 0;
-    this.rough?.(true); for (const n = e.ready ? 1 : 6, t = e.side + n; e.side < t && e.side < 6; e.side++) { back.texture.generateMipmaps = e.side === 5; r.setRenderTarget(back, e.side); r.clear(); r.render(this.scene, C.children[e.side]); } this.rough?.(false); U.uCam.value.copy(cam); U.uEnvOn.value = on;
+    const back = this.cube[1 - e.front], C = this.eyeCam, cam = U.uCam.value.clone(); if (C.coordinateSystem !== r.coordinateSystem) { C.coordinateSystem = r.coordinateSystem; C.updateCoordinateSystem(); } C.position.copy(e.at); C.updateMatrixWorld(true); U.uCam.value.copy(e.at); const on = U.uEnvOn.value; U.uEnvOn.value = 0; U.uScreenOn.value = 0; U.uLampN.value = this.lampN[1];
+    this.rough?.(true); for (const n = e.ready ? 1 : 6, t = e.side + n; e.side < t && e.side < 6; e.side++) { back.texture.generateMipmaps = e.side === 5; r.setRenderTarget(back, e.side); r.clear(); r.render(this.scene, C.children[e.side]); } this.rough?.(false); U.uCam.value.copy(cam); U.uEnvOn.value = on; U.uLampN.value = this.lampN[0];
     if (e.side >= 6) { e.front = 1 - e.front; U.uEnv.value = back.texture; U.uEnvOn.value = 1; e.ready = true; (e.last ??= new V3()).copy(e.at); e.last.y -= .9; (e.sun ??= new V3()).copy(U.uSun.value); e.at = null; }
   }
   // which things belong to which drawing: 0 solid, 1 throws a shadow, 2 see-through, 3 stands still and shows in mirrors
   sort() { const now = performance.now() / 1000; this.scene.traverse(o => { const m = o.material; if (!m) return; const P = o.visible && m.uniforms?.uC?.pix; if (P && (!o.near || o.near())) P.t = now; const v = m.transparent, l = o.layers; if (v !== l.isEnabled(2)) { if (v) { l.disable(0); l.enable(2); } else { l.enable(0); l.disable(2); } } if (o.userData.still && !l.isEnabled(3)) l.enable(3); }); }
   lamps() { // the strongest first, so that a phone may stop after four
-    const P = U.uLampP.value, C = U.uLampC.value, k = P.map((p, i) => p.w > 0 ? (C[i].x + C[i].y + C[i].z) * p.w : -1); for (let i = 1; i < LAMPS; i++) for (let j = i; j > 0 && k[j] > k[j - 1]; j--) for (const A of [P, C, k]) [A[j], A[j - 1]] = [A[j - 1], A[j]];
+    const P = U.uLampP.value, C = U.uLampC.value, F = this.fr.planes, N = this.q.lamps, swap = (i, j) => { for (const A of [P, C, k]) [A[i], A[j]] = [A[j], A[i]]; }, k = P.map((p, i) => p.w > .1 && p.y > -900 ? (C[i].x + C[i].y + C[i].z) * p.w : -1); for (let i = 1; i < LAMPS; i++) for (let j = i; j > 0 && k[j] > k[j - 1]; j--) swap(j, j - 1);
+    // every point of the picture asks each lamp: those that are out are left out, and those that reach nothing in the picture come last, for the mirror only
+    let on = 0, n = 0; while (on < N && k[on] > 0) on++; for (let i = 0; i < on; i++) { const p = P[i]; if (F.every(f => f.normal.x * p.x + f.normal.y * p.y + f.normal.z * p.z + f.constant > -p.w - 2)) { if (i !== n) swap(i, n); n++; } } this.lampN = [n, on]; U.uLampN.value = n;
   }
   // the last picture, kept at half size, for something to be shown in front of it
   keep() { const w = Math.max(2, this.W >> 1), h = Math.max(2, this.H >> 1); this.kept = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false }); this.all.push(this.kept); this.carry(this.mid, this.kept); }
@@ -101,11 +103,11 @@ void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normaliz
   drop() { if (this.kept) { this.all.splice(this.all.indexOf(this.kept), 1); this.kept.dispose(); this.kept = null; } }
   // a small scene of its own with its own light over a backdrop. The world is not drawn: this is cheaper than a frame of play
   still(scene, cam, back, light, things) {
-    const r = this.r, was = {}, old = [this.scene, this.cam, this.shocks, this.hots, this.was?.clone(), this.blur, this.rays, this.exposure, this.sat, this.bloom, this.hurt, this.grey]; for (const k in light) { was[k] = U[k].value; U[k].value = light[k]; } const on = U.uScreenOn.value; U.uScreenOn.value = 0;
+    const r = this.r, was = {}, old = [this.scene, this.cam, this.shocks, this.hots, this.was?.clone(), this.blur, this.rays, this.exposure, this.sat, this.bloom, this.hurt, this.grey]; for (const k in light) { was[k] = U[k].value; U[k].value = light[k]; } const on = U.uScreenOn.value, lit = U.uLampN.value; U.uScreenOn.value = 0; U.uLampN.value = this.q.lamps;
     this.scene = scene; this.cam = cam; this.shocks = []; this.hots = []; this.blur = this.rays = this.hurt = this.grey = 0; this.exposure = 1; this.sat = 1.12; this.bloom = 1.25; r.info.reset(); cam.updateMatrixWorld(); scene.updateMatrixWorld(); this.sort(); U.uCam.value.copy(cam.position); (this.vp ??= new THREE.Matrix4()).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); (this.iVP ??= new THREE.Matrix4()).copy(this.vp).invert(); U.uNearFar.value.set(cam.near, cam.far);
     const O = new V3(); r.setClearColor(0, 0); for (const w of things) w.mesh.material = w.deep; this.sunMap(this.sun[0], O); for (const w of things) w.mesh.material = w.mat; this.sun[1].at = null; U.uShadowM2.value.makeTranslation(1e4, 0, 0);
     r.setRenderTarget(this.air[0]); r.clear(); U.uRes.value.set(this.W, this.H, 1 / this.W, 1 / this.H); r.setRenderTarget(this.rt); r.clear(); this.fs.material = back; r.render(this.fsScene, this.fsCam); r.render(scene, cam); this.finish(O);
-    for (const k in was) U[k].value = was[k]; U.uScreenOn.value = on; [this.scene, this.cam, this.shocks, this.hots, this.was, this.blur, this.rays, this.exposure, this.sat, this.bloom, this.hurt, this.grey] = old; U.uCam.value.copy(this.cam.position);
+    for (const k in was) U[k].value = was[k]; U.uScreenOn.value = on; U.uLampN.value = lit; [this.scene, this.cam, this.shocks, this.hots, this.was, this.blur, this.rays, this.exposure, this.sat, this.bloom, this.hurt, this.grey] = old; U.uCam.value.copy(this.cam.position);
   }
   frame(focus) {
     if (this.fresh) { this.fresh = false; this.unused?.(); this.unused = this.ahead?.(); this.ahead = null; this.rehearse?.(); }

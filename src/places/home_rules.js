@@ -35,3 +35,5 @@ export default {
 };
 // the net tears: whoever brings the last way calls this
 export function tear(G, p) { const S = state(G); if (G.done.has('net')) return; G.done.add('net'); if (S.net) S.net.on = false; G.emit('nettorn', { p }); }
+// where the lamps are on again nobody has to hurry on foot: there he may ride his board, on land. Everywhere else he carries it
+export const ridable = G => { const p = G.hero.pos, id = p.y > 1.2 && district(state(G).districts, p.x, p.z); return !!id && id !== 'lane' && lit(G, id); };

@@ -36,6 +36,8 @@ if (!film) {
   const F = +(E.FPS || 30), cuts = { canal: [1, 24, -.75, 17, 6.2], sea: [7, 22, .6, 18, 5.0], crane: [21, 16, 0, 20, 9.0], sign: [2, 24, .7, 18, 4.5], shore: [12, 20, 0, 20, 4.4],
     // [where he starts, seconds, the stick: (slides, time, force of the bend) -> left and right]
     road: ['ride(-150,4.02,369.9,Math.PI/2,6)', 5.5, '0'], beam: ["onto('r',150,17,-215,24)", 6.5, 'c*.9'], back: ["onto('r',250,17,120,27)", 6.5, 'c*.9'], sway: ["onto('r',-60,17,205,28)", 7.5, 't<2?-1:t<3.4?1:c'], wave: ["onto('s',365.3,5,-105,22)", 3.2, 'c*.8'],
+    // the washers in the middle of a rail in the street
+    wash: ["onto('r',-165,5,97.7,22)", 3.4, '0'],
     // the rocket board: out of his run onto it, boost, a street corner in a drift, a jump, brake, back onto his back
     rocket: ["game.G.done.add('c6:asked');game.G.city.board.rider&&game.G.city.board.off();game.G.hero.put(150,4.1,-84,0);game.cam().snap(game.G.hero,0);sim(.7,()=>({y:-1}))", 9.5, "(()=>{const T=window.RK=t<.05?{}:window.RK||{},P=game.G.hero.pos,L=1.571-B.yaw,go=P.z>-18,on=!!B.rider;if(go&&!T.c)T.c=t;const w=T.c?t-T.c:-1,left=w>=0&&L>.12,z=w>4.4;return {x:z?0:left?-.67:w>=0?-Math.max(-.6,Math.min(.6,L*2)):0,y:z?1:left?-.5:-1,ride:t>.5&&!T.r&&(T.r=1),fire:on&&!z&&t>1.5,low:left,jump:w>2.1&&!T.j&&(T.j=1),held:w>2.1&&w<2.7,act:z&&on&&B.v<3&&!T.o&&(T.o=1)}})()"] }, D = `${out}/${only ? only.replace(/,/g, '_') : 'film'}.mp4`;
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', F, '-i', '-', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', D], { stdio: ['pipe', 'inherit', 'inherit'] });

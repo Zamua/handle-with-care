@@ -17,12 +17,11 @@ export class Room {
     if (this.hooks.length) { this.H ??= this.hooks.map(id => { const h = G.hooks.find(h => h.id === id); return { h, d: h.p.clone().sub(this.to) }; }); for (const { h, d } of this.H) { h.p.copy(this.pos).add(d); h.low = this.k < 1; } }
   }
 }
-// the board waits at its start. At the other end he comes off it by himself, and it goes back
-const dash = (G, S, dt, I) => {
+// the short ride on his own board: only from its start, and at the other end he comes off by himself
+const NEAR = 2.6, dash = (G, S, dt, I) => {
   const H = G.hero, B = S.board, D = S.dash; if (!B) return; if (B.rider && H.seat !== B) B.rider = null;
-  if (B.rider) { if (H.dead) B.off(); else if (hypot(B.pos.x - D.to.x, B.pos.z - D.to.z) < D.r) { B.off(true); H.vel.x *= .45; H.vel.z *= .45; S.back = 2.4; G.emit('dashend', {}); } if (!B.up && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } I.fire = I.aim = I.melee = I.throw = I.act = false; return; }
-  if (S.back > 0 && (S.back -= dt) <= 0 || !S.back && B.pos.distanceTo(D.p) > .1) { B.pos.copy(D.p); B.yaw = D.yaw; B.vel.set(0, 0, 0); B.up = false; }
-  if (!S.back || S.back <= 0) { S.back = 0; if (!H.dead && !H.lock && !H.rail && !H.hook && !H.lost && !H.chute && !G.near && hypot(B.pos.x - H.pos.x, B.pos.z - H.pos.z) < 2.3 && abs(B.pos.y - H.pos.y) < 1.6) { G.near = { k: 'ride' }; if (I.act) { I.act = false; B.mount(H); G.near = null; G.emit('mount', {}); } } }
+  if (B.rider) { G.owns = true; if (H.dead) B.off(); else if (hypot(B.pos.x - D.to.x, B.pos.z - D.to.z) < D.r) { B.off(true); H.vel.x *= .45; H.vel.z *= .45; G.emit('dashend', {}); } if (!B.up && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch); I.fire = I.aim = I.melee = I.throw = I.act = I.ride = I.blow = I.crouch = I.dodge = false; return; }
+  B.boost = B.drift = false; B.own(H); if (hypot(D.p.x - H.pos.x, D.p.z - H.pos.z) > NEAR || abs(D.p.y - H.pos.y) > 1.6 || G.near || !B.ready(H)) return; G.canRide = G.owns = true; G.near = { k: 'ride' }; if (I.act || I.ride) { I.act = I.ride = false; B.out(H); B.pos.copy(D.p); B.yaw = B.way = D.yaw; G.near = null; G.canRide = false; G.emit('mount', {}); }
 };
 const init = G => { G.set = true; G.starts = {}; for (const o of G.valves) if (G.done.has('r:' + o.id)) { o.k = 1; o.st = 'done'; o.up = 0; const l = G.lifts.find(l => l.id === o.lift); if (l) l.wound = 1; } };
 export default {
@@ -43,7 +42,7 @@ export default {
     for (const r of S.rooms) r.step(G, dt); for (const l of S.lifts) { l.off = l.by && !G.done.has('r:' + l.by); if (!l.off) l.step(G, dt); } dash(G, S, dt, I); for (const p of PARTS) p.before?.(G, dt, I); G.floorY = -14;
   },
   after(G, dt, I) {
-    hall.after(G, dt, I); cloud.after(G, dt, I); if (G.snow && !G.hero.seat) rideAfter(G, G.snow, dt); const B = G.ship?.board; if (B) { if (B.popped) { B.popped = false; G.emit('hoverup', {}); } if (B.landed) { G.emit('hoverdown', { k: B.landed }); B.landed = 0; } if (B.hit) { G.emit('bump', { k: B.hit, p: B.pos.clone() }); B.hit = 0; } }
+    hall.after(G, dt, I); cloud.after(G, dt, I); if (G.snow && !G.hero.seat) rideAfter(G, G.snow, dt);
     for (const p of PARTS) p.after?.(G, dt, I);
   },
 };

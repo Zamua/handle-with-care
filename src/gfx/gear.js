@@ -16,9 +16,9 @@ export class Gear {
     this.L = k.lods.map(c => { const g = shape(F.arr, c), G = new THREE.InstancedBufferGeometry(), kinds = sortKinds(g); G.groups = g.groups; for (const n in g.attributes) G.setAttribute(n, g.attributes[n]); G.setIndex(g.index); G.instanceCount = 0; const A = KEYS.map(n => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(n, a); return a; }), o = new THREE.Mesh(G, kinds.map(q => m[q ? 3 + q : k.leaf])); o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; R.scene.add(o); R.addCaster(o, m[2 + k.leaf]); return { G, A, m: o, n: 0, at: [c.e, ...c.lo] }; });
   }
   begin() { for (const l of this.L) l.n = 0; }
-  add(M, r = 1, g = 1, b = 1) {
+  add(M, r = 1, g = 1, b = 1, own = 1) {   // own: 2 for things whose light has nothing to do with the lamps of the town
     const e = M.elements, p = this.R.cam.position, far = this.near * ({ high: 1.3, mid: 1, low: .6, least: .3 }[this.R.qn] || 1), l = this.L[Math.hypot(e[12] - p.x, e[13] - p.y, e[14] - p.z) > far ? this.L.length - 1 : 0]; if (l.n >= this.max) return;
-    const i = l.n++ * 4, [s, x, y, z] = l.at; for (let k = 0; k < 3; k++) { const a = l.A[k].array, u = e[k], v = e[4 + k], w = e[8 + k]; a[i] = u * s; a[i + 1] = v * s; a[i + 2] = w * s; a[i + 3] = u * x + v * y + w * z + e[12 + k]; } const t = l.A[3].array; t[i] = r; t[i + 1] = g; t[i + 2] = b; t[i + 3] = 1;
+    const i = l.n++ * 4, [s, x, y, z] = l.at; for (let k = 0; k < 3; k++) { const a = l.A[k].array, u = e[k], v = e[4 + k], w = e[8 + k]; a[i] = u * s; a[i + 1] = v * s; a[i + 2] = w * s; a[i + 3] = u * x + v * y + w * z + e[12 + k]; } const t = l.A[3].array; t[i] = r; t[i + 1] = g; t[i + 2] = b; t[i + 3] = own;
   }
   end() { for (const l of this.L) { l.G.instanceCount = l.n; l.m.visible = l.n > 0; if (l.n) for (const a of l.A) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * 4); a.needsUpdate = true; } } }
   dispose() { for (const l of this.L) { this.R.scene.remove(l.m); this.R.dropCaster(l.m); l.G.dispose(); } }

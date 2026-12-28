@@ -41,7 +41,7 @@ export default {
   films(K) {
     const { act, snd, v, sm, hob } = K, H = () => K.G.hero, COL = '#cfe0ff', WARM = '#ffd9a0', lamp = (w = .6, r = 1.8, y = .5, k = 1, col = WARM) => ({ at: () => { const h = H(); return [h.pos.x + sin(h.yaw + w) * r, h.pos.y + 1.1 + y, h.pos.z + cos(h.yaw + w) * r]; }, col, r: 4, k }), before = (w, r, y = 0) => () => { const h = H(), p = K.who('hob', v()); return [p.x + sin(h.yaw + w) * r, p.y + y, p.z + cos(h.yaw + w) * r]; };
     // where the trolley is u seconds after the first picture: in from the open sea, low over the water
-    const fly = (u, o = {}) => { S.on = 1; S.p.set(300 - u * 8.4, 21 + sin(u * .9) * .5, 66 - u * .5); S.yaw = -PI / 2 - .06; S.roll = sin(u * 1.3) * .05; S.tip = -.06 + sin(u * 1.7) * .02; S.look = 0; Object.assign(S, o); ride(); }, ride = () => { const h = H(); h.put(S.p.x, S.p.y + .9, S.p.z, S.yaw); h.st = 'ground'; h.lock = true; h.landT = 9; h.vel.set(0, 0, 0); }; let u0 = 0; const on = t0 => ({ go() { u0 = t0; }, each: t => fly(t0 + t) });
+    const fly = (u, o = {}) => { S.on = 1; S.p.set(300 - u * 8.4, 21 + sin(u * .9) * .5, 66 - u * .5); S.yaw = -PI / 2 - .06; S.roll = sin(u * 1.3) * .05; S.tip = -.06 + sin(u * 1.7) * .02; S.look = 0; Object.assign(S, o); ride(); }, ride = () => { const h = H(); h.put(S.p.x + sin(S.yaw) * .3, S.p.y + .9, S.p.z + cos(S.yaw) * .3, S.yaw); /* well forward: the two bombs behind him need room beside what he has on his back */ h.st = 'ground'; h.lock = true; h.landT = 9; h.vel.set(0, 0, 0); }; let u0 = 0; const on = t0 => ({ go() { u0 = t0; }, each: t => fly(t0 + t) });
     const arrive = {
       lines: LINES.arrive, light: [lamp()],
       start() { K.G.quiet = true; K.music('title'); hob.on = true; hob.watch(null); fly(0); },

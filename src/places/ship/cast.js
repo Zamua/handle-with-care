@@ -3,6 +3,12 @@ import * as THREE from 'three'; import { Stowe } from '../../gfx/stowe.js'; impo
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, Q4 = THREE.Quaternion, { sin, cos, min, max, abs, PI } = Math, v = (x = 0, y = 0, z = 0) => new V3(x, y, z), qe = (x, y, z, o = 'YXZ') => new Q4().setFromEuler(new THREE.Euler(x, y, z, o)), M = new M4(), one = v(1, 1, 1), UP = v(0, 1, 0);
 // where the teapot hangs on Dennis, and how large it is against the one that is modelled
 export const POT = .46, SIDE = [v(.235, -.115, .02), qe(0, -1.35, .10)], SMALL = .62;
+// with the rocket board on Hob's back it hangs from the board's nose instead: straight down, but always clear of the board and of Dennis under it, so it swings out behind when Hob leans into a run. K: the rocket, out: its place
+const NOSE = v(0, .05, .70), DROP = 1.03, X0 = v(), Y0 = v(), Z0 = v(), N0 = v(), QB = new Q4();
+export function nose(K, s, sway, roll, out) {
+  N0.set(0, 1, 0).applyQuaternion(K.Q); Y0.copy(UP); const c = -N0.y; if (c < .62) { Y0.addScaledVector(N0, c).normalize().multiplyScalar(.785).addScaledVector(N0, -.62); } X0.set(0, 0, 1).applyQuaternion(K.Q); X0.addScaledVector(Y0, -X0.dot(Y0)).normalize(); Z0.crossVectors(X0, Y0);
+  QB.setFromRotationMatrix(out.makeBasis(X0, Y0, Z0)).multiply(qe(sway, 0, roll)); X0.copy(NOSE).multiplyScalar(K.size).applyQuaternion(K.Q).add(K.P).addScaledVector(Y0.set(0, 1, 0).applyQuaternion(QB), -DROP * s); return out.compose(X0, QB, Z0.setScalar(s));
+}
 // a sea anemone: sways all the time like something in the water, speaks slowly, and his ten arms follow late
 class Derek {
   constructor(R) { this.B = new X_.Body(R, 'derek'); this.V = new Voice('derek'); this.F = new Face(this.B.b, { k: .8, s: .8, wide: .30 }); this.T = 0; this.lag = [new Spring(18, 3.4), new Spring(18, 3.4)]; this.look = 0; }
@@ -25,7 +31,7 @@ export class Cast {
     const C = c || this.crab_ ? this.get('crab') : null; if (C) { C.B.on = !!c; if (c) { const s = c.s ?? SMALL; C.B.root.compose(c.p, qe(c.pitch || 0, c.yaw, c.roll || 0), v(s, s, s)); C.step(dt, ui, { mood: c.mood, look: c.look, tuck: c.tuck, ride: c.ride, up: c.up }); this.naked(C, c); } }
     // the teapot: at his side from the moment he has it until it stands on the floor of the glass hall
     const side = !p && G.done.has('teapot') && !G.done.has('given') && X.hob.show && !X.act.den && !X.act.pot9, P = side || p || this.pot_ ? this.get('pot') : null; if (P) {
-      P.on = !!(side || p); if (P.on) { const b = P.b; if (p) { P.root.compose(p.p, qe(p.tilt || 0, p.yaw || 0, p.roll || 0), v(POT, POT, POT)); b.strap.s.setScalar(1e-4); b.lid.s.setScalar(p.lid ? 1 : 1e-4); b.lid.o.set(0, p.lift || 0, 0); } else { const T = X.T, H = G.hero; this.sw = damp(this.sw || 0, min(1, Math.hypot(H.vel.x, H.vel.z) / 7), 6, dt); P.root.copy(X.hob.b.dennis.w).multiply(M.compose(SIDE[0], SIDE[1].clone().multiply(qe(sin(T * 11) * .10 * this.sw, 0, sin(T * 2.2) * .03)), v(POT, POT, POT).multiplyScalar(.72))); b.strap.s.setScalar(1); b.lid.s.setScalar(1e-4); } P.flush(); }
+      P.on = !!(side || p); if (P.on) { const b = P.b; if (p) { P.root.compose(p.p, qe(p.tilt || 0, p.yaw || 0, p.roll || 0), v(POT, POT, POT)); b.strap.s.setScalar(1e-4); b.lid.s.setScalar(p.lid ? 1 : 1e-4); b.lid.o.set(0, p.lift || 0, 0); } else { const T = X.T, H = G.hero; this.sw = damp(this.sw || 0, min(1, Math.hypot(H.vel.x, H.vel.z) / 7), 6, dt); const a = sin(T * 11) * .10 * this.sw, c = sin(T * 2.2) * .03, K = X.hob.rocket; if (K?.back && K.k >= 1) nose(K, POT * .62, a, c, P.root); else P.root.copy(X.hob.b.dennis.w).multiply(M.compose(SIDE[0], SIDE[1].clone().multiply(qe(a, 0, c)), v(POT, POT, POT).multiplyScalar(.72))); b.strap.s.setScalar(1); b.lid.s.setScalar(1e-4); } P.flush(); }
     }
     const K = k.on || this.key_ ? this.get('key') : null; if (K) { K.on = k.on; if (k.on) { const s = k.k || 1.5; K.root.compose(k.p, k.q, v(s, s, s)); K.flush(); } }
   }

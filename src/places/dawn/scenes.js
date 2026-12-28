@@ -23,7 +23,7 @@ export default {
     const stand = L => { const h = H(), [x, y, z, w] = L.hob; h.put(x, y, z, w); h.vel.set(0, 0, 0); h.st = 'ground'; h.lock = true; h.landT = 9; };
     const arrive = {
       lines: LINES.arrive, light: [mine()],
-      start() { S().bare = true; K.G.quiet = true; K.music('calm'); hob.on = true; hob.watch(v(34, 66, 8)); stand(FRONT); line(FRONT, 3.22, HUNG.p); hob.clock.time = '0:02'; },
+      start() { K.G.quiet = true; K.music('calm'); hob.on = true; hob.watch(v(34, 66, 8)); stand(FRONT); line(FRONT, 3.22, HUNG.p); hob.clock.time = '0:02'; },
       shots: [
         // first light over the bay; then the eye goes up, and there it hangs
         { t: 6.4, card: ['Pell Quay', 'First light'], light: [], cam: { at: [-36, 6.4, 23.5], look: [20, 9, 20], to: { at: [-32, 5.2, 22.5], look: [28, 56, 10] }, d: 5.6, ease: 'io', wait: .8, mm: 24, hand: .15, f: 14 }, do: [[3.4, () => snd('crumple', v(20, 40, 12))]] },
@@ -38,11 +38,10 @@ export default {
         { say: 6, pre: .3, cut: .5, mood: 'ok', go() { hob.watch(v(-60, 20, -10)); }, light: [mine(.7)], cam: { at: before(.46, 1.8, .02), look: ['hob', 0, -.08, 0], mm: 44, hand: .15, f: 3 } },
         // where they are needed: over the roofs to the market, the hill and the lighthouse
         { on: 1, off: 1, post: .9, light: [], cam: { at: [-6, 34, 58], look: [-84, 16, -34], to: { at: [6, 36, 40], look: [78, 30, 56] }, ease: 'io', mm: 26, hand: .1, f: 16 } },
-        { say: 7, pre: .3, post: .5, ...one('dot', .5, 1.6, { y: .1 }), go() { hob.watch(null); mood('dot', 'glad'); } },
-        { t: 2.0, light: [mine(.6)], mood: 'ok', go() { S().bare = false; hob.play('nod', 1); }, cam: { at: [-29.6, 4.7, 22.3], look: ['hob', 0, -.1, 0], to: {}, wait: .6, mm: 32, hand: .15, f: 6, play: 1 } },
+        { t: 2.0, light: [mine(.6)], mood: 'ok', go() { hob.watch(null); hob.play('nod', 1); }, cam: { at: [-29.6, 4.7, 22.3], look: ['hob', 0, -.1, 0], to: {}, wait: .6, mm: 32, hand: .15, f: 6, play: 1 } },
       ],
       // they stay where they are and look at him; the rules take them away when the ship comes down
-      end() { S().bare = false; hob.watch(null); H().lock = false; K.G.quiet = false; line(FRONT, 3.22); },
+      end() { hob.watch(null); H().lock = false; K.G.quiet = false; line(FRONT, 3.22); },
     };
     let t0 = 0; const ship = t => { S().ship = fall(t, S().ship); }, fire = () => { const p = S().ship?.p || WRECK.p; const up = S().climb > 0; K.fx.puff(v(p[0] + (up ? 2 + Math.random() * 18 : (Math.random() - .5) * 40), p[1] + 8, p[2] + (up ? 4 + Math.random() * 6 : (Math.random() - .5) * 18)), up ? 1 : 2, '#4a4450', 4, 6, 1.6); };
     const down = {
