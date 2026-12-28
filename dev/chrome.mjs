@@ -9,7 +9,7 @@ const noGrab = () => {
   Object.defineProperty(Document.prototype, 'pointerLockElement', { configurable: true, get: () => el });
   Element.prototype.requestPointerLock = function () { el = this; return tell(); }; Document.prototype.exitPointerLock = function () { if (el) { el = null; tell(); } };
 };
-const tame = x => x.addInitScript(noGrab).then(() => x);
+export const tame = x => x.addInitScript(noGrab).then(() => x);
 export const chromium = {
   launch: async o => { const b = await pw.launch(o); if (o?.headless === false) return b; const nc = b.newContext.bind(b), np = b.newPage.bind(b); b.newContext = q => nc(q).then(tame); b.newPage = q => np(q).then(tame); return b; },
   launchPersistentContext: async (d, o) => { const x = await pw.launchPersistentContext(d, o); return o?.headless === false ? x : tame(x); }

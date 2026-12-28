@@ -31,14 +31,15 @@ export default {
     if (e.k === 'elevator' && e.need) { const l = new Elevator(G, e); l.need = e.need; ((G.tower ??= {}).lifts ??= []).push(l); return true; }
     return e.k === 'towerway';
   },
-  held(G, z) { return z.id === 'tower' && !G.done.has('struck'); },
+  held(G, z) { return z.id === 'tower' && (!G.done.has('struck') || G.time < (G.tower?.ring ?? -9) + 2); }, /* first the bell, whose scene brings him in */
   before(G, dt, I) {
     const T = G.tower; if (!T?.o) return; T.step(G, dt); const H = G.hero, p = H.pos; if (p.y - T.o.y > 6 && max(abs(p.x - T.o.x), abs(p.z - T.o.z)) < 15) G.noboard = true;   // up in the tower he climbs on foot
     // a bolt comes up when its part has been brought, and the three have an order: the way up needs the one below
     for (const id of ORDER) { const v = T['v' + id] ??= G.valves.find(v => v.opens === 'clock-' + id); if (!v) continue; if (v.after && G.done.has('part:' + id)) v.after = null; if (v.k >= 1 && !turned(G, id)) { G.done.add('d:clock-' + id); G.emit('clock', { id, p: v.p.clone() }); } }
     if (!H.lock && !H.dead && H.st === 'ground' && near(T, p, 34)) { const y = p.y - T.o.y, x = p.x - T.o.x, z = p.z - T.o.z, say = (id, ok) => { if (ok && !G.said.has(id)) { G.said.add(id); G.emit('say', { id }); } }, all = ORDER.every(i => G.done.has('part:' + i)); if (!G.done.has('struck')) { say('t_front', all && y < 2 && z > 12 && hypot(x, z - 15) < 9); say('t_in', y > 7.5 && y < 10 && hypot(x, z) < 15 && z < 9.6 && G.done.has('part:wheel') && !turned(G, 'wheel')); say('t_pend', abs(y - 48) < 3 && G.done.has('part:pendulum') && !turned(G, 'pendulum')); say('t_face', y > 99 && y < 102 && z > 6); } }
-    // all three turned, and he has let go of the last: it strikes
-    if (!G.done.has('struck') && ORDER.every(i => turned(G, i)) && !H.turn && !H.lock && !H.dead && H.st === 'ground') { T.wait = (T.wait || 0) + dt; if (T.wait > 1.1) { G.done.add('struck'); G.emit('strike', {}); } }
+    // all three turned: it strikes, while he is up there and also while he still holds on to the last, or on the ground if he has jumped at once. Never in the fight. An older game may have missed that and is up there with nothing left to do: then it strikes now
+    const all = ORDER.every(i => turned(G, i)), begun = !!T.war || !!G.fight || ['towed', 'beat', 'z:tower'].some(k => G.done.has(k)); if (all && begun && !G.done.has('struck')) G.done.add('struck'); const late = all && !T.rung && !begun && G.done.has('struck') && p.y - T.o.y > 7 && near(T, p, 16);
+    if ((late || all && !G.done.has('struck')) && !H.lock && !H.dead && H.st === 'ground') { T.wait = (T.wait || 0) + dt; if (T.wait > .9) { T.wait = 0; if (H.turn) { H.emit('unlock', { o: H.turn.o }); H.turn = null; H.vel.set(0, 0, 0); } G.done.add('struck'); T.rung = true; T.ring = G.time; G.emit('clockstrikes', {}); } }
     fight(G, T, dt, I);
   },
   after(G) { if (!G.fight && G.tower?.war) clear(G, G.tower); }, make,
