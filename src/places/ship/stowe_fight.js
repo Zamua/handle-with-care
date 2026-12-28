@@ -8,11 +8,14 @@ export const LAYER = [
   { name: 'rooms', r: 4.7, h: 12.4, mid: 7, aim: [8, 8], y: 7.4, R: 4.9, head: 3.1, legs: 8.4, to: .74, room: 4.5, speed: 3.2, open: 5.4 },
   { name: 'furniture', r: 3.2, h: 8.4, mid: 4.8, aim: [5.4, 5.4], y: 5.0, R: 3.3, head: 2.35, legs: 5.6, to: .47, room: 9, speed: 5, open: 5 },
   { name: 'hats', r: 2.4, h: 6.3, mid: 3.5, aim: [3.9, 3.9], y: 3.65, R: 2.45, head: 2.05, legs: 4.1, to: .25, room: 13.5, speed: 7.6, open: 4.6 },
-  { name: 'suits', r: 1.6, h: 3.7, mid: 1.8, aim: [2.0, 5.1], y: 1.7, R: 1.5, head: 1.9, legs: 0, to: 0, room: 16, speed: 9, open: 8 },
+  { name: 'suits', r: 1.6, h: 3.7, mid: 1.8, aim: [2.0, 5.1], y: 1.7, R: 1.5, head: 1.9, legs: 0, to: 0, room: 16, speed: 9, open: 9.5 },
 ];
 // what he does, in order. After that he pulls his head in and looks for something that fits. From under the hats he comes out dizzy anyway
-const PLAN = [[['stomp', 'belts'], ['throw', 'stomp'], ['belts', 'throw']], [['whirl'], ['charge', 'throw'], ['whirl', 'throw']], [['fan', 'trio'], ['jumps', 'fan']], [['buttons', 'flee'], ['jumps', 'buttons'], ['flee', 'buttons']]];
+// Big he tramples, small he is quick: he darts, leaps and spins, always announced, and after each of them he is out of breath for a moment
+const PLAN = [[['stomp', 'belts'], ['throw', 'stomp'], ['belts', 'throw']], [['whirl'], ['charge', 'throw'], ['whirl', 'throw']], [['pounce', 'fan', 'trio'], ['dart', 'jumps', 'fan']], [['dart', 'buttons', 'pounce'], ['spin', 'jumps', 'dart'], ['flee', 'pounce', 'spin']]];
 export const DOME = { r: 3.0, top: 1.45, h: 4.4, n: 12, tick: .9, up: .55 }, HAT = { far: 14, T: 1.9 }, TRIO = { r: 8.5, h: 3.4, w: 1.6, swaps: 5, each: .72, wait: 4.2 }, BELT = { L: 12.5, w: 3.6, near: 6.4, v: 6.2, tell: 1.1, on: 6.6, turn: .20 }, WHIRL = { tell: 1.5, on: 6.4, w: .82, winds: 4, R: 13 };
+// by layer. dart: n times, tell: seconds before each, v: how fast. leap: n times, crouch, T: in the air, up: how high, r: how wide he lands, lock: from here on (0 to 1) the mark stays. spin: v: how fast, acc: how quickly he comes about, puff: seconds out of breath
+export const DART = [, , { n: 2, tell: .95, v: 17, dmg: 8, y: 2.2 }, { n: 3, tell: .78, v: 18, dmg: 7, y: 1.35 }], LEAP = [, , { n: 1, crouch: .55, T: 1.0, up: 2.2, r: 2.9, lock: .3, dmg: 8 }, { n: 2, crouch: .5, T: .95, up: 2.9, r: 2.0, lock: .28, dmg: 7 }], SPIN = { tell: .75, on: 3.0, v: 8.2, acc: 14, dmg: 7, puff: 2.2 }, NEAR = [, , 9.5, 7.5];
 const FITS = ['b9_fit1', 'b9_fit2', 'b9_fit3', 'b9_fit4', 'b9_fit5'];
 export const war = G => (G.ship ??= { rooms: [], board: null, dash: null, lifts: [] }).stowe ??= { air: [], belts: [], whirl: null, hats: [], trio: null, dome: null, fit: 0 };
 const flat = (p, q) => hypot(p.x - q.x, p.z - q.z), gone = (G, m) => { const i = G.ph.movers.indexOf(m); if (i >= 0) G.ph.movers.splice(i, 1); };
@@ -70,18 +73,18 @@ function step(dt, d, to) {
   const face = (r, w = to) => { this.yaw = turn(this.yaw, w, dt * r); }, go = (w, v) => { p.x += sin(w) * v * dt; p.z += cos(w) * v * dt; this.moveV = v; }, next = () => { this.n = 0; this.to('move'); };
   // a layer is off: whatever he has about stops, and the next one is smaller
   if (st !== 'roar' && this.hp <= bottom(this) + .5) {
-    tidy(G); G.emit('stpeel', { f: this, lay: this.lay, p: p.clone().setY(FLOOR + L.y) }); this.plan = null; this.turnN = 0; if (this.lay === 3) { bare(G, this); return; } dress(this, this.lay + 1); this.to('roar'); this.n = 0; G.emit('roar', { f: this, ph: this.lay }); if (this.lay === 3) G.emit('say', { id: 'phase3' }); return;
+    tidy(G); G.emit('stpeel', { f: this, lay: this.lay, p: p.clone().setY(FLOOR + L.y) }); this.plan = null; this.turnN = 0; this.hop = 0; p.y = FLOOR; if (this.lay === 3) { bare(G, this); return; } dress(this, this.lay + 1); this.to('roar'); this.n = 0; G.emit('roar', { f: this, ph: this.lay }); if (this.lay === 3) G.emit('say', { id: 'phase3' }); return;
   }
   // nobody stands inside him
-  if (!H.lock && !H.tilt && st !== 'trio' && H.pos.y < FLOOR + L.h * .6 && !S.dome) out(H, p, L.r * .72);
+  if (!H.lock && !H.tilt && st !== 'trio' && !(this.hop > .3) && H.pos.y < FLOOR + L.h * .6 && !S.dome) out(H, p, L.r * .72);
   if (st === 'roar') { if (this.s > .5) face(2.5); if (this.s > 2.4) next(); return; } if (st === 'alert' || st === 'sleep') { next(); return; }
   if (this.lay === 2 && !S.told && this.s > 3 && !S.small) { S.small = 1; G.emit('say', { id: 'k9_small' }); } if (this.lay === 3 && !S.derek && st === 'hot') { S.derek = 1; G.later.push([3.4, () => { if (!this.dead && this.st !== 'bare') G.emit('say', { id: 'k9_derek' }); }]); }
   const fast = [1, .92, .86, .82][this.lay];
   if (st === 'move') {
-    // the big ones come after him, the small ones keep away from him
-    if (!this.did) { this.did = 1; const shy = this.lay > 1, w = shy ? atan2(-H.pos.x, -H.pos.z) + rnd(-.9, .9) : atan2(H.pos.x, H.pos.z) + rnd(-1.1, 1.1); this.goal = new V3(sin(w) * L.room * rnd(.7, 1), FLOOR, cos(w) * L.room * rnd(.7, 1)); }
+    // the big ones come after him, the small ones come round him, close enough for what they do next
+    if (!this.did) { this.did = 1; const small = this.lay > 1, w = small ? to + PI + (random() < .5 ? -1 : 1) * rnd(.5, 1.1) : atan2(H.pos.x, H.pos.z) + rnd(-1.1, 1.1), r = small ? NEAR[this.lay] * rnd(.85, 1.15) : L.room * rnd(.7, 1); this.goal = new V3(sin(w) * r, FLOOR, cos(w) * r); if (small) { this.goal.x += H.pos.x; this.goal.z += H.pos.z; inside(this.goal, L.room); } }
     const x = this.goal.x - p.x, z = this.goal.z - p.z, l = hypot(x, z), w = atan2(x, z); if (l > .3) { this.v = min(L.speed, (this.v || 0) + dt * L.speed * 2.5, l * 3); go(w, this.v); } else this.v = 0; this.lay === 3 && l > 1.5 ? face(9, w) : face(3 + this.lay);
-    if (this.s > [1.9, 1.6, 1.3, 1.1][this.lay] && (l < .4 || this.s > 3.4)) { this.v = 0; if (!this.plan) this.plan = PLAN[this.lay][(this.turnN = (this.turnN || 0)) % PLAN[this.lay].length].slice(), this.turnN++; const k = this.plan.shift(); this.n = 0; if (k) this.to(k); else { this.plan = null; pull(G, this, S); } } return;
+    if (this.s > [1.9, 1.6, .8, .5][this.lay] && (l < .4 || this.s > [3.4, 3.4, 1.7, 1.3][this.lay])) { this.v = 0; if (!this.plan) this.plan = PLAN[this.lay][(this.turnN = (this.turnN || 0)) % PLAN[this.lay].length].slice(), this.turnN++; const k = this.plan.shift(); this.n = 0; if (k) this.to(k); else { this.plan = null; pull(G, this, S); } } return;
   }
   // a tower goes up over him, follows him, stops, and comes down
   if (st === 'stomp') { const T = 1.2 * fast, m = this.mark ??= new V3(); if (!this.did) { if (this.s < T * .55) { m.copy(H.pos); const l = flat(m, p), q = clamp(l, 6.4, 13.5); m.x = p.x + (m.x - p.x) / (l || 1) * q; m.z = p.z + (m.z - p.z) / (l || 1) * q; inside(m, ARENA - .5).setY(FLOOR); this.leg = null; } face(1.6); G.warn(m, 2.5, clamp(this.s / T, 0, 1)); if (this.s > T) { this.did = 1; if (flat(H.pos, m) < 2.5 && H.pos.y < FLOOR + 3) G.hurt(14, m, 2.2); G.smash(a.copy(m).setY(FLOOR + .5), 2.6, { hot: true }); G.emit('pound', { p: m.clone(), k: 1.1 }); G.ring(m, 15, 9.5); } } else if (this.s > T + .55) { if (++this.n < 3) this.to('stomp'); else next(); } return; }
@@ -96,16 +99,31 @@ function step(dt, d, to) {
   // small jumps on the spot: he is beside himself
   if (st === 'jumps') { const T = .72 * fast; face(4); const i = Math.floor(this.s / T); this.hop = i < 3 ? sin((this.s % T) / T * PI) : 0; if (i > this.n && i <= 3) { this.n = i; G.ring(p, 16, 8 + this.lay * .8); G.emit('sthop', { p: p.clone() }); } if (this.s > T * 3 + .5) { this.hop = 0; next(); } return; }
   if (st === 'trio') {
-    if (!this.did) { this.did = 1; this.hp0 = this.hp; const w = atan2(p.x, p.z), L_ = [0, 1, 2].map(i => { const m = new Mover('st:hat', TRIO.w * 2, TRIO.h, TRIO.w * 2, 11, cone(TRIO.w, TRIO.w, TRIO.h, 16)); m.on = false; G.ph.movers.push(m); return { a: i, b: i, m, p: new V3(sin(w + i * 2 * PI / 3) * TRIO.r, FLOOR, cos(w + i * 2 * PI / 3) * TRIO.r), v: 0 }; }); S.trio = { t: 0, w, me: 0, L: L_, i: -1 }; G.emit('sttrio', { on: true }); }
+    if (!this.did) { this.did = 1; this.hp0 = this.hp; const w = atan2(p.x, p.z), L_ = [0, 1, 2].map(i => { const m = new Mover('st:hat', TRIO.w * 2, TRIO.h, TRIO.w * 2, 11, cone(TRIO.w, TRIO.w, TRIO.h, 16)); m.on = false; m.glass = m.thru = true; /* the camera does not jump in at them */ G.ph.movers.push(m); return { a: i, b: i, m, p: new V3(sin(w + i * 2 * PI / 3) * TRIO.r, FLOOR, cos(w + i * 2 * PI / 3) * TRIO.r), v: 0 }; }); S.trio = { t: 0, w, me: 0, L: L_, i: -1 }; G.emit('sttrio', { on: true }); }
     // his own hat lets a shot through, the other two do not
     const T = S.trio; if (!T) { next(); return; } T.L[T.me].m.on = false; if (T.look && this.hp < this.hp0 - 1) { lose(G, S); G.emit('sttrio', { on: false, found: true }); pull(G, this, S); return; } if (!T.look) this.hp0 = this.hp; if (T.look && T.t > 1.1 + TRIO.swaps * TRIO.each + TRIO.wait) { lose(G, S); G.emit('sttrio', { on: false }); G.ring(p, 18, 10); G.emit('pound', { p: p.clone(), k: .7 }); next(); } return;
   }
-  // away from him, all the way round, and hangers behind him
-  if (st === 'flee') { if (!this.did) { this.did = 1; const w = atan2(p.x, p.z), h = atan2(H.pos.x, H.pos.z); this.way = wrap(w - h) > 0 ? 1 : -1; } const w = atan2(p.x, p.z), r = hypot(p.x, p.z), q = w + this.way * (PI / 2 + clamp((r - 15.5) * .22, -.8, .8)); face(12, q); this.v = min(11.5, (this.v || 0) + dt * 30); go(q, this.v); if (this.s > .4 + this.n * .42) { this.n++; G.fire(this, a.set(0, 1.2, -.6), 15, 6, .55, 'tape'); } if (this.s > 3.1) { this.v = 0; next(); } return; }
+  // small and quick: straight at him, again and again, each time along the marks on the floor
+  if (st === 'dart') { const D = DART[this.lay], T = D.tell * (this.n ? .88 : 1), run = this.did === 2;
+    if (!run) { if (!this.did) { this.did = 1; this.end = new V3(); this.line = [0, 1, 2, 3, 4].map(() => new V3()); G.emit('sttell', { p: p.clone() }); } if (this.s < T * .62) { face(14); const l = clamp(d + 4.5, 7, 17); this.end.set(p.x + sin(this.yaw) * l, FLOOR, p.z + cos(this.yaw) * l); inside(this.end, ARENA - L.r - 1); } this.line.forEach((q, i) => { q.lerpVectors(p, this.end, (i + 1) / 5).setY(FLOOR); G.warn(q, L.r * .8, clamp(this.s / T, 0, 1)); }); if (this.s > T) { this.did = 2; this.run = 6; this.bit = 0; G.emit('stdart', { p: p.clone() }); } return; }
+    const x = this.end.x - p.x, z = this.end.z - p.z, l = hypot(x, z); this.run = min(D.v, this.run + dt * 90); if (l > .05) go(atan2(x, z), min(this.run, l / dt)); if (!this.bit && !H.dead && d < L.r + .55 && H.pos.y < FLOOR + D.y) { this.bit = 1; G.hurt(D.dmg, p, 1.8); } if (l < .3) { if (++this.n < D.n) this.to('dart'); else puffed(this, 1.9); } return; }
+  // up, and down on him. The mark goes with him until he is on his way
+  if (st === 'pounce') { const D = LEAP[this.lay], u = (this.s - D.crouch) / D.T; if (!this.did) { this.did = 1; this.mark = new V3().copy(H.pos).setY(FLOOR); G.emit('sttell', { p: p.clone() }); }
+    if (u < D.lock) { this.mark.set(H.pos.x, FLOOR, H.pos.z); inside(this.mark, ARENA - L.r - 1); face(10); } G.warn(this.mark, D.r, clamp(this.s / (D.crouch + D.T), 0, 1)); if (u <= 0) return; if (this.did === 1) { this.did = 2; this.from = p.clone(); G.emit('stdart', { p: p.clone() }); }
+    const k = min(1, u), e = k * k * (3 - 2 * k); p.x = this.from.x + (this.mark.x - this.from.x) * e; p.z = this.from.z + (this.mark.z - this.from.z) * e; this.hop = sin(k * PI) * D.up; p.y = FLOOR + this.hop * 1.5; if (u < 1) return; p.y = FLOOR; this.hop = 0; if (flat(H.pos, p) < D.r && H.pos.y < FLOOR + 1.6) G.hurt(D.dmg, p, 1.8); G.emit('sthop', { p: p.clone() }); if (++this.n < D.n) { G.ring(p, 9, 8.5); this.to('pounce'); } else puffed(this, 1.7); /* no ring at the last one: now it is Hob's turn */ return; }
+  // round like a top, all his coats out. He is quicker than Hob, but he cannot turn a corner, and hangers fly off him
+  if (st === 'spin') { const D = SPIN; if (!this.did) { this.did = 1; this.turnV = 0; this.go = new V3(); G.emit('sttell', { p: p.clone() }); } const on = this.s - D.tell; this.turnV = min(1, this.turnV + dt / D.tell); this.yaw = wrap(this.yaw + dt * 17 * this.turnV); if (on < 0) { G.warn(this.mark = this.spot ??= new V3(), L.r + .7, clamp(this.s / D.tell, 0, 1)); this.spot.set(p.x, FLOOR, p.z); return; } if (this.did === 1) { this.did = 2; G.emit('stspin', { p: p.clone() }); }
+    const q = this.go; q.x += sin(to) * D.acc * dt; q.z += cos(to) * D.acc * dt; const v = hypot(q.x, q.z); if (v > D.v) q.multiplyScalar(D.v / v); p.addScaledVector(q, dt); const r = hypot(p.x, p.z); if (r > ARENA - L.r - 1) { const nx = p.x / r, nz = p.z / r, o = q.x * nx + q.z * nz; if (o > 0) { q.x -= 1.8 * o * nx; q.z -= 1.8 * o * nz; G.emit('sthop', { p: p.clone() }); } inside(p, ARENA - L.r - 1); } this.moveV = min(v, D.v);
+    if (!H.dead && d < L.r + .45 && H.pos.y < FLOOR + 1.35 && G.hurt(D.dmg, p, 1.8)) q.multiplyScalar(-.6); if (on > .3 + this.n * .6) { const w0 = this.n++ * .5; for (let i = 0; i < 4; i++) { const w = w0 + i * PI / 2; G.shots.push({ k: 'tape', foe: true, p: new V3(p.x + sin(w) * .9, FLOOR + .8, p.z + cos(w) * .9), v: new V3(sin(w) * 9, 0, cos(w) * 9), t: 0, dmg: 6, r: .22, life: 2.2 }); } } if (on > D.on) puffed(this, D.puff); return; }
+  // out of breath: now everything gets through
+  if (st === 'puff') { this.turnV = max(0, (this.turnV || 0) - dt * 1.6); this.yaw = wrap(this.yaw + dt * 12 * this.turnV); if (this.s > this.rest) next(); return; }
+  // away from him, all the way round, and hangers behind him. Then he has made up his mind and comes back
+  if (st === 'flee') { if (!this.did) { this.did = 1; const w = atan2(p.x, p.z), h = atan2(H.pos.x, H.pos.z); this.way = wrap(w - h) > 0 ? 1 : -1; } const w = atan2(p.x, p.z), r = hypot(p.x, p.z), q = w + this.way * (PI / 2 + clamp((r - 15.5) * .22, -.8, .8)); face(12, q); this.v = min(11.5, (this.v || 0) + dt * 30); go(q, this.v); if (this.s > .4 + this.n * .42) { this.n++; G.fire(this, a.set(0, 1.2, -.6), 15, 6, .55, 'tape'); } if (this.s > 2.3) { this.v = 0; this.n = 0; this.to(this.plan?.shift() || 'dart'); } return; }
   if (st === 'buttons') { face(this.s < .5 ? 9 : 2.5); if (this.n < 3 && this.s > .65 + this.n * .62) { const k = this.n++, n = 6 + (k & 1); for (let i = 0; i < n; i++) { const w = this.yaw + (i - (n - 1) / 2) * .26, o = own(this, 0, .75, .9); G.shots.push({ k: 'bolt', foe: true, p: o, v: new V3(sin(w) * 11, 0, cos(w) * 11), t: 0, dmg: 7, r: .24, life: 2.6 }); } G.emit('foeshot', { f: this, p: own(this, 0, 1, 1), v: new V3() }); } if (this.s > 2.5) next(); return; }
   if (st === 'hot') { const T = L.open; if (S.dome && S.dome.k >= 1 && !S.dome.up) { S.dome.up = true; this.k = { ...this.k, h: DOME.h + 1.2, mid: DOME.h + .55, aim: [DOME.h + .55, DOME.h + .55] }; } if (S.dome && !S.dome.soon && this.s > T - DOME.tick) { S.dome.soon = true; G.emit('tick', { c: { m: S.dome.m, p0: S.dome.m.pos } }); } if (this.s > T) { if (S.dome) dress(this, 3); open(G, S); G.emit('cool', { f: this }); next(); } return; }
   next();
 }
+const puffed = (f, s) => { f.rest = s; f.n = 0; f.to('puff'); f.G.emit('stpuff', { p: f.pos.clone() }); };
 // he pulls his head in and looks for one that fits
 function pull(G, f, S) {
   f.to('hot'); G.emit('hot', { f }); if (f.lay === 3) shut(G, S, f); if (!S.head) { S.head = 1; G.emit('say', { id: 'k9_head' }); } else G.emit('stfit', { f, id: FITS[S.fit++ % FITS.length] });
@@ -129,7 +147,7 @@ export const cast = {
     kind: { hp: 5200, r: 4.7, h: 12.4, mid: 7, speed: 4, wash: 1300, xp: 1300, dmg: 13, heavy: 2, solder: 0, boss: 1, aim: [8, 8],
       // his things take most of it as long as his head is out: he sees it coming. Never more than one layer at a time
       soft(f, k, from, o) {
-        const hot = f.st === 'hot'; if (f.st === 'bare') return 0; if (f.st === 'trio' && !war(f.G).trio?.look) { k *= .1; o.clang = 1; } else if (!hot && !above(f.G, f)) { k *= .5; if (!o.splash) o.clang = 1; }
+        const hot = f.st === 'hot'; if (f.st === 'bare') return 0; if (f.st === 'trio' && !war(f.G).trio?.look) { k *= .1; o.clang = 1; } else if (!hot && f.st !== 'puff' && !above(f.G, f)) { k *= .5; if (!o.splash) o.clang = 1; }
         if (hot && f.lay === 3) { if (above(f.G, f)) k *= 1.5; else { k *= .12; o.clang = 1; } } return min(k, max(0, f.hp - bottom(f)) / (hot ? 2 : f.st === 'enter' || f.st === 'roar' ? .2 : 1));
       } }, step, draw() { },
   },

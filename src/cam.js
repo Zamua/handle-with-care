@@ -27,9 +27,9 @@ export class Cam {
     let auto = 0; if (this.free > .35 && !this.prey && !h.board && !h.seat && !I.aim && sp > 2 && !I.still && !h.turn) { const side = wrap(Math.atan2(h.vel.x, h.vel.z) - this.yaw), k = abs(side) < 2.3 ? sin(side) : 0; auto = k * (I.touch ? 1.7 : 1.05) * min(1, sp / 6); this.pitch = damp(this.pitch, h.rail ? .19 : .17, I.touch ? 1.3 : .5, dt); }
     this.auto = I.look[0] ? 0 : damp(this.auto || 0, auto, 6, dt); this.yaw += this.auto * dt;
     if (h.rail) this.yaw += wrap(h.yaw - this.yaw) * min(1, dt * (this.free > .5 ? 3 : .3));
-    // somebody who has to stay in the picture (prey: p his middle, r how much room he takes): left alone it comes round to him and looks up at him, and it never backs into him
+    // somebody who has to stay in the picture (prey: p his middle, r how much room he takes, up: how far over him it looks, so that he stands lower in the picture): left alone it comes round to him and looks up at him, and it never backs into him
     const pr = this.prey; let round = 0, near0 = 0; if (pr && this.free > .5 && !h.rail && !I.still) {
-      const x = pr.p.x - h.pos.x, z = pr.p.z - h.pos.z, l = hypot(x, z) || 1, y = pr.p.y - h.pos.y - 1.3; a.set(h.pos.x, h.pos.y + 1.3, h.pos.z); const r = this.ph.ray(a, d.set(-x / l, 0, -z / l), 6, 2), s0 = wrap(Math.atan2(x, z) - this.yaw);
+      const x = pr.p.x - h.pos.x, z = pr.p.z - h.pos.z, l = hypot(x, z) || 1, y = pr.p.y + (pr.up || 0) - h.pos.y - 1.3; a.set(h.pos.x, h.pos.y + 1.3, h.pos.z); const r = this.ph.ray(a, d.set(-x / l, 0, -z / l), 6, 2), s0 = wrap(Math.atan2(x, z) - this.yaw);
       // a wall close behind him: then it stands along that wall instead (k: how far round him) and looks between the two of them. Behind him it would stick to his head, and he would hide the one he fights
       let k = 0; if (r && abs(r.n.y) < .7) {
         const n = Math.atan2(r.n.x, r.n.z) + (r.n.x * x + r.n.z * z < 0 ? PI : 0), way = Math.atan2(x, z), gap = r.d * abs(cos(way - n)), m = Math.acos(clamp((.4 - gap) / 7, -1, 1)), off = wrap(way + PI - n); if (!this.by || abs(off) < PI - .5) this.by = off < 0 ? -1 : 1;

@@ -14,7 +14,7 @@ export const CREW = [
   { id: 'plum', deg: 126, r: 14.4, at: [-22.4, 24.0, -1.0], when: 2.5, how: 'float', T: 6.8, say: 'c_plum' },
 ];
 export function crew(G) {
-  const N = state(G).neighbors || G.home.neighbors, L = CREW.map(c => { const w = c.deg * PI / 180, p = new V3(M[0] + sin(w) * c.r, M[1], M[2] + cos(w) * c.r), yaw = w + PI; return { ...c, who: c.id, engine: 1, need: ready, p, yaw, face: yaw, at: c.at, r: 30, st: 'wait', t: 0, L: [], lamp: p.clone().setY(p.y + 2.3), mouth: p.clone().setY(p.y + 1), hit: 0, call: 'Call', say: 'Call', line: c.say, own: { T: c.when + 1, pick: G => free(get(G)) ? [get(G).f] : [], step } }; });
+  const N = state(G).neighbors || G.home.neighbors, L = CREW.map(c => { const w = c.deg * PI / 180, p = new V3(M[0] + sin(w) * c.r, M[1], M[2] + cos(w) * c.r), yaw = w + PI; return { ...c, who: c.id, engine: 1, need: ready, p, yaw, face: yaw, at: c.at, r: 30, st: 'wait', t: 0, L: [], lamp: p.clone().setY(p.y + 2.3), mouth: p.clone().setY(p.y + 1), hit: 0, call: 'Call', say: 'Call', line: c.say, own: { T: c.when + 1, pick: G => { const E = get(G); return free(E) && E.f.by?.id !== c.id ? [E.f] : []; }, step } }; });
   N.push(...L); return L;
 }
 function step(G, n) { const E = get(G); if (!E || E.ph === 2) return; if (n.hit < 1) { n.hit = 1; n.from = E.f.pos.clone(); hold(E, n); G.emit('enginehelp', { n }); if (!G.said.has(n.line)) { G.said.add(n.line); G.emit('say', { id: n.line }); } } if (n.hit < 2 && n.t >= n.when) { n.hit = 2; open(E.f, n.how, n.T, n); G.emit('enginecaught', { n }); } }

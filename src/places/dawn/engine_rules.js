@@ -32,12 +32,13 @@ export function wake(G) {
 export function begin(G) { const E = get(G), f = E.f; if (E.on) return; E.on = true; E.t = 0; G.hero.lock = false; f.to('roar'); f.wait = .4; f.phase = E.ph; if (E.kept.ph === 2) into(E); else G.emit('engineon', {}); }
 export function clean(G) { const E = get(G); if (!E) return; E.air?.clear(); G.done.delete(ready); G.hero.wind = null; const N = state(G).neighbors || G.home?.neighbors; if (N) for (const n of E.crew) { const i = N.indexOf(n); if (i >= 0) N.splice(i, 1); } for (const q of E.things) { q.st = 'stand'; q.p.copy(q.home); q.yaw = q.yaw0; q.t = 0; } state(G).engine = null; }
 // it stands open
-export function open(f, how, T, by) { f.to('hot'); f.full = 0; f.how = how; f.T = T; f.r0 = room(f.E); f.took = 0; f.by = by || null; f.kn = 0; f.wheel = null; f.foot = null; f.k.aim = [OPEN[how], OPEN[how]]; f.E.wheel = null; drop(f.E); f.G.emit('hot', { f }); f.G.emit('engineopen', { how, by }); }
-// However strong his gun is, what may go in one opening goes over PACE of its time, so that it never shuts in his face
-const PACE = .6;
+export function open(f, how, T, by) { f.to('hot'); f.full = 0; f.how = how; f.T = T; f.by = by || null; f.r0 = min(room(f.E), by ? f.max * SHARE * 1.5 : 1e9); f.took = 0; f.kn = 0; f.wheel = null; f.foot = null; f.k.aim = [OPEN[how], OPEN[how]]; f.E.wheel = null; drop(f.E); f.G.emit('hot', { f }); f.G.emit('engineopen', { how, by }); }
+// However strong his gun is, what may go in one opening takes this many seconds, so that every hit counts as long as it stands open (shorter when somebody holds it, there are eight of them)
+const LASTS = f => f.by ? 3.2 : 4.6;
 // a blow that finds it shut only makes it ring. At the knee and at the lid it hurts, and enough of it brings the machine down. Whoever keeps shooting at the shut machine is told
 export function soft(f, k, from, o) {
-  const E = f.E; if (!E) return k; if (E.ph === 2 || !E.on) { o.clang = 1; return 0; } const r = room(E); if (f.st === 'hot') { if (r < 1) { o.clang = 1; return 0; } E.dull = 0; const may = f.r0 * min(1, (f.s + .3) / (f.T * PACE)) - f.took, n = min(r, max(k * 2, 0), max(may, r * .01)); f.took += n; return n / 2; }
+  // held wide open by somebody it takes more, so that also a weak gun is done in time
+  const E = f.E; if (!E) return k; if (E.ph === 2 || !E.on) { o.clang = 1; return 0; } const r = room(E); if (f.st === 'hot') { E.dull = 0; if (r < 1 || f.full) return min(.05, f.hp); const may = f.r0 * min(1, (f.s + .3) / LASTS(f)) - f.took, n = min(r, k * (f.by ? 3.4 : 2.4), max(may, r * .01)); f.took += n; return n / 2; }
   if (f.weak) { f.kn += k; if (f.kn > f.max * KNOCK) { const lid = f.weak === 'lid'; f.weak = null; f.G.later.push([0, () => { if (f.st !== 'hot' && f.st !== 'held' && !f.dead) open(f, lid ? 'bow' : 'kneel', 6); }]); } o.weak = 1; E.dull = 0; return min(k * .8, r * .3); }
   o.clang = 1; if (++E.dull === 14 && !dry(E)) once(f.G, 'b_shut'); return 0;
 }
@@ -49,7 +50,7 @@ export function step(dt, d, to, H) {
   if (f.st === 'roar') { if (s > 2.1) { f.to('guard'); } return; }
   if (f.st === 'alert' || f.st === 'move') return f.to('guard');
   if (f.st === 'held') { if (s > 6) f.to('guard'); return; }
-  if (f.st === 'hot') { if (f.how === 'blind') { f.yaw = wrap(f.yaw + sin(s * 1.9) * dt * 1.5); f.moveV = 1.5; f.pos.x += sin(f.yaw) * 1.2 * dt; f.pos.z += cos(f.yaw) * 1.2 * dt; inside(f.pos, AWAY); } const full = f.hp - floor(E) < 1; if (full && !f.full) { f.full = 1; f.T = min(f.T, max(4, s + 1.4)); G.emit('enginefull', { by: f.by }); } if (s > f.T) shut(f); return; }
+  if (f.st === 'hot') { if (f.how === 'blind') { f.yaw = wrap(f.yaw + sin(s * 1.9) * dt * 1.5); f.moveV = 1.5; f.pos.x += sin(f.yaw) * 1.2 * dt; f.pos.z += cos(f.yaw) * 1.2 * dt; inside(f.pos, AWAY); } const full = f.hp - floor(E) < 1 || f.took > f.r0 - 1; if (full && !f.full) { f.full = 1; f.T = min(f.T, s + .9); G.emit('enginefull', { by: f.by }); } if (s > f.T) shut(f); return; }
   if (f.st === 'shake') { if (s > 1.15) { f.to('guard'); f.wait = 1.4; } return; }
   if (f.st === 'center') { face(1); if (walk(C[0], C[2], 3.4) < .3 || s > 4) { f.pos.set(...C); into(E); } return; }
   if (f.st === 'stomp') {
@@ -88,8 +89,8 @@ function drop(E) { const G = E.G, H = G.hero; E.beam = null; let i = 0; for (con
 function shut(f) { const E = f.E, G = f.G, by = f.by; if (room(E) < f.max * CRUMB) f.hp = min(f.hp, floor(E)); f.by = null; f.full = 0; f.to('shake'); f.how = null; if (by && !by.done) { by.done = 1; E.kept.done.push(by.id); G.emit('engineloose', { n: 8 - left(E), by }); if (left(E) === 4) once(G, 'b_more', 1.2); if (left(E) === 6) once(G, 'b_told', 1.2); } if (E.ph === 0 && f.hp <= f.max * FIRST) phase(E); }
 function phase(E) { if (E.ph) return; E.ph = E.kept.ph = 1; E.i = 0; E.t = 0; const f = E.f; f.phase = 1; f.hp = min(f.hp, f.max * FIRST); f.to('roar'); E.G.emit('roar', { f, ph: 1 }); }
 // ---- a helper is there: whatever it was doing, it stops
-export function hold(E, n) { const f = E.f; phase(E); drop(E); f.wheel = E.wheel = null; f.foot = null; f.weak = null; f.to('held'); f.by = null; f.who = n.id; }
-export const free = E => !!E && E.on && E.ph < 2 && !E.f.dead && E.t > 5 && /guard|stomp|wheel|gaze|shake/.test(E.f.st);
+export function hold(E, n) { const f = E.f; if (f.st === 'hot') shut(f); phase(E); drop(E); f.wheel = E.wheel = null; f.foot = null; f.weak = null; f.to('held'); f.by = null; f.who = n.id; }
+export const free = E => !!E && E.on && E.ph < 2 && !E.f.dead && E.t > 5 && (/guard|stomp|wheel|gaze|shake/.test(E.f.st) || E.f.st === 'hot' && !!E.f.full);
 // ---- into the light
 export function into(E) { const f = E.f, G = E.G; E.ph = E.kept.ph = 2; f.phase = 2; f.hp = f.max * LAST; f.pos.set(...C); f.to('beam'); f.gone = true; drop(E); G.done.delete(ready); E.air = new Air(E, C); G.emit('enginebeam', { E }); once(G, 'phase2', 1.6); }
 // the block of houses that stands on the floor of the fight: up it goes in the scene (engine_film.js) and stays up until it is won, also when Hob has to begin again; then it comes down as gently as everything else

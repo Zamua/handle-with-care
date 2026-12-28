@@ -1,6 +1,6 @@
 // What only happens in the great ship: whole rooms that a bolt brings, and one short ride on the board. All the rest is what the levels before have taught, with their own rules: belts (hall), slides (snow), warm air (cloud), copper that moves or lets go (works), lifts (city).
 // Runs without a page. G.ship holds the rooms and the board; ship_make.js draws them
-import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { Hover } from '../sim/hover.js'; import hall from './hall_rules.js'; import cloud from './cloud_rules.js'; import works from './works_rules.js'; import { Slide, ride, rideAfter } from './snow_rules.js'; import { Elevator } from './city_rules.js'; import { PARTS } from './ship/parts.js';
+import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { Hover } from '../sim/hover.js'; import hall from './hall_rules.js'; import cloud from './cloud_rules.js'; import works from './works_rules.js'; import { Slide, ride, rideAfter } from './snow_rules.js'; import { Elevator } from './city_rules.js'; import shaker from './home/shaker.js'; import { PARTS } from './ship/parts.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, hypot, abs, atan2, PI } = Math, NONE = () => false;
 export const state = G => G.ship ??= { rooms: [], board: null, dash: null, lifts: [] };
 const sm = k => k * k * (3 - 2 * k);
@@ -57,7 +57,7 @@ export default {
   before(G, dt, I) {
     if (!G.set) init(G); const S = state(G), H = G.hero; G.copper ??= []; G.belts ??= []; G.bells ??= []; for (const o of G.valves) if (o.k >= 1 && !G.done.has('r:' + o.id)) { G.done.add('r:' + o.id); G.emit('starts', { id: o.id }); }
     hall.before(G, dt, I); cloud.before(G, dt, I); const B = G.belts; G.belts = []; works.before(G, dt, I); G.belts = B; if (G.snow) { G.snow.t += dt; if (!H.seat) ride(G, G.snow, dt, I); }
-    for (const r of S.rooms) r.step(G, dt); for (const l of S.lifts) { l.off = l.by && !G.done.has('r:' + l.by); if (!l.off) l.step(G, dt); } dash(G, S, dt, I); for (const p of PARTS) p.before?.(G, dt, I); G.floorY = -14;
+    for (const r of S.rooms) r.step(G, dt); for (const l of S.lifts) { l.off = l.by && !G.done.has('r:' + l.by); if (!l.off) l.step(G, dt); } dash(G, S, dt, I); shaker.before(G, dt, I); /* a jump gets him out of its fists, and when it falls he is free */ for (const p of PARTS) p.before?.(G, dt, I); G.floorY = -14;
   },
   after(G, dt, I) {
     hall.after(G, dt, I); cloud.after(G, dt, I); if (G.snow && !G.hero.seat) rideAfter(G, G.snow, dt);
