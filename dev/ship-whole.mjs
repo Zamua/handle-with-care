@@ -30,7 +30,9 @@ await p.goto(`http://localhost:${s.address().port}/?fps=0&place=works`); await p
 const { PLACES } = await import('./ship-kit.mjs'), base = { ...PLACES.ship.guest }, first = WANT[0];
 await p.evaluate(async ([src, base, touch, HOW, w, h, first, done, die]) => {
   window.HOLD = true; window.DIE = die; const M = await import(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); window.M = M; const g = window.game; g.I.kind(touch ? 'touch' : 'key'); let seed = 7; Math.random = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
+  const real = ms => new Promise(r => later(r, ms)); await real(1200);
   g.newGame({ ...base, place: 'works', check: 'bench', open: ['quay', 'wood', 'hall', 'snow', 'cloud', 'city', 'works', 'home'] }); await g.travel('ship'); if (first !== 'hatch') { g.skip(); g.newGame({ ...g.G.save(), place: 'ship', check: first === 'last' ? 'door' : first, done }); g.begin(); }
+  for (let i = 0; i < 240 && getComputedStyle(document.getElementById('load')).display !== 'none'; i++) { g.tick(1 / 60); await real(250); }
   window.VT = { t: 0, t0: realNow(), L: [] }; window.PIC = []; window.LOG = []; const rf = g.R.frame.bind(g.R), glass = document.getElementById('c'), end = { over: false }; let n = 0, force = null; window.WHOLE = { end, parts: [] };
   const E = { get G() { return g.G; }, I: g.I, cam: g.cam, follow: g.follow, shot(k) { force = k; }, tick(dt) {
     VT.t += dt * 1000; for (const x of VT.L.filter(x => x.t <= VT.t)) { VT.L.splice(VT.L.indexOf(x), 1); x.f(); } const draw = force || ++n % 150 === 0; g.R.frame = draw ? rf : () => { }; g.tick(dt); g.R.frame = rf; if (draw) { PIC.push([force || g.scene()?.id || g.mode, VT.t / 1000, glass.toDataURL('image/jpeg', .8).split(',')[1]]); force = null; }

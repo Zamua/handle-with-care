@@ -12,7 +12,7 @@ export function gunShow(K) {
       bird({ p, d, i, n }) { const q = K.hob.gun ? K.hob.muzzle(v()) : p; if (!i) snd('cuckoo', p); snd('flutter', p); K.hob.kick(n > 4 ? .5 : .9); K.fx.star(q, .4, '#ffe9b0', .1); if (n < 5 || i % 4 === 0) K.fx.puff(q, 1, '#e8dcc4', .11, 1.2, .3); feathers(q, n > 4 ? 2 : 4, .7); K.fx.lamp(q.clone(), '#ffd27a', 3.5, .9, .1); K.shake(.05); },
       birdgone({ p }) { feathers(p, 6); K.fx.puff(p, 3, '#e8dcc4', .2, 1, .4); },
       sunray({ rays, k, met, lvl }) {
-        if (!ray || ray.t > .22) { snd('lampon', K.G.hero.pos); on = 0; } snd('sunray', K.G.hero.pos, k); const big = lvl > 4 && k > .95; if (big && !ray?.big) { snd('reveal', K.G.hero.pos); K.fx.star(lens(v()), 1.1, '#fff4d0', .2); K.shake(.3); K.R.shock(lens(v()), 5, .7); }
+        if (!ray || ray.t > .22) { snd('lampon', K.G.hero.pos); on = 0; } snd('sunray', K.G.hero.pos, k); if (met.length) snd('sizzle', K.G.hero.pos, met.length); const big = lvl > 4 && k > .95; if (big && !ray?.big) { snd('reveal', K.G.hero.pos); K.fx.star(lens(v()), 1.1, '#fff4d0', .2); K.shake(.3); K.R.shock(lens(v()), 5, .7); }
         ray = { rays, k, t: 0, big }; for (const f of met) { const m = f.mid, r = f.k.r; K.fx.p({ x: m.x, y: m.y, z: m.z, life: .16, s0: r * 1.9 + .2, s1: r * 1.6, c: [1, .72, .30], k: .4 + .7 * k, kind: 9 }); if (random() < .35 + .4 * k) K.fx.sparks(m.clone().setY(m.y + rnd(-.3, .3)), 2, '#ffce6a', 5); if (k > .5 && random() < .5) K.fx.puff(m.clone().setY(f.pos.y + f.k.h), 1, '#d9d2c6', .16, .5, .5, 1.6); }
       },
     },

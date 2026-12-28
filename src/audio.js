@@ -33,6 +33,19 @@ export class Audio {
   bossVoice() { for (const f of [yell, tank]) this.track(f); }
   track(f) { let b = (this.tracks ??= new Map()).get(f); if (!b) { const sr = this.c.sampleRate, X = f(sr); b = this.c.createBuffer(1, X.length, sr); b.getChannelData(0).set(X); this.tracks.set(f, b); } return b; }
   made(to, f, rate = 1) { const s = this.c.createBufferSource(); s.buffer = this.track(f); s.playbackRate.value = rate; s.connect(to); s.start(); }
+  // the beam of the night light: one warm chord that holds as long as it is fed, brighter and a whole tone higher the warmer it is (k, 0 to 1), and over it a soft
+  // hiss while it lies on somebody (n: how many). It lets go by itself, so nothing hums on in a pause
+  glow(k, n) {
+    const c = this.c, t = c.currentTime, hold = (g, v, a) => { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, a); g.gain.setTargetAtTime(0, t + .22, .07); };
+    if (!this.sun) {
+      const out = this.bus(1, null, .25), g = c.createGain(), l = c.createBiquadFilter(), h = c.createGain(), f = c.createBiquadFilter(), s = c.createBufferSource(), all = [s]; g.gain.value = h.gain.value = 0; l.type = 'lowpass'; l.frequency.value = 700; f.type = 'bandpass'; f.frequency.value = 4600; f.Q.value = .6;
+      const os = [[50, .26], [57, .20], [62, .20], [66, .13], [69, .10], [74, .07]].flatMap(([m, v]) => [-4, 4].map(d => { const o = c.createOscillator(), a = c.createGain(); o.type = 'triangle'; o.frequency.value = midi(m); o.detune.value = d; a.gain.value = v / 2; o.connect(a).connect(l); o.start(); all.push(o); return [o, d]; }));
+      l.connect(g).connect(out); s.buffer = this.nb; s.loop = true; s.connect(f).connect(h).connect(out); s.start(); this.sun = { g, l, h, os, end() { for (const x of all) x.stop(); g.disconnect(); h.disconnect(); out.disconnect(); } };
+    }
+    const S = this.sun; clearTimeout(S.off); S.off = setTimeout(() => { S.end(); this.sun = null; }, 1500);
+    if (n) { hold(S.h, .035 + .012 * min(n, 4), .05); return; }
+    hold(S.g, .30 + .14 * k, .04); S.l.frequency.setTargetAtTime(700 + 3300 * k, t, .08); for (const [o, d] of S.os) o.detune.setTargetAtTime(d + 200 * k, t, .08);
+  }
   // too many of the same at once is noise, not sound
   rare(n, gap) { const t = this.c.currentTime; if (t - (this.last[n] ?? -9) < gap) return true; this.last[n] = t; return false; }
   fx(n, p, k = 1) {
@@ -85,7 +98,9 @@ export class Audio {
       case 'flutter': { const b = S.bus(.3, p, .06); for (let i = 0; i < 4; i++) S.hiss(b, 900 + i * 160, .035, .5, { at: i * .05, a: .008 }); break; }
       case 'peck': { const b = S.bus(.6, p, .08); for (let i = 0; i < 3; i++) S.ping(b, rnd(1500, 1900) * r, .05, .35, { at: i * .035 }); S.tone(b, 260, .06, .7, { f1: 110 }); S.hiss(b, 2600, .10, .5); break; }
       case 'lampon': { const b = S.bus(.5, p, .1); S.ping(b, 2100, .05, .3); S.tone(b, 150, .08, .6, { f1: 90 }); S.tone(b, 220, .5, .2, { type: 'triangle', f1: 440, a: .05 }); break; }
-      case 'sunray': { const b = S.bus(.32, p, .2), u = 1 + .03 * k; for (const [m, v] of [[50, .5], [57, .34], [62, .26], [66, .20 * k + .001]]) S.tone(b, midi(m) * u, .26, v, { type: 'triangle', a: .05 }); S.hiss(b, 1400 + 2600 * k, .22, .14 + .2 * k, { a: .05, q: .6 }); break; }
+      case 'sunray': S.glow(k); break;
+      case 'sizzle': S.glow(null, k); break;
+      case 'glint': { const b = S.bus(.22, p, .3); S.ping(b, 1760 * r, .3, .35, { a: .02 }); break; }
       case 'piano': { const b = S.bus(1.1, p, .6); for (const m of [28, 35, 41, 44, 50, 53, 57, 60, 63, 66]) S.ping(b, midi(m) * rnd(.99, 1.01), .16, 1.8, { at: rnd(0, .03) }); S.tone(b, 90, .5, 1, { f1: 30 }); S.hiss(b, 900, .35, .9, { f1: 200 }); break; }
       case 'boom': { const b = S.bus(1.05 * k, p, .4); S.tone(b, 150, .55, 1, { f1: 32 }); S.hiss(b, 1400, .5, 1, { f1: 110, type: 'lowpass' }); S.hiss(b, 3000, .07, .6); break; }
       case 'hit': { const b = S.bus(.55, p, .08); S.hiss(b, 1900 * r, .05, .7, { q: 1.5 }); S.tone(b, 380 * r, .07, .5, { f1: 160, type: 'square' }); break; }
@@ -187,4 +202,4 @@ export class Audio {
   }
 }
 const sin2 = i => Math.sin(i * 1.1);
-const GAP = { crumple: .06, rip: .12, tick: .12, ding: .2, magstep: .09, chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, sunray: .13, flutter: .06, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };
+const GAP = { crumple: .06, rip: .12, tick: .12, ding: .2, magstep: .09, chest: .08, yell: .5, coin: .032, tink: .06, hit: .035, step: .09, stepwood: .09, dead: .05, crate: .03, foeshot: .05, wind: .12, alert: .15, cables: .1, glint: .4, flutter: .06, flat: .09, talk: .045, clang: .05, boom: .06, tannoy: 1, land: .06, foot: .12, metal: .03, leap: .08 };
