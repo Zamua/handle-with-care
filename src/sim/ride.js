@@ -1,4 +1,4 @@
-// The rocket board, the same in every place that has one: on his back until he wants it, one button brings it out and puts it away. The stick alone cruises, fire is the boost (Dennis' motor), duck is the drift. It goes back on his back by itself where there is no room for it. Nothing is drawn here (src/gfx/riding.js).
+// The rocket board, the same in every place that has one: on his back until he wants it, one button brings it out and puts it away. Fire is go (Dennis' motor), duck is the drift with it and the brake without it (src/input.js, two). It goes back on his back by itself where there is no room for it. Nothing is drawn here (src/gfx/riding.js).
 import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, PI, hypot } = Math, a = new V3(), b = new V3(), d = new V3(), UP = new V3(0, 1, 0);
 // in a room: a roof overhead and walls nearly all round, and that roof reaches as far as the wall. So a wide shop or hall is one, also in its middle; a bridge, an awning or a lane between houses is none
 export const ROOM = { high: 14, far: 34, walls: 6 };

@@ -1,6 +1,6 @@
 // The first two scenes of the last level: they come back to the harbor and see what is falling out of the sky, and the ship comes down.
 // The people in them come from cast.js. While the ship falls S.ship is its pose, and S.climb (0 to 1) is how far the engine is out of the wreck: engine.js draws it, and without it there is only smoke and light
-import * as THREE from 'three'; import { duo } from '../../film.js'; import { LINES } from '../dawn_story.js'; import { state } from '../dawn_rules.js'; import { HUNG, WRECK } from './sky.js'; import { HOLE, CLIMB } from './engine_make.js'; import { LUNCH } from './cast.js';
+import * as THREE from 'three'; import { duo } from '../../film.js'; import { LINES } from '../dawn_story.js'; import { state } from '../dawn_rules.js'; import { HUNG, WRECK } from './sky.js'; import { HOLE, CLIMB } from './engine_make.js'; import { TIN } from './cast.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, PI, atan2 } = Math, WARM = '#ffd9a0', ROSE = '#ffc4b0', COLD = '#c9d6ff';
 // ---- where they stand. FRONT: Hob, and the others in a half circle before him, their backs to the bay. ROCK: under the lighthouse, everybody looks at the water
 export const FRONT = { hob: [-28, 3.22, 27, PI / 2], oakley: [-25.6, 24.9], derek: [-24.7, 26.4], tock: [-24.9, 28.2], dot: [-26.4, 30.1], stowe: [-26.5, 27.1] }, ROCK = { hob: [78, 6.22, 44, -PI * .75], oakley: [80.6, 43.2], derek: [80.3, 41.2], tock: [77.2, 47.0], dot: [75.6, 47.4], stowe: [76.7, 42.4] };
@@ -19,7 +19,7 @@ export default {
     const glow = (n, w = .8, r = 1.6, k = 1.1, col = WARM) => ({ at: face(n, w, r, .6), col, r: 4, k }), mine = (w = .6, k = 1, col = WARM) => ({ at: before(w, 1.8, .6), col, r: 4, k });
     const one = (n, w, r, o = {}) => ({ light: [glow(n, w > 0 ? w + .7 : w - .7, 1.6)], cam: { at: face(n, w, r, o.y ?? .04), look: ['e_' + n, 0, o.dy ?? -.06, 0], to: { at: face(n, w * .86, r * .88, o.y ?? .04) }, ease: 'lin', mm: o.mm || 44, hand: .2, f: 3 } });
     // everybody to their place; they look at Hob, or all of them at one point
-    const line = (L, y, at) => { const [hx, , hz] = at || L.hob; F().clear(); F().S.faces = {}; for (const n of ['oakley', 'derek', 'tock', 'dot', 'stowe']) { const [x, z] = L[n], c = F().S.cast[n] = [x, y, z, atan2(hx - x, hz - z)]; if (n === 'stowe') c.push(0, undefined, .7, LUNCH); } }, mood = (n, m) => { F().S.faces[n] = m; if (n === 'stowe') F().S.mood = m; };
+    const line = (L, y, at) => { const [hx, , hz] = at || L.hob; F().clear(); F().S.faces = {}; for (const n of ['oakley', 'derek', 'tock', 'dot', 'stowe']) { const [x, z] = L[n], c = F().S.cast[n] = [x, y, z, atan2(hx - x, hz - z)]; if (n === 'stowe') c.push(0, undefined, .7, TIN); } }, mood = (n, m) => { F().S.faces[n] = m; if (n === 'stowe') F().S.mood = m; };
     const stand = L => { const h = H(), [x, y, z, w] = L.hob; h.put(x, y, z, w); h.vel.set(0, 0, 0); h.st = 'ground'; h.lock = true; h.landT = 9; };
     const arrive = {
       lines: LINES.arrive, light: [mine()],
@@ -31,7 +31,7 @@ export default {
         { on: 1, off: 1, post: .5, light: [], cam: { at: [-34, 5.0, 22], look: [24, 58, 12], to: { look: [20, 50, 14] }, ease: 'lin', mm: 34, hand: .3, f: 14 }, do: [[.3, () => { snd('crumple', v(30, 50, 10)); K.cam.hit(.25); }]] },
         { say: 1, pre: .3, post: .4, ...one('derek', -.5, 1.5), go() { line(FRONT, 3.22); hob.watch(null); mood('derek', 'low'); } },
         { say: 2, pre: .2, post: .5, ...one('tock', .5, 1.55) },
-        // he sits in a lunch box, so everybody looks down, and the camera goes down to him
+        // he sits in a soup tin, so everybody looks down, and the camera goes down to him
         { say: 3, pre: .9, post: .7, light: [glow('stowe', .8, 1.0, 1.0)], go() { mood('stowe', 'low'); hob.watch(v(FRONT.stowe[0], 3.5, FRONT.stowe[1])); }, cam: { at: face('stowe', -.42, 1.7, .18), look: ['e_stowe', 0, .02, 0], to: { at: face('stowe', -.36, 1.4, .14) }, ease: 'lin', mm: 44, hand: .15, f: 3 } },
         { say: 4, pre: .7, post: .5, mood: 'ok', light: [mine(-.7)], cam: { at: before(-.40, 1.75, -.02), look: ['hob', 0, -.10, 0], to: { at: before(-.32, 1.5, -.02) }, ease: 'lin', mm: 46, hand: .15, f: 3 } },
         { say: 5, pre: .4, post: .5, ...duo(H, .5, 1.75, { col: ROSE }), do: [[.05, () => snd('tick', H().pos)]] },

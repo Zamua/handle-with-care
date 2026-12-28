@@ -1,6 +1,6 @@
 // The ending: a scene (ending), then he takes both of them up himself (rise: G.dawn.rise, the button that is held lifts them, letting go only stops it), then two more scenes (ring, kettle).
 // After it the town stays open in the morning, and for whoever has found all lost things of all places there is one more scene (things). What is drawn: end_look.js, the scenes: end_film.js
-import * as THREE from 'three'; import { state } from '../dawn_rules.js'; import { book } from '../book.js'; import { Look, UP } from './end_look.js'; import { LUNCH } from './cast.js'; import films from './end_film.js';
+import * as THREE from 'three'; import { state } from '../dawn_rules.js'; import { book } from '../book.js'; import { Look, UP } from './end_look.js'; import { TIN } from './cast.js'; import films from './end_film.js';
 const { sin, cos, min, max, hypot, PI } = Math, sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const FROM = [-80.6, 8.02, 38.2], LONG = 30, HINT = 3.2;      // where they stand, how many seconds of holding it takes, after how long the hint comes back
 // what is said on the way: [how far up, talk, seconds until the next may come]. He does not get past a line before it has had its time
@@ -63,7 +63,7 @@ export default {
           const y = H.pos.y; s.top = y < 30 ? null : 44; s.fog = y < 47 ? .75 + .55 * sm(20, 46, y) : 1.3 - 1.2 * sm(49, 62, y); s.sun = .66 - .50 * sm(24, 60, y); if (play) X.hob.clock.time = '0:01'; const c = X.R.cam.position.y, w = Math.exp(-(((c - 50) / 3.4) ** 2)); s.under = c < 50; if (w > .02 && play) X.R.white = max(X.R.white, w * .96); X.audio.sea?.set(.02 + .05 * sm(8, 60, y), 300 + 260 * sm(8, 80, y));
           if (s.go !== undefined && play) { s.go -= dt; X.R.white = max(X.R.white, 1 - max(0, s.go) / .9); if (s.go <= 0) { X.R.white = 1; stop(); L.clear(); X.play('ring'); } }
         }
-        if (!E && done(G) && X.mode !== 'scene') { const m = s.cast; for (const [n, x, y, z, a] of MORNING) m[n] ??= [x, y, z, a, 0, undefined, undefined, n === 'stowe' ? LUNCH : undefined]; if (!s.piled && !s.gone) { s.piled = 1; if (G.done.has('e:things')) s.gone = true; else if (foundAll(G)) pile(); } if (play && !G.said.has('e_morn') && G.time > 1 && !H.lock) { G.said.add('e_morn'); X.say('e_morn'); } }
+        if (!E && done(G) && X.mode !== 'scene') { const m = s.cast; for (const [n, x, y, z, a] of MORNING) m[n] ??= [x, y, z, a, 0, undefined, undefined, n === 'stowe' ? TIN : undefined]; if (!s.piled && !s.gone) { s.piled = 1; if (G.done.has('e:things')) s.gone = true; else if (foundAll(G)) pile(); } if (play && !G.said.has('e_morn') && G.time > 1 && !H.lock) { G.said.add('e_morn'); X.say('e_morn'); } }
         L.tick(dt, G); if (E) H.st = E.u > .002 ? 'air' : 'ground';
       },
       go: { rise, pile },

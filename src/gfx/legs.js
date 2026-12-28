@@ -9,9 +9,9 @@ export class Legs {
     this.ph = 0; this.go = this.run = this.fz = this.fx = this.az = this.ax = this.turn = this.W = this.v = 0; this.T = 0; this.vl = new V3(); this.fresh = true; this.hang = 0;
     this.sink = new Spring(55, 9); this.roll = new Spring(26, 6.5); this.nod = new Spring(26, 6.5); this.side = new Spring(26, 7);      // weight: slow, and always a little late
   }
-  // first: where the shoes are. up: he hangs. ride: the floor goes with him. tuck: how far apart he stands, 1 is his own way
-  before(dt, { up, ride, cross, tuck = 1 } = {}) {
-    this.tuck = tuck;
+  // first: where the shoes are. up: he hangs. ride: the floor goes with him. tuck: how far apart he stands, 1 is his own way. high: how much higher than usual he carries himself, on tiptoe
+  before(dt, { up, ride, cross, tuck = 1, high = 0 } = {}) {
+    this.tuck = tuck; this.high = high;
     const m = this.B.root.elements, yaw = atan2(m[8], m[10]); this.T += dt; if (this.fresh || hypot(m[12] - this.x, m[13] - this.y, m[14] - this.z) > .6 || abs(wrap(yaw - this.yaw)) > .9) { this.fresh = false; this.x = m[12]; this.y = m[13]; this.z = m[14]; this.yaw = yaw; this.v = this.turn = this.go = 0; this.vl.set(0, 0, 0); for (const f of this.L) this.home(f, yaw); }
     if (dt <= 1e-6) return; const dx = m[12] - this.x, dz = m[14] - this.z, dy = m[13] - this.y, dw = wrap(yaw - this.yaw); this.x = m[12]; this.y = m[13]; this.z = m[14]; this.yaw = yaw; const loose = up || ride || abs(dy) / dt > .5;
     // speed as he feels it: ahead and to the side
@@ -24,7 +24,7 @@ export class Legs {
       const w = this.spot(f, a); if (f.seen) f.v.set(damp(f.v.x, (w.x - f.was.x) / dt, 14, dt), 0, damp(f.v.z, (w.z - f.was.z) / dt, 14, dt)); f.seen = 1; f.was.copy(w);
       if (loose) { f.p.copy(w); f.yaw = yaw; f.h = f.out = 0; f.u = -1; f.pitch = damp(f.pitch, up ? .5 : 0, 5, dt); f.v.set(0, 0, 0); continue; }
       const q = (this.ph - f.off + 2) % 1, far = hypot(w.x - f.p.x, w.z - f.p.z), need = walk ? far > .04 || abs(wrap(yaw - f.yaw)) > .1 || q < .1 : far > .045 || abs(wrap(yaw - f.yaw)) > .14;
-      const taut = hypot(f.rest.x - f.leg.r.x, f.leg.r.y - f.rest.y, hypot(f.p.x - w.x, f.p.z - w.z) * (((f.p.x - w.x) * s + (f.p.z - w.z) * c) * f.rest.z < 0 ? 0 : 1) + abs(f.rest.z * (1 - .2 * this.go) - f.leg.r.z)) > .855;      // the leg is nearly straight: it must come along now
+      const taut = hypot(f.rest.x - f.leg.r.x, f.leg.r.y + high - f.rest.y, hypot(f.p.x - w.x, f.p.z - w.z) * (((f.p.x - w.x) * s + (f.p.z - w.z) * c) * f.rest.z < 0 ? 0 : 1) + abs(f.rest.z * (1 - .2 * this.go) - f.leg.r.z)) > .855;      // the leg is nearly straight: it must come along now
       if (f.u < 0 && busy && need && (taut || far > REACH || q < SWING * .4 && this.L.reduce((n, g) => n + (g.u >= 0), 0) < 3)) { f.u = 0; f.from.copy(f.p); f.y0 = f.yaw; }
       if (f.u >= 0) {
         // it is peeled off the floor, carried high with the knee leading, held for a moment, and set down
@@ -42,7 +42,7 @@ export class Legs {
   // then: the body rides on them, and the legs reach from it to the shoes
   after() {
     const o = this.B.b.root, h = this.hang; if (!this.L.length) { o.o.y = 0; return; }
-    o.o.set(this.side.x, max(-.11, this.sink.x), 0); eu(o.q, this.nod.x * .55, sin(this.W + .2) * .030 * this.go, this.roll.x);
+    o.o.set(this.side.x, max(-.11, this.sink.x) + this.high, 0); eu(o.q, this.nod.x * .55, sin(this.W + .2) * .030 * this.go, this.roll.x);
     const R = this.B.root.elements, k = hypot(R[4], R[5], R[6]); inv.copy(this.B.root).invert(); for (const f of this.L) {
       P.copy(f.leg.l).applyQuaternion(o.q).add(o.o).add(o.l); T.copy(f.p); T.y += f.h + f.rest.y * k; T.applyMatrix4(inv); T.x += f.x * f.out; const py = wrap(f.yaw - this.yaw); if (h > .01) { const q = this.T * 7 + f.i * 1.7 + f.x; T.set(T.x + f.x * (-.16 + sin(q) * .05) * h, T.y + (-.10 + cos(q) * .07) * h, T.z + sin(q * .8 + 1) * .09 * h); }
       // when the toe goes down the ankle comes up, or the shoe would go through the floor

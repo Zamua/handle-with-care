@@ -1,6 +1,6 @@
 // What belongs to nobody's part: coats and furniture that travel under the roof, the leaves of the doors, the panes of the glass hall, the sea and the harbor far below, and when the scenes of the way begin.
 // What stands there: bake/ship_parts/coats.py, base.py, belly.py. The scenes: film.js
-import * as THREE from 'three'; import { mat } from '../../gfx/render.js'; import { COMMON } from '../../gfx/shaders.js'; import films from './film.js'; import { Cast } from './cast.js'; import { bodies } from '../works_foes.js';
+import * as THREE from 'three'; import { mat } from '../../gfx/render.js'; import { COMMON } from '../../gfx/shaders.js'; import films from './film.js'; import { Cast } from './cast.js'; import { bodies } from '../works_foes.js'; import { moved } from './loose.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, { sin, cos, min, max, PI, hypot, floor, abs } = Math, UP = new V3(0, 1, 0), M = new M4(), N = new M4(), P1 = new M4(), P2 = new M4(), q = new THREE.Quaternion(), eu = new THREE.Euler(), a = new V3(), b = new V3(), one = new V3(1, 1, 1), rgb = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const PALE = ['#d86a4a', '#5a8f8a', '#e0b04a', '#7a86b8', '#a05a78', '#8a9a5a', '#c9b89a', '#4f6a86', '#b84a3a', '#e8dcc4', '#6a4f3e', '#3f5a4a'].map(rgb), hash = n => { const x = sin(n * 127.1) * 43758.5453; return x - floor(x); };
 // ---- the two rails under the roof (RAILS in bake/ship_parts/base.py): how many things, how fast round
@@ -20,7 +20,7 @@ export default {
   make(X) {
     bodies();     let loose = false, K = null, panes = null, sea = null, cast = null; const { Gear, R } = X;
     const begin = G => {
-      K = {}; for (const [n, k] of [['coat0', 40], ['coat1', 40], ['coat2', 40], ['runner', 70], ['haul0', 12], ['haul1', 12], ['haul2', 12], ['haul3', 12], ['haul4', 12], ['haul5', 12], ['trolley', 40], ['line1', 40], ['leaf', 16], ['wdrum', 12], ['wkey', 12], ['lunch', 1]]) K[n] = new Gear(R, n, k); cast ??= new Cast(X, G);
+      K = {}; for (const [n, k] of [['coat0', 40], ['coat1', 40], ['coat2', 40], ['runner', 70], ['haul0', 12], ['haul1', 12], ['haul2', 12], ['haul3', 12], ['haul4', 12], ['haul5', 12], ['trolley', 40], ['line1', 40], ['leaf', 16], ['wdrum', 12], ['wkey', 12]]) K[n] = new Gear(R, n, k); cast ??= new Cast(X, G);
       const P = Array.from({ length: 12 }, (_, i) => { const w = i / 11 * PI / 2 * .97; return new THREE.Vector2(HALL.r * cos(w), HALL.y + HALL.h * sin(w)); }), m = mat(GLASS_V, GLASS_F, { transparent: true, side: THREE.DoubleSide, depthWrite: false }), g = (p, ...w) => { const o = new THREE.Mesh(new THREE.LatheGeometry(p, 64, ...w), m); o.renderOrder = 6; o.frustumCulled = false; R.scene.add(o); return o; }, low = P.filter(p => p.y < 34), cut = low.at(-1); panes = [g(low, 187 * PI / 180, 346 * PI / 180), g([cut, ...P.filter(p => p.y >= 34)])];
       sea = new THREE.Mesh(new THREE.CircleGeometry(1500, 48).rotateX(-PI / 2).translate(0, -250, 0), mat(COMMON + `out vec3 vW; void main(){vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`, SEA_F, {})); sea.frustumCulled = false; R.scene.add(sea);
     };
@@ -42,10 +42,9 @@ export default {
         doors(G);
         // what a winder carries on his back: his spring in its drum, and the key, which stands still when he has run down
         for (const [f, g] of X.foes) if (f.t === 'winder' && g.B.on !== false && !f.dead) { N.copy(g.B.b.body.w); K.wdrum.add(M.compose(a.set(0, .10, -.27), q.setFromEuler(eu.set(PI / 2, 0, 0, 'YXZ')), b.setScalar(.15)).premultiply(N)); K.wkey.add(M.compose(a.set(0, .10, -.40), q.setFromEuler(eu.set(0, 0, g.key || 0, 'YXZ')), b.setScalar(.26)).premultiply(N)); }
-        // only in the last scene: his lunch box on the floor, what the beam still fetches, and the house that comes loose
-        const S = cast.S; if (S.box) K.lunch.add(M.compose(S.box.p, q.setFromAxisAngle(UP, S.box.yaw), one));
-        if (S.rise) for (let i = 0; i < 9; i++) { const h = hash(i + 3), u = (T * .11 + i / 9) % 1, w = i * 2.4 + T * .5, r = 6 + h * 13; K['haul' + i % 5].add(M.compose(a.set(sin(w) * r, -13 + u * 31, cos(w) * r), q.setFromEuler(eu.set(T * .6 + i, T * .4 * (h - .5) + i, 0, 'YXZ')), b.setScalar(3 * min(1, (1 - u) * 6))), ...PALE[floor(h * PALE.length)]); }
-        if (S.loose !== undefined || loose) { const t = S.loose ?? -1; loose = t >= 0; const u = max(0, t - .3); X.act.hobhouse = loose ? M.makeTranslation(-50, -44, 69).premultiply(P1.makeRotationZ(-.05 * u * u)).premultiply(P2.makeTranslation(50 + u * u * 1.3, 44 - u * u * 1.7, -69 - u * u * 1.2)).clone() : null; }
+        // only in the last scene: what the beam still fetches, and the house that comes loose
+        const S = cast.S; if (S.rise) for (let i = 0; i < 9; i++) { const h = hash(i + 3), u = (T * .11 + i / 9) % 1, w = i * 2.4 + T * .5, r = 6 + h * 13; K['haul' + i % 5].add(M.compose(a.set(sin(w) * r, -13 + u * 31, cos(w) * r), q.setFromEuler(eu.set(T * .6 + i, T * .4 * (h - .5) + i, 0, 'YXZ')), b.setScalar(3 * min(1, (1 - u) * 6))), ...PALE[floor(h * PALE.length)]); }
+        if (S.loose !== undefined || loose) { const t = S.loose ?? -1; loose = t >= 0; X.act.hobhouse = loose ? moved(t) : null; }
         for (const k in K) K[k].end(); cast.step(dt, G);
       },
     };

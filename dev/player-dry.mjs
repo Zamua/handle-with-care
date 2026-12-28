@@ -1,6 +1,6 @@
 // For dev/ship-whole.mjs and dev/dawn-whole.mjs dry: input, camera and rules of the game in node, with a page made of nothing
 import fs from 'fs'; import esbuild from 'esbuild';
-class El extends EventTarget { constructor(id) { super(); this.id = id; this.style = {}; this.classList = { add() { }, remove() { }, toggle() { } }; } get firstElementChild() { return this.kid ??= new El(this.id + '-'); } getBoundingClientRect() { return { left: 0, top: 0, width: 80, height: 80 }; } }
+class El extends EventTarget { constructor(id) { super(); this.id = id; this.style = {}; const on = new Set(); this.classList = { add: c => { on.add(c); }, remove: c => { on.delete(c); }, contains: c => on.has(c), toggle: (c, v = !on.has(c)) => { v ? on.add(c) : on.delete(c); return v; } }; } get firstElementChild() { return this.kid ??= new El(this.id + '-'); } getBoundingClientRect() { return { left: 0, top: 0, width: 80, height: 80 }; } }
 const all = {}, W = new EventTarget(); globalThis.$el = id => all[id] ??= new El(id); globalThis.addEventListener = W.addEventListener.bind(W); globalThis.dispatchEvent = W.dispatchEvent.bind(W); globalThis.innerWidth = 951; globalThis.innerHeight = 585;
 globalThis.document = Object.assign(new EventTarget(), { getElementById: $el, body: new El('body'), querySelectorAll: () => [], pointerLockElement: null, createElement: () => new El('new') }); Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
 export async function load() {

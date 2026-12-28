@@ -1,12 +1,14 @@
 // Gordon Stowe, wherever he turns up: body from his Voice, face from his Face, feelers and claws that never quite stand still, and six legs that carry him (legs.js).
-import { Body } from './model.js'; import { Voice } from './voice.js'; import { Face } from './face.js'; import { eu, damp, Spring } from './pose.js'; import { Legs } from './legs.js'; const { sin, cos, abs, max, min, PI } = Math;
+import { Body } from './model.js'; import { Voice } from './voice.js'; import { Face } from './face.js'; import * as THREE from 'three'; import { eu, damp, Spring, limb } from './pose.js'; import { Legs } from './legs.js'; const { sin, cos, abs, max, min, PI } = Math, V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
+// where a claw holds what it holds, seen from its joint
+const GRIP = new V3(-.035, -.012, .345), qI = new Q4(), qJ = new Q4(), qA = new Q4(), qB = new Q4(), qC = new Q4(), qD = new Q4(), P0 = new V3(), T0 = new V3(), T1 = new V3(), G0 = new V3(), POLE = new V3(), REST = new V3(), IN = new M4(), BODY = new M4(), E = new THREE.Euler();
 export class Stowe {
   constructor(R, name = 'stowe') { this.B = new Body(R, name); this.V = new Voice('stowe'); this.F = new Face(this.B.b, { k: 1.7, s: 2.1, wide: .46, brow: .8, sit: -.004 }); this.T = 0; this.claw = 0; this.feel = new Spring(60, 5); this.G = new Legs(this.B); this.lag = new Spring(24, 5); this.sway = new Spring(24, 5); }
-  // up: he hangs in the beam. tape: he measures. mood: his face while nobody speaks, see face.js. look: turn of the head on top. ride: the floor under him moves. tuck: under 1 he stands with his legs drawn in. onstep(place, how hard): a shoe comes down
-  step(dt, ui, { up = 0, tape, mood, look = 0, ride, tuck } = {}) {
+  // up: he hangs in the beam. tape: he measures. mood: his face while nobody speaks, see face.js. look: turn of the head on top. ride: the floor under him moves. tuck: under 1 he stands with his legs drawn in. high: he stands on tiptoe (or lets himself down), in his own measure. onstep(place, how hard): a shoe comes down
+  step(dt, ui, { up = 0, tape, mood, look = 0, ride, tuck, high } = {}) {
     const T = this.T += dt, j = this.B.b, V = this.V, E = (n, x, y = 0, z = 0) => j[n] && eu(j[n].q, x, y, z); V.step(dt, ui); this.F.rest = up ? 'wide' : mood; this.F.step(dt, ui, 'stowe', V); const bt = V.beat.x; this.feel.step(bt * .5 - V.up * .8, dt); this.look = damp(this.look || 0, look, 5, dt);
     // the way he covers drives the legs; the body rides on them, and shell, arms and feelers come after
-    const G = this.G; G.tap = this.onstep; G.before(dt, { up, ride, tuck, cross: mood === 'cross' && V.on < .1 }); const go = G.go, run = G.run, fz = G.fz, fx = G.fx, W = G.W; this.lag.step(max(-3, min(3, G.az)) * .05, dt); this.sway.step(-G.roll.x * 1.1 - G.turn * .05, dt); const lz = max(-.2, min(.2, this.lag.x)), lx = max(-.2, min(.2, this.sway.x));
+    const G = this.G; G.tap = this.onstep; G.before(dt, { up, ride, tuck, high, cross: mood === 'cross' && V.on < .1 }); const go = G.go, run = G.run, fz = G.fz, fx = G.fx, W = G.W; this.lag.step(max(-3, min(3, G.az)) * .05, dt); this.sway.step(-G.roll.x * 1.1 - G.turn * .05, dt); const lz = max(-.2, min(.2, this.lag.x)), lx = max(-.2, min(.2, this.sway.x));
     E('chest', fz * run * .12 - go * .05 + lz * .35 + sin(T * 1.6) * .03 + V.lean * .16 - V.up * .10 + bt * .10 + (tape ? .5 : 0), sin(T * .8) * .06 + V.turn * .55 + (V.L - V.R) * -.10 + this.look * .3, V.tilt * .6 - fx * .06 - G.roll.x * .55); E('head', bt * .22 + V.nod * .16 - V.up * .10 - (tape ? .25 : 0) - min(this.F.wide, this.F.m[0] * this.F.k) * .38 + go * .04 - fz * run * .10 - lz * .25, sin(T * .7) * .10 + V.turn * .7 + G.turn * .10 + this.look * .7, sin(T * 1.1) * .03 + V.tilt * 1.4 - G.roll.x * .45); E('shell', sin(T * 1.6) * .02 - bt * .05 - lz * .8, sin(W - .9) * .03 * go - G.turn * .05, -V.tilt * .4 + lx);
     for (const [n, x] of [['L', 1], ['R', -1]]) {
       const e = x > 0 ? V.L : V.R, w = up ? .8 : 0, aw = go * (1 - e), sw = sin(W + (x > 0 ? 0 : PI)); E('eye' + n, sin(T * 1.3 + x) * .08 - V.up * .35 - bt * .3 + this.F.f.up * -.10, sin(T * .9 + x) * .12 + V.turn * .3, x * (V.up * -.2 - this.F.f.up * .10 + this.F.f.in * .12));
@@ -15,4 +17,12 @@ export class Stowe {
     }
     G.after(); this.B.flush();
   }
+  // after step: the tip of a claw goes to a place, and the arm comes along. n: L or R. o: { l: [x, y, z] by his chest, as he stands at rest, e: [pitch, yaw, roll] of the claw there. p: a place in the world, f: the turn there, m: how far he is on the way from l to p (without m: all the way), arc: how high he lifts it between them. k: 0 to 1, how much of all this }
+  hold(n, o) {
+    const B = this.B, j = B.b, x = n === 'L' ? 1 : -1, A = j['arm' + n], F = j['fore' + n], K = j['claw' + n], m = !o.p ? 0 : !o.l ? 1 : o.m ?? 1, q = (Q, [a, b, c]) => Q.setFromEuler(E.set(a, b * x, c * x, 'YXZ')); IN.copy(B.root).invert(); BODY.multiplyMatrices(IN, j.chest.w); qI.setFromRotationMatrix(BODY);
+    if (o.l) T0.set(...o.l).sub(j.chest.r).applyMatrix4(BODY); if (o.p) { T1.copy(o.p).applyMatrix4(IN); if (o.l) { T0.lerp(T1, m); T0.y += sin(PI * m) * (o.arc || 0); } else T0.copy(T1); } q(qC, o.e || [.5, 0, 0]); if (m > 0 && o.f) qC.slerp(q(qD, o.f), m); T0.sub(G0.copy(GRIP).setX(GRIP.x * x).applyQuaternion(qC));
+    const a = A.q.clone(), f = F.q.clone(), k = K.q.clone(), w = 1 - o.k * o.k * (3 - 2 * o.k); P0.copy(A.l).applyMatrix4(BODY); POLE.set(x * .8, -.55, -.25).normalize(); REST.set(x * .6, -.3, -.7).normalize(); limb(A, F, K.l, P0, qI, T0, POLE, REST, qA, qB); K.q.copy(qJ.copy(qB).invert()).multiply(qC); A.q.slerp(a, w); F.q.slerp(f, w); K.q.slerp(k, w);
+  }
+  // where the tip of a claw is, after flush
+  grip(n, o) { return o.copy(GRIP).setX(GRIP.x * (n === 'L' ? 1 : -1)).applyMatrix4(this.B.b['claw' + n].w); }
 }

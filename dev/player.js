@@ -20,9 +20,9 @@ export function hands(g, glass, o) {
   const way = (H, C, x, y, w = C.yaw) => H.tilt || C.tilt ? g.follow(H, C.tilt, w, x, y) : { x: -x * cos(w) - y * sin(w), z: x * sin(w) - y * cos(w) }; let owe = 0, steer = 0, two = false;
   const run = (H, x, z) => {
     let m = min(1, hypot(x, z)), best = null, bd = -9; const C = g.cam(), n = o.touch ? 64 : 8; if (m > .05) for (let i = 0; i < n; i++) { const w = i / n * 2 * PI, sx = sin(w), sy = cos(w), q = way(H, C, sx, sy), l = hypot(q.x, q.z) || 1, d = (q.x * x + q.z * z) / l / hypot(x, z); if (d > bd + 1e-6) { bd = d; best = [sx, sy]; } }
-    // on the board the left thumb only goes, and the right one steers: how far it has slid to the side
-    if (o.touch && !!g.I.split !== two) { two = !two; finger(1, glass, false); finger(2, glass, false); look = null; }
-    if (two) { const X = o.w * .16, Y = o.h * .7, S = o.w * .6, e = best ? best[0] * m : 0, f = best ? best[1] * m : 0, d = abs(e) < .03 ? 0 : (e < 0 ? -1 : 1) * (4 + min(1, abs(e)) ** .8 * 40); if (!best) finger(1, glass, false); else { finger(1, glass, true, X, Y); finger(1, glass, true, X, Y + (abs(f) < .05 ? 0 : (f < 0 ? -1 : 1) * (abs(f) * .84 + .16) * 48)); } finger(2, glass, true, S, o.h * .4); finger(2, glass, true, S + d, o.h * .4); return; }
+    // on the board the left thumb only steers, how far it has slid to the side, and the right one holds go, or the brake
+    if (o.touch && !!g.I.split !== two) { two = !two; finger(1, glass, false); finger(2, glass, false); if (!two) { button(7, 'bF', false); button(8, 'bC', false); } look = null; }
+    if (two) { const X = o.w * .16, Y = o.h * .7, e = best ? best[0] * m : 0, f = best ? best[1] * m : 0, d = abs(e) < .01 ? 0 : (e < 0 ? -1 : 1) * (4 + min(1, abs(e)) ** (1 / 1.6) * 68); button(8, 'bC', f > .3); button(7, 'bF', f < -.1); finger(1, glass, true, X, Y); finger(1, glass, true, X + d, Y); return; }
     if (o.touch) { const X = o.w * .16, Y = o.h * .7; if (!best) { finger(1, glass, false); return; } finger(1, glass, true, X, Y); const l = (m * .84 + .16) * 48; finger(1, glass, true, X + best[0] * l, Y + best[1] * l); return; }
     let v = !!best; if (v && m < .9) { owe += m; if (owe >= 1) owe -= 1; else v = false; } steer = 0;
     // eight ways are all the keys have: the mouse turns the picture until one of them is the right one
