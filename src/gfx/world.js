@@ -112,7 +112,7 @@ export class WorldGfx {
     const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = sent(t); U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
   }
   // does a piece reach into the way from the camera to him? Only there points drop out, and a shader that drops points keeps the card from passing over what is hidden
-  between(box, p) { const h = U.uHero.value; if (h.w < -.5) return false; b1.copy(box).expandByScalar(.8); dir.set(h.x, h.y, h.z).sub(p); const l = dir.length(); if (l > 9.2) return false; if (b1.containsPoint(p)) return true; way.set(p, dir.divideScalar(l)); return !!way.intersectBox(b1, hit) && hit.distanceTo(p) < l; }
+  between(box, p) { const h = U.uHero.value; if (h.w < -.5) return false; b1.copy(box).expandByScalar(.8); dir.set(h.x, h.y, h.z).sub(p); const l = dir.length(); if (l > 11.2) return false; if (b1.containsPoint(p)) return true; way.set(p, dir.divideScalar(l)); return !!way.intersectBox(b1, hit) && hit.distanceTo(p) < l; }
   // once a picture, before it is drawn
   step(focus) {
     const qn = this.R.qn, p = this.R.cam.position, edge = { high: 60, mid: 34, low: 24, least: 18 }[qn] || 42, full = { high: 11, mid: 9 }[qn] || 12, far = { high: 48, mid: 32, low: 24, least: 18 }[qn] || 38;

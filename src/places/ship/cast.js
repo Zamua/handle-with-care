@@ -24,7 +24,7 @@ let X_ = null;
 export class Cast {
   constructor(X, G) { this.X = X_ = X; this.clear(); }
   get(n) { const X = this.X; if (this[n + '_'] !== undefined) return this[n + '_']; const has = X.models[{ pot: 'potside', key: 'goldkey' }[n] || n]; return this[n + '_'] = !has ? null : n === 'derek' ? new Derek(X.R) : n === 'crab' ? new Stowe(X.R, 'crab') : new X.Body(X.R, n === 'pot' ? 'potside' : 'goldkey'); }
-  // derek { p, yaw, look, hurry, bow, mood }, crab { p, yaw, s, look, mood, shut (his eyes), curl (made small), tuck, up, high (metres, on tiptoe), nod, tail (how far it is stretched out and down), tin (0 to 1, he sits in the soup tin), L and R (his claws) }. tin alone: { p, yaw }, held out by somebody
+  // derek { p, yaw, look, hurry, bow, mood }, crab { p, yaw, s, look, mood, shut (his eyes), curl (made small), tuck, up, high (metres, on tiptoe), nod, tin (0 to 1, he sits in the soup tin), L and R (his claws) }. tin alone: { p, yaw }, held out by somebody
   // a claw: see hold() in src/gfx/stowe.js
   // pot { p, yaw, lid, tilt }, lid: 'L' (its lid hangs from that claw), key { p, q, k, held: 'R' }: not there as long as p is missing
   clear() { this.S = { derek: null, crab: null, pot: null, key: { p: v(), on: false, q: new Q4() } }; }
@@ -45,7 +45,7 @@ export class Cast {
   naked(C, c) {
     const j = C.B.b, T = this.X.T, k = this.curl = c.curl ?? 0, s = this.shut = c.shut ?? 0; j.tail.q.setFromEuler(new THREE.Euler(.25 * k + sin(T * 1.4) * .05, sin(T * 1.1) * .10, 0)); const add = (n, x, y = 0, z = 0) => j[n]?.q.multiply(qe(x, y, z));
     if (k) { add('chest', .34 * k); add('head', .16 * k); for (const [n, x] of [['L', 1], ['R', -1]]) { add('arm' + n, -.30 * k, x * -.50 * k, 0); add('fore' + n, -.55 * k, x * -.7 * k, 0); add('eye' + n, .30 * k, 0, x * -.12 * k); } }
-    if (s) for (const n of ['lidL', 'lidR']) j[n].q.slerp(qe(1.25, 0, 0), s); if (c.nod) add('head', c.nod); if (c.tail) add('tail', -.5 * c.tail); const w = max(WEE, 1 - (c.tin || 0)); for (const n of ['tail', 'leg2L', 'leg2R']) j[n].s.setScalar(w); C.B.flush();
+    if (s) for (const n of ['lidL', 'lidR']) j[n].q.slerp(qe(1.25, 0, 0), s); if (c.nod) add('head', c.nod); const w = max(WEE, 1 - (c.tin || 0)); for (const n of ['tail', 'leg2L', 'leg2R']) j[n].s.setScalar(w); C.B.flush();
   }
   dispose() { this.tin_?.dispose(); this.derek_?.B.dispose(); this.crab_?.B.dispose(); this.pot_?.dispose(); this.key_?.dispose(); }
 }
