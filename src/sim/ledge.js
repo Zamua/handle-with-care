@@ -2,6 +2,8 @@
 import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2 } = Math, UP = new V3(0, 1, 0), DOWN = new V3(0, -1, 0), a = new V3(), b = new V3();
 // hang: from the edge down to his feet. reach: how high over his feet an edge may be. step: up to here he needs no hands. beat: how long he hangs before a stick that is still held forward counts
 export const L = { hang: 1.12, reach: 1.85, old: 1.60, step: .9, near: [.38, .55], far: [.72, .88], snap: .10, beat: .28, pull: .46, again: .45 };
+// from the middle of his body to where it goes: nothing built between
+const open = (H, to, y) => { a.copy(H.pos); a.y += .62; b.copy(to).sub(a); b.y += y; const l = b.length(); return l < .01 || !H.ph.ray(a, b.divideScalar(l).clone(), l, true); };
 const flat = n => { const l = hypot(n.x, n.z) || 1; return new V3(n.x / l, 0, n.z / l); }, smooth = x => x * x * (3 - 2 * x);
 // an edge in this direction, with room on top and a wall under it. Doors and walls that only keep him in (tag 11) have none
 function find(H, dx, dz) {
@@ -28,7 +30,7 @@ function spot(H, { h, w }) {
 export function ledge(H, I, wl) {
   if (H.edgeT > 0 || H.m?.slam || H.dead || H.lock) return; const go = wl > .3; if (!go && H.strafe) return; const x = go ? I.x / wl : sin(H.yaw), z = go ? I.z / wl : cos(H.yaw);
   for (const t of [0, .45, -.45]) {
-    const dx = x * cos(t) + z * sin(t), dz = z * cos(t) - x * sin(t), q = find(H, dx, dz); if (!q || t && q.up < L.step || !go && q.up < L.step) continue; const s = q.up >= L.step ? spot(H, q) : null; if (!s && (q.far || t || !go)) continue;
+    const dx = x * cos(t) + z * sin(t), dz = z * cos(t) - x * sin(t), q = find(H, dx, dz); if (!q || t && q.up < L.step || !go && q.up < L.step) continue; const s = q.up >= L.step ? spot(H, q) : null; if (s && !open(H, s.p, .62)) continue; if (!s && (q.far || t || !go)) continue;
     if (H.holes?.some(([x, z, r]) => hypot(H.pos.x - x, H.pos.z - z) < r) && H.apex > q.h.p.y - .3) continue; const to = s ? s.to : new V3(q.h.p.x + dx * .1, 0, q.h.p.z + dz * .1); to.y = q.h.p.y + .01; if (H.may && !H.may(to)) continue; const m = q.h.mover;
     H.cling = { t: 0, len: s ? L.pull : q.up > .9 ? .36 : .22, from: H.pos.clone(), to, up: q.up, mover: m, at: m?.pos.clone() }; if (s) H.cling.hung = true, H.cling.hold = { t: 0, p: s.p, e: s.e, n: s.n, yaw: H.yaw }; else H.yaw = atan2(dx, dz);
     H.vel.set(0, 0, 0); H.gliding = false; H.m = H.dodge = null; H.kind = 'fall'; H.buf = 0; H.emit('grab', { up: q.up, hang: !!s }); return;

@@ -251,7 +251,7 @@ way(494, 30, 0); way(504, 30, 0); way(504, 4, 0)
 # ================================================================ D the parcel works, in the north: against the belt, over the machine, up, through the sorting room
 with W.at(HUBX, 0, -ZN, 90):
     slab(-.5, 8, -7, 7); [box((4, RD - .5, s * 7.2), (9, 7, .4), PANL) for s in (-1, 1)]; crates(3, RD, -5.4, 0, (2,), 'ww')
-    [pallet(50 + i * 3.2, 6.4 - i % 2 * .6, i * 13, 4 + i * 2 % 5) for i in range(3)]; pallet(42, -7, 8, 8); pallet(46, -7.2, -4, 6); belt('wa', 25.2, RD + .32, 0, -90, 27, 3.2, w=5., boxes=9., spill=1); mouth(38.7, RD + .32, 0, -90); [hang(x, RD + 9, 3.4, True, 40) for x in (12, 24, 36)]
+    [pallet(50 + i * 3.2, 7.4 - i % 2 * .3, i * 13, 4 + i * 2 % 5) for i in range(3)]; pallet(42, -7, 8, 8); pallet(46, -7.2, -4, 6); belt('wa', 25.2, RD + .32, 0, -90, 27, 3.2, w=5., boxes=9., spill=1); mouth(38.7, RD + .32, 0, -90); [hang(x, RD + 9, 3.4, True, 40) for x in (12, 24, 36)]
     with W.set(solid=False): [box((25, RD - 1.2, s * 7), (34, 9, .4), PANL) for s in (-1, 1)]
     slab(38.5, 58, -9, 9, m=TILES_); parcelbox(43.4, RD, -1.8, 1.5, 1.1, 1.5, 12); crates(55.4, RD, -7, 0, (3, 1), 'wwaw'); crates(44, RD, 7, 0, (2, 1), 'wws'); lamp(48, RD, 8, 180); E_('check', 46, RD, 0, 180, id='works', r=5); E_('lost', 56.6, RD, 7.4, id='h_cup')
     [foe('sticker', x, RD, z, -90, 'one', 0) for x, z in ((50, 4), (54, -2))]; [box((48.2, RD - .5, s * 9.3) if s < 0 else (57.9, RD - .5, 0), (19.6, 8, .4) if s < 0 else (.4, 8, 18), PANL) for s in (1,)]

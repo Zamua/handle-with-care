@@ -45,7 +45,7 @@ export class Controls {
   no(id) { this.snd('no'); const r = $('keys').querySelector(`[data-id="${id}"]`); if (r) { r.classList.remove('no'); void r.offsetWidth; r.classList.add('no'); } }
   hear(id, n, pad) {
     this.deaf(); this.snd('ui'); const b = $('keys').querySelector(`[data-id="${id}"]`).querySelectorAll('.ky')[n]; b.classList.add('ear'); b.textContent = '...';
-    this.ear = c => { if (c === null) { this.deaf(); this.draw(this.kind); return; } if (pad !== (typeof c === 'number')) return; if (!pad) { c = same(c); if (TAKEN.test(c)) { this.no(id); return; } } if (this.put(id, n, c, pad)) { this.deaf(); this.snd('fit'); this.draw(this.kind); } };
+    this.ear = c => { if (c === null || !pad && typeof c === 'number') { this.deaf(); this.draw(this.kind); return; } if (pad !== (typeof c === 'number')) return; if (!pad) { c = same(c); if (TAKEN.test(c)) { this.no(id); return; } } if (this.put(id, n, c, pad)) { this.deaf(); this.snd('fit'); this.draw(this.kind); } };
   }
   deaf() { this.ear = null; }
   // ---- the touch buttons

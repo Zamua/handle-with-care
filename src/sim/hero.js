@@ -70,10 +70,21 @@ export class Hero {
     } else this.gliding = false;
     this.melee(dt, I, wl);
     // ---- go there
-    const oy = p.y; p.x += v.x * dt; p.z += v.z * dt; if (this.st !== 'ground') p.y += v.y * dt; this.apex = max(this.apex, p.y);
+    const oy = p.y, was = new V3(p.x, oy + .62, p.z); p.x += v.x * dt; p.z += v.z * dt; if (this.st !== 'ground') p.y += v.y * dt; this.apex = max(this.apex, p.y);
     this.wallN = null; for (const hh of this.crouch ? [.62] : [.62, .98]) { a.set(p.x, p.y + hh, p.z); const ox = a.x, oy2 = a.y, oz = a.z; if (this.ph.push(a, K.r)) { const nx = a.x - ox, nz = a.z - oz, ny = a.y - oy2, l = hypot(nx, nz); if (l > 1e-5) { p.x += nx; p.z += nz; const d = (v.x * nx + v.z * nz) / l; if (d < 0) { v.x -= d * nx / l; v.z -= d * nz / l; } this.wallN = [nx / l, nz / l]; } if (ny < -.02 && v.y > 0 && abs(ny) > l) v.y = 0; } }
     if (this.st === 'ground') { const h = this.floor(.45, .40); if (!h) { this.st = 'air'; v.y = this.gnd?.mover ? this.gnd.mover.vel.y : 0; this.kind = 'fall'; this.apex = p.y; this.gnd = null; this.tAir = 0; this.jumps = 1; } else { this.gnd = h; const dy = h.p.y - p.y; p.y += abs(dy) < .05 ? dy : dy * min(1, dt * 24); if (h.p.y - p.y > .28) p.y = h.p.y - .28; if (!h.mover && !(h.tag > 6 && h.tag < 10) && h.n.y > .9 && this.tGnd > .25 && p.distanceToSquared(this.safe) > .09 && !this.stray(p) && this.under()) { this.safe.copy(p); this.safeYaw = this.yaw; } } }
     else if (v.y <= 0) { const h = this.floor(.34 + max(0, oy - p.y), .02); if (h && h.p.y >= p.y - .02 && h.p.y <= oy + .36) this.land(h); else ledge(this, I, wl); } else if (v.y < 3.5 && this.tAir > .12) ledge(this, I, wl);
+    this.whole(was);
+  }
+  // walls and roofs are thin skins, and being pushed out of one may push him through another: the middle of his body never passes anything that is built. was: where it was before this step
+  // Only into it: out of it he may always go, or whoever a lift has carried into a floor would hang in there for good
+  whole(was) {
+    const p = this.pos, v = this.vel, to = b.set(p.x, p.y + .62, p.z).sub(was), l = to.length(); if (l < 1e-4) return; const h = this.ph.ray(was, to.divideScalar(l), l, true); if (!h || h.back) return; this.cling = null;
+    // from above: he stands on it. From below or from the side: he stays on this side of it
+    if (h.n.y > .6 && !this.hook) { p.copy(h.p); if (this.st === 'ground') this.gnd = h; else this.land(h); return; }
+    // and only slides along it, or he would hang in the air at a wall
+    const n = h.n, go = new V3(p.x, p.y + .62, p.z).sub(was), into = go.dot(n); if (into < 0) go.addScaledVector(n, -into * 1.02); const far = go.length(), free = far > 1e-4 && !this.ph.ray(was, go.clone().divideScalar(far), far + .02, true);
+    p.set(was.x, was.y - .62, was.z); if (free) p.add(go); const k = v.dot(h.n); if (k < 0) v.addScaledVector(h.n, -k);
   }
   leave(kind) { this.st = 'air'; this.kind = kind; this.co = this.buf = 0; this.gnd = null; this.tAir = 0; this.apex = this.pos.y; this.gliding = false; }
   land(h) { const v = this.vel, fall = this.apex - h.p.y, slam = this.m?.slam, vy = v.y; this.pos.y = h.p.y; v.y = 0; this.st = 'ground'; this.gnd = h; this.tGnd = 0; this.co = K.coyote; this.landT = 0; this.landV = min(1, -vy / 22); this.gliding = false; if (slam) { this.m.t = 0; this.m.slam = false; this.m.landed = true; this.m.len = .34; v.x = v.z = 0; this.emit('slam', { p: this.pos.clone() }); } this.emit('land', { fall, v: this.landV, tag: h.tag, slam, kind: this.kind }); this.kind = 'run'; }
@@ -107,7 +118,7 @@ export class Hero {
   grapple(h) { this.cling = null; this.hook = { h, L: max(3.2, min(h.len, this.pos.distanceTo(h.p) * .95)), t: 0 }; this.st = 'hook'; this.m = null; this.gliding = false; this.dodge = null; this.vel.y = max(this.vel.y, -4); this.jumps = 1; this.emit('hook', {}); }
   onHook(dt, I) {
     const q = this.hook, p = this.pos, v = this.vel, c = q.h.p; q.t += dt; a.set(p.x, p.y + 1.1, p.z); const wl = hypot(I.x, I.z); v.y -= 24 * dt; if (wl > .1) { v.x += I.x * 15 * dt; v.z += I.z * 15 * dt; this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * 5); } else this.yaw = turn(this.yaw, atan2(v.x, v.z), hypot(v.x, v.z) > 3 ? dt * 5 : 0); q.L += (min(q.h.len, 5.2) - q.L) * min(1, dt * 2);
-    a.addScaledVector(v, dt); b.copy(a).sub(c); const l = b.length(); if (l > q.L) { b.divideScalar(l); const o = v.dot(b); if (o > 0) v.addScaledVector(b, -o); a.copy(c).addScaledVector(b, l + (q.L - l) * min(1, dt * 14)); } const s = v.length(); if (s > 15) v.multiplyScalar(15 / s); this.ph.push(a, .4); p.set(a.x, a.y - 1.1, a.z);
+    a.addScaledVector(v, dt); b.copy(a).sub(c); const l = b.length(); if (l > q.L) { b.divideScalar(l); const o = v.dot(b); if (o > 0) v.addScaledVector(b, -o); a.copy(c).addScaledVector(b, l + (q.L - l) * min(1, dt * 14)); } const s = v.length(); if (s > 15) v.multiplyScalar(15 / s); this.ph.push(a, .4); const was = new V3(p.x, p.y + .62, p.z); p.set(a.x, a.y - 1.1, a.z); this.whole(was);
     // he hangs on for as long as the button is held. After a pause no finger is on it: then he waits for the next press
     if (q.wait && I.grip) q.wait = false; if (q.t > .15 && (I.jump || !I.grip && !q.wait)) { this.hook = null; this.leave('double'); this.jumps = 1; v.y = max(v.y * .7, 0) + 8.2; if (wl > .3 && v.x * I.x + v.z * I.z < 4 * wl) { v.x = I.x / wl * 7.5; v.z = I.z / wl * 7.5; } const h = hypot(v.x, v.z), k = max(h, 8.5); if (h > .5) { v.x *= k / h; v.z *= k / h; } this.emit('jump', { kind: 'double' }); this.emit('unhook', {}); } const f = this.floor(.2, .05); if (f && q.t > .3) { this.hook = null; this.st = 'air'; }
   }

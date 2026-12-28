@@ -21,11 +21,11 @@ export class Phys {
   // recast: [[eight corners], tag, triangles]: a box of the bake that doesn't fit what is drawn there makes way for a better form. Where the bake has no such box, nothing changes
   // id: of the place, for the bodies of what the bake only draws (bodies.js)
   constructor(W, cores = [], recast = [], id) { let p = W.arr(Float32Array, W.J.col.p), l = W.arr(Uint8Array, W.J.col.l); if (recast.length) [p, l] = swap(p, l, recast); const x = (W.more_ ??= bodies(W, id) || []), c = cores.filter(b => !b[6]).flatMap(filled), n = p.length + c.length, P = new Float32Array(n + x.length), L = new Uint8Array(P.length / 9); P.set(p); P.set(c, p.length); P.set(x, n); L.set(l); this.st = new Solid(P, L); this.out = cores.filter(b => b[6]); this.movers = []; }
-  // the nearest thing along a line: where, which way it faces, which surface
+  // the nearest thing along a line: where, which way it faces, which surface. back: the line meets it from behind, so it comes out of something solid there
   ray(o, d, far, statics) {
     let best = null; ray.origin.copy(o); ray.direction.copy(d); const h = this.st.bvh.raycastFirst(ray, THREE.DoubleSide, 0, far); if (h) best = { d: h.distance, p: h.point.clone(), n: h.face.normal.clone(), tag: this.st.tags[h.face.a / 3 | 0], mover: null };
     if (statics !== true) for (const m of this.movers) { if (!m.on || statics >= 2 && m.crate || statics === 3 && m.glass || statics === 2 && m.thru || t1.copy(m.pos).sub(o).lengthSq() > (far + m.r) ** 2) continue; ray.origin.copy(o).sub(m.pos); const c = Math.cos(-m.yaw), s = Math.sin(-m.yaw); if (m.q) { qi.copy(m.q).invert(); ray.origin.applyQuaternion(qi); ray.direction.copy(d).applyQuaternion(qi); } else if (m.yaw) { const x = ray.origin.x, z = ray.origin.z; ray.origin.x = x * c + z * s; ray.origin.z = -x * s + z * c; ray.direction.set(d.x * c + d.z * s, d.y, -d.x * s + d.z * c); } else ray.direction.copy(d); const q = m.b.bvh.raycastFirst(ray, THREE.DoubleSide, 0, best ? best.d : far); if (q && (!best || q.distance < best.d)) { const n = q.face.normal.clone(), p = q.point.clone(); if (m.q) { n.applyQuaternion(m.q); p.applyQuaternion(m.q); } else if (m.yaw) { n.applyAxisAngle(t2.set(0, 1, 0), m.yaw); p.applyAxisAngle(t2, m.yaw); } best = { d: q.distance, p: p.add(m.pos), n, tag: m.tag, mover: m }; } }
-    if (best && best.n.dot(d) > 0) best.n.negate(); return best;
+    if (best && best.n.dot(d) > 0) { best.n.negate(); best.back = true; } return best;
   }
   clear(a, b, statics = true) { const d = t2.copy(b).sub(a), l = d.length(); return l < .01 || !this.ray(a.clone(), d.clone().divideScalar(l), l - .05, statics); }
   floor(x, y, z, down = 3) { return this.ray(new V3(x, y, z), DOWN, down); }

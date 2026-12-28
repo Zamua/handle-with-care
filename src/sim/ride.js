@@ -1,9 +1,10 @@
 // The rocket board, the same in every place that has one: on his back until he wants it, one button brings it out and puts it away. The stick alone cruises, fire is the boost (Dennis' motor), duck is the drift. It goes back on his back by itself where there is no room for it. Nothing is drawn here (src/gfx/riding.js).
-import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, PI, hypot } = Math, a = new V3(), d = new V3(), UP = new V3(0, 1, 0);
-// under a roof with walls nearly all round: a room. A bridge or an awning is none
-export const ROOM = { high: 7, far: 11, walls: 6 };
+import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, PI, hypot } = Math, a = new V3(), b = new V3(), d = new V3(), UP = new V3(0, 1, 0);
+// in a room: a roof overhead and walls nearly all round, and that roof reaches as far as the wall. So a wide shop or hall is one, also in its middle; a bridge, an awning or a lane between houses is none
+export const ROOM = { high: 14, far: 34, walls: 6 };
 export function room(ph, p) {
-  a.set(p.x, p.y + 1.3, p.z); if (!ph.ray(a, UP, ROOM.high, 2)) return false; let n = 0; for (let i = 0; i < 8; i++) { d.set(sin(i * PI / 4 + .2), 0, cos(i * PI / 4 + .2)); if (ph.ray(a, d, ROOM.far, 2)) n++; if (n + 7 - i < ROOM.walls) return false; } return true;
+  a.set(p.x, p.y + 1.3, p.z); if (!ph.ray(a, UP, ROOM.high, 2)) return false; let n = 0;
+  for (let i = 0; i < 8; i++) { d.set(sin(i * PI / 4 + .2), 0, cos(i * PI / 4 + .2)); const r = ph.ray(a, d, ROOM.far, 2); if (r && ph.ray(b.copy(r.p).addScaledVector(d, -.5), UP, ROOM.high, 2)) n++; if (n + 7 - i < ROOM.walls) return false; } return true;
 }
 // one step, before he himself moves. o.shut: here it stays where it is, o.keep: an action that belongs to the place and not to the board
 export function ride(G, B, dt, I, o = {}) {

@@ -45,13 +45,13 @@
     [-30.9, 6.5, 40.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"]
   ],
   "husk": [
-    [-65.9, 8.1, 51.0, "bake: a post, step or rock that still needs a body"],
     [-64.5, 3.3, 21.3, "bake: a post, step or rock that still needs a body"],
     [-132.5, 30.7, -83.0, "bake: a post, step or rock that still needs a body"],
     [-155.0, 30.5, 0.0, "bake: a post, step or rock that still needs a body"],
     [-153.8, 30.5, 0.0, "bake: a post, step or rock that still needs a body"],
     [-148.2, 30.5, 0.0, "bake: a post, step or rock that still needs a body"],
-    [-155.0, 34.8, 0.0, "bake: a post, step or rock that still needs a body"]
+    [-155.0, 34.8, 0.0, "bake: a post, step or rock that still needs a body"],
+    [-147.0, 42.5, -8.0, "the corner stones of the bell tower, he sinks in by a step"]
   ]
 },
 "wood": {
@@ -84,6 +84,10 @@
   ]
 },
 "hall": {
+  "husk": [
+    [380.1, 6.4, 41.1, "the foot of the lighthouse, he sinks in by a step"],
+    [385.5, 6.4, 36.3, "the foot of the lighthouse, he sinks in by a step"]
+  ],
   "hollow": [
     [393, 43.4, -42, "the edge of a tray"],
     [385.5, 33.1, -21.1, "an awning"],
@@ -127,16 +131,6 @@
     [500.9, 3.5, 34.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
     [501.0, 3.5, -34.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
     [495.4, 3.5, -34.8, "bake: lay so before release 46 too, nobody has seen it flicker"]
-  ],
-  "husk": [
-    [432.0, 4.5, -97.5, "bake: a post, step or rock that still needs a body"],
-    [482.0, 4.5, -69.5, "bake: a post, step or rock that still needs a body"],
-    [456.5, 4.5, -97.0, "bake: a post, step or rock that still needs a body"],
-    [429.8, 4.5, 42.8, "bake: a post, step or rock that still needs a body"],
-    [502.0, 7.0, -76.0, "bake: a post, step or rock that still needs a body"],
-    [388.0, 5.7, 42.0, "bake: a post, step or rock that still needs a body"],
-    [458.2, 7.6, 42.8, "bake: a post, step or rock that still needs a body"],
-    [498.0, 7.0, -76.5, "bake: a post, step or rock that still needs a body"]
   ]
 },
 "snow": {
@@ -208,7 +202,10 @@
     [-381.6, 143.5, 6.9, "the lowest branches, soft on purpose"],
     [-449.5, 172.6, -6.0, "bake: a post, step or rock that still needs a body"],
     [-549.5, 197.8, -55.5, "bake: a post, step or rock that still needs a body"],
-    [-687.5, 252.8, 85.0, "the lowest branches, soft on purpose"]
+    [-687.5, 252.8, 85.0, "the lowest branches, soft on purpose"],
+    [-4.1, 151.8, -19.9, "bake: a post, step or rock that still needs a body"],
+    [-452.6, 166.8, 40.5, "the lowest branches, soft on purpose"],
+    [-455.1, 166.9, 50.1, "the lowest branches, soft on purpose"]
   ]
 },
 "cloud": {
@@ -335,13 +332,8 @@
   "husk": [
     [40.6, 90.5, 441.0, "bake: a post, step or rock that still needs a body"],
     [-8.6, 90.5, 441.0, "bake: a post, step or rock that still needs a body"],
-    [40.8, 90.5, 413.7, "bake: a post, step or rock that still needs a body"],
     [13.5, 136.9, 767.0, "bake: a post, step or rock that still needs a body"],
-    [40.6, 90.5, 454.5, "bake: a post, step or rock that still needs a body"],
-    [-0.3, 90.5, 406.2, "bake: a post, step or rock that still needs a body"],
     [24.7, 90.5, 306.0, "bake: a post, step or rock that still needs a body"],
-    [40.6, 90.5, 427.4, "bake: a post, step or rock that still needs a body"],
-    [40.6, 90.5, 469.4, "bake: a post, step or rock that still needs a body"],
     [41.3, 92.9, 440.3, "bake: a post, step or rock that still needs a body"],
     [11.5, 136.9, 767.0, "bake: a post, step or rock that still needs a body"]
   ]
@@ -386,7 +378,6 @@
     [-88.9, 15.7, 75.1, "rock pile off the way, he sinks in by a hand"]
   ],
   "husk": [
-    [-65.9, 8.1, 51.0, "bake: a post, step or rock that still needs a body"],
     [-61.5, 3.3, 22.9, "bake: a post, step or rock that still needs a body"],
     [-127.5, 23.4, -39.1, "bake: a post, step or rock that still needs a body"]
   ]
