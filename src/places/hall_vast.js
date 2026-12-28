@@ -1,5 +1,5 @@
 // The wide hall round the way through the storage hall (bake/vast_hall.py): what is found there, small groups of robots, houses that are driven about, what turns, what rings, lights that show the way
-import * as THREE from 'three'; import { Mover } from '../sim/phys.js';
+import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { next } from './hall_rules.js';
 const HEAPS = [[333, 4, -47.4, 'wwm'], [362, 4, -31.4, 'ww'], [387.4, 4, -54.6, 'wma'], [411.6, 4, -47.8, 'wws'], [442, 4, -56, 'www'], [317, 18, -35.6, 'wms'], [302.6, 4, -35.4, 'ww'], [335.4, 4, -4, 'wwa'], [350, 4, 13, 'ww'], [300.6, 4, 14, 'wmw'], [316, 4, 36.4, 'wws'], [349, 4, 54, 'wwm'], [299.6, 4, 52, 'aw'],
   [409.4, 4, 30, 'wwm'], [439.2, 4, 53, 'ww'], [469.6, 4, 36, 'wma'], [358, 15.4, 80.6, 'wms'], [400, 15.4, 80.6, 'wwa'], [442, 15.4, 80.6, 'wmw'], [340, 4, 72.4, 'www'], [405, 4, 89.3, 'wws'], [303, 4, 86, 'wwm'], [497, 4, 104.6, 'aw'],
   [519.4, 4, 70, 'wwm'], [549, 4, 104, 'wma'], [533, 10.88, 86, 'ww'], [548.6, 4, 49, 'wws'], [531, 4, -106.4, 'wwm'], [511.6, 4, -84, 'ww'], [533, 4, -40.6, 'wws'], [456.6, 4, -39, 'ww'], [486, 4, -57, 'wma'], [410, 4, -103.6, 'wwm'], [486, 4, -104.4, 'wws'], [350, 4, -104.6, 'wmw'], [327, 4, -82, 'waa'],
@@ -66,8 +66,8 @@ export const make = X => {
       { const q = (S.T * 1.6) % 400, x = q < 200 ? q : 400 - q; A.makeTranslation(x - 100, 0, 0); put('crane'); } turn('spin', SPIN, S.T * .42); turn('ducks', DUCKS, -S.T * .22);
       if (S.n && (S.t -= dt) < 0) { S.t = .19; snd('key', at.set(S.q[0], 5.6, S.q[1]), TUNE[8 - S.n] + S.q[2]); S.n--; X.fx.p({ x: at.x + Math.random() - .5, y: 6.1, z: at.z + .3, vy: 1.6, vx: Math.random() - .5, life: .9, s0: .16, s1: .05, c: [1, .85, .4], k: 3, kind: 0 }); }
       if (hypot(C.x - 500, C.z + 58) < 75) oven(dt);
-      // the way on: the studs run to every gate whose bolt is still in, and to the round door when all three are open
-      if (X.mode === 'play' && G.said.has('locks') && !G.fight && H.y < 30 && hypot(C.x - 485, C.z) < 70 && (S.lit -= dt) < 0) { S.lit = .07; S.k++; for (const [id, L] of PATHS) if (!G.done.has('r:' + id)) for (let i = 0; i < L.length; i++) { const u = (i * 2 - S.k % 14 + 14) % 14; if (u < 2) X.fx.flash(L[i], max(.55, L[i].distanceTo(C) * .016), '#ffc65a', .22); } }
+      // the way on: the studs run to the gate whose bolt is next, and to the round door when all three are open
+      if (X.mode === 'play' && G.said.has('locks') && !G.fight && H.y < 30 && hypot(C.x - 485, C.z) < 70 && (S.lit -= dt) < 0) { S.lit = .07; S.k++; for (const [id, L] of PATHS) if (id === next(G)) for (let i = 0; i < L.length; i++) { const u = (i * 2 - S.k % 14 + 14) % 14; if (u < 2) X.fx.flash(L[i], max(.55, L[i].distanceTo(C) * .016), '#ffc65a', .22); } }
     },
   };
 };

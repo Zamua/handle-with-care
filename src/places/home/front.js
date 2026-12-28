@@ -1,6 +1,6 @@
 // The harbor front by night. The house on four legs: it stands over the square, gets up when half of the first robots are gone or after a while and strides to and fro. Where a foot comes down is marked, and whoever is under it is flat, robots too.
 // When the fight is won it goes to its place and kneels. Whoever walks in is carried up to the roofs. What stands there: bake/home_parts/front.py
-import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { state } from '../home_rules.js';
+import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { state, lit } from '../home_rules.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, sign, PI } = Math, a = new V3();
 // step: metres its body goes with one pair of feet, T: seconds for that, plant: how long all four stand, lift: how high a foot goes. r: how far a foot reaches, low: how far it goes down to kneel, up: seconds for that, wait: how long he stands in it before it goes, sleep: how long into the fight it stands still at most
 export const WALK = { step: 2, T: 1.35, plant: .22, lift: 1.5, r: 1.55, low: 4.12, up: 3.2, wait: .7, sleep: 12, dmg: 9 };
@@ -51,10 +51,13 @@ export class Walker {
     this.set(dt);
   }
 }
+// the front comes after the hill: until its lamps are on, the house that lies across the way is boarded up and nobody waits on the square. Whoever is already inside gets out. From the quay before it a balloon goes up to the street that leads to the hill
+const boards = G => { const p = G.hero.pos, d = G.doors.shutter; if (d && !d.open && (lit(G, 'hill') || lit(G, 'front') || G.zones.square.fin || p.x > -44 && p.x < -18 && p.z > 10.4 && p.z < 17.2 && p.y < 7)) G.open('shutter'); };
 export default {
-  id: 'front', place: { live: true },
+  id: 'front', place: { live: true }, held: (G, z) => z.id === 'square' && !lit(G, 'hill'),
+  more: [{ k: 'door', id: 'shutter', p: [-24.75, 3.4, 10.1], a: 0, w: 4.2, h: 2.75 }, { k: 'balloon', id: 'onward', p: [-47.5, 3.2, -10], to: [-99, 17, -14], over: 5.5 }],
   ent(G, e) { if (e.k !== 'walker') return false; G.done.add('lit:sleeper'); const w = state(G).walker = new Walker(G, e); w.W0 = e.x0; return true; },
-  before(G, dt) { state(G).walker?.step(dt); },
+  before(G, dt) { boards(G); state(G).walker?.step(dt); },
   make(X) {
     const { THREE, snd } = X, W = X.world(), own = {}, A = new THREE.Matrix4(); for (const m of W.chunks) { const n = m.userData.own; if (n === 'walker' || /^(foot|slide)_[ab]$/.test(n || '')) { m.updateMatrix(); (own[n] ??= []).push({ m, base: m.matrix.clone(), box: m.userData.box.clone() }); } }
     const move = (n, x, y) => { A.makeTranslation(x, y, 0); for (const o of own[n] || []) { o.m.matrix.multiplyMatrices(A, o.base); o.m.matrixWorld.copy(o.m.matrix); o.m.userData.box.copy(o.box).applyMatrix4(A); } }, near = p => max(0, 1 - p.distanceTo(X.G.hero.pos) / 28);

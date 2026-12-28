@@ -2,6 +2,7 @@ import films from './quay_film.js';
 import people from './quay_people.js';
 import * as HILL from './quay_hill.js';
 import front from './quay_front.js';
+import rules from './quay_trail.js';
 // Pell Quay: late morning, low haze over the sea, a big ringed neighbour in the sky
 // crates off the path (dev/more.mjs finds the spots), and what is not in the baked file: x, y, z, the lowest two and the one on top
 const HEAPS = [[-101, 17.48, -37, 'wmw'], [-96, 17.48, -43, 'wws'], [-93, 8, 30, 'wwa'], [-93, 11, -53, 'wwb'], [-93, 8, 50, 'wm'], [-90, 11, -36, 'www'], [-87, 11, -58, 'wsw'], [-86, 8, 28, 'ww'], [-81, 10.2, -14, 'wwa'], [-81, 11, -71, 'wwm'], [-78, 11, -57, 'aw'], [-75, 10.2, -21, 'wws'], [-75, 8, 50, 'www'], [-72, 17.88, -9, 'mwm'], [-66.3, 17.88, -1.4, 'mms'], [-70, 11, -57, 'sa'], [-68, 8, 49, 'wwm'], [-68, 8, 28, 'www'], [-62, 11, -71, 'wwa'], [-60, 11, -36, 'www'], [55.8, 3, -9.6, 'wwm'], [55.8, 3, -1, 'wwa'], [55, 3, -40, 'wws'], [58, 3, -6, 'ww'], [63, 6.2, 62, 'aww'], [66, 3, -70, 'awa'], [68, 6.2, 67, 'ws'], [74, 3, -39, 'wmw'], [75, 6.2, 68, 'wwm'], [76, 3, -75, 'wwb'], [80, 3, -11, 'asw'], [81, 3, -16.4, 'wwm'], [83, 6.2, 67, 'aws'], [84, 3, -75, 'mw'], [91, 6.2, 39, 'aws'], [96, 6.2, 49, 'wwm']];
@@ -27,7 +28,7 @@ folk('elder', -38.6, 15.05, -55.4, 90, 'sit'); folk('fisher', 50.75, 3.05, -50.4
 more.push(...HILL.more, ...front.more);
 const { sin, cos } = Math;
 export default {
-  names: { ...HILL.NAMES, ...front.names }, make: HILL.make,
+  names: { ...HILL.NAMES, ...front.names }, make: HILL.make, rules,
   films, people, shopdoor: [-81.6, 8, 41.72, Math.PI, 1.42],   // opens by itself when Hob comes near (doorway() in main.js)
   rooms: [...HILL.rooms, [-84.1, -76.5, 45.2, 49.4, 7.8, 11.4, [-81.35, 10.1, 47.2]], [-83.7, -81.1, 41.8, 45.2, 7.8, 10.8, [-82.4, 10.2, 43.2]], [-80.1, -74.7, 41.8, 44.4, 7.8, 11.4, [-77.4, 10.3, 42.8]]],   // inside Hob's house: living room, hall, workshop
   holes: [[-79.8, 46.2, 1.7]],   // in Hob's roof (sim/ledge.js)

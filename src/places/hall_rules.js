@@ -1,8 +1,12 @@
 // What only happens in the storage hall: belts that carry whoever stands on them (and let him keep that speed when he jumps off), parcels that ride on them, shelves that roll together, a shelf let down by its own bolt.
 // No drawing in here, it also runs in node. The place's file (hall.js) draws G.belts, G.squeeze and G.bells.
 import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { bigStep } from './hall_cast.js'; import { parkVan } from '../sim/van.js'; import { carts } from './hall_vast.js';
-// the three bolts that hold the round door, in any order
+// the three bolts that hold the round door, one after the other: the gate of each wing opens when the bolt before it is in
 export const LOCKS = ['works', 'houses', 'lock3'], locked = G => LOCKS.filter(id => !G.done.has('r:' + id));
+// a gate also opens for whoever is already behind it, or has already won there: older saves, and secret ways in
+export const GATES = { houses: { p: [500, 4, 34.6], a: 0, in: [488, 512, 35.4, 59], won: 'roofs' }, lock3: { p: [446.8, 4, 0], a: 90, in: [404, 446, -13.5, 13.5], won: 'racks' } };
+export const gates = Object.entries(GATES).map(([id, { p, a }]) => ({ k: 'door', id: 'to:' + id, p, a, w: 9.9, h: 7.2 })), next = G => LOCKS.find(id => !G.done.has('r:' + id));
+const gateStep = G => { const p = G.hero.pos; for (const [id, { in: b, won }] of Object.entries(GATES)) if (G.doors['to:' + id]?.open === false && (LOCKS.slice(0, LOCKS.indexOf(id)).every(k => G.done.has('r:' + k)) || G.done.has('r:' + id) || G.zones[won].fin || p.y < 12 && p.x > b[0] && p.x < b[1] && p.z > b[2] && p.z < b[3])) G.open('to:' + id); };
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, PI } = Math, a = new V3(), DOWN = new V3(0, -1, 0), rad = PI / 180;
 // boxes: metres from one parcel to the next. Every second one is flat enough to be stepped over, the others must be jumped or walked round
 export const BOX = [[1.7, 1.05, 1.5], [1.4, .62, 1.9], [1.9, 1.25, 1.6]]; export const VAN = { at: [506.4, 2.6, PI / 3] };
@@ -25,7 +29,7 @@ export default {
     // off the street there is only the rail down, or the lift behind it: the yard and the racks under it are still shut. Once he has been on the square he may fall in there too
     const seen = G.said.has('locks'); G.floorY = !seen && H.pos.z > -14 && H.pos.x > 359 && (H.pos.x < 404 && H.pos.z < 66 || H.pos.x < 444 && H.pos.z < 14) ? 22 : 1; if (!seen && !G.fight && H.pos.x > 452 && abs(H.pos.z) < 34 && H.pos.y < 9 && H.st === 'ground' && !H.lock) { G.said.add('locks'); G.emit('say', { id: 'locks' }); }
     if (seen && !H.lock) for (const id of LOCKS) if (!G.done.has('r:' + id)) { const o = G.valves.find(o => o.id === id); if (o?.k >= 1) { G.done.add('r:' + id); G.emit('lock', { id, left: locked(G).length }); } }
-    const o = G.valves.find(o => o.lift === 'van');
+    gateStep(G); const o = G.valves.find(o => o.lift === 'van');
     for (const b of G.belts) {
       const o = b.flip && G.valves.find(o => o.id === b.flip); if (o && o.k >= 1 && !G.done.has('r:' + b.flip)) { G.done.add('r:' + b.flip); G.emit('flip', { id: b.flip }); } if (b.flip && G.done.has('r:' + b.flip)) b.dir = -1;
       const w = b.v0 * b.dir; b.v += max(-dt * 9, min(dt * 9, w - b.v)); b.m.vel.set(b.dx * b.v, 0, b.dz * b.v); b.run += b.v * dt;

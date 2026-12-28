@@ -12,7 +12,7 @@ function clear(S, dt) {
 }
 export default {
   id: 'grind',
-  ent(G, e) { const S = G.city; if (e.k === 'grinds') S.grinds = e.L; else if (e.k === 'ramps') { S.ramps = ramps(e.L); for (const r of S.ramps) for (let t = 0; t <= r.l + 1; t += 2.5) (S.keep ??= []).push({ x: r.x + r.s * t, z: r.z + r.c * t, r: r.w + .3 }); } else return false; return true; },
+  ent(G, e) { const S = G.city; if (e.k === 'grinds') S.grinds = e.more ? [...S.grinds || [], ...e.L] : e.L; else if (e.k === 'ramps') { S.ramps = ramps(e.L); for (const r of S.ramps) for (let t = 0; t <= r.l + 1; t += 2.5) (S.keep ??= []).push({ x: r.x + r.s * t, z: r.z + r.c * t, r: r.w + .3 }); } else return false; return true; },
   before(G) { const S = G.city, B = S?.board; if (!B || !S.life || B.lines || !S.grinds) return; B.lines = new Lines([]); B.lines = lines(G, S); B.ramps = S.ramps; },
   after(G, dt) { const B = G.city?.board; if (!B) return; clear(G.city, dt); if (B.on && !B.rider) B.on = null; if (B.slid) { G.emit('slide', { p: B.pos.clone(), k: B.slid.k, f: B.slid.fall }); B.slid = null; } if (B.fell) { B.fell = 0; G.emit('slip', { p: B.pos.clone() }); } if (B.unslid) { B.unslid = false; G.emit('slideoff', { p: B.pos.clone() }); } if (B.threw) { G.emit('ramp', { p: B.pos.clone(), v: B.threw }); B.threw = 0; } },
   make(X) {

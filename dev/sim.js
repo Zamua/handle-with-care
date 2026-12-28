@@ -4,3 +4,5 @@ export { Mover } from '../src/sim/phys.js';
 export { Cam } from '../src/cam.js'; export { camStep } from '../src/gfx/boots.js'; export { steer, follow } from '../src/sim/tilt.js';
 export { mount } from '../src/sim/plate.js';
 export { layout } from '../src/sim/edge.js';
+export { goalOf, GOALS } from '../src/places/goals.js';
+export { goals as cityGoals } from '../src/places/city/start.js';

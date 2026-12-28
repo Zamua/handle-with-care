@@ -1,7 +1,7 @@
 // The parts of the city. Each is one file here (what happens) and one in bake/city_parts (what stands there), so that several people can build at the same time.
 // A part: { id, ent(G, e), before(G, dt, I), after(G, dt, I), make(X) -> { on, tick(dt, G), reset(), leave(), who, go, over }, who, names, talk, near, films(X), cast, more, heard }. All of it may be left out. more: things for the world, as in its entity list ({ k, p }), never lines
-import start from './start.js'; import sign from './sign.js'; import people from './people.js'; import park from './park.js'; import tower from './tower.js'; import grind from './grind.js'; import wash from './wash.js';
-export const PARTS = [start, sign, people, park, tower, grind, wash];
+import start from './start.js'; import sign from './sign.js'; import people from './people.js'; import park from './park.js'; import tower from './tower.js'; import grind from './grind.js'; import wash from './wash.js'; import longrail from './longrail.js';
+export const PARTS = [start, sign, people, park, tower, grind, wash, longrail];
 export const all = k => Object.assign({}, ...PARTS.map(p => p[k] || {})), list = k => PARTS.flatMap(p => p[k] || []);
 // what the drawing sides of all parts do, as one
 export function join(X) {

@@ -1,5 +1,5 @@
 // Everything flat: bars, numbers, the wheel, Nan's shop, menus.
-import { ARMS, ORDER, PERK, at, cap, title, fit, refill } from './sim/arms.js'; import { WRENCH } from './sim/kit.js'; import { WHO } from './story.js'; import { ICON } from './use.js';
+import { ARMS, ORDER, PERK, at, cap, title, fit, refill } from './sim/arms.js'; import { WRENCH } from './sim/kit.js'; import { WHO } from './story.js'; import { goalOf } from './places/goals.js'; import { ICON } from './use.js';
 export const slotOf = id => { const i = ORDER.indexOf(id); return i < 8 ? i : i + 4; }; // where its picture is
 const $ = i => document.getElementById(i), { sin, cos, PI, min, max, round, abs, hypot, atan2, exp } = Math, icon = i => `background-position:${(i % 4) * 33.3333}% ${(i / 4 | 0) * 33.3333}%`, pic = i => icon(i < 8 ? i : i + 4), slot = i => i / ORDER.length * 2 * PI - PI / 2, el = (t, h = '', c = '') => { const e = document.createElement(t); e.innerHTML = h; if (c) e.className = c; return e; };
 // the shorter way round
@@ -76,11 +76,12 @@ export class UI {
   swing(dt) { const to = turn(this.ta, this.aim); if (abs(to - this.ta) < 1e-4) return; this.ta += (to - this.ta) * (1 - exp(-dt / .03)); $('ptr').style.setProperty('--a', this.ta + 'rad'); }
   unwheel() { $('wheel').classList.remove('on'); return this.at; }
   page(id) { for (const p of document.querySelectorAll('.pg')) p.classList.toggle('on', p.id === id); this.pg = id || null; }
-  // on the pause page: everything that grows. Health and the wrench, then the weapons, each with its level, its three upgrades from the shop and how far the next level is; below, what is found of this place's lost property
+  // on the pause page: the goal and its steps, then everything that grows. Health and the wrench, then the weapons, each with its level, its three upgrades from the shop and how far the next level is; below, what is found of this place's lost property
   board(G) {
     const cell = (pic, name, n, k, up) => `<div class="${name ? '' : 'none'}">${pic}${name ? `<em>${name}</em><b class="nut">${n}</b>${up ? `<u>${up.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</u>` : ''}<s><i style="width:${round(min(1, k) * 100)}%"></i></s>` : '<b>?</b>'}</div>`, can = `<i class="ic" style="${icon(9)}"></i>`, gun = i => `<i class="ic" style="${pic(i)}"></i>`, W = G.wrench, H = G.hero, n = G.lostAll - G.lost.length;
     const arm = (id, i) => { const w = G.arms[id]; return w ? cell(gun(i), title(id, w), 'V' + w.lvl, w.lvl > 4 ? 1 : w.xp / ARMS[id].xp[w.lvl - 1], w.up) : cell(gun(i)); }, own = [cell(can, 'Health', H.hpMax, G.xp / (120 + G.lvl * 130)), cell(`<i class="kc" style="background-position:${(W.lvl - 1) * 25}% 100%"></i>`, W.lvl > 4 ? WRENCH.best : WRENCH.name, 'V' + W.lvl, W.lvl > 4 ? 1 : W.xp / WRENCH.need[W.lvl - 1])];
-    $('prog').innerHTML = `<div id="pG">${own[0]}${ORDER.slice(0, 5).map(arm).join('')}${own[1]}${ORDER.slice(5).map((id, i) => arm(id, i + 5)).join('')}</div>${G.lostAll ? `<div id="pL"><b>Lost Property</b><p>${Array.from({ length: G.lostAll }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</p><b>${n}/${G.lostAll}</b></div>` : ''}`;
+    const g = goalOf(G), aim = g ? `<div id="pO" class="${g.over ? 'ok' : ''}"><b>${g.goal}</b>${g.steps.length ? `<ul>${g.steps.map(q => `<li class="${q.ok ? 'ok' : ''}">${q.t}</li>`).join('')}</ul>` : ''}</div>` : ''; // what he is after comes first
+    $('prog').innerHTML = `<div id="pT">${aim}</div><div id="pG">${own[0]}${ORDER.slice(0, 5).map(arm).join('')}${own[1]}${ORDER.slice(5).map((id, i) => arm(id, i + 5)).join('')}</div>${G.lostAll ? `<div id="pL"><b>Lost Property</b><p>${Array.from({ length: G.lostAll }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</p><b>${n}/${G.lostAll}</b></div>` : ''}`;
   }
   menu(id, L, list = false) { const m = $(id).querySelector('.menu'); m.classList.toggle('list', list); m.scrollTop = 0; m.replaceChildren(...L.filter(Boolean).map(([t, f, here]) => { const b = el('button', t); if (here) { b.className = 'here'; b.setAttribute('aria-current', 'true'); } b.addEventListener('click', () => { this.snd('ui'); f(); }); return b; })); }
   // while the loading page still stands: the wheel, the shop and the pause page are drawn once, too faint to see, so that their first opening finds pictures and shaders ready

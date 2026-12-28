@@ -54,6 +54,12 @@ Controls: what a key, pad button or touch button does stands only in `src/contro
 
 Using things (user, 2026-12-28): the button at the lower right lights up and shows what it would do; the words float over the thing, without a plate, so that nobody takes them for a button (a tap on them works all the same). All of it in `src/use.js`: a place that sets `G.near = { k: 'part', say }` gives with it `i` (a name from `ICON`) and `p` (where the thing is). While somebody is after him (`hunted()`), Nan's opens only from right in front. Test: `dev/use-page.mjs`.
 
+## Goals (the user, 2026-12-28: "sometimes its hard to know current objective")
+- Every level has goals with steps in `src/places/goals.js`, in one fixed order, and every boss a line for what to do right now in `src/places/goal_fights.js`. They are read from the state of the game, never stored.
+- Pause page: the goal, what is done, the next step, a small map that opens a big one (Hob, the goal, Nan's shops).
+- The marker over the goal comes for a few seconds with every new goal and after a pause; against a boss also after 14 seconds in which nothing helped.
+- A new level, bolt or boss needs its line there. `node dev/goals.mjs` finds what is missing. Steps he hasn't been told about are not shown.
+
 ## Place 1: Pell Quay, on Low Tilly (late morning, sea, ringed planet, Stowe's ship over everything)
 Storyboard:
 1. The opening, about 95 seconds. Stowe's ship slides in at dusk; on its deck Dennis, a bomb, stands too near the edge and is knocked off. At Hob's counter Mrs Oakley waves her storage bill, cut off by a whistle. He comes through the roof into Hob's living room (behind the shop, `home()` in `bake/harbor.py`; in play he can go in through the front door, or fall in through the hole in the roof: `holes` in `quay.js`, test `dev/house.mjs`), sticks at seven, sees that somebody lives here, and would rather not. "Well, have a seat."

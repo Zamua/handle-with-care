@@ -1,6 +1,6 @@
 // The toast shop: the way up its tower, the clock's hand that serves as its butter knife, and the lorry the hand falls into.
 // The rules are in the first half and also run in node; `make` draws. What stands there: bake/city_parts/sign.py; the moving things: bake/city_gears/sign.py
-import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { haul } from '../../sim/pull.js'; import { Round } from '../city_life.js'; import films from './sign_film.js';
+import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { haul } from '../../sim/pull.js'; import { Round } from '../city_life.js'; import films from './sign_film.js'; import { due } from './start.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, exp, PI } = Math, rad = PI / 180, ease = x => x * x * (3 - 2 * x), clamp = (x, l, h) => min(h, max(l, x));
 // cradle: seconds it waits at each end and for one way. pop: seconds on the toaster until it goes off, how fast it throws him. lorry: metres from the kerb to its middle, speeds (nobody after it, in a bend, he is close, he is far, and how much slower it gets the longer the chase lasts). pull: from how near and how long until the hand is out
 export const S = { wait: 1.5, ride: 4.2, hold: .55, throw: 23.2, lane: 5.6, cruise: 9, bend: 15, run: 28.2, far: 8, tire: 11, reach: 10.5, side: 4.2, pull: 10, drop: 1.7, len: 8.6, fall: 23 };
@@ -47,7 +47,7 @@ function toaster(G, T, dt) {
 // the hand lets go, and the lorry is just far enough away to be under it in time
 export function loose(G) { const T = st(G); if (!T.on) begin(G, T); if (T.hand.st !== 'up') return; G.done.add('g:loose'); T.hand.st = 'swing'; T.hand.t = 0; const L = T.L; L.st = 'go'; L.v = 11; L.s = L.under - L.v * (SWING + drop(T)); }
 // the bolt stays in the floor until Dot has told him about the clock
-function bolt(G, T) { const h = T.hand, H = G.hero; if (T.o && h.st === 'up') { const met = G.done.has('met:dot'); T.o.after = met ? null : 'dot'; if (!met) { T.o.st = 'wait'; T.o.up = 0; } } if (h.st === 'up' && T.o?.k >= 1 && !H.turn) { loose(G); G.emit('say', { id: 'g_drop' }); } }
+function bolt(G, T) { const h = T.hand, H = G.hero; if (T.o && h.st === 'up') { const now = due(G, 'hand'); T.o.after = now ? null : 'dot'; if (!now) { T.o.st = 'wait'; T.o.up = 0; } } if (h.st === 'up' && T.o?.k >= 1 && !H.turn) { loose(G); G.emit('say', { id: 'g_drop' }); } }
 // it swings until it hangs, then it falls. The lorry comes along under it at that very moment
 export const SWING = 1.15, drop = T => Math.sqrt(2 * (T.hand.p.y - 7.2 - T.L.y - 1.5) / S.fall);
 // in a scene the game stands still, so the film calls this
@@ -81,7 +81,7 @@ function butter(G, T, dt) {
   if (L.drops[0]?.t > 9) L.drops.shift();
 }
 function shop(G, T) {
-  const H = G.hero, d = T.shop.p.distanceTo(H.pos), say = id => { G.said.add(id); G.emit('say', { id }); }; if (H.lock || H.dead || G.fight) return; if (T.hand.st === 'up') { if (d < 7.5 && G.done.has('met:dot') && !G.said.has('g_shop') && H.st === 'ground') say('g_shop'); } else if (T.L.st === 'home' && d < 7.5 && !G.said.has('g_butter')) say('g_butter');
+  const H = G.hero, d = T.shop.p.distanceTo(H.pos), say = id => { G.said.add(id); G.emit('say', { id }); }; if (H.lock || H.dead || G.fight) return; if (T.hand.st === 'up') { if (d < 7.5 && due(G, 'hand') && !G.said.has('g_shop') && H.st === 'ground') say('g_shop'); } else if (T.L.st === 'home' && d < 7.5 && !G.said.has('g_butter')) say('g_butter');
 }
 // ---------------------------------------------------------------- pictures and sounds
 function draw(X) {
