@@ -62,7 +62,7 @@ export default X => {
     if (A) at('e_bolt', M.compose(A.top, q.setFromAxisAngle(UP, A.rot), ONE)); else if (E?.over && S.bolt || G.done.has('beat') && S.bolt) at('e_bolt', S.bolt); if (A) S.bolt = (S.bolt || new M4()).compose(A.top, q.setFromAxisAngle(UP, A.rot), ONE);
   };
   // left alone the camera comes round to it, so that a thumb has one thing less to do; not while the only thing left is to ring a bell
-  const prey = { p: v(), r: 3.4 }, watch = E => { const f = E?.f, C_ = X.cam; if (f && E.on && !E.over && !E.air && !f.dead && !dry(E) && X.mode === 'play') { prey.p.copy(f.pos).y += 4.8; if (f.spot) prey.p.lerp(f.spot, .5); C_.prey = prey; } else if (C_.prey === prey) C_.prey = null; };
+  const prey = { p: v(), r: 3.4, soft: 1 }, watch = E => { const f = E?.f, C_ = X.cam; if (f && E.on && !E.over && !E.air && !f.dead && !dry(E) && X.mode === 'play') { prey.p.copy(f.pos).y += 4.8; if (f.spot) prey.p.lerp(f.spot, .5); C_.prey = prey; } else if (C_.prey === prey) C_.prey = null; };
   // the block of houses: it stays where it is until the light has it, and it comes down as softly as everything else
   const start = () => { const G = X.G; if (!get(G)) wake(G); act.boss = get(G).f; const g = X.foes.get(act.boss); if (g) hide(g); music('boss'); };
   const hide = g => { g.in = 1; g.B.on = false; g.stick = () => { }; };
