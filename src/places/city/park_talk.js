@@ -21,7 +21,7 @@ export const LINES = {
 export const HEARD = [
   { at: [-31.6, -170.6], look: [-46, -182], who: ['baker', 'fisher'], park: 1, L: [['a', 'Our Molly\'s been on that swing since this morning.'], ['b', 'Doesn\'t she get hungry?'], ['a', 'We throw her sandwiches.']] },
   { at: [-12.6, -154.6], who: ['clerk', 'elder'], L: [['a', 'That duck follows me to work every day.'], ['b', 'What does it do there?'], ['a', 'It\'s my boss.']] },
-  { at: [-120.5, 163], gap: .95, who: ['elder', 'keeper'], L: [['a', 'It\'s your turn.'], ['b', 'I know, I\'m thinking.'], ['a', 'You\'ve been thinking since lunch.'], ['b', 'It was a very big lunch.']] },
+  { at: [-120.5, 163], gap: .95, who: ['elder', 'keeper'], L: [['a', 'It\'s your turn.'], ['b', 'I know, I\'m thinking.'], ['a', 'You\'ve been thinking since lunch.'], ['b', 'I know. I\'ve forgotten the rules.']] },
   { at: [-117, 182], gap: .8, who: ['local', 'sailor'], L: [['a', 'Who packed the picnic?'], ['b', 'I did. I brought six forks.'], ['a', 'And the food?'], ['b', 'You only said forks.']] },
   { at: [-140.5, 177.5], who: ['singer', 'clerk'], bot: 1, L: [['a', 'My robot wanted to see some trees.'], ['b', 'Does he like them?'], ['a', 'He\'s looking for the plug.']] },
 ];

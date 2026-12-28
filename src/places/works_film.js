@@ -52,7 +52,7 @@ export default K => {
     start() { K.G.quiet = true; put(3.4, Y + .02, 414.6, .55); hob.watch(null); K.stowe(PX, Y, PZ, STO); act.st.mood = 'low'; S().pot = 1; K.music('calm'); },
     shots: [
       { t: 5.2, light: [{ at: [PX - 2, Y + 3.4, PZ - 2], col: WARM, r: 7, k: 1.4 }], cam: { at: [15.6, Y + 2.8, 411], look: [15.2, Y + 13, 446], to: { at: [14.6, Y + 1.5, 424.5], look: [15.8, Y + 1.7, PZ] }, ease: 'io', mm: 23, hand: .1, f: 12 }, do: [[2.6, () => snd('tink', v(PX, Y + 1, PZ), .7)]] },
-      { say: 0, pre: .7, post: 1.0, light: [by('stowe', -1.2, .4, -1.9, 1.1)], cam: { at: ['stowe', -1.0, -.10, -2.6], look: ['stowe', 0, .04, 0], to: { at: ['stowe', -.9, -.12, -2.3] }, ease: 'lin', mm: 31, hand: .15, f: 3.2 } },
+      { say: 0, pre: .7, post: 1.0, light: [by('stowe', -1.2, .4, -1.9, 1.1)], cam: { at: ['stowe', -.9, -.10, -2.3], look: ['stowe', 0, -.22, 0], to: { at: ['stowe', -.8, -.12, -2.0] }, ease: 'lin', mm: 40, hand: .15, f: 3.2 } },
       { say: 1, pre: .9, cut: .50, light: [by('stowe', -1.2, .4, -1.9, 1.0)], cam: { at: ['stowe', .4, -.06, -1.95], look: ['stowe', 0, .04, 0], to: { at: ['stowe', .3, -.04, -1.7] }, ease: 'lin', mm: 46, hand: .12, f: 2.8 } },
       { on: 1, post: 1.8, light: [{ at: [39.6, 94.2, 419.2], col: WARM, r: 4, k: .8 }], cam: { at: [37.6, 93.1, 420.2], look: [41.9, 93.2, 419.5], to: { at: [39.7, 93.2, 419.7] }, ease: 'lin', mm: 38, hand: .08, f: 5 } },
       // what he wears on his chain

@@ -1,0 +1,1 @@
+window.EYE = 'side';

@@ -180,6 +180,12 @@ export class Audio {
       case 'whipcast': { const b = S.bus(.8, p, .15); S.hiss(b, 900, .16, .7, { f1: 5200, a: .01, q: 1.6 }); S.tone(b, 240, .16, .35, { f1: 1500, type: 'sawtooth' }); break; }
       case 'whiplatch': { const b = S.bus(.9, p, .3); S.ping(b, 820 * r, .4, .4); S.ping(b, 1230 * r, .25, .2); S.tone(b, 130, .5, .5, { f1: 62, type: 'sawtooth' }); S.hiss(b, 3200, .08, .6); break; }
       case 'whipback': { const b = S.bus(.7, p, .15); S.hiss(b, 4200, .18, .6, { f1: 700, q: 1.4 }); S.tone(b, 1300, .14, .25, { f1: 210, type: 'sawtooth' }); break; }
+      // the points that reel him in: lower and rounder than the swing's beam, a winch that runs up, and a bell when he flies past. k: how long the way is
+      case 'reelcast': { const b = S.bus(.8, p, .15); S.hiss(b, 700, .16, .7, { f1: 3600, a: .01, q: 1.6 }); S.tone(b, 160, .16, .4, { f1: 900, type: 'square' }); break; }
+      case 'reellatch': { const b = S.bus(.95, p, .3); S.ping(b, 520 * r, .4, .45); S.ping(b, 780 * r, .28, .25); S.tone(b, 95, .3, .8, { f1: 48 }); S.hiss(b, 2400, .06, .7); break; }
+      case 'reel': { const b = S.bus(.75, p, .15), d = .18 + .75 * k; S.tone(b, 110, d, .5, { f1: 520, type: 'sawtooth', a: .03 }); S.hiss(b, 700, d, .5, { f1: 3800, q: 1.2, a: .05 }); for (let i = 0, t = 0; t < d; i++) { S.hiss(b, 2600 + i * 90, .02, .5, { at: t, q: 4 }); t += max(.022, .06 - i * .004); } break; }
+      case 'reeled': { const b = S.bus(1, p, .35); S.ping(b, 660 * r, .5, .5); S.ping(b, 990 * r, .4, .35, { at: .03 }); S.ping(b, 1320 * r, .3, .3, { at: .06 }); S.hiss(b, 900, .32, .8, { f1: 3400, a: .02, q: .8 }); S.tone(b, 260, .22, .6, { f1: 620, type: 'triangle' }); break; }
+      case 'reelback': break;
       case 'hook': { const b = S.bus(.7, p, .2); S.ping(b, 820, .4, .35); S.hiss(b, 1400, .1, .5); break; }
       case 'clack': { const b = S.bus(.6, p, .1); S.ping(b, 500 * r, .4, .16); S.hiss(b, 2500, .05, .6); break; }
       case 'door': { const b = S.bus(1, p, .4); for (let i = 0; i < 16; i++) S.hiss(b, 500 + i * 25, .08, .6, { at: i * .09, q: 3 }); S.tone(b, 55, 1.5, .7, { type: 'sawtooth', f1: 85 }); S.tone(b, 90, .3, 1, { at: 1.45, f1: 40 }); break; }

@@ -16,7 +16,7 @@ export const TALK = {
   c_curtain: [['dennis', 'If you lift the curtain, everybody will see us!'], ['hob', 'Good, because I\'ve got something to tell them.']],
   c_hot: [['dennis', 'His hammer is stuck, so get him now!']],
   c_shield: [['dennis', 'Don\'t shoot the house! We have to get behind him!']],
-  phase1: [['auction', 'Don\'t clap for him! Clap for me!']],
+  phase1: [['auction', 'Next for sale, one very flat newt!']],
   phase2: [['auction', 'I\'ve never lost a sale, and I\'m not starting now!']],
   idle: [['dennis', 'That cloud looks just like a duck.'], ['hob', 'It\'s even got a beak.']], idle2: [['hob', 'Are you scared of heights?'], ['dennis', 'No, I\'m only scared of falling.']], idle3: [['dennis', 'If I had a balloon, I\'d want a red one.'], ['hob', 'Then nobody could tell you apart.']],
 };

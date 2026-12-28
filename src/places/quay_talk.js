@@ -4,10 +4,10 @@ export const HEARD = [
   // the lane by Hob's house
   { at: 'lane', L: [['sailor', 'Have you seen the size of that ship?'], ['fisher', 'It\'s the biggest one I\'ve ever seen.'], ['sailor', 'I wonder where he parks it.']] },
   // the harbor front
-  { at: 'front', L: [['fisher', 'I caught a fish as big as me yesterday.'], ['keeper', 'What did you do with it?'], ['fisher', 'I asked it very nicely to let me go.']] },
-  { at: 'front', L: [['clerk', 'How much is this fish?'], ['keeper', 'Three washers.'], ['clerk', 'And without the smell?'], ['keeper', 'Four.']] },
-  { at: 'front', L: [['sailor', 'Have you caught anything today?'], ['fisher', 'Only a boot.'], ['sailor', 'That\'s better than nothing.'], ['fisher', 'I was wearing it.']] },
-  { at: 'front', L: [['baker', 'A gull stole my sandwich.'], ['sailor', 'Did you chase it?'], ['baker', 'No, it was already on its way back for the crisps.']] },
+  { at: 'front', L: [['fisher', 'I caught a fish as big as me yesterday.'], ['keeper', 'What did you do with it?'], ['fisher', 'I let it go. It was stronger than me.']] },
+  { at: 'front', L: [['clerk', 'How much is this fish?'], ['keeper', 'Three washers.'], ['clerk', 'And without the smell?'], ['keeper', 'Four, because then I\'d have to wash it.']] },
+  { at: 'front', L: [['sailor', 'Have you caught anything today?'], ['fisher', 'Only a boot.'], ['sailor', 'That\'s better than nothing.'], ['fisher', 'It\'s my own boot. I caught my foot.']] },
+  { at: 'front', L: [['baker', 'A gull stole my sandwich.'], ['sailor', 'Did you chase it?'], ['baker', 'It came back and took my crisps as well!']] },
   { at: 'front', L: [['child', 'I\'m going to be a pirate when I grow up.'], ['sailor', 'And what does your mum say?'], ['child', 'She says I have to be back in time for tea.']] },
   { at: 'front', L: [['elder', 'I\'ve come down here every morning for sixty years.'], ['clerk', 'You must really love the sea.'], ['elder', 'I\'m waiting for the ferry.']] },
   { at: 'front', L: [['keeper', 'Those robots took all my ice.'], ['local', 'What do robots want with ice?'], ['keeper', 'I don\'t know, but two of them have slipped over already.']] },
@@ -23,14 +23,14 @@ export const HEARD = [
   { at: 'second', L: [['elder', 'The house next door went up into the sky this morning.'], ['local', 'You must be very upset.'], ['elder', 'Well, I can see the sea now.']] },
   { at: 'second', L: [['baker', 'I\'ve been up those stairs four times today.'], ['elder', 'Did you forget something?'], ['baker', 'Yes, and I keep forgetting what it is.']] },
   { at: 'second', L: [['child', 'I\'ve counted all the stairs!'], ['keeper', 'How many are there?'], ['child', 'More than I can count.']] },
-  { at: 'second', L: [['fisher', 'My brother snores so loudly that ships think he\'s the foghorn.'], ['singer', 'Can\'t you wake him up?'], ['fisher', 'Not when it\'s foggy.']] },
+  { at: 'second', L: [['fisher', 'My brother snores so loudly that ships think he\'s the foghorn.'], ['singer', 'Can\'t you wake him up?'], ['fisher', 'Not when it\'s foggy. The ships need him.']] },
   { at: 'second', L: [['clerk', 'Mr Stowe wrote to say that my house belongs to him now.'], ['sailor', 'What did you write back?'], ['clerk', 'That the roof leaks, and he should hurry up and fix it.']] },
   { at: 'second', L: [['keeper', 'My cat came home at last, and it brought me a present.'], ['local', 'That\'s sweet. What was it?'], ['keeper', 'Another cat.']] },
   // the third street and the bell tower
-  { at: 'third', L: [['clerk', 'The clock on the bell tower is five minutes slow.'], ['elder', 'Why does nobody put it right?'], ['clerk', 'Because then we\'d all be late.']] },
-  { at: 'third', L: [['child', 'How old are you?'], ['elder', 'I\'m a hundred and four.'], ['child', 'Did you start at one?']] },
+  { at: 'third', L: [['clerk', 'The clock on the bell tower is five minutes slow.'], ['elder', 'Why does nobody put it right?'], ['clerk', 'Because then I\'d have to get up five minutes earlier.']] },
+  { at: 'third', L: [['child', 'How old are you?'], ['elder', 'I\'m a hundred and four.'], ['child', 'Wow! Were you ever small?']] },
   { at: 'third', L: [['sailor', 'You can see the whole town from up here.'], ['baker', 'Can you see my shop?'], ['sailor', 'Yes, and there\'s a long queue outside it.'], ['baker', 'Oh dear, I\'d better go and open it!']] },
-  { at: 'third', L: [['fisher', 'Why do you live all the way up here?'], ['clerk', 'My sister can\'t stand stairs.'], ['fisher', 'But then she never visits you.'], ['clerk', 'It\'s lovely.']] },
+  { at: 'third', L: [['fisher', 'Why do you live all the way up here?'], ['clerk', 'My sister can\'t stand stairs.'], ['fisher', 'But then she never visits you.'], ['clerk', 'Yes, it\'s lovely and quiet up here.']] },
   { at: 'third', L: [['local', 'Which of those houses in the sky is yours?'], ['singer', 'The one with the washing still out.'], ['local', 'At least it\'ll dry quickly.']] },
   { at: 'third', L: [['child', 'What happens when the bell rings?'], ['sailor', 'Everybody goes home for lunch.'], ['child', 'Can I ring it now?']] },
   // the market, once the robots are gone

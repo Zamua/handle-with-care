@@ -16,7 +16,10 @@ const S = {
   saves: () => { document.querySelector('#opts .bt').click(); [...document.querySelectorAll('#title .menu button')].find(b => b.textContent === 'Saves').click(); },
   play: () => { document.querySelector('#saves .bt').click(); play(); see(); },
   prompt: () => { game.ui.prompt({ i: 'cart', t: 'New gun' }); game.ui.float(innerWidth * .42, innerHeight * .42, 0); game.ui.tip('F', 'Hit the crates'); },
-  got: () => { game.ui.prompt(); game.ui.tip(''); game.ui.got(1, 'Emulsion', 'V3', 9e5); },
+  got: () => { game.ui.prompt(); game.ui.tip(''); game.ui.got(1, 'Emulsion', 'V3', 9e5); see(); },
+  lost: () => { const u = game.ui, q = game.G.lost.pop(); u.q.length = 0; u.busy = false; game.G.emit('lost', { q: { id: 'teapot', p: q.p } }); game.G.lost.push(q); see(); },
+  spoils: () => { const u = game.ui; u.q.length = 0; u.busy = false; game.G.emit('spoils', { n: 4 }); see(); },
+  unlock: () => { const u = game.ui; u.q.length = 0; u.busy = false; game.G.emit('unlock', { arm: 'horn' }); see(); },
   talk: () => { document.getElementById('got').classList.remove('on'); const u = game.ui; u.line('dennis', 'I am a bomb, but I have never been any trouble to anybody.'); u.sp.at = null; u.all(); },
   boss: () => { game.ui.hush(); const B = document.getElementById('boss'); B.classList.add('on'); B.firstElementChild.textContent = 'The Night Foreman'; B.querySelector('i').style.width = '62%'; },
   crowd: () => { const H = game.G.hero; H.hpMax = H.hp = 160; fast(.1); const u = game.ui, d = document.createElement('div'), f = document.createElement('div'); u.line('dennis', 'The cable is held by three clamps! Get close, and pull them off with the wrench.'); u.sp.at = null; u.all(); d.id = 'pot'; d.textContent = 'Soup 0:41'; d.style.opacity = 1; f.id = 'bub'; f.textContent = 'Hot noodles! They\'re longer than you are!'; f.style.opacity = 1; document.body.append(d, f); window.bub = (x, y) => { f.n = 0; const [a, b] = u.aside(f, x, y, 1, 1); f.style.transform = `translate(${a}px,${b}px) translate(-50%,-100%)`; }; setTimeout(() => bub(170, 150), 350); },
@@ -41,5 +44,5 @@ const S = {
   load: () => { document.body.classList.remove('up'); game.ui.up(); const l = document.getElementById('load'); l.className = 'ov'; l.style.display = ''; document.getElementById('lb').firstElementChild.style.width = '58%'; },
 };
 console.log(await p.evaluate(() => 'warmed in ' + Math.round(game.ui.warmed) + ' ms, ready after ' + Math.round(performance.now()) + ' ms'));
-for (const [k, f] of Object.entries(S)) { try { await p.evaluate(f); } catch (e) { console.log('ERR', k, e.message.slice(0, 300)); } if (only.length && !only.includes(k)) continue; await p.waitForTimeout(600); await p.screenshot({ path: `${out}/${k}.jpg`, type: 'jpeg', quality: 92, timeout: 120000 }); console.log(k); }
+for (const [k, f] of Object.entries(S)) { try { await p.evaluate(f); } catch (e) { console.log('ERR', k, e.message.slice(0, 300)); } if (only.length && !only.includes(k)) continue; await p.waitForTimeout(600); await p.screenshot({ path: `${out}/${k}.jpg`, type: 'jpeg', quality: 92, timeout: 120000 }); console.log(k, await p.evaluate(() => { const r = q => { const e = document.querySelector(q); if (!e || !e.offsetWidth && q !== '#gm') return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round).join(' '); }; return document.getElementById('got').classList.contains('on') ? 'message ' + r('#got') + ', marker ' + (document.getElementById('gm').className || 'away') + ', brackets ' + r('#x') : ''; })); }
 await b.close(); s.close();

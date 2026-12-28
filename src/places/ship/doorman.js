@@ -39,7 +39,7 @@ const kick = (G, p, n, k = 1.6) => G.hurt(n, p.clone(), k);
 
 // ================ the host while he fights. this: the foe, R: the room
 const cast = { doorman: {
-  kind: { hp: 2200, r: 1.55, h: 4.4, mid: 2.1, speed: 2.7, wash: 420, xp: 240, dmg: 12, heavy: 1, solder: 1, near: 60,
+  kind: { hp: 2200, r: 1.55, h: 4.4, mid: 2.1, speed: 2.7, wash: 0, xp: 240, dmg: 12, heavy: 1, solder: 0, near: 60,
     // his doors keep everything off. Behind them he can be hurt, and only from the front
     soft(f, k, from, o) {
       const R = f.G.ballroom; f.fold = 0; if (!R || f.st === 'enter' || f.st === 'host' || f.st === 'bow') { o.clang = 1; return 0; }
@@ -80,7 +80,7 @@ const pick = R => { const L = WORLDS.filter(w => w !== R.was); const w = R.round
 // he has had enough, and he has never had such an evening
 const yields = (G, R, f) => {
   const z = f.zone; for (const o of G.foes) if (o !== f && o.zone === z && !o.dead) { o.gone = true; G.emit('gone', { f: o }); } R.pos.copy(f.pos); R.yaw = f.yaw; R.f = null; f.gone = true; G.foes = G.foes.filter(o => !o.gone); R.logs.length = R.balls.length = R.parcels.length = 0; G.shots.length = G.rings.length = G.lobs.length = 0; R.worlds = []; R.to('bow');
-  G.lastP = R.out(0, 1.6, FRONT + .8); G.pay(G.lastP, f.k.wash); for (let i = 0; i < f.k.solder; i++) G.drop(G.lastP, 'solder'); G.xp += f.k.xp; z.left = 0; G.emit('hostbow', {}); G.later.push([1.2, () => G.nextWave(z)]);
+  G.lastP = R.out(0, 1.6, FRONT + .8); G.bounty(G.lastP, z.id, .4); G.xp += f.k.xp; z.left = 0; G.emit('hostbow', {}); G.later.push([1.2, () => G.nextWave(z)]);
 };
 
 // ================ what comes out of the door

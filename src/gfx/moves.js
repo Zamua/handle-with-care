@@ -59,6 +59,7 @@ export const HANG = full({ hy: .0, rx: .0, rz: -.13, sz: -.08, cz: -.12, sx: -.0
 export const CLIMB = full({ hy: -.185, hz: -.045, rx: .42, sx: .22, cx: .14, B: { fw: .35, fk: .55, fx: .032 }, L: { fz: .11, arm: [.75, .45, 1.1, .3], cu: .4, sp: .3 }, R: { fz: -.10, fp: .55, arm: [.15, .55, 1.5, .1], cu: 1, wx: .5, wf: .7 } });
 export const DANGLE = full({ hy: .0, rx: -.04, sx: -.04, cx: -.06, nx: -.42, level: .6, B: { ex: .75, ey: -.45, ez: -.35, ku: .85, ab: 1, cu: 1 }, L: { fx: .01, fy: -.02, fz: -.06, fp: .85 }, R: { fx: .03, fy: .17, fz: .10, fp: .45, fk: .25 } });
 // the throw: wrench back over the shoulder, then the whole arm goes after it
+export const REELING = P({ cx: -.10, sx: -.12, L: { ax: .22, ay: -.88, az: -.30, cu: .8 } });
 export const CAST = P({ cy: -.45, ry: -.20, cx: -.16, sx: -.10, nx: -.10, L: { ax: .35, ay: .10, az: .75, cu: .1, sp: .8 }, R: { ax: .28, ay: .55, az: -.55, ex: .8, ey: .1, ez: -.6, wx: -1.5, ku: .4 } });
 // ---- blows with the wrench. Times count from the press of the button; when a blow lands is up to HIT in sim/hero.js, `at` is where that lies here.
 // w: where the hand is: [round him, left is plus; up; how far out], then where the wrench points: [round, up] on top of the arm. The hips lead, the arm follows, the wrench comes last

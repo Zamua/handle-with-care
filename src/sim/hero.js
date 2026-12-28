@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import { ledge, onCling, L as EDGE } from './ledge.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, sign } = Math;
 export const K = {
   run: 6.9, crawl: 2.6, aim: 5.2, acc: 62, dec: 58, turnAcc: 95, airAcc: 30, airDec: 7, up: 23, down: 32, jump: 9.6, dbl: 8.7, high: 14.6, longV: 7.4, longH: 12.6, flipV: 6.6, flipH: 9.8, dodgeH: 12.5, dodgeT: .34, ball: 11, sink: 2.3, glide: 6.6, coyote: .12, buffer: .14, r: .30, top: 1.28,
-  slam: { dmg: 36, r: 2.6 }, throwDmg: 14,
+  /* r: up to the third wrench level and from the fourth on. near: up to there nothing asks what stands in between, and explosive crates go off; further out only what the blow can get at */ slam: { dmg: 36, r: [3.2, 5.65], near: [2.6, 4.6] }, throwDmg: 14,
 };
 // the blows with the wrench: k = how he moves (HITS in gfx/moves.js), t = when he is free again, hit = when it lands (hit2 = a second time), next = when the next one may follow, r and at = how far round which point ahead of him, step = how fast he goes in, tail = how long its trail lasts after the hit
 const HIT = {
@@ -22,6 +22,8 @@ export const FALL = { shut: .62, dead: 1.15, max: 26, min: 9, high: 2.3, sec: .8
 export const blow = (n, lvl) => ROW[(lvl || 1) - 1][n];
 // the bolt that opens a gate: at = when the beam has it and he goes to it, lock = when the wrench sits in it. How often round, how fast (turns of the clock, rad/s), how high it stands and how far it sinks in one turn
 export const BOLT = { turns: 2, speed: 3.3, up: .47, down: -.41, pitch: .09, r: 1.06, arm: .36, back: .3, at: .54, go: .26, lock: .82, near: 3.4 };
+// a point that reels him in: cast = s until the beam has it, acc and top = how he gets faster (m/s2, m/s), arm = how far over his feet he holds the beam, near = how close he gets before he flies on, out and up = with how much, bend = how far the stick turns that, max = longest (s)
+export const REEL = { cast: .16, acc: 62, top: 25, arm: 1.35, near: .55, out: 7.5, up: 10.5, bend: .7, max: 2.6, len: 22, least: 4 };
 const RING = [[0, 0]]; for (let i = 0; i < 8; i++) RING.push([sin(i * PI / 4) * .2, cos(i * PI / 4) * .2]);
 const a = new V3(), b = new V3(), UP = new V3(0, 1, 0), DOWN = new V3(0, -1, 0); export const wrap = d => atan2(sin(d), cos(d)); export const turn = (from, to, k) => from + wrap(to - from) * min(1, k);
 export class Hero {
@@ -114,13 +116,28 @@ export class Hero {
     if (q.hop) { q.hop.t += dt / .42; const k = min(1, q.hop.t); this.pos.copy(q.hop.from).lerp(c, k); this.pos.y += sin(k * PI) * 1.2; if (k >= 1) { q.hop = null; this.emit('clack', {}); } } else { this.pos.set(c.x, c.y + .05 + q.y, c.z); if (abs(side) > .6 && q.y <= 0) { const o = q.r.beside?.(q.s, sign(side), this.pos); if (o && (q.wait = (q.wait || 0) + dt) > .06) { q.hop = { t: 0, from: this.pos.clone() }; q.r = o.r; q.s = o.s; q.wait = 0; this.emit('jump', { kind: 'rail' }); } } else q.wait = 0; }
     this.vel.set(n.x * q.v, 0, n.z * q.v); if (q.s >= L - .3) { this.rail = null; this.leave('jump'); this.jumps = 1; this.vel.set(n.x * 8.5, 7.5, n.z * 8.5); this.emit('jump', { kind: 'jump' }); }
   }
-  // ---- the hook: he throws the crank's end over a ring and swings
-  grapple(h) { this.cling = null; this.hook = { h, L: max(3.2, min(h.len, this.pos.distanceTo(h.p) * .95)), t: 0 }; this.st = 'hook'; this.m = null; this.gliding = false; this.dodge = null; this.vel.y = max(this.vel.y, -4); this.jumps = 1; this.emit('hook', {}); }
+  // ---- the hook: he throws the crank's end over a ring and swings. A point that reels (h.reel) does not let him swing, it pulls him in
+  grapple(h) { this.cling = null; this.hook = { h, L: max(3.2, min(h.len, this.pos.distanceTo(h.p) * .95)), t: 0 }; this.gnd = null; this.crouch = false; if (h.reel) this.hook.reel = { s: 0, stuck: 0 }; this.st = 'hook'; this.m = null; this.gliding = false; this.dodge = null; this.vel.y = max(this.vel.y, -4); this.jumps = 1; this.emit('hook', {}); }
   onHook(dt, I) {
-    const q = this.hook, p = this.pos, v = this.vel, c = q.h.p; q.t += dt; a.set(p.x, p.y + 1.1, p.z); const wl = hypot(I.x, I.z); v.y -= 24 * dt; if (wl > .1) { v.x += I.x * 15 * dt; v.z += I.z * 15 * dt; this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * 5); } else this.yaw = turn(this.yaw, atan2(v.x, v.z), hypot(v.x, v.z) > 3 ? dt * 5 : 0); q.L += (min(q.h.len, 5.2) - q.L) * min(1, dt * 2);
+    if (this.hook.reel) return this.onReel(dt, I); const q = this.hook, p = this.pos, v = this.vel, c = q.h.p; q.t += dt; a.set(p.x, p.y + 1.1, p.z); const wl = hypot(I.x, I.z); v.y -= 24 * dt; if (wl > .1) { v.x += I.x * 15 * dt; v.z += I.z * 15 * dt; this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * 5); } else this.yaw = turn(this.yaw, atan2(v.x, v.z), hypot(v.x, v.z) > 3 ? dt * 5 : 0); q.L += (min(q.h.len, 5.2) - q.L) * min(1, dt * 2);
     a.addScaledVector(v, dt); b.copy(a).sub(c); const l = b.length(); if (l > q.L) { b.divideScalar(l); const o = v.dot(b); if (o > 0) v.addScaledVector(b, -o); a.copy(c).addScaledVector(b, l + (q.L - l) * min(1, dt * 14)); } const s = v.length(); if (s > 15) v.multiplyScalar(15 / s); this.ph.push(a, .4); const was = new V3(p.x, p.y + .62, p.z); p.set(a.x, a.y - 1.1, a.z); this.whole(was);
     // he hangs on for as long as the button is held. After a pause no finger is on it: then he waits for the next press
     if (q.wait && I.grip) q.wait = false; if (q.t > .15 && (I.jump || !I.grip && !q.wait)) { this.hook = null; this.leave('double'); this.jumps = 1; v.y = max(v.y * .7, 0) + 8.2; if (wl > .3 && v.x * I.x + v.z * I.z < 4 * wl) { v.x = I.x / wl * 7.5; v.z = I.z / wl * 7.5; } const h = hypot(v.x, v.z), k = max(h, 8.5); if (h > .5) { v.x *= k / h; v.z *= k / h; } this.emit('jump', { kind: 'double' }); this.emit('unhook', {}); } const f = this.floor(.2, .05); if (f && q.t > .3) { this.hook = null; this.st = 'air'; }
+  }
+  // ---- reeled in: the beam takes hold, he flies straight at the point, faster and faster, and past it with a jump's worth of swing left. One press is enough, the button need not be held; a jump lets go early
+  onReel(dt, I) {
+    const q = this.hook, r = q.reel, p = this.pos, v = this.vel, c = q.h.p, d = r.d ??= new V3(); q.t += dt; d.set(c.x - p.x, c.y - p.y - REEL.arm, c.z - p.z); const l = d.length() || 1e-3; d.divideScalar(l); if (hypot(d.x, d.z) > .15) this.yaw = turn(this.yaw, atan2(d.x, d.z), dt * 14);
+    if (q.t < REEL.cast) { v.multiplyScalar(1 - min(1, dt * 9)); if (v.y < 0) v.y *= 1 - min(1, dt * 12); }
+    else { if (!r.on) { r.on = true; this.emit('reel', { h: q.h, l }); } r.s = min(REEL.top, max(r.s, 5) + REEL.acc * dt); v.copy(d).multiplyScalar(min(r.s, l / dt)); }
+    const was = new V3(p.x, p.y + .62, p.z), x0 = p.x, y0 = p.y, z0 = p.z; p.addScaledVector(v, dt); for (const [h, R] of [[1.0, .30], [.38, .30]]) { a.set(p.x, p.y + h, p.z); if (this.ph.push(a, R)) p.set(a.x, a.y - h, a.z); } this.whole(was);
+    // he has to come nearer. Where something is in the way he lets go instead of hanging there
+    if (r.on) r.stuck = (x0 - p.x) * d.x + (y0 - p.y) * d.y + (z0 - p.z) * d.z > -.25 * r.s * dt ? r.stuck + dt : 0; if (!this.hook) return;
+    if (r.on && (l < REEL.near + r.s * dt || r.stuck > .12)) return this.fling(I, r.stuck <= .12); if (q.t > .12 && I.jump || q.t > REEL.max) return this.fling(I, false);
+  }
+  // off the point. The place says where to (h.way) and how hard, the stick turns that a little. arrived: false when he let go on the way
+  fling(I, arrived) {
+    const h = this.hook.h, v = this.vel, d = this.hook.reel.d, wl = hypot(I.x, I.z); let w = atan2(d.x, d.z), s = min(REEL.out, hypot(v.x, v.z)); if (arrived) { if (h.way) w = atan2(h.way[0], h.way[1]); else if (hypot(d.x, d.z) < .2) w = this.yaw; s = h.out ?? REEL.out; } if (wl > .3) w += max(-REEL.bend, min(REEL.bend, wrap(atan2(I.x, I.z) - w)));
+    this.hook = null; this.leave('double'); this.jumps = 1; this.buf = 0; this.yaw = w; v.set(sin(w) * s, arrived ? h.up ?? REEL.up : K.dbl, cos(w) * s); this.emit(arrived ? 'reeled' : 'jump', { h, kind: 'double' }); this.emit('unhook', { reel: true });
   }
   // ---- the bolt: his wrench locks into one of its six sides and he runs round it, the bolt on his left. Any push turns it. He stays on it for as long as the button is held, also when it is done
   crank(o) { const p = this.pos, a0 = atan2(p.x - o.p.x, p.z - o.p.z), s = PI / 3; this.turn = { o, t: 0, v: 0, a: o.rot + Math.round((a0 + BOLT.back - o.rot) / s) * s, from: p.clone(), yaw: this.yaw, face: atan2(o.p.x - p.x, o.p.z - p.z) }; this.m = this.dodge = null; this.gliding = false; this.crouch = false; this.vel.set(0, 0, 0); this.mBuf = this.buf = 0; this.emit('turn', { o }); }

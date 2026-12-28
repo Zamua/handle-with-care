@@ -129,7 +129,7 @@ function pull(G, f, S) {
   f.to('hot'); G.emit('hot', { f }); if (f.lay === 3) shut(G, S, f); if (!S.head) { S.head = 1; G.emit('say', { id: 'k9_head' }); } else G.emit('stfit', { f, id: FITS[S.fit++ % FITS.length] });
 }
 // ---- nothing left to take off
-function bare(G, f) { f.hp = 1; f.to('bare'); f.hop = 0; f.gone = true; f.led = dt => { f.s += dt; f.age += dt; f.flash = max(0, f.flash - dt * 7); }; f.k = { ...f.k, boss: 0, r: .5, h: .8, mid: .4 }; inside(f.pos, 16).setY(FLOOR); const S = war(G); S.bare = { p: f.pos.clone(), t: 0, down: false }; G.shots = G.shots.filter(s => !s.foe); G.rings.length = 0; G.lobs.length = 0; G.emit('stowebare', { p: f.pos.clone(), f }); }
+function bare(G, f) { f.hp = 1; f.to('bare'); f.hop = 0; f.gone = true; f.led = dt => { f.s += dt; f.age += dt; f.flash = max(0, f.flash - dt * 7); }; f.k = { ...f.k, boss: 0, r: .5, h: .8, mid: .4 }; inside(f.pos, 16).setY(FLOOR); const S = war(G); S.bare = { p: f.pos.clone(), t: 0, down: false }; G.shots = G.shots.filter(s => !s.foe); G.rings.length = 0; G.lobs.length = 0; G.emit('stowebare', { p: f.pos.clone(), f }); /* it falls out of all his coats: here and not at the end, so that it has reached Hob before anybody talks */ G.bounty(f.pos.clone().setY(FLOOR + 2), 'boss'); }
 export const put = 'Put the wrench down';
 function still_(G, S, dt, I) {
   const B = S.bare, H = G.hero, f = S.f; B.t += dt; if (H.dead) return; I.fire = I.throw = false; H.inv = max(H.inv, .5);
@@ -144,7 +144,7 @@ export const rules = {
 };
 export const cast = {
   greatstowe: {
-    kind: { hp: 5200, r: 4.7, h: 12.4, mid: 7, speed: 4, wash: 1300, xp: 1300, dmg: 13, heavy: 2, solder: 0, boss: 1, aim: [8, 8],
+    kind: { hp: 5200, r: 4.7, h: 12.4, mid: 7, speed: 4, wash: 0, xp: 1300, dmg: 13, heavy: 2, solder: 0, boss: 1, aim: [8, 8],
       // his things take most of it as long as his head is out: he sees it coming. Never more than one layer at a time
       soft(f, k, from, o) {
         const hot = f.st === 'hot'; if (f.st === 'bare') return 0; if (f.st === 'trio' && !war(f.G).trio?.look) { k *= .1; o.clang = 1; } else if (!hot && f.st !== 'puff' && !above(f.G, f)) { k *= .5; if (!o.splash) o.clang = 1; }

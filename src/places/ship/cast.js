@@ -14,7 +14,7 @@ export function nose(K, s, sway, roll, out) {
 export class Cast {
   constructor(X, G) { this.X = X; this.clear(); }
   get(n) { const X = this.X; if (this[n + '_'] !== undefined) return this[n + '_']; const has = X.models[{ pot: 'potside', key: 'goldkey' }[n] || n]; return this[n + '_'] = !has ? null : n === 'derek' ? new Derek(X.R) : n === 'crab' ? new Stowe(X.R, 'crab') : new X.Body(X.R, n === 'pot' ? 'potside' : 'goldkey'); }
-  // derek { p, yaw, look, hurry, bow, mood, shut (his eyes) }, crab { p, yaw, s, look, mood, shut (his eyes), curl (made small), tuck, up, high (metres, on tiptoe), nod, tin (0 to 1, he sits in the soup tin), L and R (his claws) }. tin alone: { p, yaw }, held out by somebody
+  // derek { p, yaw, look, hurry, bow, mood }, crab { p, yaw, s, look, mood, shut (his eyes), curl (made small), tuck, up, high (metres, on tiptoe), nod, tin (0 to 1, he sits in the soup tin), L and R (his claws) }. tin alone: { p, yaw }, held out by somebody
   // a claw: see hold() in src/gfx/stowe.js
   // pot { p, yaw, lid, tilt }, lid: 'L' (its lid hangs from that claw), key { p, q, k, held: 'R' }: not there as long as p is missing
   clear() { this.S = { derek: null, crab: null, pot: null, key: { p: v(), on: false, q: new Q4() } }; }

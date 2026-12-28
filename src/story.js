@@ -15,7 +15,7 @@ export const TALK = {
   cause: [['hob', 'The bridge is broken, so we\'ll hop across on those floats.']],
   light: [['dennis', 'That\'s the lighthouse! The Foreman is up there, and he\'s got Mrs Oakley\'s house.']],
   phase1: [['foreman', 'Oi! I stole that house fair and square!']],
-  phase2: [['foreman', 'Stop knocking my houses off!']],
+  phase2: [['foreman', 'That\'s it! I\'m going to squash you like a tin can!']],
   hot: [['dennis', 'He\'s overheating! Aim underneath, where it\'s orange!']],
   solder: [['nan', 'Is that solder? Bring it here, love, and I\'ll make your weapons better.']],
   low: [['dennis', 'You\'re badly hurt, we need to find some soup!']],

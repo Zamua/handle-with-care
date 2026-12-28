@@ -14,7 +14,7 @@ export const TALK = {
   k_dial: [['dennis', 'Mrs Tock? Does it hurt when you open somebody?'], ['tock', 'Not a bit. It only tickles.']],
   k_key: [['dennis', 'He\'s run down! There\'s a key in his back!']],
   phase1: [['sergeant', 'Wind me up again! This lesson isn\'t over!']],
-  phase2: [['sergeant', 'Left! No, right! Now you\'ve muddled me up!']],
+  phase2: [['sergeant', 'Left! Right! You\'ll never guess which one\'s coming!']],
   left_right: [['sergeant', 'Left!'], ['sergeant', 'Right!']],
   idle: [['dennis', 'Do you think the big wheels ever get dizzy?'], ['hob', 'I do, and I\'m only looking at them.']],
   idle2: [['hob', 'What time is it?'], ['dennis', 'Which clock should I ask?']],

@@ -13,8 +13,8 @@ export const TALK = {
   w_base: [['ambrose', 'Here it is, dears. Up you go, and mind the steps.'], ['dennis', 'How is she ahead of us again?'], ['hob', 'I don\'t know, but I\'d love to learn her secret.'], ['ambrose', 'I can hear you, dear.']],
   w_up: [['tannoy', 'Derek! Tie that tree down tight, we\'re lifting it any minute!'], ['dennis', 'Derek must be a giant, Hob, if he can tie up a whole tree.'], ['hob', 'Then let\'s hope he\'s a slow one.']],
   w_top: [['dennis', 'We\'re nearly at the top, and I can hear somebody stamping about up there.'], ['hob', 'Then let\'s go and stop them.']],
-  phase1: [['night', 'Hold on tight! The whole tree\'s going up!']],
-  phase2: [['night', 'I hate heights! Why did I take this job?']],
+  phase1: [['night', 'Up we go! It\'s a long way down for a little newt!']],
+  phase2: [['night', 'That does it! I\'m throwing you both off this tree!']],
   idle: [['hob', 'Something\'s burning.'], ['dennis', 'Sorry, that\'s your collar.']], idle2: [['dennis', 'There\'s a beetle on my head, and I think it\'s asleep.'], ['hob', 'Then we\'d better not wake it up.']], idle3: [['hob', 'Did you bring the map?'], ['dennis', 'I thought you had the map.']],
 };
 // where the talk needs a neighbour: [who stands there, how near]
@@ -22,6 +22,6 @@ export const NEAR = { a2: 5.5 };
 // a line's name for a voice is scene.number, counted from 0
 export const LINES = {
   arrive: [['dennis', 'We found the forest, Hob!'], ['hob', 'The van\'s broken again.'], ['ambrose', 'Hello, dears! I\'m Mrs Ambrose, and I bring the post round here.'], ['hob', 'We\'re after a big blue ship that stole our lighthouse.'], ['ambrose', 'Oh, them. They\'re stealing our trees now.'], ['ambrose', 'They\'re up at the big old tree with a saw. I\'m going there myself, dear, so try to keep up.']],
-  boss: [['night', 'You\'re the two who beat my little brother!'], ['dennis', 'The Foreman is your brother? You do look just like him.'], ['night', 'I\'m much bigger! And I\'m stealing this whole tree, so now I\'ll be Mr Stowe\'s favourite.'], ['hob', 'Put this tree down.'], ['night', 'No! Finders keepers!'], ['dennis', 'Hob, I don\'t think he\'s going to put it down.'], ['hob', 'Then we\'ll have to make him.']],
+  boss: [['night', 'You\'re the two who beat my little brother!'], ['dennis', 'The Foreman is your brother? You do look just like him.'], ['night', 'I\'m much bigger! This tree\'s going up to the ship, and you\'re in my way.'], ['hob', 'Put this tree down.'], ['night', 'No! Finders keepers!'], ['dennis', 'Hob, I don\'t think he\'s going to put it down.'], ['hob', 'Then we\'ll have to make him.']],
   ending: [['night', 'Tree\'s loaded! Take her up!'], ['dennis', 'Hob, we\'re still on the tree.'], ['hob', 'That\'s the bakery.'], ['stowe', 'There\'s my bomb! We looked everywhere.'], ['hob', 'He\'s with me.'], ['stowe', 'Then I\'ll store you together. Derek, the door.'], ['dennis', 'It\'s very dark in here, Hob. Does your wrench light up?']],
 };

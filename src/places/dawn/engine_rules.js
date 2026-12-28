@@ -113,5 +113,5 @@ function things(E, dt) {
 export function after(G, dt) { const E = get(G); E?.air?.after?.(dt); }
 // ---- it has given everything back. It isn't beaten, it is only told to stop: nothing bursts
 export function finish(E) {
-  if (E.over) return; const G = E.G, z = G.zones.bay, f = E.f; E.over = true; E.air?.clear(); f.st = 'calm'; f.dead = true; f.hp = 0; G.foes = G.foes.filter(o => o !== f); z.left = 0; z.fin = true; G.fight = null; G.hero.inv = 9; G.done.delete(ready); G.done.add('z:bay'); G.done.add('beat'); G.solder += 5; G.emit('spoils', { n: 5 }); G.emit('enginecalm', { p: f.pos.clone() });
+  if (E.over) return; const G = E.G, z = G.zones.bay, f = E.f; E.over = true; E.air?.clear(); f.st = 'calm'; f.dead = true; f.hp = 0; G.foes = G.foes.filter(o => o !== f); z.left = 0; z.fin = true; G.fight = null; G.hero.inv = 9; G.done.delete(ready); G.done.add('z:bay'); G.done.add('beat'); G.bounty(f.pos.clone().setY(f.pos.y + f.k.h * .7), 'bay'); G.emit('enginecalm', { p: f.pos.clone() });
 }
