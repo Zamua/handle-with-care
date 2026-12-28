@@ -55,7 +55,7 @@ export class Hero {
     // ---- along the ground
     else if (!this.m || this.m.air) {
       const long = this.kind === 'long' && !onG; let sp = this.crouch ? K.crawl : this.gliding ? K.glide : strafe ? K.shoot : K.run; if (long) sp = K.longH; if (this.stun > 0) sp *= .35;
-      const tx = I.x * sp, tz = I.z * sp, dx = tx - v.x, dz = tz - v.z, dl = hypot(dx, dz), against = v.x * I.x + v.z * I.z < 0; let ac = onG ? (wl > .05 ? (against ? K.turnAcc : K.acc) : K.dec) : wl > .05 ? K.airAcc : K.airDec; if (long) ac = wl > .05 ? 10 : 3; if (this.stun > 0) ac *= .3; const st = min(dl, ac * dt); if (dl > 1e-6) { v.x += dx / dl * st; v.z += dz / dl * st; }
+      const tx = I.x * sp, tz = I.z * sp, dx = tx - v.x, dz = tz - v.z, dl = hypot(dx, dz), against = v.x * I.x + v.z * I.z < 0; let ac = onG ? (wl > .05 ? (against ? K.turnAcc : K.acc) : K.dec) : wl > .05 ? K.airAcc : K.airDec; if (long) ac = wl > .05 ? 10 : 3; if (onG || this.hook || this.jumps > 1) this.flung = false; else if (this.flung && !against && hypot(v.x, v.z) > sp) ac = min(ac, K.airDec); /* flung on by a point: pushing on does not slow him */ if (this.stun > 0) ac *= .3; const st = min(dl, ac * dt); if (dl > 1e-6) { v.x += dx / dl * st; v.z += dz / dl * st; }
       if (strafe) this.yaw = turn(this.yaw, I.face, dt * 20); else if (wl > .1 && !long) this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * (onG ? 17 : 10));
     } else { v.x *= 1 - min(1, dt * 9); v.z *= 1 - min(1, dt * 9); }
     // ---- up: jump, high jump, long jump, second jump
@@ -137,8 +137,8 @@ export class Hero {
   }
   // off the point. The place says where to (h.way) and how hard, the stick turns that a little. arrived: false when he let go on the way
   fling(I, arrived) {
-    const h = this.hook.h, v = this.vel, d = this.hook.reel.d, wl = hypot(I.x, I.z); let w = atan2(d.x, d.z), s = min(REEL.out, hypot(v.x, v.z)); if (arrived) { if (h.way) w = atan2(h.way[0], h.way[1]); else if (hypot(d.x, d.z) < .2) w = this.yaw; s = h.out ?? REEL.out; } if (wl > .3) w += max(-REEL.bend, min(REEL.bend, wrap(atan2(I.x, I.z) - w)));
-    this.hook = null; this.leave('double'); this.jumps = 1; this.buf = 0; this.yaw = w; v.set(sin(w) * s, arrived ? h.up ?? REEL.up : K.dbl, cos(w) * s); this.emit(arrived ? 'reeled' : 'jump', { h, kind: 'double' }); this.emit('unhook', { reel: true });
+    const h = this.hook.h, v = this.vel, d = this.hook.reel.d, wl = hypot(I.x, I.z); let w = atan2(d.x, d.z), s = min(REEL.out, hypot(v.x, v.z)); if (arrived) { if (h.way) w = atan2(h.way[0], h.way[1]); else if (hypot(d.x, d.z) < .2) w = this.yaw; s = h.out ?? REEL.out; } if (wl > .3) { const b = h.bend ?? REEL.bend; w += max(-b, min(b, wrap(atan2(I.x, I.z) - w))); }
+    this.hook = null; this.leave('double'); this.jumps = 1; this.buf = 0; this.yaw = w; this.flung = arrived; v.set(sin(w) * s, arrived ? h.up ?? REEL.up : K.dbl, cos(w) * s); this.emit(arrived ? 'reeled' : 'jump', { h, kind: 'double' }); this.emit('unhook', { reel: true });
   }
   // ---- the bolt: his wrench locks into one of its six sides and he runs round it, the bolt on his left. Any push turns it. He stays on it for as long as the button is held, also when it is done
   crank(o) { const p = this.pos, a0 = atan2(p.x - o.p.x, p.z - o.p.z), s = PI / 3; this.turn = { o, t: 0, v: 0, a: o.rot + Math.round((a0 + BOLT.back - o.rot) / s) * s, from: p.clone(), yaw: this.yaw, face: atan2(o.p.x - p.x, o.p.z - p.z) }; this.m = this.dodge = null; this.gliding = false; this.crouch = false; this.vel.set(0, 0, 0); this.mBuf = this.buf = 0; this.emit('turn', { o }); }

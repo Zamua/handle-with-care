@@ -1,6 +1,6 @@
 // What only Fairweather does: warm air that carries him, a deck that tips, painted scenery that comes and goes, and robots that fall when their balloon bursts.
 // Runs without a page. The state lies in G.sky; cloud.js draws it
-import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { ride } from './cloud_vast.js';
+import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { ride } from './cloud_vast.js'; import { strong } from './cloud_strong.js';
 const V3 = THREE.Vector3, { min, max, hypot, sin, cos, atan2, random, PI, abs } = Math, clamp = (x, a, b) => min(b, max(a, x));
 const sky = G => G.sky ??= { winds: [], gusts: [], flats: [], falls: [], tells: [], tilt: { st: 'level', t: 0, k: 0, x: 1, z: 0, n: 0 }, set: -1, setT: 0 };
 export const STAGE = [0, -120], TIP = { calm: 5.5, creak: 1.5, hold: 4.6, back: 1.3, slide: 3.3 };
@@ -45,7 +45,7 @@ export default {
     }
     H.wind = up; if (up !== null && H.st === 'air' && H.jumps > 1 && H.gliding) H.jumps = 1;      // the wind gives him his second jump back
     if (H.gliding) for (const g of S.gusts) if (p.y > g.p.y && p.y < g.p.y + g.h && hypot(p.x - g.p.x, p.z - g.p.z) < g.r) { p.x += g.push[0] * dt; p.z += g.push[1] * dt; }
-    tip(G, S, dt); scenery(G, S, dt); ride.step(G, dt);
+    tip(G, S, dt); scenery(G, S, dt); ride.step(G, dt); strong.step(G, dt, I);
     // no balloon, no flying: down he goes, onto whoever is there
     for (const f of G.foes) { if (f.t === 'floater' && f.dead && !f.fell) { f.fell = true; if (!f.lastHit?.sea) { S.falls.push({ p: f.pos.clone(), v: 1, t: 0, yaw: f.yaw }); G.emit('pop', { p: f.pos.clone() }); } } if (f.t === 'auction' && !f.guard) guard(G, f); }
     for (const q of [...S.falls]) { q.t += dt; q.v += 26 * dt; const y = q.p.y, h = G.ph.ray(q.p.clone(), new V3(0, -1, 0), q.v * dt + .7); q.p.y -= q.v * dt; if (h || q.p.y < 2) { S.falls.splice(S.falls.indexOf(q), 1); if (h) { q.p.y = h.p.y + .3; G.blast(q.p.clone(), 2.7, 46, { push: 8, hero: 7, big: true }); } } }

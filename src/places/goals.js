@@ -12,7 +12,7 @@ const to = (t, id) => [t, past(id), check(id)], win = (t, id) => [t, won(id), or
 function foe(G) { let o = null, b = 1e9; for (const f of G.foes) { const d = f.dead || f.gone || f.zone !== G.fight ? 1e9 : f.pos.distanceToSquared(G.hero.pos); if (d < b) { b = d; o = f; } } return o; }
 // the boss himself once he is there
 const last = (t, id, done = beat) => [t, done, or(G => G.foes.find(f => f.k.boss && !f.dead)?.pos, zone(id))], lamps = (t, id, done = did('lit:' + id)) => [t, done, bolt('lamps_' + id)];
-const part = (t, id) => [t, did('part:' + id), G => G.city?.goals?.[id]], back = (t, id) => [t, did('d:clock-' + id), bolt('clock-' + id)];
+const part = (t, id) => [t, did('part:' + id), G => G.city?.goals?.[id]], back = (t, id) => [t, did('d:clock-' + id), or(G => G.tower?.way?.at, bolt('clock-' + id))];
 // level 1: the street is blocked, and the way over the roofs begins right there with a cart. The next thing to climb on, and from the bottom again if he has fallen off
 const ROOFS = [[-81.2, 10.4, 8.6], [-82.4, 12.1, 3.4], [-87.4, 14.4, 5.8], [-87.2, 15.6, -7.4], [-87.4, 16.4, -20.6]].map(([x, y, z]) => ({ x, y, z })), roofs = G => { const p = G.hero.pos; if (p.z < -22) return; let i = 0; ROOFS.forEach((q, k) => { if (Math.abs(p.y - q.y) < .8 && Math.hypot(p.x - q.x, p.z - q.z) < 6) i = k + 1; }); return ROOFS[i]; };
 // level 8: from the quay a balloon goes up to the hill's street
@@ -57,5 +57,5 @@ export function goalOf(G) {
   if (now?.steps.length > 1) for (const q of now.steps) put(q, q[1](G)); else { for (const s of L.slice(0, i).filter(s => s.goal === goal && s.steps.length === 1).slice(-2)) put(s.steps[0], true); if (now) put(now.steps[0], false); }
   // against a boss: what can be done right now
   const boss = G.fight?.boss && now && G.foes.find(f => f.k.boss && !f.dead && f.st !== 'enter' && f.st !== 'sleep'), tip = boss && FIGHTS[boss.t]?.(boss, G) || null; if (tip) { if (show.length > 2) show.shift(); show.push({ t: tip[0], ok: false, at: tip[1], tip: true }); }
-  const p = G.hero.pos, far = s => (s.at.x - p.x) ** 2 + (s.at.y - p.y) ** 2 + (s.at.z - p.z) ** 2, open = show.filter(s => s.at).sort((a, b) => ANY ? far(a) - far(b) : 0); if (!ANY) for (const s of open.slice(1)) if (!s.tip) s.at = null; return { goal, over: !now, steps: show, at: tip ? tip[1] : open[0]?.at || null, i, tip: tip && { t: tip[0], n: tip[2] || 0, hp: boss.hp } };
+  const p = G.hero.pos, far = s => (s.at.x - p.x) ** 2 + (s.at.y - p.y) ** 2 + (s.at.z - p.z) ** 2, open = show.filter(s => s.at).sort((a, b) => ANY ? far(a) - far(b) : 0); if (!ANY) for (const s of open.slice(1)) if (!s.tip) s.at = null; return { goal, over: !now, steps: show, at: tip ? tip[1] : open[0]?.at || null, i, way: G.tower?.way?.n, stay: !!G.tower?.far, tip: tip && { t: tip[0], n: tip[2] || 0, hp: boss.hp } };
 }

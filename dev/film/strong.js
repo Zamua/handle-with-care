@@ -1,0 +1,5 @@
+const g = window.game;
+// the strongman at the fair: he walks up, plays, misses once, rings the bell, strikes again and leaves. Q='?place=cloud'
+const G = g.G, C = g.cam(), H = G.hero; g.begin?.(); for (let i = 0; g.scene?.() && i < 9; i++) { g.skip(); g.tick(1 / 60); } G.quiet = true; for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; G.says.length = 0; for (const z of Object.values(G.zones)) z.free = false; H.lock = false; H.put(63.4, 22.05, 46.4, -Math.PI / 2 - .1); C.snap(H, H.yaw); step(.6);
+const PLAN = [.62, 1, 1, .3]; let done = 0, was = '', p0 = 0, still = 0; return { n: 30 * 21, at: (i, t) => { H.hp = H.hpMax; const S = G.strong, K = {}; if (t < 1.2) return K; if (!S.on && done < PLAN.length) { if (G.near?.say === 'Play' && H.pos.x < 58.6) { still += 1; if (still === 24) K.act = 1; } else { K.y = -.9; } return K; }
+  if (S.st === 'aim' && done < PLAN.length) { const up = S.p > p0; p0 = S.p; if (S.w > .9 && up && S.p >= PLAN[done] * .955) { K.act = 1; done++; } } else if (S.st === 'aim' && S.w > .6) { K.x = .3; K.y = 1; } else if (!S.on) { K.x = .3; K.y = 1; } return K; } };

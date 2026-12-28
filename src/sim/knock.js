@@ -30,7 +30,7 @@ export function struck(G, p0, p1) {
   for (const o of G.knocks) if (live(G, o)) { a.copy(p1).sub(p0); const l = a.lengthSq(), k = l ? max(0, min(1, b.copy(o.p).sub(p0).dot(a) / l)) : 0; if (b.copy(p0).addScaledVector(a, k).distanceTo(o.p) < KNOCK.r * o.big) { press(G, o); return o; } } return null;
 }
 export function press(G, o) {
-  o.in = true; o.t = 0; o.at = G.time; o.left = o.sec || 0; const all = o.set ? G.knocks.filter(q => q.set === o.set) : [o], full = all.every(q => q.in); G.stats.knocks = (G.stats.knocks || 0) + 1; if (full) for (const q of all) { q.done = true; q.left = 0; G.done.add('n:' + q.id); } G.emit('knock', { o, full, n: all.filter(q => q.in).length, of: all.length });
+  o.in = true; o.t = 0; o.at = G.time; o.left = o.sec || 0; const all = o.set ? G.knocks.filter(q => q.set === o.set) : [o], full = all.every(q => q.in); G.stats.knocks = (G.stats.knocks || 0) + 1; if (full) for (const q of all) { q.done = true; q.left = 0; G.done.add('n:' + q.id); } G.emit('buttonhit', { o, full, n: all.filter(q => q.in).length, of: all.length });
   if (!full) return; for (const q of all) { if (q.opens) G.later.push([.35, () => G.open(q.opens)]); if (q.cage) { q.cage.st = 'down'; q.cage.t = -.30; } }
 }
 export function knockStep(G, dt, yaw) {

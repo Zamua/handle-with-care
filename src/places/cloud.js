@@ -53,14 +53,15 @@ export default {
       },
       on: {
         // the big fan starts: a blast goes up the whole shaft, from the fan past the edge of the platform to the deck
-        knock({ o }) { if (o.id !== 'air') return; const w = X.G.sky.winds.find(w => w.by === 'air'); snd('beam', w.p, 1); X.cam.hit(.25); w.gust = 1; for (let i = 0; i < 9; i++) X.G.later.push([.1 + i * .12, () => { const k = i / 9, c = cos(i * 2.4) * w.r * .8, s = sin(i * 2.4) * w.r * .8; X.fx.puff(a.set(w.p.x + c, w.p.y + 1 + k * w.h, w.p.z + s).clone(), 2, '#ffffff', .7, 1.6, .7, 5); }]); },
+        buttonhit({ o }) { if (o.id !== 'air') return; const w = X.G.sky.winds.find(w => w.by === 'air'); snd('beam', w.p, 1); X.cam.hit(.25); w.gust = 1; for (let i = 0; i < 9; i++) X.G.later.push([.1 + i * .12, () => { const k = i / 9, c = cos(i * 2.4) * w.r * .8, s = sin(i * 2.4) * w.r * .8; X.fx.puff(a.set(w.p.x + c, w.p.y + 1 + k * w.h, w.p.z + s).clone(), 2, '#ffffff', .7, 1.6, .7, 5); }]); },
         creak({ q }) { snd('squeak', a.copy(X.G.zones.deck.p), .8); X.cam.shake = max(X.cam.shake, .25); }, tip({ q }) { const p = X.G.zones.deck.p; snd('beam', p, .6); snd('slam', p, .5); X.cam.hit(.5); }, level() { snd('squeak', X.G.zones.deck.p, .5); },
         scenery() { snd('squeak', X.G.zones.back.p, .5); }, flatland({ q }) { snd('slam', q.p, .6); X.fx.puff(q.p, 12, '#e8cfa8', 1.6, 4, .8); X.cam.hit(max(0, .35 - q.p.distanceTo(X.G.hero.pos) / 40)); },
         pop({ p }) { snd('pop', p); X.fx.scrap(p, 14, ['#e8584a', '#f6e3bd'], false, 6); X.fx.ringUp(p, 1.6, '#fff0d0', .16); }, housed({ p }) { snd('wood', p || X.G.hero.pos, .6); if (p) X.fx.sparks(p, 4, '#ffe0a0', 3); },
         call({ f, w }) { snd(w === 'gone' ? 'horn' : 'tick', f.pos, w === 'gone' ? .6 : 1); const g = X.foes.get(f); g?.boss?.call(w === 'gone'); X.fx.note?.(f, w); if (w === 'gone') { buyers.cheer(.6); snd('metal', a.set(0, 62, -140), .8); } },
-        pound({ p }) { S.stuck = p.clone(); }, 'h:swing'() { vast.swing(); }, bounce({ p }) { snd('high', p); X.fx.ringUp(p, 1.4, '#fff0d0', .14); }, 'h:hurt'() { if (X.G.fight?.boss) buyers.cheer(1); }, hot() { buyers.cheer(.8); }, roar() { buyers.cheer(1); },
+        pound({ p }) { S.stuck = p.clone(); }, 'h:swing'() { vast.swing(); }, ...vast.fair.on, bounce({ p }) { snd('high', p); X.fx.ringUp(p, 1.4, '#fff0d0', .14); }, 'h:hurt'() { if (X.G.fight?.boss) buyers.cheer(1); }, hot() { buyers.cheer(.8); }, roar() { buyers.cheer(1); },
       },
       scene(dt, sc) { S.scene = sc.id; },
+      view(dt, C) { vast.fair.view(dt, C); },
       tick(dt, G) {
         const T = X.T, fx = X.fx, C = R.cam.position, H = G.hero, K = G.sky; if (!K) return; air(dt, G); const L = lean.step(G, K); sea.u.uTurn.value.copy(L || ID(X)); lean.camera();
         things.lift = S.roof; const turn = lean.on ? lean.T : null; winds.step(dt, G, K, turn); things.step(dt, G, K, turn); vast.tick(dt, false, turn); for (const m of X.stage.life?.all || []) m.visible = !turn;

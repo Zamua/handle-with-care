@@ -1,6 +1,6 @@
 // The rest of Fairweather round the way through it (bake/vast_cloud.py): what is found there, small groups of robots, the rides, and everything that is on the move.
 // What he can ride on or bounce off (ride) runs without a page; make(X) draws it
-import * as THREE from 'three'; import { Many } from '../gfx/model.js'; import { Mover } from '../sim/phys.js';
+import * as THREE from 'three'; import { Many } from '../gfx/model.js'; import { Mover } from '../sim/phys.js'; import * as STRONG from './cloud_strong.js';
 const V3 = THREE.Vector3, { sin, cos, PI, hypot, min, max, abs, floor, random } = Math, TAU = PI * 2, clamp = (x, a, b) => min(b, max(a, x));
 // x, y, z of the floor, and what stands there: the lowest two and the one on top
 const HEAPS = [[-22.4, 20, 60.6, 'wwm'], [-47, 20, 57, 'wms'], [-42.8, 20, 84.6, 'wwa'], [-27.6, 20, 83, 'ww'], [22, 20, 55, 'wmw'], [40.6, 20, 62.6, 'wws'], [33.6, 20, 78.6, 'aw'],
@@ -22,7 +22,7 @@ more.push({ k: 'wind', p: [-28, 10, 20], r: 2, h: 16, v: 6.5 });
 more.push({ k: 'lift', id: 'k_south', p: [-27, 20, 89.2], size: [3.4, .4, 3.4], to: [60, 0, -3.2], bob: 0, sway: [0, 0, 3], T: 64 }, { k: 'lift', id: 'k_north', p: [-22.6, 22, -5.6], size: [3.2, .4, 3.2], to: [-33.6, 5, -26.8], bob: 0, sway: [0, 0, 0], T: 46 });
 
 // ---------------------------------------------------------------- the rides
-const WHEEL = [81, 34.5, 52], WR = 10, TURN = 46, ROUND = [63, 22, 36], SPIN = .42, TELL = [54.7, 22.7, 45], BELL = [-107, 57.8, 13], MILL = [-110.632, 39.3, -29.241], PADS = [[54.6, 22.94, 52.4, 1.7, 13.2], [58, 26.04, 57.6, 1.5, 15.6]];
+const WHEEL = [81, 34.5, 52], WR = 10, TURN = 46, ROUND = [63, 22, 36], SPIN = .42, BELL = [-107, 57.8, 13], MILL = [-110.632, 39.3, -29.241], PADS = [[54.6, 22.94, 52.4, 1.7, 13.2], [58, 26.04, 57.6, 1.5, 15.6]];
 const box = (x, y, z, w, h, d) => new THREE.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed().attributes.position.array, cab = (t, k, o) => { const a = k * PI / 4 + t * TAU / TURN; return o.set(WHEEL[0], WHEEL[1] + sin(a) * WR, WHEEL[2] + cos(a) * WR); }, a = new V3();
 export const ride = {
   start(G) { const S = { cabs: [], t: 0 }; for (let k = 0; k < 8; k++) { const m = new Mover('k:cab' + k, 2.6, 2.3, 2.6, 3, [...box(0, -.1, 0, 2.3, .2, 2.3), ...box(0, 1.96, 0, 2.5, .16, 2.5)]); m.r = 4; cab(0, k, m.pos).y -= 2.1; G.ph.movers.push(m); S.cabs.push(m); }
@@ -53,7 +53,7 @@ const SKY = [
 ];
 const TINT = [[1, 1, 1], [.75, 1.15, 1.25], [1.1, 1.1, .7], [.85, 1.25, .95], [1.15, .85, 1.1]], AIR = [[30, 52, -20, 120, 210, 1], [-60, 66, 0, 95, 260, -1], [20, 30, 40, 150, 330, 1]];
 export const make = X => {
-  const { snd } = X, M4 = THREE.Matrix4, own = new Map(), A = new M4(), B = new M4(), M = new M4(), q = new THREE.Quaternion(), p = new V3(), c = new V3(), UP = new V3(0, 1, 0), axis = new V3(), S = { T: 0, puck: 0, v: 0, sway: 0, sv: 0, by: [] }, silk = new Many(X.R, 'silk', 34, true), load = new X.Gear(X.R, 'crate_w', 30), at = {};
+  const { snd } = X, M4 = THREE.Matrix4, own = new Map(), A = new M4(), B = new M4(), M = new M4(), q = new THREE.Quaternion(), p = new V3(), c = new V3(), UP = new V3(0, 1, 0), axis = new V3(), S = { T: 0, sway: 0, sv: 0, by: [] }, silk = new Many(X.R, 'silk', 34, true), load = new X.Gear(X.R, 'crate_w', 30), at = {}, fair = STRONG.make(X);
   for (const m of X.world().chunks) { const n = m.userData.own; if (!n || n === 'bridge') continue; m.updateMatrix(); (own.get(n) || own.set(n, []).get(n)).push({ m, base: m.matrix.clone(), box: m.userData.box.clone() }); }
   // moves a piece by A (from where it was baked). T: the whole town leans, while the deck tips
   const move = (name, T) => { for (const o of own.get(name) || []) { o.m.matrix.multiplyMatrices(A, o.base); if (T) o.m.matrix.premultiply(T); o.m.matrixWorld.copy(o.m.matrix); o.m.userData.box.copy(o.box).applyMatrix4(A); } };
@@ -61,15 +61,16 @@ export const make = X => {
   const hang = (P, k, sz, box, tint, T) => { M.compose(p.set(P.x, P.y + 1.5 * box, P.z), q.identity(), c.setScalar(sz)); if (T) M.premultiply(T); silk.add(M, ...tint); if (box) { M.compose(p.copy(P), q.setFromAxisAngle(UP, k), c.setScalar(box)); if (T) M.premultiply(T); load.add(M); } };
   const near = (P, r, h = 3) => { const H = X.G.hero.pos; return hypot(H.x - P[0], H.z - P[2]) < r && abs(H.y - P[1]) < h; }, once = (id, P, n) => { const G = X.G; if (G.done.has(id)) return; G.done.add(id); G.pay(new V3(...P), n, 'nut'); };
   return {
-    // his wrench on the big bell, or on the button at the fair
-    swing() { if (near([BELL[0], 54, BELL[2]], 4.2)) { S.sv = 2.4; snd('bell', at.bell ??= new V3(...BELL)); S.ring = 2; S.rt = .9; once('k_bell', [BELL[0] + 3.4, 55, BELL[2] + 2], 260); } else if (near([55.4, 22, 45], 2.4) && !S.v && S.puck <= 0) { S.v = 9.3; snd('slam', at.tell ??= new V3(...TELL), .6); } },
+    fair,
+    // his wrench on the big bell, or on the block at the fair (cloud_strong.js)
+    swing() { if (near([BELL[0], 54, BELL[2]], 4.2)) { S.sv = 2.4; snd('bell', at.bell ??= new V3(...BELL)); S.ring = 2; S.rt = .9; once('k_bell', [BELL[0] + 3.4, 55, BELL[2] + 2], 260); } else STRONG.strong.tap(X.G); },
     tick(dt, away, T) {
       const G = X.G, R = G.rides; S.T += dt; const C = X.R.cam.position, far = C.z < -100 && C.y > 34;
-      silk.begin(); load.begin();
+      fair.tick(dt, G, T, far); silk.begin(); load.begin();
       if (R && !far) {
         turn('wheel', WHEEL, 1, 0, 0, -R.t * TAU / TURN, T); R.cabs.forEach((m, k) => { const w = k * PI / 4; A.makeTranslation(0, m.pos.y + 2.1 - WHEEL[1] - sin(w) * WR, m.pos.z - WHEEL[2] - cos(w) * WR); move('cab' + k, T); }); turn('round', ROUND, 0, 1, 0, R.round.yaw, T);
         turn('mill', MILL, sin(PI / 9), 0, cos(PI / 9), -S.T * .5, T); S.sv += (-S.sway * 26 - S.sv * .5) * dt; S.sway += S.sv * dt; turn('bell', [BELL[0], BELL[1], BELL[2]], 1, 0, 0, S.sway * .32, T); if (S.ring && (S.rt -= dt) < 0) { S.ring--; S.rt = 1; snd('bell', at.bell, .6); }
-        if (S.v || S.puck > 0) { S.puck += S.v * dt; S.v -= 7.2 * dt; if (S.puck > 5.9 && S.v > 0) { S.v = -.5; snd('bell', at.tell); X.fx.sparks(new V3(55, 29.4, 45), 10, '#ffe0a0', 4); once('k_strong', [56.6, 23.4, 46], 160); } if (S.puck <= 0) { S.puck = 0; S.v = 0; } } A.makeTranslation(0, S.puck, 0); move('puck', T);
+        A.makeTranslation(0, fair.puck(), 0); move('puck', T);
         // parcels on their way up to the sale
         for (let i = 0; i < 9; i++) { const s = (S.T * 2.1 + i * LONG / 9) % LONG, k = clamp(min(s, LONG - s) / 3, .01, 1); along(s, a); a.y += sin(S.T * 1.3 + i * 2) * .25; if (!T && X.mode === 'play') aside(a, C, G.hero.pos, S.by[i] ??= {}, dt); hang(a, i + S.T * .2, .85 * k, .62 * k, TINT[i % 5], T); if (!T && k > .5 && a.distanceTo(C) < 34) for (const e of [-1, 1]) X.fx.ink.strip([new V3(a.x + e * .22 * k, a.y + .56 * k, a.z), new V3(a.x + e * .08 * k, a.y + 1.05 * k, a.z)], .014, [.42, .30, .18], .95, C); }
       }
@@ -80,7 +81,7 @@ export const make = X => {
       // the pond in the gardens runs over the edge and turns into cloud
       const d = hypot(C.x + 61, C.z + 48); if (d < 80 && !T) for (let i = dt * 46 * (1 - d / 80); i > random(); i--) { const s = (random() - .5) * 1.1; X.fx.p({ x: -60.9 + s * .6, y: 27.3, z: -48.3 - s * .8, vx: 1.7 + random() * .5, vy: .1, vz: -1.3 - random() * .4, g: 7, life: 2.3, s0: .10, s1: .26, a: .5, c: [.82, .93, .96], k: 1.1, kind: 1, long: 9, in: .1 }); }
     },
-    dispose() { silk.dispose(); load.dispose(); },
+    dispose() { silk.dispose(); load.dispose(); fair.dispose(); },
   };
 };
 export const life = {

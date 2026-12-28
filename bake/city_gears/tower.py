@@ -38,13 +38,17 @@ kind('tw_wing', tw_wing, 40)
 def tw_hour(w):     # the small hand, as the big one but short
     q = [(0, 4.9), (-.34, 4.4), (-.52, 3.6), (-.30, 2.2), (-.22, .5), (-.22, -.6), (-.4, -1.0), (.4, -1.0), (.22, -.6), (.22, .5), (.30, 2.2), (.52, 3.6), (.34, 4.4)]; plate2(w, q, -.08, .08, M('panel', '#2b3a5c', 2.2, wear=.2)); plate2(w, [(x * 1.25, y * 1.03) for x, y in q], -.05, .05, TBR); w.lathe((0, 0, 0), [(.5, 0), (.5, .14), (0, .2)], TBR, 12 if w.low else 24, R=rot(90))
 kind('tw_hour', tw_hour, 90)
+def tw_side(w, a):  # one rail of the lift
+    with w.at(0, 0, 0, a):
+        w.box((0, 1.05, 1.4), (2.8, .07, .07), TBR, bevel=0); w.box((0, .5, 1.4), (2.8, .05, .05), TBR, bevel=0)
+        if not w.low: [w.beam((x, 0, 1.4), (x + .7, 1.05, 1.4), .035, .035, TBD, bevel=0) for x in np.arange(-1.4, .8, .7)]; [w.beam((x + .7, 0, 1.4), (x, 1.05, 1.4), .035, .035, TBD, bevel=0) for x in np.arange(-1.4, .8, .7)]
+def tw_gate(w): tw_side(w, 0)      # the one at the back folds down to the floor
+kind('tw_gate', tw_gate, 40)
+def tw_post(w): w.box((0, 0, 0), (.10, 2.75, .10), TBR, bevel=0)      # one of its four corners, which gets thin where it would stand before him
+kind('tw_post', tw_post, 40)
 def tw_cage(w):     # the lift: a brass cage, floor at 0, open to -z
     w.box((0, -.16, 0), (2.9, .16, 2.9), TWD, bevel=.02); w.box((0, 2.75, 0), (2.9, .12, 2.9), TBR, bevel=.02); w.lathe((0, 2.87, 0), [(1.3, 0), (.5, .7), (.16, .8), (0, .8)], TBR, 4, a0=45, a1=405); w.box((0, 2.70, 0), (1.6, .05, 1.6), M('plain', '#ffe6b0', 1, .9), bevel=0)
-    [w.box((sx * 1.4, 0, sz * 1.4), (.10, 2.75, .10), TBR, bevel=0) for sx in (-1, 1) for sz in (-1, 1)]
-    for a in (0, 90, 270):
-        with w.at(0, 0, 0, a):
-            w.box((0, 1.05, 1.4), (2.8, .07, .07), TBR, bevel=0); w.box((0, .5, 1.4), (2.8, .05, .05), TBR, bevel=0)
-            if not w.low: [w.beam((x, 0, 1.4), (x + .7, 1.05, 1.4), .035, .035, TBD, bevel=0) for x in np.arange(-1.4, .8, .7)]; [w.beam((x + .7, 0, 1.4), (x, 1.05, 1.4), .035, .035, TBD, bevel=0) for x in np.arange(-1.4, .8, .7)]
+    for a in (90, 270): tw_side(w, a)
 kind('tw_cage', tw_cage, 40)
 def tw_clamp(w):    # what holds the cable to the truck: a lump of yellow iron with a light, 1.1 metres
     w.box((0, -.35, 0), (.9, .7, .7), GD.but(glow=.25), bevel=.08); w.lathe((0, -.45, 0), [(.30, 0), (.30, .9), (.22, 1.0), (0, 1.0)], TIR, 8 if w.low else 16); w.lathe((0, .58, 0), [(.2, 0), (.2, .16), (0, .26)], TAIL, 8 if w.low else 14); [w.box((s * .38, -.4, 0), (.12, .8, .74), TDK, bevel=0) for s in (-1, 1)]

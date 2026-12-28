@@ -12,7 +12,7 @@ export const SHAKE = { every: 11, creak: 7, from: 8, to: 10.6 };
 const rough = t => t < SHAKE.from || t > SHAKE.to ? 0 : sin((t - SHAKE.from) / (SHAKE.to - SHAKE.from) * PI);
 function swing(h, G, dt) {
   const m = h.m, t = h.t += dt, o = b.copy(m.pos); m.pos.set(h.p.x + h.sway[0] * sin(t * 2 * PI / h.T + h.ph), h.p.y, h.p.z + h.sway[1] * sin(t * 2 * PI / h.T * 1.13 + h.ph * 2));
-  if (h.mode === 'shaken') { const c = t % SHAKE.every, k = rough(c); m.pos.x += .5 * k * sin(t * 7.2); m.pos.y += .07 * k * sin(t * 15); if (c >= SHAKE.creak && c - dt < SHAKE.creak) G.emit('creak', { p: m.pos.clone() }); h.k = k; }
+  if (h.mode === 'shaken') { const c = t % SHAKE.every, k = rough(c); m.pos.x += .5 * k * sin(t * 7.2); m.pos.y += .07 * k * sin(t * 15); if (c >= SHAKE.creak && c - dt < SHAKE.creak) G.emit('hillcreak', { p: m.pos.clone() }); h.k = k; }
   if (dt > 0) m.vel.copy(m.pos).sub(o).divideScalar(dt);
 }
 // ---- the house that goes round the tower. Angle 0 is south, a quarter turn is east: there the street and the rail are, so it never goes that way
@@ -26,7 +26,7 @@ class Turn {
     const H = G.hero, z = G.zones.hill, q0 = this.q, y0 = this.y, on = H.st === 'ground' && H.gnd?.mover === this.m && H.pos.y > this.m.pos.y + this.top - this.foot - .4;
     if (!z?.fin) {
       if (z?.on && z.wave >= 1) {      // to and fro over the square, faster in the last wave
-        const fast = z.wave > 1 ? .74 : .56, to = this.dir > 0 ? SOUTH : NORTH, left = abs(to - this.q); if (this.rest > 0) { this.rest -= dt; if (this.rest <= 0) G.emit('creak', { p: this.m.pos.clone(), go: 1 }); }
+        const fast = z.wave > 1 ? .74 : .56, to = this.dir > 0 ? SOUTH : NORTH, left = abs(to - this.q); if (this.rest > 0) { this.rest -= dt; if (this.rest <= 0) G.emit('hillcreak', { p: this.m.pos.clone(), go: 1 }); }
         else { const v = min(fast, Math.sqrt(2 * .5 * left) + .02); this.v = min(v, (this.v || 0) + .5 * dt); this.q += this.dir * this.v * dt; if (left < .02) { this.dir *= -1; this.v = 0; this.rest = 1.5; } }
       } else this.back(dt);
       this.k = this.goal = 0;
@@ -34,7 +34,7 @@ class Turn {
     else {
       if (this.k === this.goal) {
         this.t = on && !this.rode ? this.t + dt : 0; if (!on) this.rode = false; const l = hypot(H.pos.x - this.c.x, H.pos.z - this.c.z), high = H.pos.y > this.c.y + 9 && l < 14;
-        if (this.t > .8) { this.goal = 1 - this.goal; this.rode = true; G.emit('creak', { p: this.m.pos.clone(), go: 1 }); } else if (!on && l < 34 && H.st === 'ground' && !H.lock && (this.goal ? H.pos.y < this.c.y + 4 : high)) this.goal = 1 - this.goal;
+        if (this.t > .8) { this.goal = 1 - this.goal; this.rode = true; G.emit('hillcreak', { p: this.m.pos.clone(), go: 1 }); } else if (!on && l < 34 && H.st === 'ground' && !H.lock && (this.goal ? H.pos.y < this.c.y + 4 : high)) this.goal = 1 - this.goal;
       } else this.k = this.goal > this.k ? min(1, this.k + dt / RIDE) : max(0, this.k - dt / RIDE);
       this.q = HOME + (END - HOME) * sm(this.k); this.y = this.up * sm(this.k);
     }
@@ -72,7 +72,7 @@ export default {
     // a rope from p to q, stretched
     const rope = (i, p, q) => { const r = ropes[i] ??= (() => { const r = new THREE.Mesh(C, M); r.frustumCulled = false; X.R.scene.add(r); return r; })(); t0.copy(q).sub(p); r.position.copy(p).addScaledVector(t0, .5); r.scale.set(1, t0.length(), 1); r.quaternion.setFromUnitVectors(UP, t0.normalize()); };
     return {
-      leave() { own = day = null; clean(); }, on: { 'h:swing'() { day?.on['h:swing'](); }, lamps(e) { if (e.id === 'hill') day?.ring(); }, creak(e) { X.snd(e.go ? 'clack' : 'crumple', e.p, .8); }, knock(e) { X.snd('slam', e.p); X.cam.hit(.25); }, balloonhere(e) { X.snd('ding', e.b.m.pos); } },
+      leave() { own = day = null; clean(); }, on: { 'h:swing'() { day?.on['h:swing'](); }, lamps(e) { if (e.id === 'hill') day?.ring(); }, hillcreak(e) { X.snd(e.go ? 'clack' : 'crumple', e.p, .8); }, knock(e) { X.snd('slam', e.p); X.cam.hit(.25); }, balloonhere(e) { X.snd('ding', e.b.m.pos); } },
       tick(dt, G) {
         if (!G) return; if (!own || G0 !== G) { find(); day = town(X); G0 = G; } day.tick(dt); const h = S(G); let i = 0; const p = new V3();
         for (const o of h.hang) { const m = o.m.pos; move(o.id, m.x - o.p.x, m.y - o.p.y, m.z - o.p.z); rope(i++, p.copy(m).setY(m.y + o.ring + .3), o.hook); }

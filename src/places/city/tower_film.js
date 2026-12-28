@@ -32,8 +32,6 @@ export default K => {
     start() { go().twboss(); const f = f_(); f.look = H().pos; put(4, 0, 33, PI / 4); hob.watch(v(f.pos.x, f.pos.y + 3, f.pos.z)); },
     shots: [
       { say: 0, pre: 1.6, post: .5, off: 1, light: big(1.4), go() { snd('horn', f_().pos); snd('motor', f_().pos); }, cam: { at: ['tow', -9.0, -1.9, 9.5], look: ['tow', .5, 1.6, -5], to: { at: ['tow', -7.6, -2.1, 8.0], look: ['tow', 1.0, 1.2, -4] }, ease: 'io', mm: 21, hand: .3, f: 9, focus: 'tow' }, do: [[.5, () => { K.shake(.7); snd('beam', O()); }]] },
-      // down he comes from the top
-      { t: 2.6, light: [lamp(.4, 2.4)], go() { hob.watch(null); }, each: t => { const h = H(), u = min(1, t / 2.4), [x, y, z] = w(4, 9 * (1 - u) ** 1.25, 20 + 13 * u); h.pos.set(x, y, z); h.vel.set(0, -3.6, 5.6); h.yaw = 0; h.lock = true; if (u < 1) { h.st = 'air'; h.kind = 'jump'; h.gliding = true; } else { h.st = 'ground'; h.gliding = false; h.vel.set(0, 0, 0); } }, cam: { at: at(-1.5, 1.2, 38), look: ['hob', 0, -.1, 0], to: { at: at(-.6, 1.4, 37.4) }, ease: 'lin', mm: 30, hand: .3, f: 6, focus: 'hob' }, do: [[2.4, () => snd('land', H().pos, .5)]] },
       hobs(1, { mood: 'cross', go() { put(4, 0, 33, Math.atan2(f_().pos.x - O().x - 4, f_().pos.z - O().z - 33)); hob.watch(v(f_().pos.x, f_().pos.y + 3, f_().pos.z)); }, do: [[.7, () => hob.gesture('both')]] }),
       { say: 2, cut: .42, pre: .4, light: big(), cam: { at: ['tow', -5.6, -1.0, 1.6], look: ['tow', .6, -.4, 0], to: { at: ['tow', -5.0, -.9, 1.4] }, ease: 'lin', mm: 30, hand: .3, f: 5, focus: 'tow' } },
       { on: 1, light: [], cam: { at: at(-19, 2.0, 46), look: at(-1, 13, 8), to: { at: at(-18, 2.2, 44), look: at(0, 34, 4) }, ease: 'io', mm: 22, hand: .25, f: 12 }, post: .5 },

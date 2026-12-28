@@ -57,7 +57,7 @@ const cast = { doorman: {
       if (!R.spoke.manners && R.rounds > 1) { R.spoke.manners = 1; say(G, 'd9_manners'); }
       if (d < 4 && abs(H.pos.y - this.pos.y) < 3) R.close = (R.close || 0) + dt; else R.close = 0;
       if (R.close > .7 && R.next < 1.2) { this.to('mat'); R.close = 0; G.emit('matup', {}); return still; }
-      if (R.next <= 0 && !H.dead) { this.to('knock'); R.rounds++; R.worlds = R.guests?.length ? ['guest'] : pick(R); G.emit('knock', { w: R.worlds }); return still; }
+      if (R.next <= 0 && !H.dead) { this.to('knock'); R.rounds++; R.worlds = R.guests?.length ? ['guest'] : pick(R); G.emit('doorknock', { w: R.worlds }); return still; }
       // towards the visitor, a little sideways, never too near
       look(3.2); const q = to + (d > 11 ? .25 : d < 6.5 ? 2.7 : 1.45) * this.side, v = this.k.speed * (d > 14 ? 1.25 : 1); return [sin(q) * v, cos(q) * v];
     }

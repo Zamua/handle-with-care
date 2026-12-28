@@ -12,11 +12,11 @@ export class GoalMark {
   step(dt, note, G, cam, w, h, on, busy) {
     if (on) { if (!this.off) this.t -= dt; this.idle += dt; }
     if ((this.ask -= dt) <= 0) {
-      this.ask = .25; const R = on && document.getElementById('tl').getBoundingClientRect(); if (R) { this.tx = R.right; this.ty = R.bottom; } const g = this.g = goalOf(G); if (g) { const key = g.over ? 'over' : g.i + '|' + g.steps.filter(s => s.ok && !s.tip).length; if (key !== this.key) { this.key = key; if (!g.over) this.show(); }
+      this.ask = .25; const R = on && document.getElementById('tl').getBoundingClientRect(); if (R) { this.tx = R.right; this.ty = R.bottom; } const g = this.g = goalOf(G); if (g) { const key = g.over ? 'over' : g.i + '|' + g.steps.filter(s => s.ok && !s.tip).length + '|' + (g.way ?? ''); if (key !== this.key) { this.key = key; if (!g.over) this.show(); }
         // a boss: has anything changed since
-        const T = g.tip; if (!T) { this.idle = 0; this.done = null; } else { const d = this.done; if (!d || T.n !== d.n || T.hp < d.hp - 1) { this.done = { n: T.n, hp: T.hp }; this.idle = 0; } } }
+        const T = g.tip || g.way !== undefined && { n: g.way, hp: 0 }; if (!T) { this.idle = 0; this.done = null; } else { const d = this.done; if (!d || T.n !== d.n || T.hp < d.hp - 1) { this.done = { n: T.n, hp: T.hp }; this.idle = 0; } } }
     }
-    const g = this.g, p = g?.at, k = on && !busy && p && !G.hero.lock && !G.hero.dead && !(G.near && hypot(p.x - G.hero.pos.x, p.y - G.hero.pos.y, p.z - G.hero.pos.z) < 6) && (this.t > 0 || this.idle > STUCK) ? 1 : 0; if (!k) { this.off = false; this.see(0); return; }
+    const g = this.g, p = g?.at, k = on && !busy && p && !G.hero.lock && !G.hero.dead && !(G.near && hypot(p.x - G.hero.pos.x, p.y - G.hero.pos.y, p.z - G.hero.pos.z) < 6) && (this.t > 0 || this.idle > STUCK || g.stay) ? 1 : 0; if (!k) { this.off = false; this.see(0); return; }
     this.bar = (this.boss ??= document.getElementById('boss')).classList.contains('on'); const H = G.hero.pos, d = hypot(p.x - H.x, p.y - H.y, p.z - H.z), up = g.tip ? .3 : 2.4, q = this.v.set(p.x, p.y + up, p.z).project(cam); let { x, y } = q; const behind = q.z > 1, X = .88, side = behind || abs(x) > X;
     // beside the picture: on the right above the buttons of a phone, on the left below the numbers
     if (side) { x = (behind ? x < 0 : x > 0) ? X : -X; y = x > 0 ? clamp(y, .16, .45) : clamp(y, -.34, min(-.12, 1 - 460 / h)); } else y = clamp(y, -.45, 1 - 2 * max(g.tip || this.bar ? 195 : 124, (this.ty || 0) + 64 - 2 * max(0, (x * .5 + .5) * w - (this.tx || 0) - 46)) / h);   // below the pause button, the boss's bar and, on the left, the numbers

@@ -14,12 +14,12 @@ export default {
   id: 'grind',
   ent(G, e) { const S = G.city; if (e.k === 'grinds') S.grinds = e.more ? [...S.grinds || [], ...e.L] : e.L; else if (e.k === 'ramps') { S.ramps = ramps(e.L); for (const r of S.ramps) for (let t = 0; t <= r.l + 1; t += 2.5) (S.keep ??= []).push({ x: r.x + r.s * t, z: r.z + r.c * t, r: r.w + .3 }); } else return false; return true; },
   before(G) { const S = G.city, B = S?.board; if (!B || !S.life || B.lines || !S.grinds) return; B.lines = new Lines([]); B.lines = lines(G, S); B.ramps = S.ramps; },
-  after(G, dt) { const B = G.city?.board; if (!B) return; clear(G.city, dt); if (B.on && !B.rider) B.on = null; if (B.slid) { G.emit('slide', { p: B.pos.clone(), k: B.slid.k, f: B.slid.fall }); B.slid = null; } if (B.fell) { B.fell = 0; G.emit('slip', { p: B.pos.clone() }); } if (B.unslid) { B.unslid = false; G.emit('slideoff', { p: B.pos.clone() }); } if (B.threw) { G.emit('ramp', { p: B.pos.clone(), v: B.threw }); B.threw = 0; } },
+  after(G, dt) { const B = G.city?.board; if (!B) return; clear(G.city, dt); if (B.on && !B.rider) B.on = null; if (B.slid) { G.emit('boardslid', { p: B.pos.clone(), k: B.slid.k, f: B.slid.fall }); B.slid = null; } if (B.fell) { B.fell = 0; G.emit('slip', { p: B.pos.clone() }); } if (B.unslid) { B.unslid = false; G.emit('slideoff', { p: B.pos.clone() }); } if (B.threw) { G.emit('ramp', { p: B.pos.clone(), v: B.threw }); B.threw = 0; } },
   make(X) {
     const { fx, snd, v } = X, a = v(), S = { hum: 0 };
     return {
       on: {
-        slide({ p, k, f }) { const l = LOOK[k] || LOOK.r; snd(l.snd, p, .7 + f * .4); a.copy(p).setY(p.y + GR.sink); if (l.hot) { fx.sparks(a, 14, l.hot, 6); fx.lamp(a, '#ffb050', 6, 2, .2); } if (l.dust) fx.puff(a, 4, l.dust, .25, 1.4, .5); X.cam.hit(.12 + f * .12); X.hob.clock.set('happy', 1); },
+        boardslid({ p, k, f }) { const l = LOOK[k] || LOOK.r; snd(l.snd, p, .7 + f * .4); a.copy(p).setY(p.y + GR.sink); if (l.hot) { fx.sparks(a, 14, l.hot, 6); fx.lamp(a, '#ffb050', 6, 2, .2); } if (l.dust) fx.puff(a, 4, l.dust, .25, 1.4, .5); X.cam.hit(.12 + f * .12); X.hob.clock.set('happy', 1); },
         slip({ p }) { snd('whoosh', p, .8); X.cam.hit(.25); X.hob.clock.set('panic', .9); }, slideoff({ p }) { snd('high', p, .6); }, ramp({ p, v: k }) { snd('whoosh', p); snd('high', p, .7); if (k > 7) X.hob.clock.set('happy', 1.4); },
       },
       leave() { X.audio.gale?.set(0); X.audio.grind?.set(0); },

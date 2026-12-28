@@ -1,5 +1,7 @@
 // node build.mjs: makes dist/. Small files travel together, because the host keeps files over 1 MiB only once for all versions
 import fs from 'fs'; import esbuild from 'esbuild'; import zlib from 'zlib'; import { createHash } from 'crypto'; import { execFileSync } from 'child_process';
+// two events of one name have broken the live game twice: then rather no build
+{ const { check } = await import('./dev/events.mjs'); if (check()) process.exit(1); }
 // the places in the order of the story, those that are baked
 const PLACES = ['quay', 'wood', 'hall', 'snow', 'cloud', 'city', 'works', 'home', 'ship', 'dawn'].filter(k => fs.existsSync(`public/${k}.bin`)), VOICES = JSON.parse(fs.readFileSync('src/voices.json')), there = L => L.filter(n => fs.existsSync('public/' + n));
 const DRAFT = [];        // places without a door yet: nothing of theirs is fetched before somebody follows the link

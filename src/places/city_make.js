@@ -1,5 +1,5 @@
 // The city as it is seen and heard: sky, traffic, crowds, the board and its light
-import { Crowd, CLIPS } from '../gfx/crowd.js'; import { Riding } from '../gfx/riding.js'; import { state, SEA } from './city_rules.js'; import { SIZE, WHO, FLY } from './city_life.js'; import { join } from './city/parts.js';
+import { Crowd, CLIPS } from '../gfx/crowd.js'; import { Riding } from '../gfx/riding.js'; import { state, SEA } from './city_rules.js'; import { SIZE, WHO, FLY } from './city_life.js'; import { join } from './city/parts.js'; import { liftPad } from '../gfx/liftpad.js';
 const { sin, cos, min, max, abs, PI, random, hypot, floor, atan2 } = Math;
 export const env = { az: 238, el: 16, sun: [1, .68, .38], sunI: 8.4, zen: [.07, .22, .52], hor: [.92, .66, .62], haze: [.78, .56, .56], hazeSun: [.50, .25, .13], gi: [2.7, 2.65, 3.1], gnd: [.44, .32, .36], fog: [.0005, .03, 0, .00018], air: .42, cloud: .42, stars: 0, exposure: .88, sat: 1.18, bloom: 1.15, rays: .11 };
 const COUNT = { car: 60, taxi: 34, van: 34, sport: 34, bus: 10, train: 6, bot: 60, waiter: 30, board: 2, cabin: 4, dog: 24, cat: 20, leg: 130, tail: 44, pigeon: 60, wing: 60, duck: 14, buoy: 40 }, FAR = { high: 1, mid: .85, low: .6, least: .42 };
@@ -33,7 +33,7 @@ export default function make(X) {
       }
       // they rock on the waves, blink, and lean out of the way when he comes close
       ring.forEach(([x, z], i) => { let dx = x - H.pos.x, dz = z - H.pos.z, d = hypot(dx, dz); if (d > 260 * far) return; const k = max(0, 2.6 - d); if (k) { x += dx / (d || 1) * k; z += dz / (d || 1) * k; } if (!seen(x, 1, z, 3, 260 * far)) return; const w = T * 1.1 + i * 2.1; put('buoy', x, .06 + sin(w) * .12, z, i, [1, 1, 1], sin(w * .8) * .10 + k * .12, cos(w * .7) * .10); if ((T * .5 + i * .37) % 1 < .5 && d < 120) fx.lamp(a.set(x, 2.8, z), '#ffb52e', 7, .9, .12); });
-      for (const l of C.lifts) if (seen(l.m.pos.x, l.m.pos.y + 1, l.m.pos.z, 3, 300 * far)) put('cabin', l.m.pos.x, l.m.pos.y, l.m.pos.z, l.m.yaw);
+      for (const l of C.lifts) if (seen(l.m.pos.x, l.m.pos.y + 1, l.m.pos.z, 3, 300 * far)) { put('cabin', l.m.pos.x, l.m.pos.y, l.m.pos.z, l.m.yaw); liftPad(X, l, dt); }
       // what somebody says stands over their head, smaller the further away
       const h = C.hear, w = h && X.G === G && document.body.classList.contains('play') ? h.on : null, line = w && h.L[h.i][1]; if (S.line !== line) { S.line = line; if (line) cloud.textContent = line; cloud.style.opacity = line ? 1 : 0; } if (w) { b.set(w.x, w.y + (crowd.by[w.who]?.tall || 1.6) * w.size + .28, w.z).project(R.cam); const on = b.z < 1 && abs(b.x) < 1.15 && abs(b.y) < 1.1, k = max(.62, min(1, 5.5 / max(1, h.far))); cloud.style.visibility = on ? 'visible' : 'hidden'; if (on) { const [x, y] = X.aside(cloud, (max(-.72, min(.72, b.x)) * .5 + .5) * innerWidth, (-min(.8, b.y) * .5 + .5) * innerHeight, k, dt); cloud.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`; } }
       if (B) {

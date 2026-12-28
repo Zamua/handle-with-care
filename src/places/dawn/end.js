@@ -61,7 +61,7 @@ export default {
         if ((!!E && play) !== hidden) { hidden = !hidden; document.body.classList.toggle('rise', hidden); }
         if (E && (play || X.mode === 'pause')) {
           const y = H.pos.y; s.top = y < 30 ? null : 44; s.fog = y < 47 ? .75 + .55 * sm(20, 46, y) : 1.3 - 1.2 * sm(49, 62, y); s.sun = .66 - .50 * sm(24, 60, y); if (play) X.hob.clock.time = '0:01'; const c = X.R.cam.position.y, w = Math.exp(-(((c - 50) / 3.4) ** 2)); s.under = c < 50; if (w > .02 && play) X.R.white = max(X.R.white, w * .96); X.audio.sea?.set(.02 + .05 * sm(8, 60, y), 300 + 260 * sm(8, 80, y));
-          if (s.go !== undefined && play) { s.go -= dt; X.R.white = max(X.R.white, 1 - max(0, s.go) / .9); if (s.go <= 0) { X.R.white = 1; stop(); L.clear(); X.play('ring'); } }
+          if (s.go !== undefined && play) { s.go -= dt; X.R.white = max(X.R.white, 1 - max(0, s.go) / .9); if (s.go <= 0) { X.R.white = 1; stop(); L.clear(); X.play('ring', true); } }
         }
         if (!E && done(G) && X.mode !== 'scene') { const m = s.cast; for (const [n, x, y, z, a] of MORNING) m[n] ??= [x, y, z, a, 0, undefined, undefined, n === 'stowe' ? TIN : undefined]; if (!s.piled && !s.gone) { s.piled = 1; if (G.done.has('e:things')) s.gone = true; else if (foundAll(G)) pile(); } if (play && !G.said.has('e_morn') && G.time > 1 && !H.lock) { G.said.add('e_morn'); X.say('e_morn'); } }
         L.tick(dt, G); if (E) H.st = E.u > .002 ? 'air' : 'ground';
