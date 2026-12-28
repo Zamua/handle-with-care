@@ -78,7 +78,12 @@ export const worldF = SURFACE => /* glsl */`${COMMON}${SHADOW}${LIGHT}${SURFACE}
 void main(){
  vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;
 #ifdef FADE
- if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<11.&&vN.y<.75)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
+#ifdef INST
+#define FLAT 2.
+#else
+#define FLAT .75
+#endif
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<11.&&vN.y<FLAT)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
 #ifdef GIVE
  if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(2.4,1.,dist),r=mix(2.,.95,clamp(t/max(L,.1),0.,1.));if(t<L-.7&&L<14.)k=max(k,smoothstep(r,r*.55,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}

@@ -15,7 +15,7 @@ export const TALK = {
   w_top: [['dennis', 'We\'re nearly at the top, and I can hear somebody stamping about up there.'], ['hob', 'Then let\'s go and stop them.']],
   phase1: [['night', 'Hold on tight! The whole tree\'s going up!']],
   phase2: [['night', 'I hate heights! Why did I take this job?']],
-  idle: [['hob', 'Something\'s burning.'], ['dennis', 'Sorry, that\'s your collar.']], idle2: [['dennis', 'There\'s a beetle on me, and I think it\'s reading my label.'], ['hob', 'Then we\'d better let it finish.']], idle3: [['hob', 'Did you bring the map?'], ['dennis', 'I thought you had the map.']],
+  idle: [['hob', 'Something\'s burning.'], ['dennis', 'Sorry, that\'s your collar.']], idle2: [['dennis', 'There\'s a beetle on my head, and I think it\'s asleep.'], ['hob', 'Then we\'d better not wake it up.']], idle3: [['hob', 'Did you bring the map?'], ['dennis', 'I thought you had the map.']],
 };
 // where the talk needs a neighbour: [who stands there, how near]
 export const NEAR = { a2: 5.5 };

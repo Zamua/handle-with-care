@@ -17,7 +17,7 @@ export class Stowe {
       E('arm' + n, -.20 + sin(T * 1.7 + x) * .05 - e * .6 - bt * .5 * e + (tape ? .5 : 0) - w * (.5 + sin(T * 5 + x * 2) * .3) + aw * .10 + sw * .05 * aw, x * (e * .26 - aw * .20), x * (.05 + e * .36 + w * .4)); E('fore' + n, -e * .42 - bt * .4 * e - w * .3 - aw * .34 + sw * .05 * aw, x * (e * .35 - aw * .55)); E('claw' + n, sin(T * 1.9 + x) * .08 - e * .5 + bt * .8 * e, 0, x * e * .4); E('pinch' + n, 0, x * -max(0, e * .35 * abs(sin(T * 4)) + bt * .3 + w * .3 * abs(sin(T * 9 + x))));
       E('palp' + n, sin(T * 5 + x) * .12 + V.mouth * .30, x * V.mouth * .25, sin(T * 4.1 + x) * .10); E('feel' + n, sin(T * 1.4 + x) * .12 + this.feel.x * .35 - lz * 1.2 - run * .3 + sin(W - 1.6) * .05 * go, sin(T * 1.1 + x * 2) * .16, x * this.feel.x * -.15);
     }
-    G.after(); this.B.flush(); if (this.rider) { this.show(); if (this.rider.on) this.rider.step(dt, ui, j.shell, { called: !!ui.sp && ui.who === 'stowe' && /Derek/.test(ui.line || '') }); }
+    G.after(); this.B.flush(); if (this.rider) { this.show(); if (this.rider.on) this.rider.step(dt, ui, j.shell, { called: !!ui.sp && ui.who === 'stowe' && /Derek/.test(ui.sp.text || '') }); }
   }
   // after step: the tip of a claw goes to a place, and the arm comes along. n: L or R. o: { l: [x, y, z] by his chest, as he stands at rest, e: [pitch, yaw, roll] of the claw there. p: a place in the world, f: the turn there, m: how far he is on the way from l to p (without m: all the way), arc: how high he lifts it between them. k: 0 to 1, how much of all this }
   hold(n, o) {

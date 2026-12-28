@@ -24,7 +24,7 @@ export const TALK = {
   phase1: [['plough', 'Mind the doors! This train does not stop here!']],
   phase2: [['plough', 'Everybody hold on! We are going round and round!']],
   hot: [['dennis', 'It\'s stuck in the snow! Hit it now!']],
-  idle: [['dennis', 'I can see my breath. I didn\'t know that I had any.']], idle2: [['hob', 'My ears are cold.'], ['dennis', 'You could borrow my label. It\'s quite warm.']], idle3: [['dennis', 'Do you think the houses like going by train?'], ['hob', 'I think they\'d rather be at home.']],
+  idle: [['dennis', 'I can see my breath. I didn\'t know that I had any.']], idle2: [['hob', 'My ears are cold.'], ['dennis', 'I\'m lucky, then. I haven\'t got any ears.']], idle3: [['dennis', 'Do you think the houses like going by train?'], ['hob', 'I think they\'d rather be at home.']],
 };
 // where the talk needs a neighbour: [who stands there, how near]
 export const NEAR = { master1: 5, master2: 5 };
