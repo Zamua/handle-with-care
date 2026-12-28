@@ -36,7 +36,7 @@ for e_ in W.ents:
 E_('lost', 24.3, 14.95, -32.4, id='z_quay1'); E_('lost', 62, 19., -20.6, id='z_quay2'); E_('lost', 77, 21., -7, id='z_quay3')   # over the second cable, and on the arms of both cranes
 container(53, 5.5, -41.6, 90, '#f2b233')                                              # the first step up the crane
 W.box((66.3, 12.8, -46), (1.3, 1.7, 1.5), M('panel', '#3f8f94', 2.)); W.box((66.3, 14.5, -46), (1.5, .12, 1.7), STEEL)       # its winch, the second step
-with W.set(show=False): W.box((-58.6, 3.2, 19.6), (2.4, 2.6, 10), CONC)               # the hollow under the stairs: nobody gets stuck in it
+with W.set(show=False): [W.box(((a + b) / 2, 3.2, 19.6), (b - a, h, 10), CONC, bevel=0) for a, b, h in ((-58.11, -57.4, 1.), (-58.83, -58.11, 1.34), (-59.55, -58.83, 1.68), (-59.8, -59.55, 2.02))]      # the hollow under the stairs: nobody gets stuck in it. Never higher than the step above it
 # somebody was mending the roof of the clock tower: planks on four posts, the only way up on it
 for x in (-152.3, -149.7): [W.box((x, 52.7, z), (.14, 2.6, .14), WOOD) for z in (-.5, .3)]; W.box((x, 55.3, .8), (.16, .16, 3.4), WOOD)
 for z in (.2, .75, 1.3, 1.85, 2.3): W.box((-151, 55.46, z), (3.2, .1, .5), M('planks', '#8a6a48', 1.4, wear=.5))

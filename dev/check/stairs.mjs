@@ -1,0 +1,25 @@
+// Every flight of stairs that is drawn has to be walked up with the stick alone. Looks for three or more even drawn steps in a row, puts Hob on every metre of them and lets him walk up. Gives back one entry for each flight he gets stuck on, unless something drawn stands in his way or a wall that is meant to keep him in (tag 11)
+import { Vector3 } from 'three';
+const G1 = 1, D = .1, LONG = 32, DOWN = new Vector3(0, -1, 0), UP = new Vector3(0, 1, 0), N = 16, LOW = .12, HIGH = .56, EVEN = .12, p = new Vector3(), q = new Vector3();
+export default async ctx => {
+  const { game: G, seen, flights } = ctx, S = seen(), B = S.bvh.getBoundingBox(ctx.box ??= new ctx.THREE.Box3()), b = G.ph.st.bvh.getBoundingBox(new ctx.THREE.Box3()), SEA = G.floorY ?? .25, H = G.hero, out = [], all = [];
+  const top = (x, y, z, up = .65) => { const h = S.hit(p.set(x, y + up, z), DOWN, up + .7); return h && Math.abs(h.n.y) > .8 ? h.p.y : null; };
+  // from here on in one direction: the steps he meets, [how far, how high]. null: this is no stair
+  const steps = (x, y, z, dx, dz) => { const L = []; let h = y, last = 0; for (let i = 1; i <= LONG; i++) { const t = top(x + dx * i * D, h, z + dz * i * D); if (t === null) break; const r = t - h; if (r > LOW && r < HIGH) { if (L.length && i - last < 2) return null; if (L.length && i - last > 14) break; L.push([i * D, t]); last = i; h = t; } else if (Math.abs(r) > .05) break; else h = t; if (!L.length && i > 13) return null; } const R = L.map((s, i) => s[1] - (i ? L[i - 1][1] : y)).slice(1); return L.length > 2 && Math.max(...R) - Math.min(...R) < EVEN ? L : null; };
+  // nothing drawn on the way at the height of his body
+  const free = (x, y, z, dx, dz, L) => { let h = y, at = 0; for (const [d, t] of [...L, [L.at(-1)[0] + .35, L.at(-1)[1]]]) { for (const k of [-.3, 0, .3]) for (const u of [.75, 1.15]) { q.set(x + dx * at - dz * k, Math.max(h, t) + u - .3, z + dz * at + dx * k); if (S.hit(q, p.set(dx, 0, dz).clone(), d - at + .3)) return false; } h = t; at = d; } return true; };
+  for (let gx = Math.ceil(b.min.x); gx < b.max.x; gx += G1) for (let gz = Math.ceil(b.min.z); gz < b.max.z; gz += G1) {
+    let y = Math.min(B.max.y, b.max.y + 5) + 1; for (let n = 0; n < 24; n++) {
+      const h = S.hit(q.set(gx, y, gz).clone(), DOWN, y - SEA + .2); if (!h) break; y = h.p.y - .05; if (Math.abs(h.n.y) < .9 || h.p.y < SEA) continue; const Y = h.p.y, f = G.ph.ray(q.set(gx, Y + .3, gz).clone(), DOWN, .45); if (!f || S.hit(q.set(gx, Y + .06, gz).clone(), UP, 1.5)) continue;
+      // the way up: the direction with most steps in the shortest way
+      const near = []; for (let i = 0; i < N; i += 2) for (const r of [.6, 1.3]) { const w = i / N * 2 * Math.PI; near.push((top(gx + Math.sin(w) * r, Y, gz + Math.cos(w) * r, r > 1 ? 1.6 : .65) ?? Y) - Y > .1); } if (!near.includes(true)) continue; let best = null; for (let i = 0; i < N; i++) { const w = i / N * 2 * Math.PI, dx = Math.sin(w), dz = Math.cos(w), t = top(gx + dx * .6, Y, gz + dz * .6) ?? Y, u = top(gx + dx * 1.3, Y, gz + dz * 1.3, 1.6) ?? Y; if (t - Y < .1 && u - Y < .1) continue; const L = steps(gx, Y, gz, dx, dz); if (L && (!best || L.length > best.L.length || L.length === best.L.length && L.at(-1)[0] < best.L.at(-1)[0])) best = { L, dx, dz, w }; }
+      if (!best) continue; const { L, dx, dz, w } = best, end = L.at(-1); if (!free(gx, Y, gz, dx, dz, L)) continue;
+      let ok = false; for (const v of [w, w + .12, w - .12]) if (!ok) { H.put(gx, Y + .02, gz, v); H.lock = false; for (let i = 0; i < 150 && !ok; i++) { H.hp = 9999; H.step(1 / 60, { x: Math.sin(v), z: Math.cos(v), face: v }); ok = H.pos.y > L.at(-2)[1] - .1; } }
+      const o = { x: gx, y: Y, z: gz, w, rise: Math.max(...L.map((s, i) => s[1] - (i ? L[i - 1][1] : Y))), ok }; if (!ok) { const m = G.ph.ray(q.copy(H.pos).setY(H.pos.y + .6).clone(), p.set(dx, 0, dz).clone(), .8); if (m?.mover || m?.tag === 11) continue; } all.push(o);
+    } }
+  // neighbours belong to one flight
+  const join = A => { const F = []; for (const s of A) { if (s.done) continue; const M = [s], T = [s]; s.done = true; while (T.length) { const c = T.pop(); for (const o of A) if (!o.done && Math.abs(o.x - c.x) < 2.1 && Math.abs(o.z - c.z) < 2.1 && Math.abs(o.y - c.y) < 1.8) { o.done = true; M.push(o); T.push(o); } } F.push(M); } return F; };
+  const F = join(all); if (flights) flights.push(...F.map(M => { const lo = M.reduce((a, c) => c.y < a.y ? c : a), hi = M.reduce((a, c) => c.y > a.y ? c : a); return { foot: [lo.x, +lo.y.toFixed(2), lo.z], top: [hi.x, +hi.y.toFixed(2), hi.z], dir: +lo.w.toFixed(2), rise: +Math.max(...M.map(m => m.rise)).toFixed(2), spots: M.length, stuck: M.filter(m => !m.ok).length }; }));
+  for (const M of F) { const bad = M.filter(m => !m.ok); if (!bad.length) continue; const m = bad[bad.length >> 1]; out.push({ at: [m.x, m.y, m.z], from: bad.map(m => [m.x, +m.y.toFixed(2), m.z, +m.w.toFixed(2)]), what: `stairs he cannot walk up, ${bad.length} of ${M.length} spots, steps of ${m.rise.toFixed(2)} m` }); }
+  return out;
+};
