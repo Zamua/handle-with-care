@@ -23,7 +23,7 @@ export default {
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), a = new V3(), one = new V3(1, 1, 1); let L = null, said = 0;
     return {
       leave() { if (L) for (const k in L) L[k].dispose(); L = null; }, reset() { said = 0; },
-      on: { splashed({ p }) { X.splash?.(p, 1.1); X.snd('splash', p); X.cam.hit(max(0, .5 - p.distanceTo(X.G.hero.pos) / 40)); if (!X.G.said.has('run1')) { X.G.said.add('run1'); X.say('run1'); } }, passed({ i }) { if (i === 5 && !X.G.said.has('run2')) { X.G.said.add('run2'); X.say('run2'); } } },
+      on: { splashed({ p }) { X.splash?.(p, 1.1); X.snd('splash', p); X.cam.hit(max(0, .5 - p.distanceTo(X.G.hero.pos) / 40)); if (!X.G.said.has('run1')) { X.G.said.add('run1'); X.say('run1'); } }, passed({ i }) { if (i >= 5 && i < 8 && !X.G.said.has('run2')) { X.G.said.add('run2'); X.say('run2'); } } },
       tick(dt, G) {
         const S = state(G), C = S.course, T = G.time; if (!C?.on && !S.bits?.length) { if (L) this.leave(); return; }
         L ??= { bit_plate: new X.Gear(X.R, 'bit_plate', 14), bit_funnel: new X.Gear(X.R, 'bit_funnel', 14), bit_wheel: new X.Gear(X.R, 'bit_wheel', 14), buoy: new X.Gear(X.R, 'buoy', 24) }; for (const k in L) L[k].begin();
