@@ -1,0 +1,4 @@
+<!DOCTYPE html><body style="margin:0"><canvas id=c width=1838 height=1034></canvas><script>
+// the least a page costs: PAGE=mem-none.html (nothing) or ?gl (an empty picture drawn by the card)
+window.ready = true; const gl = location.search === '?gl' && document.getElementById('c').getContext('webgl2', { antialias: false }); window.stepTo = async (w, n) => { for (let i = 0; i < (n || 1) * 20; i++) { if (gl) { gl.clearColor(i % 2, .2, .3, 1); gl.clear(gl.COLOR_BUFFER_BIT); } await new Promise(r => setTimeout(r, 50)); } return JSON.stringify({ step: w }); };
+</script>

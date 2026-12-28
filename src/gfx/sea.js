@@ -4,7 +4,7 @@ const { sin, cos, sqrt, hypot, PI, floor, max, min, round } = Math;
 // ---- the long waves. Each: metres from crest to crest, height, which way it runs (x, z). Together never more than 19 cm
 const LONG = [[23, .070, .90, .44], [14, .055, .52, -.85], [8.3, .040, -.31, .95], [5.1, .024, .97, -.24]].map(([l, a, x, z]) => { const k = 2 * PI / l; return [x * k, z * k, a, sqrt(9.8 * k) * .8]; });
 // how high the sea stands at a spot now, the same as what is drawn. Boats sample it at bow, stern and both sides
-export const seaY = (x, z, t = U.uTime.value) => { let y = 0; for (const [a, b, h, w] of LONG) y += h * sin(x * a + z * b + t * w); return y; };
+export const seaY = (x, z, t = U.uTime.value) => { let y = 0; for (let i = 0; i < LONG.length; i++) { const l = LONG[i]; y += l[2] * sin(x * l[0] + z * l[1] + t * l[3]); } return y; };
 // boats in the water, the nearest first, 8 numbers each: x, z, sin(yaw), cos(yaw), half length, half beam at the waterline, speed, 0. HULLS.n says how many there are
 export const HULLS = new Float32Array(32 * 8); HULLS.n = 0;
 const MOST = 16, F = n => n.toFixed(5), WAVES = LONG.map(([a, b, h, w]) => `q=p.x*${F(a)}+p.y*${F(b)}+uTime*${F(w)};s+=vec3(${F(h * a)},${F(h)},${F(h * b)})*vec3(cos(q),sin(q),cos(q));`).join('');

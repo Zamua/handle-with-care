@@ -1,5 +1,5 @@
 // Stowe's staff. Every attack is announced: they wind up first, and what they throw is slow enough to walk out of.
-import * as THREE from 'three'; import { wrap, turn } from './hero.js'; import { within } from './plate.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), b = new V3(), wall = new V3(), rnd = (x, y) => x + random() * (y - x);
+import { hit } from './phys.js'; import * as THREE from 'three'; import { wrap, turn } from './hero.js'; import { within } from './plate.js'; const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), b = new V3(), wall = new V3(), rnd = (x, y) => x + random() * (y - x);
 export const KIND = {
   packer: { hp: 20, r: .36, h: .72, mid: .40, speed: 6.6, wash: 20, xp: 8, dmg: 5 }, mover: { hp: 78, r: .46, h: 1.85, mid: 1.05, speed: 4.4, wash: 55, xp: 22, dmg: 6 },
   drone: { hp: 40, r: .48, h: .6, mid: 0, speed: 5.4, wash: 41, xp: 16, dmg: 5, fly: 1 }, lifter: { hp: 330, r: 1.05, h: 2.5, mid: 1.2, speed: 3.1, wash: 252, xp: 110, dmg: 14, heavy: 1, solder: 1 },
@@ -7,6 +7,8 @@ export const KIND = {
 };
 // the foreman's throw: seconds until the mark stays, until the grab lands on it, and how wide it is
 const HOOK = { lock: .38, hit: 1.2, r: 2.2 };
+// what is under a foe, good until the next one asks
+const UNDER = hit();
 export class Foe {
   constructor(G, t, x, y, z, yaw, zone) { const k = this.k = KIND[t]; this.G = G; this.t = t; this.hp = this.max = Math.round(k.hp * (G.tough || 1)); this.pos = new V3(x, y, z); this.home = this.pos.clone(); this.vel = new V3(); this.yaw = yaw; this.zone = zone; this.st = 'sleep'; this.s = 0; this.age = 0; this.flash = 0; this.splat = null; this.dead = false; this.gnd = true; this.wait = 0; this.stag = 0; this.side = random() < .5 ? -1 : 1; this.seed = random() * 9; this.fold = 0; this.slow = 0; this.air = 0; this.moveV = 0; this.anim = {}; if (k.fly) this.pos.y += 2.6; }
   get mid() { if (this.tilt && !this.in) return b.copy(this.pos).addScaledVector(this.tilt.up, this.k.mid); return b.set(this.pos.x, this.pos.y + this.k.mid, this.pos.z); }
@@ -18,7 +20,7 @@ export class Foe {
     if (!h.heavy && !h.fly && (o.push || n > h.hp * .28) && this.st !== 'alert') { this.stag = max(this.stag, o.push ? .55 : .22); if (this.st === 'wind' || this.st === 'shoot') this.to('move'); } this.lastHit = { from: from ? from.clone() : null, k, push: o.push || 0 }; G.emit('hit', { f: this, n: k, weak: o.weak, clang: o.clang, arm: o.arm, p: o.p }); if (this.hp <= .01) this.die(o); return k;
   }
   die(o = {}) { if (this.dead) return; this.dead = true; this.to('dead'); this.G.onDead(this, o); }
-  floor(x, z, up = 1, down = 1.6) { a.set(x, this.pos.y + up, z); return this.G.ph.ray(a, b.set(0, -1, 0), up + down); }
+  floor(x, z, up = 1, down = 1.6) { a.set(x, this.pos.y + up, z); return this.G.ph.ray(a, b.set(0, -1, 0), up + down, undefined, UNDER); }
   step(dt) {
     this.s += dt; this.age += dt; this.flash = max(0, this.flash - dt * 7); this.slow = max(0, this.slow - dt); if (this.fold > 0 && !this.folding) this.fold = max(0, this.fold - dt * .35); this.folding = false; const G = this.G, H = G.hero, k = this.k;
     if (this.dead) return; const dx = H.pos.x - this.pos.x, dz = H.pos.z - this.pos.z, d = this.d = hypot(dx, dz), to = atan2(dx, dz); this.toH = to; const held = G.held(this), cap = this.slow > 0 ? .45 : 1; let wx = 0, wz = 0;
@@ -34,7 +36,7 @@ export class Foe {
     // on foot
     let nx = this.pos.x + this.vel.x * dt, nz = this.pos.z + this.vel.z * dt; if (this.gnd && !this.leap) { const f = this.floor(nx, nz, .9, 1.4); if (!f || f.n.y < .55 || (this.zone?.box && !this.zone.inside(nx, nz, 1.5))) { nx = this.pos.x; nz = this.pos.z; this.vel.x *= -.3; this.vel.z *= -.3; this.side *= -1; this.blocked = .4; } }
     this.blocked = max(0, (this.blocked || 0) - dt); a.set(nx, this.pos.y + max(k.r + .22, .55), nz); const ox = a.x, oz = a.z; if (G.ph.push(a, k.r)) { const l = hypot(a.x - ox, a.z - oz); if (l > dt * 1.2) { this.blocked = .4; if (this.st === 'charge' && l > this.moveV * dt * .6) this.crash = true; } } this.pos.x = a.x; this.pos.z = a.z;
-    if (this.gnd) { const f = this.floor(this.pos.x, this.pos.z, .8, .7); if (f) this.pos.y += (f.p.y - this.pos.y) * min(1, dt * 18); else { this.gnd = false; this.vel.y = min(this.vel.y, 0); } } else { this.vel.y -= 25 * dt; const oy = this.pos.y; this.pos.y += this.vel.y * dt; if (this.vel.y < 0) { a.set(this.pos.x, oy + .5, this.pos.z); const f = G.ph.ray(a, b.set(0, -1, 0), oy - this.pos.y + .52); if (f) { this.pos.y = f.p.y; this.gnd = true; if (this.vel.y < -7) G.emit('thud', { p: this.pos, k: k.heavy ? 1 : .4 }); this.vel.y = 0; this.leap = false; } } }
+    if (this.gnd) { const f = this.floor(this.pos.x, this.pos.z, .8, .7); if (f) this.pos.y += (f.p.y - this.pos.y) * min(1, dt * 18); else { this.gnd = false; this.vel.y = min(this.vel.y, 0); } } else { this.vel.y -= 25 * dt; const oy = this.pos.y; this.pos.y += this.vel.y * dt; if (this.vel.y < 0) { a.set(this.pos.x, oy + .5, this.pos.z); const f = G.ph.ray(a, b.set(0, -1, 0), oy - this.pos.y + .52, undefined, UNDER); if (f) { this.pos.y = f.p.y; this.gnd = true; if (this.vel.y < -7) G.emit('thud', { p: this.pos, k: k.heavy ? 1 : .4 }); this.vel.y = 0; this.leap = false; } } }
     if (this.pos.y < G.floorY) { this.die({ sea: true }); }
   }
   // ---- small, fast, in packs: crouch, open wide, jump

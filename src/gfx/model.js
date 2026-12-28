@@ -1,5 +1,5 @@
 // Sculpted models (bake/modelkit.py) and their bones.
-import * as THREE from 'three';
+import { gone } from '../load.js'; import { adopt } from './squeeze.js'; import * as THREE from 'three';
 import { U, DEPTH_SKIN_V, DEPTH_F } from './shaders.js'; import { SKIN_V, SKIN_F } from './charshade.js';
 import { mat } from './render.js'; import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'; import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
@@ -8,17 +8,24 @@ export const models = {}, unpack = MeshoptDecoder.ready;      // wait for unpack
 // The card holds all of them small, and in full only those of whom he has in front of him: who has just been made or stands in the picture gets his at once, who has not been seen for a while gives them back
 const PIX = {}, one1 = (...c) => { const t = new THREE.DataTexture(new Uint8Array(c), 1, 1); t.needsUpdate = true; return t; }; let grey;
 function pix(R, name) {
-  const M = models[name]; if (typeof M.tex === 'string') return pix(R, M.tex); if (PIX[name]?.from === M) return PIX[name]; grey ??= [one1(128, 128, 128, 255), one1(128, 128, 150, 255), one1(0, 255, 0, 255), one1(255, 150, 0, 255)];
-  const old = PIX[name], P = PIX[name] = { from: M, name, t: 0, big: null, uC: { value: grey[0] }, uN: { value: grey[1] }, uM: { value: grey[M.rest ? 3 : 2] } }; P.uC.pix = P; if (old) drop(old);
+  const M = models[name]; if (typeof M.tex === 'string') return pix(R, M.tex); if (PIX[name]?.from === M) return PIX[name]; grey ??= [one1(128, 128, 128, 255), one1(128, 128, 150, 255), one1(0, 255, 0, 255), one1(255, 150, 0, 255), one1(150, 150, 150, 255)];
+  const old = PIX[name], P = PIX[name] = { from: M, name, t: 0, big: null, uC: { value: grey[0] }, uN: { value: grey[1] }, uM: { value: grey[M.rest ? 3 : 2] }, uZ: { value: grey[4] } }; P.uC.pix = P; if (old) drop(old);
   P.ready = send(R, P, M.bones.length ? 256 : 128).then(L => { P.small = L; if (!P.big) put(P, L); }); return P;
 }
-const KS = ['C', 'N', 'M'], put = (P, L) => KS.forEach((k, i) => { P['u' + k].value = L[i]; }), drop = P => { P.gone = true; KS.forEach((k, i) => { P['u' + k].value = grey[i]; }); for (const t of [...P.small || [], ...P.big || []]) t.dispose(); P.small = P.big = null; };
+const KS = ['C', 'N', 'M'], US = ['uC', 'uN', 'uM', 'uZ'], put = (P, L) => US.forEach((k, i) => { if (L[i]) P[k].value = L[i]; }), drop = P => { P.gone = true; US.forEach((k, i) => { P[k].value = grey[k === 'uZ' ? 4 : i]; }); for (const t of [...P.small || [], ...P.big || []]) t.dispose(); P.small = P.big = null; };
 // the three pictures of a model on the card, at most max points wide
-// slow: in the middle of play, so one picture at a time goes to the card, one in each frame
-const line = []; function send(R, P, max = 1e4, slow = false) {
+// slow: in the middle of play, so one picture at a time goes to the card, one in each frame.
+// Where the card can (R.squeeze) they are packed there: colour, relief (x and y; the third number in a picture of its own, uZ), and what it is made of
+const HOW = { C: [['colour']], N: [['two', [0, 1]], ['one', [2]]], M: [['three']] }, turn = () => new Promise(r => line.push(r));
+const line = []; async function squeeze(R, im, k, slow, own) {
+  const gl = R.r.getContext(), Z = R.squeeze, W = im.width, H = im.height, lv = Math.floor(Math.log2(Math.max(W, H))) + 1, jobs = HOW[k], raw = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, raw); gl.texStorage2D(gl.TEXTURE_2D, lv, k === 'C' ? gl.SRGB8_ALPHA8 : gl.RGBA8, W, H); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close?.(); gl.generateMipmap(gl.TEXTURE_2D); const job = Z.cook(raw, W, H, lv, jobs); gl.deleteTexture(raw); R.r.resetState();
+  if (slow) { await turn(); await turn(); } const ids = jobs.map(([how]) => Z.room(how, W, H, lv, 0, R.q.aniso, own.wrap === THREE.RepeatWrapping ? gl.REPEAT : gl.CLAMP_TO_EDGE)); Z.serve(job, ids); R.r.resetState(); return ids.map(id => { const t = new THREE.Texture(); t.wrapS = t.wrapT = own.wrap; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; return adopt(R, t, id); });
+}
+function send(R, P, max = 1e4, slow = false) {
   const M = P.from, half = R.qn === 'low' || R.qn === 'least';
-  return Promise.all(KS.map(async k => { const o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let im = await createImageBitmap(M.pics[k], o); const w = Math.min(half && im.width > (k === 'M' ? 512 : 256) ? im.width >> 1 : im.width, max); if (w < im.width) { const s = await createImageBitmap(im, { ...o, resizeWidth: w, resizeHeight: Math.max(1, Math.round(im.height * w / im.width)), resizeQuality: 'medium' }); im.close(); im = s; }
-    if (slow) await new Promise(r => line.push(r)); const t = new THREE.Texture(im); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = R.q.aniso; t.wrapS = t.wrapT = M.rest ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; if (k === 'C') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; R.r.initTexture(t); im.close?.(); return t; }));
+  return Promise.all(KS.map(async k => { const o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let im = await createImageBitmap(M.pics[k], o); let w = Math.min(half && im.width > (k === 'M' ? 512 : 256) ? im.width >> 1 : im.width, max), h = Math.max(1, Math.round(im.height * w / im.width)); if (R.squeeze) { w = Math.max(4, w & ~3); h = Math.max(4, h & ~3); } if (w !== im.width || h !== im.height) { const s = await createImageBitmap(im, { ...o, resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' }); im.close(); im = s; }
+    if (slow) await turn(); if (R.squeeze && !slow) await R.squeeze.gate(im.width * im.height); if (R.squeeze) return squeeze(R, im, k, slow, { wrap: M.rest ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping }); const t = new THREE.Texture(im); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = R.q.aniso; t.wrapS = t.wrapT = M.rest ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; if (k === 'C') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; R.r.initTexture(t); im.close?.(); return [t]; })).then(L => [L[0][0], L[1][0], L[2][0], ...L[1].slice(1)]);
 }
 const full = (R, P) => P.coming ??= send(R, P, 1e4, true).then(L => { P.coming = null; if (P.gone) { L.forEach(t => t.dispose()); return; } P.big = L; put(P, L); }, e => { P.coming = null; console.warn(P.name, e); });
 // so far away (metres for something 1.4 m tall, at the usual width of the lens) the small pictures show just as much
@@ -34,7 +41,7 @@ let round = 0; export const REST = 40; export function refresh(R, all, dark) {
 }
 // waits until the pictures of these models (all of them without names) are on the card
 export const pictures = (R, names = Object.keys(models)) => Promise.all(names.filter(n => models[n]?.tex).map(n => pix(R, n).ready));
-export const look = (R, M, u) => { if (!M.tex) return { uniforms: u }; const P = pix(R, M.name), { uC, uN, uM } = P; P.t = performance.now() / 1000; return { uniforms: Object.assign(u, { uC, uN, uM }), defines: { TEX: M.rest ? 2 : 1 } }; };
+export const look = (R, M, u) => { if (!M.tex) return { uniforms: u }; const P = pix(R, M.name), { uC, uN, uM, uZ } = P; P.t = performance.now() / 1000; return { uniforms: Object.assign(u, { uC, uN, uM, uZ }), defines: { TEX: M.rest ? 2 : 1, ...R.squeeze && { NZ: 1 } } }; };
 // the handles were made for a hand twice as big as his: drawn in his hand they were as thick as his fist and reached down to his knees. Below the housing (y .034) the handle becomes thinner and shorter, the trigger and its guard come back with it; what lies further out stays where it is
 export const HANDLE = { x: .56, y: .72, z: .50 };
 function slim(p, hose) {
@@ -52,7 +59,7 @@ export function readModels(buf, own = false) {
     if (m.uv) G.setAttribute('uv', new THREE.BufferAttribute(a(Uint16Array, m.uv), 2, true)); if (m.rest) G.setAttribute('side', new THREE.InterleavedBufferAttribute(G.attributes.normal.data, 1, 3, true)); if (m.tex && typeof m.tex !== 'string') m.pics = Object.fromEntries(Object.entries(m.tex).map(([k, [at, len]]) => [k, new Blob([new Uint8Array(buf, o + at, len)])])); G.setIndex(new THREE.BufferAttribute(a(Uint16Array, m.i), 1)); const L = [G]; for (const q of m.lod || []) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(new THREE.BufferAttribute(a(Uint16Array, q), 1)); L.push(g); }
     G.computeBoundingSphere(); G.computeBoundingBox(); models[k] = { ...m, name: k, own, G, L, bones: m.bones.map(([n, p, x, y, z]) => ({ n, p, r: new V3(x, y, z) })) };
   }
-  return models;
+  gone(buf); return models;
 }
 const own = () => ({ uTint: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlash: { value: 0 }, uFade: { value: 1 }, uSplat: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlowCol: { value: new V3(1, 1, 1) }, uGilt: { value: 0 } });
 // the same body in stiff pieces, for when it flies apart: every corner follows one bone only, and what spans two of them is left out, or it would stretch from piece to piece

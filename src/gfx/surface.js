@@ -62,7 +62,13 @@ export const SURFACE = /* glsl */`
 uniform sampler2DArray uTexA,uTexB; uniform float uLay[${SLOTS}]; uniform float uFine; in vec3 vP; in vec3 vN; in vec2 vUv; flat in float vL; in vec4 vT; in vec4 vG; in float vE; in vec3 vW;
 struct Surf{vec3 alb,n,emit;float rough,metal,ao,thin,sky,alpha;};
 #define TA(u,l) texture(uTexA,vec3(u,uLay[l]))
-#define TB(u,l) texture(uTexB,vec3(u,uLay[l]))
+#ifdef PACKED
+vec4 tB(vec3 p,vec2 a,vec2 b){p.z*=2.;return vec4(textureGrad(uTexB,p,a,b).rg,textureGrad(uTexB,vec3(p.xy,p.z+1.),a,b).rg);}
+vec2 tBn(vec3 p,vec2 a,vec2 b){return textureGrad(uTexB,vec3(p.xy,p.z*2.),a,b).rg;}
+#else
+#define tB(p,a,b) textureGrad(uTexB,p,a,b)
+#define tBn(p,a,b) textureGrad(uTexB,p,a,b).xy
+#endif
 vec3 linear(vec3 c){return c*c*(c*.2+.8);}
 Surf surface(vec3 V,float dist,vec3 Ng){
  Surf s;s.emit=vec3(0.);s.metal=0.;s.thin=0.;s.alpha=1.;s.sky=vG.a;int L=int(vL+.5);vec3 N;
@@ -108,7 +114,7 @@ Surf surface(vec3 V,float dist,vec3 Ng){
  vec3 dx=dFdx(vP),dy=dFdy(vP);const float K=1./5.5;vec3 q=vP*K,gx=dx*K,gy=dy*K;vec3 w=abs(Ng);w*=w;w*=w;w=max(w/(w.x+w.y+w.z)-.06,0.);float flatly=1.;
  if(L==7){float top=smoothstep(.72,.86,Ng.y);w.y*=1.-top;flatly=1.-top;w.xz+=1e-4;}w/=w.x+w.y+w.z;float lay=uLay[21];A=vec4(0.);B=vec4(0.);vec3 nn=Ng;bool near=dist<55.;
  if(flatly>.02){
-#define SIDE(u,g1,g2,k,push) if(k>.0){A+=textureGrad(uTexA,vec3(u,lay),g1,g2)*k;if(near){vec4 b=textureGrad(uTexB,vec3(u,lay),g1,g2);B+=b*k;vec2 m=b.xy*2.-1.;nn+=push*k;}}
+#define SIDE(u,g1,g2,k,push) if(k>.0){A+=textureGrad(uTexA,vec3(u,lay),g1,g2)*k;if(near){vec4 b=tB(vec3(u,lay),g1,g2);B+=b*k;vec2 m=b.xy*2.-1.;nn+=push*k;}}
   SIDE(q.zy,gx.zy,gy.zy,w.x,vec3(0.,m.y,m.x)) SIDE(q.xz,gx.xz,gy.xz,w.y,vec3(m.x,0.,m.y)) SIDE(q.xy,gx.xy,gy.xy,w.z,vec3(m.x,m.y,0.))}
  else{A=vec4(.5);B=vec4(.5,.5,.86,.9);}
  if(!near)B=vec4(.5,.5,.86,.9);N=normalize(nn);
@@ -127,10 +133,10 @@ Surf surface(vec3 V,float dist,vec3 Ng){
 #ifndef SNOW
  if(L==7&&Ng.y>.5){ // grass where it is not steep, bare earth in patches, sand by the water
   vec2 p=vP.xz,px=dx.xz,py=dy.xz;float g=smoothstep(.66,.78,Ng.y+(nz.r-.5)*.24+(A.a-.5)*-.16);
-  if(g>.01){vec4 gA=textureGrad(uTexA,vec3(p/2.6,uLay[7]),px/2.6,py/2.6),gB=near?textureGrad(uTexB,vec3(p/2.6,uLay[7]),px/2.6,py/2.6):vec4(.5,.5,.9,.9);float so=smoothstep(.50,.63,nz.b+(gA.a-.4)*.22);gA.rgb*=mix(vec3(1.25,1.06,.72),vec3(.82,1.,.86),smoothstep(.35,.65,nz.g));vec3 n2=texture(uNoise,p*.0105).rgb;float dr=smoothstep(.40,.60,n2.r*.62+nz.g*.38);gA.rgb=mix(gA.rgb,vec3(1.75,1.28,.62)*dot(gA.rgb,vec3(.3,.6,.1)),dr*.78);gA.rgb*=1.-.34*smoothstep(.56,.66,nz.r*.6+n2.b*.4);
-   if(so>.02){vec4 dA=textureGrad(uTexA,vec3(p/3.1,uLay[22]),px/3.1,py/3.1);gA=mix(gA,dA,so*.85);if(near)gB=mix(gB,textureGrad(uTexB,vec3(p/3.1,uLay[22]),px/3.1,py/3.1),so*.85);}
+  if(g>.01){vec4 gA=textureGrad(uTexA,vec3(p/2.6,uLay[7]),px/2.6,py/2.6),gB=near?tB(vec3(p/2.6,uLay[7]),px/2.6,py/2.6):vec4(.5,.5,.9,.9);float so=smoothstep(.50,.63,nz.b+(gA.a-.4)*.22);gA.rgb*=mix(vec3(1.25,1.06,.72),vec3(.82,1.,.86),smoothstep(.35,.65,nz.g));vec3 n2=texture(uNoise,p*.0105).rgb;float dr=smoothstep(.40,.60,n2.r*.62+nz.g*.38);gA.rgb=mix(gA.rgb,vec3(1.75,1.28,.62)*dot(gA.rgb,vec3(.3,.6,.1)),dr*.78);gA.rgb*=1.-.34*smoothstep(.56,.66,nz.r*.6+n2.b*.4);
+   if(so>.02){vec4 dA=textureGrad(uTexA,vec3(p/3.1,uLay[22]),px/3.1,py/3.1);gA=mix(gA,dA,so*.85);if(near)gB=mix(gB,tB(vec3(p/3.1,uLay[22]),px/3.1,py/3.1),so*.85);}
    A=mix(A,gA,g);B=mix(B,gB,g);N=normalize(mix(N,normalize(Ng+vec3(gB.x*2.-1.,0.,1.-gB.y*2.)*.9),g));s.thin=g*(1.-so)*.35;}
-  float sd=smoothstep(2.1,1.5,vP.y+(nz.b-.5)*1.6)*smoothstep(.62,.72,Ng.y);if(sd>.01){vec4 sB=textureGrad(uTexB,vec3(p/4.,uLay[9]),px/4.,py/4.);A=mix(A,textureGrad(uTexA,vec3(p/4.,uLay[9]),px/4.,py/4.)*vec4(.86,.84,.80,1.),sd);B=mix(B,sB,sd);N=normalize(mix(N,normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.)),sd));s.thin*=1.-sd;}
+  float sd=smoothstep(2.1,1.5,vP.y+(nz.b-.5)*1.6)*smoothstep(.62,.72,Ng.y);if(sd>.01){vec4 sB=tB(vec3(p/4.,uLay[9]),px/4.,py/4.);A=mix(A,textureGrad(uTexA,vec3(p/4.,uLay[9]),px/4.,py/4.)*vec4(.86,.84,.80,1.),sd);B=mix(B,sB,sd);N=normalize(mix(N,normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.)),sd));s.thin*=1.-sd;}
   float wet=smoothstep(.75,.1,vP.y);A.rgb*=1.-.35*wet;B.z=mix(B.z,.30,wet);}
 #endif
  vec3 alb=linear(A.rgb)*tint*1.25;float rough=B.z,tao=B.w;
@@ -150,7 +156,7 @@ Surf surface(vec3 V,float dist,vec3 Ng){
  }
 #endif
  // further off there is less to see: no fine grain, one cloud of noise for everything
- if(dist<45.){B=textureGrad(uTexB,vec3(uv,uLay[L]),u1,u2);vec2 nm=B.xy*2.-1.;if(dist<5.&&L<27&&L!=11){vec2 f=textureGrad(uTexB,vec3(uv*5.3+.37,uLay[0]),u1*5.3,u2*5.3).xy*2.-1.;nm+=f*.55*smoothstep(5.,2.5,dist);}N=normalize(T*im*nm.x+Bt*im*nm.y+Ng*sqrt(max(.05,1.-min(dot(nm,nm),.95))));}else{B=vec4(.5,.5,L==11?.35:.80,.92);N=Ng;}
+ if(dist<45.){B=tB(vec3(uv,uLay[L]),u1,u2);vec2 nm=B.xy*2.-1.;if(dist<5.&&L<27&&L!=11){vec2 f=tBn(vec3(uv*5.3+.37,uLay[0]),u1*5.3,u2*5.3)*2.-1.;nm+=f*.55*smoothstep(5.,2.5,dist);}N=normalize(T*im*nm.x+Bt*im*nm.y+Ng*sqrt(max(.05,1.-min(dot(nm,nm),.95))));}else{B=vec4(.5,.5,L==11?.35:.80,.92);N=Ng;}
  vec4 nd=close?textureLod(uNoise,vP.xz*.37+vP.yx*.31,0.):nz.gbra;gr=nd.g;
  vec3 px=A.rgb;float mx=max(px.r,max(px.g,px.b)),sat=(mx-min(px.r,min(px.g,px.b)))/max(mx,.01);
  // paint keeps to the paint: rust, bare wood and brick are not tinted
@@ -180,7 +186,7 @@ Surf surface(vec3 V,float dist,vec3 Ng){
 #ifdef LOOSE
   g=1.;p+=vP.y*vec2(.7,.5); // a heap of snow has no rock in it, however steep it is
 #endif
-  if(g>.01){vec4 sA=textureGrad(uTexA,vec3(p/3.7,uLay[9]),dFdx(p)/3.7,dFdy(p)/3.7);vec3 sB=near?textureGrad(uTexB,vec3(p/3.7,uLay[9]),dFdx(p)/3.7,dFdy(p)/3.7).xyz:vec3(.5,.5,.9);vec4 big=texture(uNoise,p*.043+vec2(nz.g*.03,0.)),fine=near?texture(uNoise,p*.61):vec4(.5);float ice=smoothstep(.35,.75,vW.x+(big.g-.5)*.5);
+  if(g>.01){vec4 sA=textureGrad(uTexA,vec3(p/3.7,uLay[9]),dFdx(p)/3.7,dFdy(p)/3.7);vec3 sB=near?tB(vec3(p/3.7,uLay[9]),dFdx(p)/3.7,dFdy(p)/3.7).xyz:vec3(.5,.5,.9);vec4 big=texture(uNoise,p*.043+vec2(nz.g*.03,0.)),fine=near?texture(uNoise,p*.61):vec4(.5);float ice=smoothstep(.35,.75,vW.x+(big.g-.5)*.5);
    vec3 sn=mix(vec3(.70,.77,.90),vec3(.90,.92,.95),clamp(sA.a*.6+big.r*.7-.05,0.,1.));vec3 ic=mix(vec3(.30,.52,.68),vec3(.62,.80,.90),smoothstep(.3,.75,big.b*.6+fine.r*.5));
    vec3 n1=normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.)*.55+vec3(big.g-.5,0.,big.b-.5)*.5),n2=normalize(Ng+vec3(fine.g-.5,0.,fine.b-.5)*.10);N=normalize(mix(N,mix(n1,n2,ice),g));alb=mix(alb,mix(sn,ic,ice)*vT.rgb,g);rough=mix(rough,mix(.82,.16,ice),g);tao=mix(tao,mix(mix(.8,1.,sA.a),1.,ice),g);s.thin=max(s.thin,g*.30*(1.-ice));
    if(dist<16.){vec2 c=floor(p*70.);float h=hash(c);s.emit+=vec3(1.1,1.15,1.3)*g*(1.-ice)*step(.9955,fract(h+dot(V.xz,vec2(7.3,5.1))*.35))*smoothstep(16.,4.,dist)*luma(uSunCol)*.18*smoothstep(.4,.9,vG.a);}}}

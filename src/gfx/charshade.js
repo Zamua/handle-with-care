@@ -49,6 +49,12 @@ in vec4 vX;
 #endif
 #if TEX > 0
 uniform sampler2D uC,uN,uM; in vec2 vU;
+#ifdef NZ
+uniform sampler2D uZ;
+vec4 relief(){return vec4(texture(uN,vU).rg,texture(uZ,vU).r,1.);}
+#else
+#define relief() texture(uN,vU)
+#endif
 #endif
 #if TEX == 2
 in mat3 vR;
@@ -66,11 +72,11 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
  if(fade<.99&&fade<.01+.98*dither())discard;
  float rough,metal,ao,glow,skin=0.,cloth=0.,wet=0.;vec3 alb;
 #if TEX == 1
- vec4 tn=texture(uN,vU),tm=texture(uM,vU);alb=texture(uC,vU).rgb;metal=tm.r;ao=tm.g*vM.z;rough=tn.b;glow=vM.y;
+ vec4 tn=relief(),tm=texture(uM,vU);alb=texture(uC,vU).rgb;metal=tm.r;ao=tm.g*vM.z;rough=tn.b;glow=vM.y;
  {vec3 px=dFdx(vP),py=dFdy(vP);vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 a=cross(py,G),b=cross(G,px),T=a*ux.x+b*uy.x,B=-(a*ux.y+b*uy.y);float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec2 q=tn.rg*2.-1.;N=normalize((T*q.x+B*q.y)*k+G*sqrt(max(1.-dot(q,q),.02)));}
  {float k=tm.b*4.;cloth=max(0.,1.-abs(k-1.));skin=max(0.,1.-abs(k-2.));wet=smoothstep(2.5,3.,k);}
 #elif TEX == 2
- vec4 tm=texture(uM,vU);alb=texture(uC,vU).rgb;ao=tm.r;rough=tm.g;metal=tm.b;N=normalize(vR*(texture(uN,vU).rgb*2.-1.));skin=vM.x;cloth=vM.y;wet=vM.z;glow=vM.w;
+ vec4 tm=texture(uM,vU);alb=texture(uC,vU).rgb;ao=tm.r;rough=tm.g;metal=tm.b;N=normalize(vR*(relief().rgb*2.-1.));skin=vM.x;cloth=vM.y;wet=vM.z;glow=vM.w;
 #else
  alb=vC.rgb*vC.rgb;rough=vC.a;metal=vM.x;ao=vM.z;glow=vM.y;
 #endif

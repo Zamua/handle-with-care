@@ -21,9 +21,14 @@ final class Go: NSObject, NSApplicationDelegate, WKNavigationDelegate {
   @MainActor func all() async {
     print(await js("for (let i = 0; i < 1200 && !window.ready; i++) await new Promise(r => setTimeout(r, 100)); return 'ready ' + !!window.ready + ' ratio ' + devicePixelRatio;"))
     let web = pid("_webProcessIdentifier"), gpu = pid("_gpuProcessIdentifier")
+    // EVERY=1: a reading each second, to see when in a step it jumps
+    if let e = Double(ProcessInfo.processInfo.environment["EVERY"] ?? "") { Thread.detachNewThread { let t0 = Date(); var last = ""; while true { let f = foot(web); if f != last { print("  \(Int(Date().timeIntervalSince(t0))) s  \(f)"); last = f }; Thread.sleep(forTimeInterval: e) } } }
     for s in steps {
       let a = String(data: try! JSONSerialization.data(withJSONObject: s), encoding: .utf8)!
+      // ["gc"]: everything nobody holds any more is cleared away, so what is left is really in use
+      if s.first as? String == "gc" { let P = v.configuration.processPool, k = Selector(("_garbageCollectJavaScriptObjectsForTesting")); if P.responds(to: k) { P.perform(k) } else { print("no gc") }; try? await Task.sleep(nanoseconds: 4_000_000_000); print("{\"step\":\"gc\",\"page\":\"\(foot(web))\"}"); if ProcessInfo.processInfo.environment["PARTS"] != nil { print(run("/usr/bin/footprint", ["-p", "\(web)"]).split(separator: "\n").filter { $0.contains(" MB") }.prefix(6).joined(separator: "\n")) }; continue }
       let r = await js("return await window.stepTo(...\(a));"); print("{\"page\":\"\(foot(web))\",\"gpu\":\"\(foot(gpu))\",\"counts\":\(r)}")
+      if ProcessInfo.processInfo.environment["PARTS"] != nil { print(run("/usr/bin/footprint", ["-p", "\(web)"]).split(separator: "\n").filter { $0.contains(" MB") }.prefix(9).joined(separator: "\n")) }
     }
     print(run("/usr/bin/footprint", ["-p", "\(web)"])); print(run("/usr/bin/footprint", ["-p", "\(gpu)"])); exit(0)
   }

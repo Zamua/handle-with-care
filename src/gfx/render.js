@@ -1,11 +1,13 @@
 // The picture: scene in high range, one shadow map that follows the hero, glow, sun rays, tone.
-import * as THREE from 'three';
+import { Squeezer } from './squeeze.js'; import * as THREE from 'three';
 import { U, COMMON, SHADOW, SOFT, LAMPS } from './shaders.js';
 import { makeScreen } from './screen.js';
 const G3 = THREE.GLSL3, V3 = THREE.Vector3;
 // a see-through material is tested against the depth of the solid picture and fades out where it meets it. soft: over how many metres, own: true if the shader does all that itself
 const veil = (fs, soft, pre) => { const head = fs.includes('softZ') ? '' : `precision highp float;uniform vec4 uRes;uniform vec2 uNearFar;uniform sampler2D uDepth;${SOFT}`; return head + fs.replace('void main(', 'void main0(') + `\nvoid main(){float kZ=softZ(${soft.toFixed(3)});if(kZ<=0.)discard;main0();o.a*=kZ;${pre ? 'o.rgb*=kZ;' : ''}}`; };
-export const mat = (vs, fs, o = {}) => new THREE.ShaderMaterial({ glslVersion: G3, uniforms: { ...U, ...(o.uniforms || {}) }, vertexShader: '#define VERT\n' + vs, fragmentShader: (o.transparent || o.extra?.transparent) && !o.own ? veil(fs, o.soft ?? .15, o.extra?.blendSrc === THREE.OneFactor) : fs, defines: o.defines || {}, side: o.side ?? THREE.FrontSide, transparent: !!o.transparent, depthWrite: o.depthWrite ?? true, depthTest: o.depthTest ?? true, ...(o.extra || {}) });
+// PACKED: pictures lie packed on the card (squeeze.js), and a relief in two parts
+export const packed = {};
+export const mat = (vs, fs, o = {}) => new THREE.ShaderMaterial({ glslVersion: G3, uniforms: { ...U, ...(o.uniforms || {}) }, vertexShader: '#define VERT\n' + vs, fragmentShader: (o.transparent || o.extra?.transparent) && !o.own ? veil(fs, o.soft ?? .15, o.extra?.blendSrc === THREE.OneFactor) : fs, defines: { ...packed, ...o.defines }, side: o.side ?? THREE.FrontSide, transparent: !!o.transparent, depthWrite: o.depthWrite ?? true, depthTest: o.depthTest ?? true, ...(o.extra || {}) });
 // see-through things have a picture of their own: its alpha says how much of what lies behind is hidden
 const B = { blending: THREE.CustomBlending, transparent: true, depthWrite: false };
 export const ADD = { ...B, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
@@ -18,7 +20,7 @@ export const QUALITY = {
 };
 export class Render {
   constructor(canvas, q = 'mid') {
-    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
+    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false }); this.squeeze = Squeezer.of(r.getContext()); if (this.squeeze) packed.PACKED = 1;
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = false; r.debug.checkShaderErrors = false; this.scale = 1; this.small = matchMedia('(pointer:coarse)').matches;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(60, 1, .1, 4000); this.casters = []; this.fade = 0; this.white = 0; this.exposure = 1; this.sat = 1; this.bloom = 1; this.rays = .2; this.hurt = 0; this.shocks = [];
     this.shCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 300); this.shCam.layers.set(1); this.eyeCam = new THREE.CubeCamera(.3, 900, new THREE.WebGLCubeRenderTarget(2)); this.eyeCam.children.forEach(c => c.layers.set(3)); this.scr = makeScreen(); this.hots = []; this.iris = new V3(.5, .5, 9); this.blur = 0; this.haze = 1; this.tick = 0; this.motes = makeMotes(this); this.initPost(); this.quality(q);
