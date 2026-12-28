@@ -61,7 +61,7 @@ export const WHEN = {
     ...lines('r_1 r_2 r_5 r_6', { over: any(beat, done('lit:rock')) }), r_3: now({ wait: 6, far: 60 }), r_4: now({ wait: 9, far: 60 }),
     // over the bay he is a long way off in no time
     d_chase: now({ wait: 8, far: 400, over: any(G => !!G.fight, beat) }), run1: now({ wait: 5, far: 400, over: any(beat, done('chased')) }), run2: now({ wait: 5, far: 400, over: any(beat, done('chased')) }),
-    ...lines('c_stacker c_plough c_auction c_brothers c_sergeant c_plum c_ambrose c_oakley w_leg w_top w_eye in1 in2 in3 in_fall b_up b_bench b_told b_sit b_more b_all', now({ wait: 4, far: 90, over: beat })),
+    ...lines('c_stacker c_plough c_auction c_brothers c_sergeant c_plum c_ambrose c_oakley w_leg w_top w_eye in1 in2 in3 in_fall b_up b_bench b_told b_sit b_more b_all b_shut b_bells b_bell2', now({ wait: 4, far: 90, over: beat })),
     ...lines('e_up1 e_up2 e_up3 e_1 e_2 e_3 e_4 e_5 e_6', now({ wait: 9, far: 900 })), ...lines('e_morn e_stowe e_tock e_derek e_dot e_oakley e_night', {}), idle: { over: beat }, idle2: { over: beat },
   },
   city: {
