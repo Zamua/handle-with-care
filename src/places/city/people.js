@@ -83,6 +83,8 @@ function shop(G, P, H, I, dt) {
 }
 export default {
   id: 'people',
+  // what the wrench is offered for, with empty hands
+  taps: G => { const P = G.city?.people; return P && G.done.has('a:lights') && !G.done.has('e:lights') ? LAMPS.filter((l, i) => !P.lamps[i]).map(l => ({ p: { x: l[0], y: l[1], z: l[2] }, r: 1.9, say: 'Knock' })) : []; },
   who: Object.fromEntries(Object.entries(CAST).map(([k, [n, kind]], i) => [k, [n, FACES.indexOf(kind || 'waiter'), { child: 560, elder: 360, singer: 450, keeper: 250, baker: 230, sailor: 270, local: 320 }[kind] || 640, 'city_face2.webp', FACES.length]])),
   talk: { ...Object.fromEntries(Object.entries(ERRANDS).flatMap(([id, q]) => Object.entries(q).map(([k, L]) => [`${id}_${k}`, L]))), ...Object.fromEntries(Object.entries(PAPER).map(([k, t]) => ['paper_' + k, [['news', t]]])) },
   before(G, dt, I) {

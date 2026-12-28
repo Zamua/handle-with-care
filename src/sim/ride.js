@@ -1,0 +1,22 @@
+// The rocket board, the same in every place that has one: on his back until he wants it, one button brings it out and puts it away. The stick alone cruises, fire is the boost (Dennis' motor), duck is the drift. It goes back on his back by itself where there is no room for it. Nothing is drawn here (src/gfx/riding.js).
+import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, PI, hypot } = Math, a = new V3(), d = new V3(), UP = new V3(0, 1, 0);
+// under a roof with walls nearly all round: a room. A bridge or an awning is none
+export const ROOM = { high: 7, far: 11, walls: 6 };
+export function room(ph, p) {
+  a.set(p.x, p.y + 1.3, p.z); if (!ph.ray(a, UP, ROOM.high, 2)) return false; let n = 0; for (let i = 0; i < 8; i++) { d.set(sin(i * PI / 4 + .2), 0, cos(i * PI / 4 + .2)); if (ph.ray(a, d, ROOM.far, 2)) n++; if (n + 7 - i < ROOM.walls) return false; } return true;
+}
+// one step, before he himself moves. o.shut: here it stays where it is, o.keep: an action that belongs to the place and not to the board
+export function ride(G, B, dt, I, o = {}) {
+  const H = G.hero; if (B.rider && H.seat !== B) B.rider = null; B.mine = true; if ((B.look = (B.look || 0) - dt) < 0) { B.look = .12; B.in = room(G.ph, H.pos); } const no = o.shut || B.in || !!G.fight && !G.fight.ride;
+  if (B.rider) {
+    const press = I.act && !o.keep || I.ride; if (!o.keep) G.near = { k: 'off' }; B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch);
+    if (H.dead) B.off(); else if (B.t > .5 && !H.lock) { if (G.under && !G.fight && I.grip && !press) B.off(true); else if (press || no) { if (press) G.said.add('t:off'); B.off(B.up); I.act = I.ride = false; } }
+    if (!B.up) B.spent = false; if (!B.up && !B.on && !B.water && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } G.canRide = !!B.rider; I.fire = I.aim = I.melee = I.throw = I.blow = I.crouch = I.dodge = false; return;
+  }
+  B.boost = B.drift = false; B.own(H); if ((G.canRide = !no && B.ready(H)) && I.ride) { I.ride = false; B.out(H); G.near = null; G.emit('mount', {}); }
+}
+// after the step: what is heard and felt of it
+export function told(G, B) {
+  if (B.popped) { B.popped = false; G.emit('hoverup', {}); } if (B.landed) { G.emit('hoverdown', { k: B.landed }); B.landed = 0; } if (B.hit) { G.emit('bump', { k: B.hit, p: B.pos.clone() }); B.hit = 0; }
+  const on = !!B.rider && B.boost; if (on !== !!B.was) { B.was = on; G.emit('boost', { on }); } if (B.kick) { G.emit('kick', { k: B.kick }); B.kick = 0; }
+}

@@ -3,8 +3,8 @@ const $ = i => document.getElementById(i), { min, max, round, hypot } = Math, el
 // id, name, usual keys, usual pad buttons. An id is what src/input.js listens for
 export const ACTS = [
   ['u', 'Forward', ['KeyW', 'ArrowUp']], ['d', 'Back', ['KeyS', 'ArrowDown']], ['l', 'Left', ['KeyA', 'ArrowLeft']], ['r', 'Right', ['KeyD', 'ArrowRight']],
-  ['jump', 'Jump', ['Space'], [0]], ['c', 'Duck, roll', ['ShiftLeft', 'KeyC'], [1]], ['use', 'Use, swing', ['KeyE']], ['m', 'Wrench', ['KeyF', 'Mouse1'], [2]], ['thr', 'Throw wrench', ['KeyR']],
-  ['fire', 'Fire', ['Mouse0', 'KeyX'], [7, 5]], ['aim', 'Aim', ['Mouse2'], [6, 4]], ['w', 'Weapons', ['Tab'], [3]], ['last', 'Last weapon', ['KeyQ']], ['ride', 'Board', ['KeyV'], [12]], ['pause', 'Pause', ['KeyP'], [9]]
+  ['jump', 'Jump', ['Space'], [0]], ['c', 'Duck, roll, drift', ['ShiftLeft', 'KeyC'], [1]], ['use', 'Use, swing', ['KeyE']], ['m', 'Wrench', ['KeyF', 'Mouse1'], [2]], ['thr', 'Throw wrench', ['KeyR']],
+  ['fire', 'Fire, boost', ['Mouse0', 'KeyX'], [7, 5]], ['aim', 'Aim', ['Mouse2'], [6, 4]], ['w', 'Weapons', ['Tab'], [3]], ['last', 'Last weapon', ['KeyQ']], ['ride', 'Board', ['KeyV'], [12]], ['pause', 'Pause', ['KeyP'], [9]]
 ];
 const PADNAME = { m: 'Wrench, use' }, BY = Object.fromEntries(ACTS.map(a => [a[0], a])), usual = (id, pad) => BY[id][pad ? 3 : 2] || [];
 // both keys of a pair are one
@@ -14,7 +14,7 @@ const TAKEN = /^(Escape|Enter|Meta|OS|Control|ContextMenu|F\d+$|CapsLock|Unident
 const WORD = { Mouse0: 'Click', Mouse1: 'Middle click', Mouse2: 'Right click', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Shift', AltLeft: 'Alt', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: '\'', Backquote: '`', Comma: ',', Period: '.', Slash: '/', IntlBackslash: '<' };
 const XB = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L stick', 'R stick', '↑', '↓', '←', '→'], PS = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→'];
 // the touch buttons: name, how wide, and where the middle lies, counted from the corner of the safe area
-const TB = { bF: ['Fire', 94, 129, 77], bJ: ['Jump', 82, 39, 135], bM: ['Wrench', 74, 37, 47], bC: ['Duck', 60, 214, 38], bW: ['Weapons', 70, 121, 167], bA: ['Aim', 56, 208, 108], bR: ['Board', 58, 48, 209] };
+const TB = { bF: ['Fire, boost', 94, 129, 77], bJ: ['Jump', 82, 39, 135], bM: ['Wrench', 74, 37, 47], bC: ['Duck, drift', 60, 214, 38], bW: ['Weapons', 70, 121, 167], bA: ['Aim', 56, 208, 108], bR: ['Board', 58, 48, 209] };
 const num = (v, a, b) => typeof v === 'number' && isFinite(v) ? max(a, min(b, v)) : null;
 export class Controls {
   constructor(I, ui, set, keep, snd) {

@@ -1,7 +1,7 @@
 // The opening's two scenes as films. What the words mean: src/film.js
 import * as THREE from 'three'; import { duo } from '../../film.js'; import { LINES } from './start_story.js';
 export default K => {
-  const { act, snd, v, sm } = K, { sin, cos, PI, min } = Math, H = () => K.G.hero, hob = K.hob, go = () => K.own.go, Y = v(0, 1, 0), qa = new THREE.Quaternion();
+  const { act, snd, v, sm } = K, { sin, cos, PI, min, max } = Math, H = () => K.G.hero, hob = K.hob, go = () => K.own.go, Y = v(0, 1, 0), qa = new THREE.Quaternion();
   const den = (p, yaw, lean = 0) => { const a = act.den ??= { p: v(), q: new THREE.Quaternion() }; a.p.copy(p); a.q.setFromAxisAngle(Y, yaw + PI).multiply(qa.setFromEuler(new THREE.Euler(lean, 0, 0))); K.hob.b.dennis.s.setScalar(.001); }, back = () => { act.den = null; K.hob.b.dennis.s.setScalar(1); };
   const lamp = (a = .6, r = 1.8, y = .5, k = 1, col = '#ffe0b4') => ({ at: () => { const h = H(); return [h.pos.x + sin(h.yaw + a) * r, h.pos.y + 1.1 + y, h.pos.z + cos(h.yaw + a) * r]; }, col, r: 4, k }), from = (a, r, y = 0, w = 'hob') => () => { const h = H(), p = K.who(w, v()); return [p.x + sin(h.yaw + a) * r, p.y + y, p.z + cos(h.yaw + a) * r]; };
   const roof = () => K.G.checks.find(c => c.id === 'roof'), fly = v(), UPY = .12;
@@ -26,6 +26,10 @@ export default K => {
   const goal = () => K.G.city.goals.dot, dotAt = v(), P0 = () => { const g = goal(); return [g.x, g.y, g.z]; };
   const stand = () => { const h = H(), g = goal(); if (h.seat) K.G.city.board.off(); h.put(g.x - 1.6, g.y + .02, g.z - 3.4, 0); h.vel.set(0, 0, 0); h.st = 'ground'; h.lock = true; h.landT = 9; h.yaw = Math.atan2(1.6, 3.4); }, onBoard = (z, x = 0, yaw = PI) => { const g = goal(), B = K.G.city.board; B.pos.set(g.x + .7 + x, g.y + .04, g.z + z); B.yaw = yaw; B.vel.set(0, 0, 0); go().dot(dotAt.set(B.pos.x, B.pos.y + .34, B.pos.z).clone(), yaw); };
   const rest = () => { const g = goal(), B = K.G.city.board, n = K.G.other.find(e => e.k === 'npc' && e.id === 'dot'); B.pos.set(g.x + .8, g.y + .04, g.z + 2.9); B.yaw = 2.6; go().dot(v(...n.p), n.a * PI / 180); }, toDot = { at: () => { const g = goal(); return [g.x - 1.0, g.y + 2.0, g.z - 1.4]; }, col: '#ffe8c8', r: 4, k: 1 };
+  // the board on the pavement, with Dennis on it from way 1 on. up: how high it floats over where it lay
+  const B = () => K.G.city.board, BM = new THREE.Matrix4(), lay = (way, up = 0) => { const b = B(); K.own.riding.lay(BM.makeRotationAxis(Y, b.yaw).setPosition(b.pos.x, b.pos.y + .22 + up, b.pos.z), way); }, near = () => { rest(); const b = B(), h = H(); h.pos.set(b.pos.x - 1.9, goal().y + .02, b.pos.z - 1.7); h.yaw = Math.atan2(b.pos.x - h.pos.x, b.pos.z - h.pos.z); h.vel.set(0, 0, 0); };
+  // x to its right, z to its nose
+  const board = (x, y, z) => () => { const b = B(), s = sin(b.yaw), c = cos(b.yaw); return [b.pos.x + c * x + s * z, b.pos.y + y, b.pos.z - s * x + c * z]; }, toBoard = { at: board(1.2, 2.2, -1.2), col: '#ffe8c8', r: 4, k: 1 };
   const face = (a, r, h) => () => { const g = goal(); return [g.x + sin(a) * r, g.y + h, g.z + cos(a) * r]; };
   const c6dot = {
     lines: LINES.c6dot, light: [lamp()],
@@ -40,8 +44,16 @@ export default K => {
       { say: 5, pre: .2, post: .4, ...duo(H, .5, 1.75), mood: 'wide' },
       { say: 6, pre: .3, post: .4, light: [toDot], cam: { at: face(-2.75, 2.2, .9), look: ['dot', 0, -.10, 0], to: { at: face(-2.8, 1.8, .84) }, ease: 'lin', mm: 40, hand: .2, f: 3.4, focus: 'dot' } },
       { say: 7, pre: .3, post: .7, light: [toDot], cam: { at: face(-1.2, 3.6, .8), look: face(.3, 2.2, .45), to: { at: face(-.9, 3.3, .7) }, ease: 'io', mm: 32, hand: .2, f: 7 }, do: [[1.5, () => { snd('double', goal()); }]] },
+      // Dennis has an idea: off Hob's back, over to the board, and the straps snap shut
+      { say: 8, pre: .15, post: .25, ...duo(H, .5, 1.75), do: [[.1, () => hob.clock.set('happy', 3)]] },
+      { t: 2.0, light: [toBoard], go() { near(); snd('double', H().pos); }, each(t) { lay(t < 1.15 ? min(.999, max(0, (t - .15) / 1.0)) : 1, t > 1.15 ? -.05 * sin(min(1, (t - 1.15) / .25) * PI) : 0); if (t < 1.1 && t > .15) { hob.jet(fly); for (let i = 0; i < 2; i++) K.fx.p({ x: fly.x, y: fly.y, z: fly.z, vx: K.rnd(-.6, .6), vy: -2.5, vz: K.rnd(-.6, .6), life: .22, s0: .15, s1: .04, c: [1, .6, .2], k: 4, kind: 0 }); } }, cam: { at: board(1.9, 1.05, -1.5), look: board(-.3, .75, .5), to: { look: board(0, .30, 0) }, d: 1.3, ease: 'io', mm: 28, hand: .25, f: 6, focus: board(0, .3, -.3) }, do: [[1.15, () => { snd('clack', B().pos); snd('land', B().pos, .5); K.shake(.12); }], [1.45, () => snd('fit', B().pos)]] },
+      { say: 9, pre: .1, post: .35, light: [toDot], go: () => lay(1), each: () => lay(1), cam: { at: face(-2.75, 2.2, .9), look: ['dot', 0, -.10, 0], to: { at: face(-2.8, 1.85, .84) }, ease: 'lin', mm: 40, hand: .2, f: 3.4, focus: 'dot' }, do: [[.5, () => snd('clack', goal(), .7)], [1.2, () => snd('fit', goal())]] },
+      { say: 10, pre: .15, post: .9, light: [toBoard], go: () => lay(1), each(t) { lay(1, .02 + .02 * sin(t * 2.4)); }, cam: { at: board(1.0, 1.05, -1.55), look: board(0, .22, -.42), to: { at: board(.75, .95, -1.35) }, ease: 'lin', mm: 38, hand: .2, f: 3.6, focus: board(0, .3, -.5) }, do: [[.1, () => hob.clock.set('happy', 4)]] },
+      // and it jumps onto his back
+      { t: 1.5, light: [lamp(PI - .6)], go() { near(); lay(1); }, each(t) { if (t < .45) lay(1, .02 + sm(0, .45, t) * .12); else if (K.own.riding.lies) { K.own.riding.take(); snd('whoosh', H().pos); snd('high', H().pos); } }, cam: { at: from(PI - .55, 2.7, .25), look: ['hob', 0, -.35, 0], to: { at: from(PI - .45, 2.4, .2) }, ease: 'lin', mm: 32, hand: .25, f: 6 }, do: [[.94, () => { snd('clack', H().pos); K.shake(.1); hob.gesture?.('open'); }]] },
+      { say: 11, pre: .3, post: 1.0, mood: 'ok', ...duo(H, -.5, 1.9), do: [[.1, () => hob.clock.set('happy', 4)]] },
     ],
-    end() { go().dot(null); },
+    end() { K.own.riding.forget(); go().dot(null); },
   };
   return { arrive, c6dot };
 };

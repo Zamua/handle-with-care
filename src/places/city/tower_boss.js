@@ -23,7 +23,7 @@ export function clear(G, T) {
 export function fight(G, T, dt, I) {
   const f = G.foes.find(f => f.t === 'tow'), z = G.zones.tower; if (!f || G.fight !== z) return; const W = war(G, T), H = G.hero, B = G.city.board; T.arena0 ??= G.arena; W.t += dt; W.f = f; const g = G.city.goals?.tower; if (g) { T.goal0 ??= g.clone(); if (W.mode === 'chase') g.copy(f.pos).setY(f.pos.y + 2.4); }   // in the chase the sign that shows the way shows him
   G.arena = W.mode === 'chase' ? [T.o.x, T.o.z, 1e4] : [T.o.x, T.o.z, EDGE];
-  if (B) { B.shut = W.mode === 'arena'; if (B.shut && B.rider) B.off(true); } W.beam = null;
+  z.ride = W.mode !== 'arena'; if (B) { B.shut = !z.ride; if (B.shut && B.rider) B.off(true); } W.beam = null;
   if (W.mode === 'chase' && !H.dead && !H.lock && f.st === 'chase') {
     let best = null, bd = PULL.near; for (const c of W.clamps) { if (c.off) continue; own(f, ...c.p, a); const d = a.distanceTo(b.copy(H.pos).setY(H.pos.y + .9)); if (d < bd) { bd = d; best = c; } } W.close = best; if (best) G.near = { k: 'part', say: 'Hold to pull' }; if (best && I.grip) { best.k = min(1, best.k + dt / PULL.time); W.beam = best; if (B?.rider) { own(f, best.p[0] * 2.6, 0, best.p[2], a); const v = B.vel, k = min(1, dt * 1.6); v.x += (sin(f.yaw) * W.v - v.x) * k * .5; v.z += (cos(f.yaw) * W.v - v.z) * k * .5; }
       if (best.k >= 1) { best.off = true; const n = W.clamps.filter(c => c.off).length; G.emit('clamp', { p: own(f, ...best.p), n, f }); if (n === 3) { G.done.add('towed'); f.to('skid'); W.mode = 'turn'; W.from = f.pos.clone(); W.yaw0 = f.yaw; } } } for (const c of W.clamps) if (!c.off && c !== W.beam) c.k = max(0, c.k - dt * .6);

@@ -62,7 +62,7 @@ part.make = X => {
       for (const k in W) W[k].end();
       // a small tag for each place he may want to go to. At the edge of the picture if it lies to the side or behind
       const L = sc ? [] : goals(G); for (const id in UI.tags) if (!L.includes(id)) UI.tags[id].style.opacity = 0;
-      for (const id of L) { const g = C.goals[id], el = UI.tag(id), d = hypot(g.x - cam.x, g.z - cam.z); b.set(g.x, g.y + 2.9, g.z).project(R.cam); let { x, y } = b; if (b.z > 1) { x = x > 0 ? -2 : 2; y = .1; } const mx = .90, my = .62; if (abs(x) > mx) { y = x > 0 ? max(.16, min(.45, y)) : max(-.34, min(-.20, y)); x = x > 0 ? mx : -mx; }   // on the right above the buttons of a phone, on the left below the numbers
+      for (const id of L) { const g = C.goals[id], el = UI.tag(id), d = hypot(g.x - cam.x, g.z - cam.z); b.set(g.x, g.y + 2.9, g.z).project(R.cam); let { x, y } = b; if (b.z > 1) { x = x > 0 ? -2 : 2; y = .1; } const mx = .90, my = .62; if (abs(x) > mx) { y = x > 0 ? max(document.body.classList.contains('board') ? .44 : .16, min(.45, y)) : max(-.34, min(-.20, y)); x = x > 0 ? mx : -mx; }   // on the right above the buttons of a phone, on the left below the numbers
         y = max(-.45, min(my, y)); el.style.opacity = d < 14 ? 0 : .92; el.style.transform = `translate(${((x * .5 + .5) * innerWidth).toFixed(1)}px,${((.5 - y * .5) * innerHeight).toFixed(1)}px) scale(${d > 160 ? .8 : 1})`; }
     },
   };

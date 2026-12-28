@@ -1,0 +1,13 @@
+// node dev/city-frames.mjs: the rocket board at 120, 60, 40, 30 and 20 pictures a second: one start of the boost per press, one end, the same speed and the same bend in a drift. Needs `python3 bake/city.py dry solid` first
+import fs from 'fs'; import esbuild from 'esbuild'; import * as THREE from 'three'; const OUT = `/tmp/frames${process.pid}.mjs`; await esbuild.build({ stdin: { contents: `export { Game } from './src/sim/game.js'; export { PLACES } from './src/places/index.js';`, resolveDir: '.' }, bundle: true, format: 'esm', platform: 'node', outfile: OUT, logLevel: 'error' }); const { Game, PLACES } = await import(OUT); fs.rmSync(OUT);
+const B = fs.readFileSync('/tmp/city_solid.f32'), P = new Float32Array(B.buffer.slice(B.byteOffset, B.byteOffset + B.length)), ents = JSON.parse(fs.readFileSync('/tmp/city_ents.json')), W = { J: { ents, col: { p: 0, l: 1 } }, arr: (T, w) => w ? new Uint8Array(P.length / 9) : P }, mz = new THREE.Vector3(), { sin, cos, PI } = Math;
+let ok = true; const say = (n, good, ...m) => { if (!good) ok = false; console.log(good ? 'ok  ' : 'BAD ', n, ...m); }, seen = {};
+for (const fps of [60, 120, 40, 30, 20]) {
+  const log = [], G = new Game(W, (n, o) => log.push([n, o]), { lvl: 9, done: PLACES.city.guest.done, arms: { tacker: { lvl: 4 } }, cur: 'tacker', money: 1e6 }, PLACES.city), H = G.hero, K = G.city.board;
+  const run = (s, I = {}) => { for (let i = 0; i < Math.round(s * fps); i++) { mz.copy(H.pos).setY(H.pos.y + 1); G.frame(1 / fps, { x: 0, z: 0, face: K.yaw, ...(typeof I === 'function' ? I() : I) }, { f: null, p: mz }, mz); } }, count = f => log.filter(f).length;
+  G.enter('street'); run(1); H.put(150, 4.3, -150, 0); K.pos.set(150, 4.3, -150); K.vel.set(0, 0, 0); K.up = false; K.yaw = 0; K.mount(H); run(.3); log.length = 0;
+  run(2.5, { z: 1, fire: true }); const v = K.vel.length(), on = count(([n, o]) => n === 'boost' && o.on), kick = count(([n]) => n === 'kick'), off0 = count(([n, o]) => n === 'boost' && !o.on), y0 = K.yaw;
+  run(.5, () => ({ x: sin(K.yaw + PI / 2), z: cos(K.yaw + PI / 2), fire: true, low: true })); const bend = K.yaw - y0; run(.5, { z: 1 }); const off = count(([n, o]) => n === 'boost' && !o.on);
+  seen[fps] = { v, bend, on, kick, off0, off }; const S = seen[60]; say(fps + ' pictures a second', on === 1 && off0 === 0 && off === 1 && kick === S.kick && Math.abs(v - S.v) < 1 && v > 34 && Math.abs(bend - S.bend) < .12 && bend > .8, `${v.toFixed(1)} m/s, starts ${on}, ends while held ${off0}, ends ${off}, kicks ${kick}, bend ${bend.toFixed(2)}`);
+}
+console.log(ok ? 'ALL GOOD' : 'NOT YET'); process.exit(ok ? 0 : 1);

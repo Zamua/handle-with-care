@@ -8,7 +8,7 @@ export const TALK = {
   p_land: [['spotter', 'Nobody has searched this swan yet! Take it away!'], ['dennis', 'But where would a swan hide anything?'], ['midge', 'Quick, everybody up into the tree house!']],
   p_duck: [['midge', 'Out of the way, Hob! We\'re letting the swing go!']],
   p_gone: [['midge', 'They\'re all gone! Come down, everybody!']],
-  p_hi: [['midge', 'Hello, Hob! The swan says hello as well!']], p_hi2: [['midge', 'Higher! Higher!']],
+  p_hi: [['midge', 'Hello, Hob! The swan says hello as well!']], p_hi2: [['midge', 'Look, Hob! I can touch the sky!']],
   p_lamp: [['dennis', 'That lamp is one of Stowe\'s. Don\'t let it shine on us, Hob!']],
   p_caught: [['spotter', 'Nobody has searched you two yet! Stay where you are!'], ['dennis', 'It\'s calling a van! Run, or get ready!']],
 };
