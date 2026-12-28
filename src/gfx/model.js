@@ -74,7 +74,7 @@ export class Body {
   constructor(R, name) {
     const M = this.M = models[name], n = M.bones.length; this.R = R; this.u = { ...own(), uBones: { value: Array.from({ length: n * 3 }, () => new THREE.Vector4()) } };
     this.mat = mat(SKIN_V(n), SKIN_F, look(R, M, this.u)); this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
-    this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush(); this.mesh.near = () => this.far(true) * lens(R) < SMALL;
+    this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush(); this.mesh.near = () => this.far(true) * lens(R) < SMALL; this.mesh.within = F => this.seen(F);
     if (M.L.length > 1) { this.mesh.updateMatrixWorld = () => { const i = this.far(), L = this.L ?? M.L; this.mesh.L = [this.seen() ? L[i] : none(M), L[Math.max(i, 1)]]; }; this.mesh.updateMatrixWorld(); }   // called once a frame when the camera stands where it will be for the picture
   }
   // from here on it is in pieces
@@ -88,7 +88,7 @@ export class Body {
   // a root made tiny hides the body around one loose part: that part is still full size
   far(raw) { const e = this.root.elements, c = U.uCam.value, k = Math.hypot(e[4], e[5], e[6]), z = 1.4 / (this.M.e * (k > .001 ? k : 1)), d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * (z < 1 ? z ** .6 : z), small = this.R.qn === 'low' || this.R.qn === 'least'; if (raw) return d; return Math.min(d < (small ? 1.6 : 3.4) ? 0 : d < (small ? 7 : 16) ? 1 : d < (small ? 14 : 34) ? 2 : 3, this.M.L.length - 1); }
   // is any of him in the picture? In pieces he always counts as seen
-  seen() { if (this.L || this.R.whole || !this.R.fr) return true; const e = this.root.elements, s = Math.hypot(e[4], e[5], e[6]), b = Body.ball ??= new THREE.Sphere(); if (s < .001) return true; b.center.set(e[12] + e[4] * this.M.e * .5, e[13] + e[5] * this.M.e * .5, e[14] + e[6] * this.M.e * .5); b.radius = this.M.e * s * 1.6 + (this.wide || .6); return this.R.fr.intersectsSphere(b); }
+  seen(F = this.R.fr) { if (this.L || this.R.whole || !F) return true; const e = this.root.elements, s = Math.hypot(e[4], e[5], e[6]), b = Body.ball ??= new THREE.Sphere(); if (s < .001) return true; b.center.set(e[12] + e[4] * this.M.e * .5, e[13] + e[5] * this.M.e * .5, e[14] + e[6] * this.M.e * .5); b.radius = this.M.e * s * 1.6 + (this.wide || .6); return F.intersectsSphere(b); }
   at(n, out = new V3(), off) { const b = this.b[n]; if (off) return out.copy(off).applyMatrix4(b.w); return out.setFromMatrixPosition(b.w); }
   dispose() { this.R.scene.remove(this.mesh); this.R.dropCaster(this.mesh); this.mat.dispose(); this.dmat.dispose(); }
 }
@@ -109,8 +109,8 @@ function plainer(M, part) {
 // many of the same: crates, washers, pieces that fly off. Those further away are drawn with the plainer shape
 export class Many {
   constructor(R, name, max, shadow = true, part = .004) {
-    this.R = R; this.max = max; const M = models[name], F = this.far = plainer(M, part); this.u = own(); this.mat = mat(SKIN_V(0), SKIN_F, INSTL(look(R, M, this.u))); if (shadow) this.dmat = mat(DEPTH_SKIN_V(0), DEPTH_F, { side: THREE.DoubleSide, defines: { INST: 1 } }); this.D = new Float32Array(max * 16); this.n = 0; this.dirty = true;
-    this.L = [M.G, ...F ? [F.G] : []].map(g => { const G = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'col', 'mr', 'uv', 'side']) if (g.attributes[k]) G.setAttribute(k, g.attributes[k]); G.setIndex(g.index); const A = ['iA', 'iB', 'iC', 'iX'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(k, a); return a; }); G.instanceCount = 0; const m = new THREE.Mesh(G, this.mat); m.name = name; m.frustumCulled = false; R.scene.add(m); if (shadow) R.addCaster(m, this.dmat); return { G, A, m, n: 0 }; });
+    this.R = R; this.max = max; const M = this.M = models[name], F = this.far = plainer(M, part); this.u = own(); this.mat = mat(SKIN_V(0), SKIN_F, INSTL(look(R, M, this.u))); if (shadow) this.dmat = mat(DEPTH_SKIN_V(0), DEPTH_F, { side: THREE.DoubleSide, defines: { INST: 1 } }); this.D = new Float32Array(max * 16); this.n = 0; this.dirty = true;
+    this.L = [M.G, ...F ? [F.G] : []].map(g => { const G = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'col', 'mr', 'uv', 'side']) if (g.attributes[k]) G.setAttribute(k, g.attributes[k]); G.setIndex(g.index); const A = ['iA', 'iB', 'iC', 'iX'].map(k => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(THREE.DynamicDrawUsage); G.setAttribute(k, a); return a; }); G.instanceCount = 0; const m = new THREE.Mesh(G, this.mat); m.name = name; m.frustumCulled = false; R.scene.add(m); const l = { G, A, m, n: 0 }; if (shadow) { R.addCaster(m, this.dmat); m.within = F => this.any(l, F); } return l; });
     this.mesh = this.L[0].m; this.G = this.L[0].G; this.at = new V3(1e9, 0, 0); this.mesh.updateMatrixWorld = () => this.part();       // called once a frame when the camera stands where it will be for the picture
   }
   begin() { this.n = 0; }
@@ -121,6 +121,11 @@ export class Many {
     const D = this.D, [N, F] = this.L; if (F) F.m.visible = this.mesh.visible && F.n > 0; if (!this.mesh.visible && !this.dirty) return; const c = this.R.cam.position, k = lens(this.R); if (!this.dirty && (!F || this.k === k && this.at.distanceToSquared(c) < .25)) return; this.dirty = false; this.at.copy(c); this.k = k; for (const l of this.L) l.n = 0;
     for (let i = 0; i < this.n; i++) { const o = i * 16; let l = N; if (F) { const x = D[o + 3] - c.x, y = D[o + 7] - c.y, z = D[o + 11] - c.z, s = this.far.off / k; if (x * x + y * y + z * z > s * s * Math.max(D[o] * D[o] + D[o + 4] * D[o + 4] + D[o + 8] * D[o + 8], D[o + 1] * D[o + 1] + D[o + 5] * D[o + 5] + D[o + 9] * D[o + 9], D[o + 2] * D[o + 2] + D[o + 6] * D[o + 6] + D[o + 10] * D[o + 10])) l = F; } const j = l.n++ * 4; for (let q = 0; q < 4; q++) { const a = l.A[q].array; a[j] = D[o + q * 4]; a[j + 1] = D[o + q * 4 + 1]; a[j + 2] = D[o + q * 4 + 2]; a[j + 3] = D[o + q * 4 + 3]; } }
     for (const l of this.L) { l.G.instanceCount = l.n; if (l.n) for (const a of l.A) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * 4); a.needsUpdate = true; } } if (F) F.m.visible = this.mesh.visible && F.n > 0;
+  }
+  // does one of them reach in there?
+  any(l, F) {
+    const b = Body.ball ??= new THREE.Sphere(), s = this.M.G.boundingSphere || (this.M.G.computeBoundingSphere(), this.M.G.boundingSphere), r = s.radius + s.center.length(), [A, B, C] = l.A.map(a => a.array);
+    for (let i = 0; i < l.n * 4; i += 4) { b.center.set(A[i + 3], B[i + 3], C[i + 3]); b.radius = r * Math.sqrt(Math.max(A[i] ** 2 + B[i] ** 2 + C[i] ** 2, A[i + 1] ** 2 + B[i + 1] ** 2 + C[i + 1] ** 2, A[i + 2] ** 2 + B[i + 2] ** 2 + C[i + 2] ** 2)) + .1; if (F.intersectsSphere(b)) return true; } return false;
   }
   dispose() { for (const l of this.L) { this.R.scene.remove(l.m); this.R.dropCaster(l.m); l.G.dispose(); } this.mat.dispose(); this.dmat?.dispose(); }
 }

@@ -22,7 +22,9 @@ function scenery(G, S, dt) {
   if (!S.flats.length) return; const z = G.zones.back, on = G.fight === z && !z.fin, H = G.hero; if (on) { S.setT -= dt; if (S.setT <= 0) { S.set = (S.set + 1) % 2; S.setT = 11; G.emit('scenery', { set: S.set }); if (S.set === 0 && !G.said.has('c_paint2')) G.said.add('c_paint2'); } } else { S.set = -1; S.setT = 1; }
   for (const q of S.flats) { const down = q.set === S.set, y0 = q.y; let to = down ? 0 : 1; q.v = to < q.h ? max(-1.1, q.v - dt * 3) : to > q.h ? min(.9, q.v + dt * 2) : 0;
     let h = clamp(q.h + q.v * dt, 0, 1); if (down && h > 0 && h < .55) G.warn(q.p, 1.9, 1 - h); if (down && q.h > .14 && h <= .2 && under(q, H.pos, .5)) { h = max(h, .2); q.v = 0; }        // it waits for him to step out
-    if (q.h > 0 && h === 0) { q.v = 0; G.emit('flatland', { q }); for (const f of G.foes) if (!f.dead && !f.k.fly && under(q, f.pos, f.k.r)) f.pos.z += f.pos.z > q.p.z ? .8 : -.8; } q.h = h; q.m.pos.y = q.p.y + q.tall + h * 15; q.m.on = h < .5; }
+    if (q.h > 0 && h === 0) { q.v = 0; G.emit('flatland', { q }); for (const f of G.foes) if (!f.dead && !f.k.fly && under(q, f.pos, f.k.r)) f.pos.z += f.pos.z > q.p.z ? .8 : -.8; } q.h = h; q.m.pos.y = q.p.y + q.tall + h * 15; q.m.on = h < .5;
+    // he ran under it at the last moment: it comes down beside him, on the side he is on, and never around him
+    const p = H.pos, z = p.z - q.p.z; if (q.m.on && abs(z) < .2 && abs(p.x - q.p.x) < q.w / 2 && p.y < q.m.pos.y - .1 && p.y + 1.2 > q.m.pos.y - q.tall) { p.z = q.p.z + (z < 0 ? -.55 : .55); H.vel.z = 0; } }
 }
 const under = (q, p, r) => abs(p.x - q.p.x) < q.w / 2 + r && abs(p.z - q.p.z) < .3 + r && p.y < q.p.y + 5 && p.y > q.p.y - 1;
 export default {
