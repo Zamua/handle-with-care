@@ -294,5 +294,29 @@
   "end": 97.641315,
   "length": 97.391315,
   "bpm": 138.0
+ },
+ "dawn_calm": {
+  "file": "dawn_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 96.25,
+  "length": 96.0,
+  "bpm": 120.0
+ },
+ "dawn_fight": {
+  "file": "dawn_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 96.25,
+  "length": 96.0,
+  "bpm": 120.0
+ },
+ "dawn_boss": {
+  "file": "dawn_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 76.039478,
+  "length": 75.789478,
+  "bpm": 152.0
  }
 }

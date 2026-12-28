@@ -11,7 +11,7 @@ export const U = {
   uPre: { value: null }, uPrev: { value: null }, uPrevOn: { value: 0 }, uVP: { value: new THREE.Matrix4() }, uWas: { value: new THREE.Matrix4() }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
   uDusk: { value: Object.assign(new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat), { needsUpdate: true }) }, uDuskBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uNight: v3(0, 0, 0),   // how much of the lamps is on (dusk.js); everywhere else all of it
-  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
+  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uAirM: { value: new THREE.Matrix4() }, uAirBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
   // lamps that go on over a whole city: the middle (x, z), how far they are on, how bright the others still are (1: nothing of the kind)
   uWave: { value: new THREE.Vector4(0, 0, 0, 1) },
 };
@@ -25,6 +25,9 @@ precision highp float; precision highp sampler2DArray; precision highp sampler2D
 uniform float uTime, uCloud, uStars; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWave; uniform sampler2D uNoise; uniform sampler2D uDusk; uniform vec4 uDuskBox;
 // what comes from the night itself in a place whose lamps are out, so that shade is never black
 uniform vec3 uNight;
+// houses that have moved since their light was baked: what moves in there takes the light of where they stood. uAirBox: the middle (x, z), how far round it, 0: nothing of the kind
+uniform mat4 uAirM; uniform vec4 uAirBox;
+vec3 airAt(vec3 p){return abs(p.x-uAirBox.x)<uAirBox.z&&abs(p.z-uAirBox.y)<uAirBox.z?(uAirM*vec4(p,1.)).xyz:p;}
 float dusk(vec2 p){return textureLod(uDusk,(p-uDuskBox.xy)*uDuskBox.zw,0.).r;}
 #define LAMPS ${LAMPS}
 uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS]; uniform int uLampN; uniform vec4 uRes; uniform vec2 uNearFar; uniform sampler2D uDepth;

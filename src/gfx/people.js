@@ -182,7 +182,8 @@ export class People {
       // the words stand over his head, smaller the further away he is
       const R = this.R, c = this.cloud, tall = (this.crowd.by[p.who]?.tall || 1.5) * (p.size || 1); T.set(p.x, p.y + tall + .22 - (p.clip === 'sit' ? .3 : 0), p.z).project(R.cam); const on = T.z < 1 && abs(T.x) < 1.2 && abs(T.y) < 1.15 && d < 17; c.style.opacity = on ? 1 : 0; if (on) { const k = clamp(6.5 / max(1, hypot(p.x - R.cam.position.x, p.z - R.cam.position.z)), .66, 1); c.style.transform = `translate(${((clamp(T.x, -.68, .68) * .5 + .5) * innerWidth).toFixed(1)}px,${((-clamp(T.y, -.7, .72) * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`; } return;
     }
-    if (busy || this.hush > 0) return; this.hush = .3; const D = this.D;
+    if (busy) this.hush = max(this.hush, 2.5); // nobody calls out in the moment a scene or a talk ends
+    if (this.hush > 0) return; this.hush = .3; const D = this.D;
     // two who stand together: the first talk of this part of town that these two can have
     let b = null, bd = 8; for (const p of this.stay) if (p.group && p.n === 0 && !p.told && !p.flee && !(p.up < .9) && abs(p.y - X.y) < 2.5) { const d = hypot(p.x - X.x, p.z - X.z); if (d < bd) { bd = d; b = p; } } if (b) { const i = D.heard.findIndex((t, i) => !this.heard.has('t' + i) && t.at === b.area && this.cast(b.group, t.L)); b.told = true; if (i >= 0) { this.heard.add('t' + i); const c = this.cast(b.group, D.heard[i].L); this.begin(D.heard[i].L.map(([k, s]) => [c[k], s]), 17); return; } }
     if (this.hailT < 0) { this.hailT = 1; const at = D.area?.(X.x, X.y, X.z); if (this.say(D.hail.map((h, i) => ['h' + i, h.filter(Array.isArray), h.find(x => typeof x === 'string')]).filter(h => (!h[2] || h[2] === at) && G.calling(h[1][0][1])), G, 5)) this.hailT = 28; }

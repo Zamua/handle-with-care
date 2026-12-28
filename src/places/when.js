@@ -9,6 +9,7 @@ const any = (...L) => G => L.some(f => f(G)), not = f => G => !f(G), foe = (t, r
 const at = (x, y, z, r) => G => hypot(G.hero.pos.x - x, G.hero.pos.z - z) < r && abs(G.hero.pos.y - y) < 4, left = n => G => ['works', 'houses', 'lock3'].filter(id => !G.done.has('r:' + id)).length === n;
 // about what happens this very second
 const now = (o = {}) => ({ war: 1, wait: 1.5, ...o }), fight = (o = {}) => now({ ok: boss, ...o }), SHOUT = now();
+const lines = (names, rule) => Object.fromEntries(names.split(' ').map(k => [k, rule]));
 // in every place
 const ALL = {
   low: { war: 1, wait: 2, ok: G => G.hero.hp < G.hero.hpMax * .4 }, boom: now({ wait: 3 }), solder: { ok: G => G.solder > 0 }, wet: {}, box: now(), phase1: SHOUT, phase2: SHOUT, fell: SHOUT, idle: {}, idle2: {}, idle3: {},
@@ -51,6 +52,17 @@ export const WHEN = {
     // they talk while they search, not once they have seen him
     o9_rug: { war: 1, ok: G => !G.fight && band('search')(G) && !G.foes.some(f => f.zone?.id === 'search' && f.st !== 'sleep' && f.st !== 'work') }, o9_sock: { war: 1, ok: G => !G.fight && band('search')(G) && !G.foes.some(f => f.zone?.id === 'search' && f.st !== 'sleep' && f.st !== 'work') },
     phase3: SHOUT, b9_fit1: SHOUT, b9_fit2: SHOUT, b9_fit3: SHOUT, b9_fit4: SHOUT, b9_fit5: SHOUT, k9_head: now({ wait: 3 }), k9_bare: now({ wait: 4 }), k9_small: fight({ wait: 3 }), k9_derek: fight({ wait: 3 }), idle: { over: beat }, idle2: { over: beat }, idle3: { over: beat },
+  },
+  dawn: {
+    // three places in any order; their first words come while the robots there are awake
+    d_start: { wait: 15, far: 60, over: any(won('market'), won('hill'), won('rock')) }, d_market: { war: 1, over: any(beat, done('lit:market')) }, d_hill: { war: 1, over: any(beat, done('lit:hill')) }, d_rock: { war: 1, over: any(beat, done('lit:rock')) }, d_market2: { wait: 15 }, d_hill2: { wait: 15 }, d_rock2: { wait: 15 }, d_two: { wait: 15, far: 60, over: any(beat, done('one')) }, d_last: { wait: 15, far: 60, over: any(beat, done('one')) },
+    ...lines('m_1 m_2 m_3 m_4 m_5 m_6 m_7 m_8 m_9 m_10 m_11 m_12', { over: any(beat, done('lit:market')) }), m_1: now({ wait: 6, over: any(beat, done('lit:market')) }),
+    ...lines('h_1 h_2 h_4 h_ok h_plot', { over: any(beat, done('lit:hill')) }), h_go: now({ wait: 6, over: any(beat, done('lit:hill')) }), h_3: now({ wait: 6, over: any(beat, done('c:tip1')) }), h_block: now({ wait: 6, over: any(beat, done('c:tree')) }), h_tip2: now({ wait: 6, over: any(beat, done('c:tip2')) }), h_bolt: now({ wait: 12, over: any(beat, done('lit:hill')) }),
+    ...lines('r_1 r_2 r_5 r_6', { over: any(beat, done('lit:rock')) }), r_3: now({ wait: 6, far: 60 }), r_4: now({ wait: 9, far: 60 }),
+    // over the bay he is a long way off in no time
+    d_chase: now({ wait: 8, far: 400, over: any(done('chased'), beat) }), run1: now({ wait: 5, far: 400, over: any(beat, done('chased')) }), run2: now({ wait: 5, far: 400, over: any(beat, done('chased')) }),
+    ...lines('c_stacker c_plough c_auction c_brothers c_sergeant c_plum c_ambrose c_oakley w_leg w_top w_eye in1 in2 in3 in_fall b_up b_bench b_told b_sit b_more b_all', now({ wait: 4, far: 90, over: beat })),
+    ...lines('e_up1 e_up2 e_up3 e_1 e_2 e_3 e_4 e_5 e_6', now({ wait: 9, far: 900 })), ...lines('e_morn e_stowe e_tock e_derek e_dot e_oakley e_night', {}), idle: { over: beat }, idle2: { over: beat },
   },
   city: {
     c6_sea: { wait: 4 }, c6_down: { over: any(done('met:dot'), G => G.hero.pos.y < 40) }, c6_cafe: { far: 9 }, c6_again: { far: 9, wait: 3 }, c6_table: { far: 12 }, c6_thanks: { far: 14 }, ...Object.fromEntries([1, 2, 3].map(n => ['c6_n' + n, { over: G => ['wheel', 'pendulum', 'hand'].filter(k => G.done.has('part:' + k)).length !== n }])),

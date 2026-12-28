@@ -36,6 +36,11 @@ class World:
             with s.at(x, y, z, a): s.light(*q)
         R0, t0 = s.stack[-1]; Q = R0 @ (yaw(a) if R is None else R) * np.asarray(size, float); s.kinds[name]['at'].append((Q, t0 + R0 @ V(x, y, z), rgb(tint) if isinstance(tint, str) else np.asarray(tint, float)))
     def light(s, x, y, z, c='#ffc98a', k=1., reach=9.): s.lights.append((s.world(x, y, z), rgb(c) ** 2.2 * k, reach))      # a lamp that lights what is near it, only in the bake
+    def room(s, x0, x1, y0, y1, z0, z1): s.__dict__.setdefault('rooms', []).append((*s.world(x0, y0, z0), *s.world(x1, y1, z1)))      # a room with a floor and a ceiling: whoever is in it is to be lit by what is in it
+    def airy(s, g, cell):
+        """points of the grid that lie in the floor or above the ceiling of a room see nothing of its lamps: they are taken from inside it"""
+        for x0, y0, z0, x1, y1, z1 in getattr(s, 'rooms', ()):
+            q = (g[:, 0] > min(x0, x1)) & (g[:, 0] < max(x0, x1)) & (g[:, 2] > min(z0, z1)) & (g[:, 2] < max(z0, z1)) & (g[:, 1] > y0 - cell) & (g[:, 1] < y1 + cell * .5); g[q, 1] = np.clip(g[q, 1], y0 + min(1., (y1 - y0) * .4), y1 - .7)
     # ---- where things are put: with w.at(x, y, z, yaw): ...
     class _At:
         def __init__(s, w, T): s.w, s.T = w, T
@@ -164,7 +169,7 @@ class World:
                     for Q, o, T_ in q['at']: d = np.zeros((len(p['v']), 11)); d[:, :3] = p['v'] @ Q.T + o; x = p['n'] @ np.linalg.inv(Q); d[:, 3:6] = x / (np.linalg.norm(x, axis=1, keepdims=True) + 1e-9); d[:, 8:11] = p['tint'] * T_; bD.append(d); bT.append(p['t'] + m); bL.append(np.full(len(d), p['layer'])); bE.append(np.zeros(len(d))); m += len(d)
         bD, bT, bL, bE = np.concatenate(bD), np.concatenate(bT), np.concatenate(bL), np.concatenate(bE); kin = np.arange(64); kin[list(KIN)] = list(KIN.values()); print('light for', len(bD), 'corners', flush=True); gi, sunv = bake_light(bD, bT, kin[bL], np.where(np.isin(bL, SOFT + (40, 42)), 0, bE), light, rays); gi = lamplight(bD, gi, s.lights)
         pr_ = None
-        if probe is not None: lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); g = lifted(g, getattr(s, 'rooms_', ())); pr_ = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=c8(bake_probes(g, light, [(p, c * float(light['air']), r) for p, c, r in s.lights] if light.get('air') else ())))
+        if probe is not None: lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); s.airy(g, cell); g = lifted(g, getattr(s, 'rooms_', ())); pr_ = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=c8(bake_probes(g, light, [(p, c * float(light['air']), r) for p, c, r in s.lights] if light.get('air') else ())))
         S = dict(own=own, box=getattr(s, "box_", 36.), high=getattr(s, "high_", 60.), extra=getattr(s, 'extra', {}), ents=s.ents, life=s.life, D=D, T=T, L=L, E=E, Gp=Gp, Kp=Kp, gi=gi, sunv=sunv, many=many, ask=ask, col=col, cl=cl, always=always, probe=pr_, far=near(D[T][:, :, :3].mean(1)) if near else np.zeros(len(T)))
         import pickle; pickle.dump(S, open(f'/tmp/lit-{name}.pkl', 'wb')); cut(name, S)       # what took long is kept: `python3 bake/worldkit.py <name>` cuts it up again
 def cut(name, S):

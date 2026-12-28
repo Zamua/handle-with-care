@@ -38,7 +38,7 @@ void main(){vec4 p=vec4(position,1.);vec3 n=normal;vO=position;mat3 R=mat3(1.);
 #if TEX == 2
  vR=mat3(R[0]*side,R[1],R[2]);
 #endif
- vP=w.xyz;vC=col;vM=mr;vPr=textureLod(uProbe,(vP+vN*.6-uProbeLo)/uProbeSz,0.);vPr.rgb=max(vPr.rgb*dusk(vP.xz),uNight*1.5);gl_Position=projectionMatrix*viewMatrix*w;}`;
+ vP=w.xyz;vC=col;vM=mr;vPr=textureLod(uProbe,(airAt(vP)+vN*.6-uProbeLo)/uProbeSz,0.);vPr.rgb=max(vPr.rgb*dusk(vP.xz),uNight*1.5);gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const SKIN_F = /* glsl */`#ifndef TEX
 #define TEX 0
 #endif

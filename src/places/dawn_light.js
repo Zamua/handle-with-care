@@ -1,0 +1,3 @@
+// Before sunrise: grey and rose, mist on the water. SUNRISE is where it goes in the course of the level: the sun stands over the edge of the sea
+export const env = { az: 90, el: 3, sun: [1, .52, .30], sunI: .55, zen: [.10, .13, .26], hor: [.62, .40, .44], haze: [.34, .28, .36], hazeSun: [.62, .30, .20], gi: [2.5, 2.35, 2.6], gnd: [.15, .13, .19], fog: [.0018, .06, 0, .0012], cloud: .42, stars: .25, exposure: 1.12, sat: 1.06, bloom: 1.35, rays: .12 };
+export const SUNRISE = { az: 90, el: 9, sun: [1, .66, .36], sunI: 7.2, zen: [.16, .30, .58], hor: [1.0, .66, .50], haze: [.66, .52, .52], hazeSun: [1.1, .56, .26], gi: [3.3, 3.0, 3.2], gnd: [.30, .24, .28], fog: [.0010, .05, 0, .0008], cloud: .40, stars: 0, exposure: .92, sat: 1.16, bloom: 1.25, rays: .32 };

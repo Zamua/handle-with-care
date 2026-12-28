@@ -102,6 +102,10 @@ export class Audio {
       case 'chest': { S.made(S.bus(1.1, p, .5), tank, (k < 0 ? .90 : 1.12) * rnd(.97, 1.03)); break; }
       case 'yell': { S.made(S.bus(1.7 * k, p, .6), yell, (k < 1 ? 1.14 : 1) * rnd(.98, 1.02)); const t = S.c.currentTime; S.duck.gain.cancelScheduledValues(t); S.duck.gain.setTargetAtTime(.45, t, .05); S.duck.gain.setTargetAtTime(1, t + 1.3, .3); break; }
 // high in the snow: a bell on the line, an engine's whistle, wind, ice
+      // a lamp behind a window; and the loudest alarm clock in the world: two bells and a hammer between them that never quite keeps still
+      case 'window': { const b = S.bus(.34, p, .35); S.tone(b, 1250 * r, .03, .5, { type: 'square', f1: 600 }); S.ping(b, midi(76 + [0, 3, 5, 7, 10, 12][random() * 6 | 0]), .9, .26, { at: .02, a: .012 }); break; }
+      case 'pour': { const b = S.bus(.5, p, .12); for (let i = 0; i < 26; i++) S.tone(b, rnd(420, 620) + i * 22, .06, .16, { at: i * .075 + rnd(0, .03), f1: 900 + i * 26 }); S.hiss(b, 2400, 2.0, .10, { a: .1, q: 1.2 }); break; }
+      case 'ringing': { const b = S.bus(1.25 * k, null, .55), n = 74, at = i => i * .052 + rnd(0, .004); for (let i = 0; i < n; i++) { const e = min(1, .35 + i / 7) * (i > n - 9 ? (n - i) / 9 : 1), f = i % 2 ? 1480 : 1245; S.tone(b, f, .20, .34 * e, { at: at(i) }); S.tone(b, f * 2.42, .10, .20 * e, { at: at(i) }); S.tone(b, f * 4.1, .05, .12 * e, { at: at(i) }); if (i % 2) S.hiss(b, 5200, .018, .30 * e, { at: at(i), q: 1.4 }); } for (const f of [622, 740, 1245, 1480]) S.tone(b, f, 6.2, .10, { a: .5, at: .3 }); break; }
       case 'key': { const b = S.bus(.8, p, .4), f = 262 * 2 ** (k / 12); S.tone(b, f, .7, .5, { type: 'triangle', a: .004 }); S.tone(b, f * 2, .4, .2, { a: .004 }); S.tone(b, f * 3, .2, .08); break; }
       // the bell of a clock tower
       case 'toll': { const b = S.bus(.9 * k, p, .6); for (const [f, v, d] of [[98, .55, 5.5], [196, .5, 4.2], [233, .34, 3.4], [294, .22, 2.6], [392, .26, 2.2], [523, .12, 1.4], [784, .08, .8]]) S.tone(b, f, d, v, { a: .006 }); S.hiss(b, 900, .12, .4); break; }

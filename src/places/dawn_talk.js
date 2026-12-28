@@ -1,0 +1,17 @@
+// What people say to each other while their houses come home, and what they call out to Hob. How it is used: quay_talk.js
+export const HEARD = [
+  { at: 'front', L: [['keeper', 'Is that your house up there?'], ['sailor', 'No, mine\'s the one behind it, with the bath hanging out.'], ['keeper', 'It\'s a lovely bath.']] },
+  { at: 'front', L: [['fisher', 'Why are you wearing a saucepan on your head?'], ['clerk', 'Because there are houses falling out of the sky.'], ['fisher', 'Have you got another saucepan?']] },
+  { at: 'front', L: [['child', 'Our house is coming down! Can we live in the sky for a bit longer?'], ['elder', 'No, your breakfast is down here.']] },
+  { at: 'front', L: [['baker', 'I\'ve been baking since three o\'clock. How many people are coming home?'], ['local', 'All of them.'], ['baker', 'I\'ll put another tray in.']] },
+  { at: 'first', L: [['local', 'My street has come back, but the houses are in the wrong order.'], ['singer', 'Do you mind?'], ['local', 'Not at all. I\'ve always wanted to live on the corner.']] },
+  { at: 'first', L: [['clerk', 'I left the house for five minutes, and somebody took it.'], ['keeper', 'When was that?'], ['clerk', 'In March.']] },
+  { at: 'second', L: [['elder', 'I\'ve swept the whole front garden, so it\'s all ready.'], ['fisher', 'But there isn\'t a house in it.'], ['elder', 'Not yet. It\'ll be here any minute.']] },
+  { at: 'second', L: [['child', 'Will my goldfish still know me?'], ['baker', 'Of course it will. Just wave.'], ['child', 'And what if it waves back?']] },
+  { at: 'second', L: [['sailor', 'Those big robots are helping us now.'], ['local', 'I know. One of them said good morning to me.'], ['sailor', 'What did you say?'], ['local', 'I said it was still night, and he said sorry.']] },
+  { at: 'third', L: [['singer', 'It\'s getting light already. Shall I sing something for the sunrise?'], ['clerk', 'Let\'s not frighten it.']] },
+  { at: 'third', L: [['elder', 'From up here I can count them all. Forty-one, forty-two...'], ['child', 'Forty-seven!'], ['elder', 'Now I\'ll have to start again.']] },
+  { at: 'market', L: [['keeper', 'That\'s the best stack of houses I\'ve ever seen.'], ['fisher', 'How will I get into mine? It\'s right at the top.'], ['keeper', 'Have you tried the neighbour\'s stairs?']] },
+];
+export const HAIL = [[['local', 'Hello, Hob! Over here!']], [['child', 'Hob! I can see our house!']], [['elder', 'Careful, dear, there\'s one coming down behind you!']], [['baker', 'There\'ll be rolls for everybody!']], [['sailor', 'Up there, Hob! It\'s the lighthouse!']], [['clerk', 'Is it nearly over?'], ['keeper', 'Very nearly.']]];
+export const HOORAY = [['child', 'Hooray for Hob!'], ['local', 'That\'s my front door! It\'s home!'], ['singer', 'Welcome home, everybody!']];

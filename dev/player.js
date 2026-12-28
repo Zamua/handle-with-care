@@ -9,7 +9,7 @@ export function hands(g, glass, o) {
   const F = {}, touch = (el, type, id, x, y) => fire(el, type, { changedTouches: [{ identifier: id, clientX: x, clientY: y }] }), mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   const finger = (id, el, v, x, y) => { if (v && !F[id]) { if (o.page) { const top = document.elementFromPoint(x, y); if (top !== el && !el.contains(top)) note(`the finger for ${el.id} lands on ${top?.id || top?.className || top?.tagName}`); } F[id] = { el, x, y }; touch(el, 'touchstart', id, x, y); } else if (!v && F[id]) { touch(F[id].el, 'touchend', id, F[id].x, F[id].y); delete F[id]; } else if (v && (F[id].x !== x || F[id].y !== y)) { F[id].x = x; F[id].y = y; touch(F[id].el, 'touchmove', id, x, y); } };
   const button = (n, id, v) => { const b = $(id); finger(n, b, v, ...(v && !F[n] ? mid(b) : F[n] ? [F[n].x, F[n].y] : [0, 0])); };
-  const B = o.touch ? { jump: v => button(3, 'bJ', v), use: v => button(4, 'bM', v), fire: v => button(5, 'bF', v) } : { jump: v => key('Space', v), use: v => key('KeyE', v), fire: v => mouse(0, v) };
+  const B = o.touch ? { jump: v => button(3, 'bJ', v), use: v => button(4, 'bM', v), fire: v => button(5, 'bF', v), ride: v => button(6, 'bR', v) } : { jump: v => key('Space', v), use: v => key('KeyE', v), fire: v => mouse(0, v), ride: v => key('KeyV', v) };
   let look = null; const turn = (x, y) => {                                         // x to the right, y down, in radians
     if (!o.touch) return void ((x || y) && fire(globalThis, 'mousemove', { movementX: x / .0022, movementY: y / .0019 }));
     if (!x && !y) return; let dx = x / .0058, dy = y / .0044; const X = dx, Y = dy; for (let i = 0; i < 6; i++) { const f = 1 + min(1, hypot(dx, dy) / 14) * .5; dx = X / f; dy = Y / f; }
@@ -25,7 +25,7 @@ export function hands(g, glass, o) {
     if (best) { const q = way(H, C, ...best), e = way(H, C, ...best, C.yaw + .01), W = atan2(x, z), r = wrap(W - atan2(q.x, q.z)), k = wrap(atan2(e.x, e.z) - atan2(q.x, q.z)); if (abs(r) > .02) steer = r * (k < 0 ? -1 : 1); }
     const [sx, sy] = v ? best : [0, 0]; key('KeyD', sx > .3); key('KeyA', sx < -.3); key('KeyS', sy > .3); key('KeyW', sy < -.3);
   };
-  let jump = 0, use = 0, fell = 0;
+  let jump = 0, use = 0, fell = 0, riding = 0;
   // one moment. I: what the bot wants, f: whom it shoots at
   P.step = (I, f) => {
     const G = g.G, H = G.hero, C = g.cam(); let lx = 0, ly = 0, close = 9;
@@ -37,10 +37,11 @@ export function hands(g, glass, o) {
     turn(lx, ly); run(H, I.x || 0, I.z || 0); B.fire(!!(f && I.fire && close < .4));
     // jump: pressed anew each time, and kept as long as the bot holds it. In the air with nothing held it is pressed again, as one does to glide
     fell = H.st === 'air' && H.vel.y < -3 ? fell + 1 : 0; if (I.jump || I.held && !jump && fell > 4) { B.jump(false); B.jump(true); jump = 1; } else if (jump && !I.held && ++jump > 3) { B.jump(false); jump = 0; }
+    if (riding) { B.ride(false); riding = 0; } if (I.ride) { B.ride(true); riding = 1; }                       // the board: out or away
     // use, only when the game offers something. Kept while it is to be held
     const may = G.near || H.hook || H.turn; if (use) use++; if ((I.act || I.grip) && may && !use) { if (o.touch && !g.I.ctx && !H.hook && !H.turn) { P.lost++; } else { B.use(true); use = 1; } } else if (use > 3 && !I.grip) { B.use(false); use = 0; } else if (I.act && use > 12 && !H.hook && !H.turn) { B.use(false); use = 0; }
   };
-  P.free = () => { for (const c of [...on]) c[0] === 'M' && c.length === 2 ? mouse(+c[1], false) : key(c, false); for (const id in F) finger(id, F[id].el, false); look = null; jump = use = owe = 0; };
+  P.free = () => { for (const c of [...on]) c[0] === 'M' && c.length === 2 ? mouse(+c[1], false) : key(c, false); for (const id in F) finger(id, F[id].el, false); look = null; jump = use = owe = riding = 0; };
   return P;
 }
 // the last fight, as in dev/ship-stowe.mjs, but for somebody in the page
