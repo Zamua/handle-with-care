@@ -13,7 +13,7 @@ export function drawn(J, arr, dry) {
   const p = new Float32Array(n * 3), t = new Uint32Array(side.length * 3); let a = 0, b = 0; for (const x of P) { p.set(x, a); a += x.length; } for (const x of I) { t.set(x, b); b += x.length; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(t, 1)); return { bvh: new MeshBVH(g, { indirect: true, maxLeafSize: 6 }), p, t, side, own };
 }
 // everywhere he can walk, jump or drop to, coarsely
-function ground(game, J) {
+export function ground(game, J) {
   const ph = game.ph, cells = new Map(), q = [], key = (i, k, y) => i + ' ' + k + ' ' + Math.round(y / 1.2), add = (i, k, h) => { for (const d of [0, 1.2, -1.2]) if (cells.has(key(i, k, h.p.y + d))) return; const c = { i, k, x: i * S, y: h.p.y, z: k * S }; cells.set(key(i, k, c.y), c); q.push(c); }, low = (game.floorY ?? -1e9) + .1;
   for (const p of [...game.checks.map(c => c.p), ...J.ents.filter(e => ['crate', 'shop', 'say', 'lost', 'pad'].includes(e.k) && e.p).map(e => new V(...e.p))]) { const i = Math.round(p.x / S), k = Math.round(p.z / S), h = ph.floor(i * S, p.y + 1.2, k * S, 4, true); if (h && h.n.y > .7) add(i, k, h); }
   for (let c; (c = q.pop()) && cells.size < 60000;) { if (c.y < low) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = c.i + a, k = c.k + b, d = new V(a, 0, b); for (const up of [.55, 2.6]) { const o = new V(c.x, c.y + up, c.z); if (up > 1 && ph.ray(new V(c.x, c.y + .3, c.z), UP, up + .3, true)) break; if (ph.ray(o, d, S, true)) continue; const h = ph.floor(i * S, c.y + up, k * S, up + 14, true); if (h && h.n.y > .7) add(i, k, h); break; } } }

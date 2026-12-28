@@ -1,0 +1,4 @@
+// he runs down (FROM=down) or up a long flight of real steps in the clouds, seen from the side, for his feet: P=cloud AT=stage FROM=down node dev/moves.mjs out.mp4 640x640 dev/film/stairs.js 60. Writes how high he is on the way
+const g = window.game, G = g.G, H = G.hero, down = window.ENV.FROM === 'down'; g.begin?.(); g.mode = 'play'; G.quiet = true; G.says && (G.says.length = 0); for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes = []; for (const [f, o] of [...g.foes]) { o.dispose?.(); g.foes.delete(f); }
+H.lock = false; if (down) put(-25.6, 19.65, 52.9, Math.PI); else put(-25.6, 16.1, 43.6, 0); step(.5); let n = 0;
+return { t: 1.8, keys: () => ({ y: -1 }), each: t => { if (n++ % 12 === 0) console.log(t.toFixed(2), 'at', H.pos.toArray().map(v => v.toFixed(2)).join(), H.st, g.mode); }, cam: (t, h) => [[h.pos.x + 3.1, h.pos.y + .9, h.pos.z - .2], [h.pos.x, h.pos.y + .5, h.pos.z], 34] };

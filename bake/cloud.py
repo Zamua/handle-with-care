@@ -174,7 +174,7 @@ def arch():
 arch(); E_('door', 0, Y, -140.4, 0, id='curtain', w=15.2, h=12.2); E_('valve', 0, Y + .02, -146.4, 0, id='curtain', opens='curtain', after='back', turns=3, to=[0, -140]); E_('tell', 0, Y, -148, id='c_curtain', r=3.4, after='back')
 
 # ================================================================ G the stage, and everybody round it
-SC = (0., -120.); raft(ring8(SC, 17.6, 30), Y, FLOORR, .5, 4.); raft([(-8, -141), (8, -141), (8, -134), (-8, -134)], Y + .001, FLOORR, .5, 0)
+SC = (0., -120.); raft(ring8(SC, 17.6, 30), Y, FLOORR, .5, 4.); raft([(-15, -141), (15, -141), (15, -134), (-15, -134)], Y + .001, FLOORR, .5, 0)      # as wide as the arch, its ends lie under the stands
 W.lathe((SC[0], Y + .012, SC[1]), [(16.4, 0), (16., 0)], GOLD, 60, solid=False); W.lathe((SC[0], Y + .012, SC[1]), [(4.6, 0), (4.3, 0)], GOLD, 40, solid=False)
 for k in range(5):
     r0, r1, y = 18.4 + k * 2.4, 18.4 + (k + 1) * 2.4, Y + .9 + k * 1.1; W.lathe((SC[0], Y - 1.2, SC[1]), [(r1, y - Y + 1.2), (r0, y - Y + 1.2), (r0, 0)], M('plaster', '#b9564c', 3.2), 56, -143, 143); W.lathe((SC[0], y + .02, SC[1]), [(r0 + .95, 0), (r0 + .95, .42), (r0 + .3, .42), (r0 + .3, 0)], M('planks', '#f0d9ae', 1.6), 56, -141, 141)

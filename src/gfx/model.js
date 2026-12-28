@@ -24,8 +24,11 @@ const full = (R, P) => P.coming ??= send(R, P, 1e4, true).then(L => { P.coming =
 // so far away (metres for something 1.4 m tall, at the usual width of the lens) the small pictures show just as much
 const SMALL = 18, lens = R => Math.tan(R.cam.fov * Math.PI / 360) / .577;
 // R.sort says who is in the scene (P.t: the second he was there last). all: wait until everybody has his pictures
-let round = 0; export const REST = 40; export function refresh(R, all) {
-  if (all) R.flood = setInterval(() => line.splice(0).forEach(f => f()), 10); else line.shift()?.();
+// is somebody close by whose full pictures are still on their way
+export const due = () => { const now = performance.now() / 1000; return Object.values(PIX).some(P => now - P.t < 1 && !P.big); };
+// dark: nothing is to be seen just now, so they needn't go to the card one by one
+let round = 0; export const REST = 40; export function refresh(R, all, dark) {
+  if (all) R.flood = setInterval(() => line.splice(0).forEach(f => f()), 10); else if (dark) line.splice(0).forEach(f => f()); else line.shift()?.();
   if (!all && ++round % 4) return; const now = performance.now() / 1000, L = []; for (const P of Object.values(PIX)) if (now - P.t < 1 && !P.big) L.push(full(R, P)); else if (P.big && P.small && now - P.t > REST) { put(P, P.small); P.big.forEach(t => t.dispose()); P.big = null; }
   if (all) return Promise.all(L).finally(() => clearInterval(R.flood));
 }

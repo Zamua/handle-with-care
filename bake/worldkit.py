@@ -51,12 +51,12 @@ class World:
         def __exit__(s, *a): [setattr(s.w, q, v) for q, v in s.old.items()]
     def set(s, **k): return World._Set(s, k)
     # ---- raw triangles
-    def mesh(s, v, t, uv, m, n=None, solid=None, tint=None, wear=None, wet=None, dirt=None, maybe=False):
-        """v corners, t triangles, uv in metres. maybe: a face that finish() keeps only if somebody can see it (seal.py)"""
+    def mesh(s, v, t, uv, m, n=None, solid=None, tint=None, wear=None, wet=None, dirt=None, maybe=False, keep=False):
+        """v corners, t triangles, uv in metres. maybe: a face that finish() keeps only if somebody can see it (seal.py). keep: never made simpler, for letters (lighter)"""
         v, t, uv = np.asarray(v, float), np.asarray(t, int), np.asarray(uv, float); uv = uv - (np.floor(uv.mean(0) / m.scale) * m.scale if m.layer < 40 and len(uv) else 0)      # near 0, so that it keeps its fineness
         if len(t) == 0: return
         if n is None: c = v[t]; f = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]); f /= np.linalg.norm(f, axis=1, keepdims=True) + 1e-12; v, uv, n = v[t].reshape(-1, 3), uv[t].reshape(-1, 2), np.repeat(f, 3, 0); tint = None if tint is None else np.asarray(tint)[t].reshape(-1, 3); t = np.arange(len(v)).reshape(-1, 3)
-        R, o = s.stack[-1]; T = np.broadcast_to(m.tint, (len(v), 3)) if tint is None else np.asarray(tint); wear = m.wear / 3 if wear is None and m.wear else wear; q7 = lambda x: np.round(np.clip(np.broadcast_to(x, len(v)), 0, 1) * 7).astype(int); code = m.layer + 64 * q7(m.wear if wear is None else wear) + 512 * q7(m.wet if wet is None else wet) + 4096 * q7(max(m.dirt, s.dirt) if dirt is None else dirt); s.P.append(dict(v=v @ R.T + o, n=np.asarray(n) @ R.T, uv=uv / m.scale, t=t, layer=m.layer, code=code, tint=T * s.shade, glow=m.glow if m.layer not in SOFT else s.flex, solid=False if maybe else s.solid if solid is None else solid, show=s.show, group=s.group, tag=s.tag, maybe=maybe))
+        R, o = s.stack[-1]; T = np.broadcast_to(m.tint, (len(v), 3)) if tint is None else np.asarray(tint); wear = m.wear / 3 if wear is None and m.wear else wear; q7 = lambda x: np.round(np.clip(np.broadcast_to(x, len(v)), 0, 1) * 7).astype(int); code = m.layer + 64 * q7(m.wear if wear is None else wear) + 512 * q7(m.wet if wet is None else wet) + 4096 * q7(max(m.dirt, s.dirt) if dirt is None else dirt); s.P.append(dict(v=v @ R.T + o, n=np.asarray(n) @ R.T, uv=uv / m.scale, t=t, layer=m.layer, code=code, tint=T * s.shade, glow=m.glow if m.layer not in SOFT else s.flex, solid=False if maybe else s.solid if solid is None else solid, show=s.show, group=s.group, tag=s.tag, maybe=maybe, keep=keep))
     def quad(s, a, b, c, d, m, uv=None, **k):
         """a b c d anticlockwise as you look at it. uv: a to b is across, a to d is up"""
         a, b, c, d = V(*a), V(*b), V(*c), V(*d); w, h = np.linalg.norm(b - a), np.linalg.norm(d - a); s.mesh([a, b, c, d], [[0, 1, 2], [0, 2, 3]], uv or [[0, 0], [w, 0], [w, h], [0, h]], m, **k)
@@ -150,9 +150,9 @@ class World:
         own = sorted({p['group'] for p in P if p['group'].startswith('own:')}); GK = {'far': 1, 'tower': 2, 'small': 3, **{g: 4 + i for i, g in enumerate(own)}}
         # ---- cut long triangles so the light has corners to live in
         A = []
-        for p in P: v, n, u, t = p['v'], p['n'], p['uv'], p['t']; T = np.broadcast_to(p['tint'], (len(v), 3)); c = p['code']; d = np.c_[v, n, u, T, c // 64 % 8, c // 512 % 8, c // 4096]; d, t = subdivide(d, t, (lambda c: np.interp(near(c), [4, 45], [fine, coarse])) if near else (lambda c: np.full(len(c), fine)), 3 if p['group'] == 'far' or p['layer'] in (27, 28, 29, 40, 41, 43) else 9); A.append((d, t, p['layer'], p['glow'], 'small' if p['group'] == 'main' and p['layer'] != STAIN and np.ptp(v, 0).max() < .75 else p['group']))
-        D = np.concatenate([a[0] for a in A]); off = np.cumsum([0] + [len(a[0]) for a in A]); T = np.concatenate([a[1] + o for a, o in zip(A, off)]); L = np.concatenate([np.full(len(a[0]), a[2]) for a in A]); E = np.concatenate([np.full(len(a[0]), a[3]) for a in A]); Gp = np.concatenate([np.full(len(a[1]), GK.get(a[4], 0)) for a in A]); print('corners', len(D), 'triangles', len(T), flush=True)
-        q = np.round(np.c_[D[:, :3] * 500, D[:, 3:6] * 60, D[:, 6:8] * 400, D[:, 8:11] * 200, D[:, 11:14], L * 7, E * 99]).astype(np.int32); _, first, inv = np.unique(q, axis=0, return_index=True, return_inverse=True); D, L, E, T = D[first], L[first], E[first], inv.ravel()[T]; good = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0]); T, Gp = T[good], Gp[good]; print('welded', len(D), len(T), flush=True)
+        for p in P: v, n, u, t = p['v'], p['n'], p['uv'], p['t']; T = np.broadcast_to(p['tint'], (len(v), 3)); c = p['code']; d = np.c_[v, n, u, T, c // 64 % 8, c // 512 % 8, c // 4096]; d, t = subdivide(d, t, (lambda c: np.interp(near(c), [4, 45], [fine, coarse])) if near else (lambda c: np.full(len(c), fine)), 3 if p['group'] == 'far' or p['layer'] in (27, 28, 29, 40, 41, 43) else 9); A.append((d, t, p['layer'], p['glow'], 'small' if p['group'] == 'main' and p['layer'] != STAIN and np.ptp(v, 0).max() < .75 else p['group'], p.get('keep', False)))
+        D = np.concatenate([a[0] for a in A]); off = np.cumsum([0] + [len(a[0]) for a in A]); T = np.concatenate([a[1] + o for a, o in zip(A, off)]); L = np.concatenate([np.full(len(a[0]), a[2]) for a in A]); E = np.concatenate([np.full(len(a[0]), a[3]) for a in A]); Gp = np.concatenate([np.full(len(a[1]), GK.get(a[4], 0)) for a in A]); Kp = np.concatenate([np.full(len(a[1]), a[5]) for a in A]); print('corners', len(D), 'triangles', len(T), flush=True)
+        q = np.round(np.c_[D[:, :3] * 500, D[:, 3:6] * 60, D[:, 6:8] * 400, D[:, 8:11] * 200, D[:, 11:14], L * 7, E * 99]).astype(np.int32); _, first, inv = np.unique(q, axis=0, return_index=True, return_inverse=True); D, L, E, T = D[first], L[first], E[first], inv.ravel()[T]; good = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0]); T, Gp, Kp = T[good], Gp[good], Kp[good]; print('welded', len(D), len(T), flush=True)
         D[:, 3:6] /= np.linalg.norm(D[:, 3:6], axis=1, keepdims=True) + 1e-9
         # ---- the light: stains and leaves stop none of it, scattered things ask for theirs at five points, large ones stand in the way of it too
         bD, bT, bL, bE = [D[:, :11]], [T[~np.isin(L[T[:, 0]], (27, STAIN, 29))]], [L], [E]; m = len(D); ask = {}
@@ -165,12 +165,12 @@ class World:
         bD, bT, bL, bE = np.concatenate(bD), np.concatenate(bT), np.concatenate(bL), np.concatenate(bE); kin = np.arange(64); kin[list(KIN)] = list(KIN.values()); print('light for', len(bD), 'corners', flush=True); gi, sunv = bake_light(bD, bT, kin[bL], np.where(np.isin(bL, SOFT + (40, 42)), 0, bE), light, rays); gi = lamplight(bD, gi, s.lights)
         pr_ = None
         if probe is not None: lo, hi, cell = V(*probe[0]), V(*probe[1]), probe[2]; n = np.ceil((hi - lo) / cell).astype(int); g = np.stack(np.meshgrid(*[lo[i] + (np.arange(n[i]) + .5) * cell for i in range(3)], indexing='ij'), -1).transpose(2, 1, 0, 3).reshape(-1, 3); g = lifted(g, getattr(s, 'rooms_', ())); pr_ = dict(lo=lo.tolist(), n=n.tolist(), cell=cell, d=c8(bake_probes(g, light, [(p, c * float(light['air']), r) for p, c, r in s.lights] if light.get('air') else ())))
-        S = dict(own=own, box=getattr(s, "box_", 36.), high=getattr(s, "high_", 60.), extra=getattr(s, 'extra', {}), ents=s.ents, life=s.life, D=D, T=T, L=L, E=E, Gp=Gp, gi=gi, sunv=sunv, many=many, ask=ask, col=col, cl=cl, always=always, probe=pr_, far=near(D[T][:, :, :3].mean(1)) if near else np.zeros(len(T)))
+        S = dict(own=own, box=getattr(s, "box_", 36.), high=getattr(s, "high_", 60.), extra=getattr(s, 'extra', {}), ents=s.ents, life=s.life, D=D, T=T, L=L, E=E, Gp=Gp, Kp=Kp, gi=gi, sunv=sunv, many=many, ask=ask, col=col, cl=cl, always=always, probe=pr_, far=near(D[T][:, :, :3].mean(1)) if near else np.zeros(len(T)))
         import pickle; pickle.dump(S, open(f'/tmp/lit-{name}.pkl', 'wb')); cut(name, S)       # what took long is kept: `python3 bake/worldkit.py <name>` cuts it up again
 def cut(name, S):
         """the lit place into what the game loads: fewer triangles where nobody sees them, pieces neither too large nor too many"""
         s = type('', (), S); D, T, L, E, Gp, gi, sunv, many, ask, col, cl, always = [S[k] for k in ('D', 'T', 'L', 'E', 'Gp', 'gi', 'sunv', 'many', 'ask', 'col', 'cl', 'always')]; rnd = np.random.RandomState(5)
-        T, Gp = lighter(D, T, L, E, Gp, gi[:len(D)], sunv[:len(D)], S['far'])
+        T, Gp = lighter(D, T, L, E, Gp, gi[:len(D)], sunv[:len(D)], S['far'], S.get('Kp'))
         J = dict(**S.get('extra', {}), ents=s.ents, life=s.life, chunks=[], layers=sorted({LAYERS[l] for l in set(L.tolist()) | {p['layer'] for q in many.values() for l in q['L'] for p in l} if l < 40} | set(always) | ({'grass', 'cliff', 'soil', 'sand'} if 7 in L or 8 in L else set()) | ({'goods'} if 40 in L or 42 in L else set()) | ({'leaves'} if 43 in L else set()) | ({'mosaic'} if 41 in L else set()))); B = bytearray()
         def add(a):
             while len(B) % 4: B.append(0)
@@ -194,10 +194,10 @@ def cut(name, S):
         write(f'public/{name}.bin', J, B); print(len(J['chunks']), 'chunks,', len(col), 'solid triangles', flush=True)
         import subprocess; subprocess.run(['node', '--max-old-space-size=6000', 'bake/apart.mjs', name], check=True)        # faces that lie on each other would flicker
 
-def lighter(D, T, L, E, Gp, gi, sunv, far):
+def lighter(D, T, L, E, Gp, gi, sunv, far, keep=None):
     """fewer triangles, the more so the further from where people walk. A corner only goes if place, direction, picture, tint and light stay as good as they were"""
     import ctypes as ct, meshoptimizer as mo; from meshoptimizer import simplifier; z, vp = ct.c_size_t, ct.c_void_p; simplifier.lib.meshopt_simplifyWithAttributes.argtypes = [vp, vp, z, vp, z, z, vp, z, vp, z, vp, z, ct.c_float, ct.c_uint, vp]; simplifier.lib.meshopt_simplifyWithAttributes.restype = z        # pip install meshoptimizer
-    side = np.isin(L, CUT) | (L == STAIN); lot = np.where(side[T[:, 0]], -1, np.where(Gp == 1, 4, np.digitize(far, (9, 28, 60)))); P = np.round(D[:, :3], 3).astype(np.float32); A = np.c_[D[:, 3:6], D[:, 6:8], D[:, 8:11], D[:, 11:14], gi, sunv, E].astype(np.float32); out, gp = [T[lot < 0]], [Gp[lot < 0]]
+    side = np.isin(L, CUT) | (L == STAIN); lot = np.where(side[T[:, 0]], -1, np.where(Gp == 1, 4, np.digitize(far, (9, 28, 60)))); lot = lot if keep is None else np.where(keep & (Gp != 1), -1, lot); P = np.round(D[:, :3], 3).astype(np.float32); A = np.c_[D[:, 3:6], D[:, 6:8], D[:, 8:11], D[:, 11:14], gi, sunv, E].astype(np.float32); out, gp = [T[lot < 0]], [Gp[lot < 0]]
     # a corner two lots share stays where it is
     _, pid = np.unique(P, axis=0, return_inverse=True); pid = pid.ravel(); seen = np.zeros((pid.max() + 1, 5), bool); [seen.__setitem__((pid[T[lot == k]].ravel(), k), True) for k in range(5)]; lock = (seen.sum(1) > 1)[pid]
     for k, (tol, n_, uv, tint, l_) in enumerate(((.006, .14, .015, .07, .036), (.02, .25, .035, .12, .06), (.05, .36, .08, .20, .10), (.14, .55, .15, .3, .16), (.9, 1.6, 1.2, .9, .5))):

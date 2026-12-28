@@ -61,7 +61,7 @@ def lay(W, g, z, m, **k):
     for p in getattr(g, 'geoms', [g]):
         if p.is_empty or p.geom_type != 'Polygon' or p.area < 1e-7: continue
         for q in shapely.constrained_delaunay_triangles(p).geoms: v = np.array(q.exterior.coords)[:3]; s = (v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0]); ts.append([len(vs), len(vs) + 1, len(vs) + 2]); vs.extend(v if s > 0 else v[::-1])
-    if vs: v = np.array(vs); W.mesh(np.c_[v, np.full(len(v), z) if np.isscalar(z) else z(v)], ts, v, m, n=np.tile([0., 0, 1], (len(v), 1)) if np.isscalar(z) else None, solid=False, **k)
+    if vs: v = np.array(vs); W.mesh(np.c_[v, np.full(len(v), z) if np.isscalar(z) else z(v)], ts, v, m, n=np.tile([0., 0, 1], (len(v), 1)) if np.isscalar(z) else None, solid=False, keep=True, **k)
 def rings(g):
     for p in getattr(g, 'geoms', [g]):
         if p.geom_type == 'Polygon' and not p.is_empty: yield from (np.array(q.coords) for q in [shapely.geometry.polygon.orient(p).exterior, *shapely.geometry.polygon.orient(p).interiors])
@@ -71,7 +71,7 @@ def sides(W, g, z0, z1, m):
     for q in rings(g):
         L = 0
         for a, b in zip(q, q[1:]): d = b - a; l = np.linalg.norm(d); i = len(v); v += [(*a, z0), (*b, z0), (*b, z1), (*a, z1)]; n += [(d[1] / (l + 1e-9), -d[0] / (l + 1e-9), 0)] * 4; u += [(L, 0), (L + l, 0), (L + l, z1 - z0), (L, z1 - z0)]; t += [[i, i + 1, i + 2], [i, i + 2, i + 3]]; L += l
-    if v: W.mesh(v, t, u, m, n=np.array(n), solid=False)
+    if v: W.mesh(v, t, u, m, n=np.array(n), solid=False, keep=True)
 def thick(W, g, z, d, face, edge):
     """a letter cut from a board, its edge broken so that it catches the light"""
     b = min(d * .45, math.sqrt(g.area) * .02); inn = g.buffer(-b, join_style='mitre'); inn = inn if inn.area > g.area * .4 else g; b = b if inn is not g else 0; sides(W, g, z, z + d - b, edge); lay(W, inn, z + d, face)
@@ -110,7 +110,7 @@ def put(W, t, c, h, m, a=0, out=.02, style=None, room=None, **k):
                         if all((x - u) ** 2 + (y - v) ** 2 > (h * .105) ** 2 for u, v in at): at.append((x, y))
                 r = h * .034; b = M('plain', '#fff0b8', 2, .9); w = np.linspace(0, 2 * np.pi, 7)[:-1]; v, t_, u = [], [], []
                 for x, y in at: i = len(v); v += [(x + math.cos(o) * r, y + math.sin(o) * r, out + d * .62) for o in w] + [(x, y, out + d * .62 + r * 1.5)]; u += [(0, 0)] * 7; t_ += [[i + j, i + (j + 1) % 6, i + 6] for j in range(6)]
-                if v: W.mesh(v, t_, u, b, solid=False)
+                if v: W.mesh(v, t_, u, b, solid=False, keep=True)
 def frame(W, c, w, h, m, a=0, out=.02, line=None, notch=.0):
     """a painted line round the edge of a board, its corners cut in"""
     l = line or h * .035; n = notch or h * .10; o = sg.box(-w / 2, -h / 2, w / 2, h / 2)
@@ -141,7 +141,7 @@ def made(W, t, c, h, back, ink, a=0, style=None, kind='notch', both=False, w=Non
         x = (-1 if turn else 1) * (-hb * .10 if kind == 'tag' else 0); y = -hb * (.09 if kind == 'arch' else .02); h = h * .88 if kind == 'arch' else h
         for z in (0, 180) if both else (0,):
             with W.at(a=z): put(W, t, (x if not z else -x, y, 0), h, M('plain', ink, 2, k.get('glow', .3)), 0, d / 2 + .006, style, room=w - hb * (.55 if kind in ('notch', 'round') else .8 if kind == 'tag' else .4), **{q: v for q, v in k.items() if q != 'glow'})
-def deep(c): v = M('plain', c).tint * .62; return '#%02x%02x%02x' % tuple(int(q * 255) for q in v)
+def deep(c): v = M('plain', c).tint * .3; return '#%02x%02x%02x' % tuple(int(q * 255) for q in v)
 def _turned(W, f):
     with W.at(a=180): f()
 def star(W, c, r, m, a=0, out=.02, n=5, k=.45, turn=90):

@@ -412,7 +412,7 @@ for k in range(40):
     W.beam((cx + math.cos(t0) * 18.8, Y + .45, cz + math.sin(t0) * 18.8), (cx + math.cos(t1) * 18.8, Y + .45, cz + math.sin(t1) * 18.8), .55, .9, plaster(CREAM), bevel=.1)
     if k % 4 == 0: W.box((X, Y, Zz), (.95, 1.35, .95), plaster(WHITE), bevel=.1, a=-math.degrees(tm)); W.dome((X, Y + 1.35, Zz), .42, .4, BRASS, 14, 5)
 LX, LZ = 78, 63.5; W.group = 'tower'  # one piece, so that it can go
-W.lathe((LX, Y - 1, LZ), [(5.4, 0), (5.4, 1.6), (5., 1.9), (4.4, 1.9), (4.35, 3.)], CONC, 36)
+W.lathe((LX, Y - 1, LZ), [(5.4, 0), (5.4, 1.6), (5., 1.9), (4.4, 1.9), (4.35, 3.), (3.9, 3.02)], CONC, 36)
 for i in range(6): y0, y1 = 2 + i * 4.2, 2 + (i + 1) * 4.2; rad = lambda y: 4.2 - y * .068; W.lathe((LX, Y, LZ), [(rad(y0), y0), (rad(y1), y1)], plaster('#e5533d' if i % 2 else WHITE), 36)
 T = Y + 27.2; W.lathe((LX, T, LZ), [(2.35, 0), (2.9, .5), (3.6, .7), (3.6, 1.), (2.1, 1.)], CONC, 36); W.lathe((LX, T + 1, LZ), [(1.75, 0), (1.75, .5)], NAVY, 24); W.lathe((LX, T + 1.5, LZ), [(1.65, 0), (1.65, 2.3)], M('plain', '#ffe9a8', 2, .75), 24, solid=False); [W.beam((LX + math.cos(t) * 1.72, T + 1.4, LZ + math.sin(t) * 1.72), (LX + math.cos(t) * 1.72, T + 3.9, LZ + math.sin(t) * 1.72), .12, .12, NAVY) for t in np.linspace(0, 6.283, 9)[:-1]]; W.lathe((LX, T + 3.8, LZ), [(2.1, 0), (2.1, .15), (1.5, .7), (.5, 1.5), (.2, 1.7), (.12, 2.6), (.25, 2.7), (0, 3.1)], TILET, 24)
 for k in range(16): t = k / 16 * 6.283; W.cyl((LX + math.cos(t) * 3.4, T + 1, LZ + math.sin(t) * 3.4), .04, .9, NAVY, 6, solid=False)

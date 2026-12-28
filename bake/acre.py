@@ -11,14 +11,16 @@ A0 = 1.28
 def ambrose():
     """Mrs Ambrose, the post: a snail with a cap, a bag and all day"""
     C = Cast('ambrose', 1024); b = C.bone; b('root', (0, 0, 0)); b('body', (0, .16, 0), 'root'); b('neck', (0, .30, .34), 'body'); b('head', (0, .92, .52), 'neck'); C.pair('eye', (.085, 1.05, .56), 'head'); b('shell', (0, .34, -.18), 'body'); b('bag', (.20, .62, .40), 'neck'); b('cap', (0, 1.06, .50), 'head'); b('tail', (0, .10, -.55), 'body')
-    b('jaw', (0, .865, .53), 'head'); E = V(.136, 1.325, .630); C.pair('ball', E, 'eye'); C.pair('lid', E, 'eye'); C.pair('feel', (.055, .875, .680), 'head'); C.E, C.hs = E, 1.; O = V(0, .945, .545)
+    b('jaw', (0, .865, .53), 'head'); E = V(.136, 1.325, .630); C.pair('ball', E, 'eye'); C.pair('lid', E, 'eye'); C.pair('feel', (.074, .938, .664), 'head'); C.E, C.hs = E, 1.; O = V(0, .945, .545)
     mo = lambda P: P[..., 1] - (.862 + .030 * smooth(.03, .115, ax(P)) - .006 * bell(P[..., 0], .02))
+    # the small pair of feelers: out of the cheek, well above the lip, up a little and over
+    fe = Path([(.074, .938, .664), (.104, .964, .722), (.138, .977, .768), (.170, .960, .800)], n=14)
     # wet skin in long pebbles, a pale sole with a frill
     def slug(seed=0., foot=False):
         peb = lambda p: cells(p * V(1, .62, 1) if not foot else p * V(1, 1, .62), .030, 3 + int(seed), .9); gap = lambda p: (lambda z: smooth(.02, .24, z[1] - z[0]))(peb(p))
         def mat(c):
             p = c.p; g = gap(p); h = peb(p)[2]; low = smooth(.13, .05, p[:, 1]) if foot else .8 * smooth(.012, -.03, mo(p)) * smooth(.52, .60, p[:, 2]); a = mixc('#b0703f', '#e3a566', np.clip(.25 + .5 * g + .35 * (h - .5) + .25 * fbm(p, .09, 3, seed), 0, 1)); s = (smooth(.72, .80, h) * g * .55 * (1 - low))[:, None]; a = a * (1 - s) + rgb('#7c4526') * s; a = a * (1 - low[:, None]) + mixc('#f0cf9f', '#d99a70', np.clip(.3 + .3 * fbm(p, .03, 3), 0, 1)) * low[:, None]
-            if not foot: k = (.42 * bell(np.linalg.norm(side(p) - V(.115, .905, .650), axis=1), .040))[:, None]; a = a * (1 - k) + rgb('#d2563f') * k
+            if not foot: k = (.42 * bell(np.linalg.norm(side(p) - V(.115, .905, .650), axis=1), .040))[:, None]; a = a * (1 - k) + rgb('#d2563f') * k; d, l = fe.near(side(p)); k = (.5 * smooth(.10, .165, l) * smooth(.034, .024, d))[:, None]; a = a * (1 - k) + rgb('#b8503a') * k
             return dict(alb=grime(c, a, '#5a2c1c', .6)[0], rough=np.clip(.30 + .10 * (1 - g) + .05 * fbm(p, .02, 3), .15, .7))
         return dict(mat=mat, hgt=lambda p, n: .0021 * gap(p) + .0004 * fbm(p, .008, 3), sss=.55, coat=.7)
     fr = lambda P: .008 * np.sin(P[..., 2] * 62 + 1.3 * np.sin(P[..., 2] * 17)) * smooth(.12, .05, P[..., 1]) * smooth(.12, .22, ax(P)) + .007 * smooth(.3, .1, cells(P, .055, 4)[0]) * smooth(.08, .14, P[..., 1])
@@ -26,10 +28,12 @@ def ambrose():
     C.part('foot', [S(ell((0, .13, .08), (.235, .14, .60)), None, 'body'), S(ell((0, .060, .02), (.300, .058, .74)), None, 'body', .045), S(cap((0, .10, -.50), (0, .045, -1.00), .150, .022), None, 'tail', .06), S(ell((0, .235, -.12), (.165, .110, .33)), None, 'body', .07), S(ell((0, .21, .35), (.195, .17, .23)), None, 'neck', .08), S(cap((0, .26, .35), (0, .52, .44), .178, .140), None, 'neck', .06), S(half((0, .008, 0), (0, -1, 0)), None, None, .004, '-')], .0105, 3000, .045, fr, weigh=bodyW, soft=.06, **slug(1., True))
     def neckW(v, at, W): W[:] = 0; h = smooth(.70, .88, v[:, 1]); W[:, at['head']] = h; W[:, at['neck']] = 1 - h; return W
     C.part('neck', [S(cap((0, .44, .415), (0, .66, .475), .152, .122), None, 'neck'), S(cap((0, .64, .47), (0, .90, .525), .122, .112), None, 'neck', .06)], .0085, 1300, .04, lambda P: -.006 * crease(P, [.12, .045, .12], 2., 2, 3), weigh=neckW, **slug(2.))
-    def headW(v, at, W, jaw=False): W[:] = 0; W[:, at['jaw' if jaw else 'head']] = 1; return W
-    head(C, [S(ell(O, (.160, .142, .160)), None, 'head'), S(ell(O + V(0, -.060, .110), (.118, .070, .090)), None, 'head', .05), S(ell(O + V(0, -.100, .045), (.110, .050, .105)), None, 'head', .045), *both(S(ell(O + V(.098, -.030, .090), (.050, .044, .052)), None, 'head', .03), S(cap(O + V(.068, .080, .030), O + V(.090, .150, .045), .050, .036), None, 'head', .03))], mo, slug(3.), z0=.50, tris=2400, disp=lambda P: -.0035 * crease(P, [.08, .022, .08], 2., 2, 3) + .0045 * bell(np.abs(mo(P)) - .010, .007) * smooth(.60, .66, P[..., 2]), res=.0052, weigh=headW, cav=ell((0, .858, .625), (.082, .030, .090)), meat='#7a2a34')
+    def headW(v, at, W, jaw=False):
+        W[:] = 0
+        if jaw: W[:, at['jaw']] = 1; return W
+        d, l = fe.near(side(v)); w = np.maximum(smooth(-.012, .040, l) * smooth(.050, .026, d), .35 * bell(np.linalg.norm(side(v) - V(.074, .925, .670), axis=1), .046)); W[:, at['feelL']] = w * (v[:, 0] > 0); W[:, at['feelR']] = w * (v[:, 0] <= 0); W[:, at['head']] = 1 - w; return W      # the cheek round them goes along a little
+    head(C, [S(ell(O, (.160, .142, .160)), None, 'head'), S(ell(O + V(0, -.060, .110), (.118, .070, .090)), None, 'head', .05), S(ell(O + V(0, -.100, .045), (.110, .050, .105)), None, 'head', .045), *both(S(ell(O + V(.098, -.030, .090), (.050, .044, .052)), None, 'head', .03), S(cap(O + V(.068, .080, .030), O + V(.090, .150, .045), .050, .036), None, 'head', .03), S((lambda P: (lambda d, l: d - np.interp(l, [0, .025, .09, .15], [.0290, .0190, .0125, .0110]))(*fe.near(P)), V(.03, .88, .61), V(.20, 1.01, .83)), None, 'feelL', .018), S(ell((.1705, .9595, .8005), .0180), None, 'feelL', .010))], mo, slug(3.), z0=.50, tris=3200, disp=lambda P: -.0035 * crease(P, [.08, .022, .08], 2., 2, 3) + .0045 * bell(np.abs(mo(P)) - .010, .007) * smooth(.60, .66, P[..., 2]), res=.0052, weigh=headW, cav=ell((0, .858, .625), (.082, .030, .090)), meat='#7a2a34')
     C.part('tongue', [S(ell((0, .842, .625), (.052, .012, .075)), None, 'jaw')], .005, 160, .01, None, lambda c: dict(alb=mixc('#d0586a', '#a83248', np.clip(.5 + .4 * fbm(c.p, .01, 3), 0, 1)), rough=.35), sss=.6, coat=.5, solid=False)
-    C.part('feelers', [S(cap((.056, .878, .665), (.092, .850, .735), .0225, .0165), None, 'feelL'), S(cap((.092, .850, .735), (.122, .862, .785), .0165, .0150), None, 'feelL', .008), S(ell((.124, .864, .788), .0205), None, 'feelL', .006)], .0050, 300, .006, None, both=True, solid=False, **slug(4.))
     st = Path([(.078, 1.02, .578), (.096, 1.12, .596), (.122, 1.21, .608), (.134, 1.275, .622)], n=14); C.part('stalk', [S((lambda P: (lambda d, l: d - np.interp(l, [0, .06, .2, .27], [.040, .0300, .0275, .044]) - .0020 * np.sin(l * 150))(*st.near(P)), V(.02, .97, .51), V(.20, 1.33, .69)), None, 'eyeL')], .0056, 620, .004, None, both=True, **slug(5.))
     eyes(C, .0660, ('#c98a3a', '#5a2c10'), look=(-.04, .02, 1.), lid=slug(6.), eb='ballL', lb='lidL', n=1.6, R=.66, open_=-.10)
     # round glasses, one for each stalk, and lashes she is proud of

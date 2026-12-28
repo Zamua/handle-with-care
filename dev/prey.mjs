@@ -1,0 +1,20 @@
+// node dev/prey.mjs [places] [times]: the boss fights of levels 1, 3, 4 and 5 in the rules alone, played by somebody who runs round the boss and shoots and never touches the camera. How much of the time is he in the picture (2.16 wide, like a phone)? NOPREY=1: the camera without it
+import fs from 'fs'; import esbuild from 'esbuild'; import * as THREE from 'three'; fs.mkdirSync('/tmp/view', { recursive: true }); const OUT = `/tmp/view/prey${process.pid}.mjs`; await esbuild.build({ entryPoints: ['dev/sim.js'], bundle: true, format: 'esm', platform: 'node', outfile: OUT, logLevel: 'warning' }); const { Game, PLACES, Cam, camStep } = await import(OUT); fs.unlinkSync(OUT);
+const V3 = THREE.Vector3, dt = 1 / 60, args = process.argv.slice(2), times = +args.find(a => +a) || 3, only = args.filter(a => PLACES[a]); let bad = 0; const is = (w, ok, x) => { console.log(ok ? '  ok ' : ' BAD ', w, x); if (!ok) bad++; };
+// the zone, who, where he comes in, where Hob stands [x, y, z, yaw], how far off Hob stays
+const FIGHTS = { quay: ['light', 'foreman', [78, 6.2, 52], [76, 6.3, 42, 0], 9], hall: ['boss', 'stacker', [538, 4, 0], [522, 4.1, 0, 1.57], 9], snow: ['top', 'plough', [0, 150, 0], [0, 150.8, 11, 3.14], 9], cloud: ['boss', 'auction', [0, 40, -116], [0, 40.1, -128, 0], 8] };
+for (const id of only.length ? only : Object.keys(FIGHTS)) {
+  const P = PLACES[id], [zone, who, at, from, off] = FIGHTS[id], B = fs.readFileSync(`public/${id}.bin`), buf = B.buffer.slice(B.byteOffset, B.byteOffset + B.length), n = new DataView(buf).getUint32(0, true), W = { J: JSON.parse(Buffer.from(buf, 4, n)), more: P.more, less: P.less, arr: (T, [a, l]) => new T(buf, 4 + n + a, l) };
+  for (let run = 0; run < times; run++) {
+    const G = new Game(W, () => { }, { lvl: 7, arms: { tacker: { lvl: 3 } }, cur: 'tacker' }, P), H = G.hero, d = new V3(), mz = new V3(), eye = new THREE.PerspectiveCamera(60, 2.16, .1, 500), cam = new Cam(eye, G.ph), p = new V3(); H.hpMax = H.hp = 9999;
+    const z = G.zones[zone] || Object.values(G.zones).find(z => z.boss); G.fight = z; const f = G.spawnAt(who, ...at, z, 0); f.drop = false; f.to(who === 'foreman' ? 'move' : 'roar'); f.phase = 0; z.left = 1; z.wave = 0; z.waves = [[]]; H.put(...from); cam.snap(H, from[3]);
+    let seen = 0, all = 0, gone = 0, longest = 0, hob = 0, near = 0, side = 1, t = 0;
+    while (!f.dead && t < 90) {
+      t += dt; const x = f.pos.x - H.pos.x, y = f.pos.z - H.pos.z, l = Math.hypot(x, y) || 1; if (Math.random() < dt * .3) side *= -1; if (Math.hypot(H.pos.x - at[0], H.pos.z - at[2]) > 14) { d.set(at[0] - H.pos.x, 0, at[2] - H.pos.z).normalize(); } else { const k = l > off + 2 ? .7 : l < off - 2 ? -.7 : 0; d.set(x / l * k + y / l * side, 0, y / l * k - x / l * side).normalize(); } G.arms.tacker.ammo = 99; H.hp = 9999; mz.copy(H.pos).setY(H.pos.y + .9);
+      G.step(dt, { x: d.x, z: d.z, face: H.yaw, held: true, fire: true, jump: Math.random() < .02 }, { f, p: f.mid.clone() }, mz); cam.boss = cam.fight = true; cam.prey = process.env.NOPREY || !P.prey ? null : { p: f.mid.clone(), r: P.prey }; camStep(cam, dt, H, { look: [0, 0], aim: false, touch: true, still: H.lock }, {}); eye.updateMatrixWorld(); eye.matrixWorldInverse.copy(eye.matrixWorld).invert();
+      const on = q => { q.project(eye); return q.z < 1 && Math.abs(q.x) < .98 && Math.abs(q.y) < .98; }; all++; if (on(p.copy(f.mid))) { seen++; gone = 0; } else longest = Math.max(longest, gone += dt); if (on(p.copy(H.pos).setY(H.pos.y + .9))) hob++; if (eye.position.distanceTo(f.mid) < 2.2) near += dt;
+    }
+    if (process.env.V) console.log(H.pos.toArray(), f.pos.toArray(), f.st); console.log(`${id}, fight ${run + 1}: ${t.toFixed(0)} s, he has ${Math.max(0, f.hp | 0)} left`); is('he is in the picture', seen / all > .9, `${(seen / all * 100).toFixed(0)} %, away for ${longest.toFixed(1)} s at most`); is('so is Hob', hob / all > .95, `${(hob / all * 100).toFixed(0)} %`); is('the lens stays out of him', near < 1, `${near.toFixed(1)} s`);
+  }
+}
+console.log(bad ? 'NOT YET' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

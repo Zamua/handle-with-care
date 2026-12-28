@@ -6,7 +6,8 @@ const dt = 1 / 60, V = THREE.Vector3, none = { f: null, p: new V() }, mz = new V
 // how far he gets, edge to edge, to something h metres higher (dev/reach.mjs), below his feet by gliding on
 const far = h => h > 6 ? 0 : h > 3 ? 14.7 - (h - 3) * 3.5 : h > 0 ? 23.4 - h * 2.9 : min(70, 23.4 - h * 3.2);
 const at = c => [c.x, c.y, c.z].map(v => v.toFixed(1)).join(' '), groups = (L, r = 8) => { const g = []; for (const c of L) { const o = g.find(o => hypot(o.x - c.x, o.z - c.z) < r && abs(o.y - c.y) < 5); if (o) { o.n++; } else g.push({ x: c.x, y: c.y, z: c.z, n: 1, c }); } return g.sort((a, b) => b.n - a.n); };
-export default async ({ J, game: G, jumps = 400, log }) => {
+// reach: only stage 1, gives back { L: the spots he gets to, near4: those next to one }
+export default async ({ J, game: G, jumps = 400, log, reach }) => {
   const H = G.hero, ph = G.ph, out = [], emit = G.emit; let seed = 7, slip = null; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   G.emit = (e, d) => { if (e === 'slip') slip = d; emit?.(e, d); }; G.quiet = true; for (const z of Object.values(G.zones)) z.fin = true; for (const l of ['locks', 'back']) G.said.add(l); let t9 = Date.now(); const lap = s => { log?.(`${s} ${((Date.now() - t9) / 1000).toFixed(0)} s`); t9 = Date.now(); };
   const start = c => { G.settle(); H.board = null; if (G.snow) G.snow.wipe = 0; H.lock = G.down = H.dead = G.wet = false; H.hp = 50; H.put(c.x, c.y + .05, c.z, 0); let b = 1e9; for (const o of G.checks) { const d = o.p.distanceTo(H.pos); if (d < b) { b = d; G.check = o; } } slip = null; }, step = (w, j, held = true) => { G.foes.length = 0; G.fight = null; H.has.dennis = true; G.step(dt, w === null ? { x: 0, z: 0, face: 0, held } : { x: sin(w), z: cos(w), face: w, jump: j, held }, none, mz); };
@@ -30,6 +31,7 @@ export default async ({ J, game: G, jumps = 400, log }) => {
   }
   const L = all.filter(c => c.on), touch = new Set(L.filter(c => !c.lost).flatMap(c => near4(c, 1.2).filter(e => e.lost && c.y - e.y < 1.2))), lost = L.filter(c => c.lost && !sea(c) && (c.low - c.y < 2.5 || touch.has(c)));   // far below the line he is caught in the air and never touches it
   for (const g of groups(lost)) out.push({ at: [g.x, g.y, g.z], what: `he can stand here and is sent back (${g.n} spots${g.c.on > 1 ? ', by a long jump from ' + at(g.c.root[0]) + ' to ' + at(g.c.root[1]) : ''})` });
+  if (reach) { G.emit = emit; return { L: L.filter(c => !c.lost), near4 }; }
   lap('reached'); // 2. from high spots, in the rules
   const high = L.filter(c => !c.lost && [4, -4, 0, 0].some((a, j) => { const b = [0, 0, 4, -4][j], h = ph.floor(c.x + a * S, c.y + .5, c.z + b * S, 60, true); return h && c.y - h.p.y > 3; })), hit = [], N = jumps;
   let runs = 0, wet = 0; for (; runs < N && high.length; runs++) { const c = high[Math.floor(rnd() * high.length)], w = rnd() * 2 * PI, how = runs % 3; start(c); for (let t = 0; t < 8 && !slip; t += dt) { step(w, how && abs(t - .15) < dt / 2 || how === 2 && abs(t - .6) < dt / 2, how === 2); if (H.board || t > 1.2 && H.st === 'ground' && H.tGnd > .3) break; } if (slip) { const p = slip.p, y = p.y - .6, h = ph.ray(new V(p.x, y + 1, p.z), DOWN, 3.5, true), e = { x: p.x, y, z: p.z, from: c, stay: slip.stay }; if (slip.stay ? !sea(e) : h && h.n.y > .7 && !sea({ y: h.p.y })) hit.push(e); else wet++; } }

@@ -1,12 +1,16 @@
 {
 "quay": {
+  "hollow": [
+    [-90.8, 17.2, -20.2, "a cloth on a line"]
+  ],
   "clip": [
     [62.3, 6.5, 62.5, "only touches, no room beside it"],
     [-150.7, 30.8, -25.4, "stands on a sloping roof or sill"],
     [-127.5, 38.4, -38.4, "stands on a sloping roof or sill"],
     [-73.4, 8.4, 41.6, "grazes a window sill nobody sees from the street"],
     [-80.3, 11.2, -71.4, "only touches, no room beside it"],
-    [-67.4, 11.4, -15.6, "a window frame touches the pipe beside it"]
+    [-67.4, 11.4, -15.6, "a window frame touches the pipe beside it"],
+    [-174.6, 20.1, 8.1, "ends at the house wall in a narrow gap between two houses"]
   ],
   "people": [
     [-114.0, 30.0, -101.9, "leans in the doorway of the tower"]
@@ -39,6 +43,15 @@
     [-49.9, 33.1, -113.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
     [-51.4, 4.1, 72.1, "work bench in the boathouse"],
     [-30.9, 6.5, 40.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"]
+  ],
+  "husk": [
+    [-65.9, 8.1, 51.0, "bake: a post, step or rock that still needs a body"],
+    [-64.5, 3.3, 21.3, "bake: a post, step or rock that still needs a body"],
+    [-132.5, 30.7, -83.0, "bake: a post, step or rock that still needs a body"],
+    [-155.0, 30.5, 0.0, "bake: a post, step or rock that still needs a body"],
+    [-153.8, 30.5, 0.0, "bake: a post, step or rock that still needs a body"],
+    [-148.2, 30.5, 0.0, "bake: a post, step or rock that still needs a body"],
+    [-155.0, 34.8, 0.0, "bake: a post, step or rock that still needs a body"]
   ]
 },
 "wood": {
@@ -53,7 +66,7 @@
     [161.0, 5.2, -16.1, "stands half in the earth, as meant"]
   ],
   "rails": [
-    [67.5, 20.1, -26.0, "bake: beam over the start"],
+    [67.5, 20.1, -26.0, "the roof of the look-out over its start, only when he jumps"],
     [85.8, 21.4, -33.7, "the hook that carries the rail itself"],
     [121.4, 17.2, -45.9, "the hook that carries the rail itself"],
     [127.5, 14.5, -25.9, "the hook that carries the rail itself"],
@@ -63,9 +76,19 @@
   "people": [
     [3.2, 20.6, -75.0, "brushes a corner for less than two metres"],
     [12.5, 20.6, -72.3, "behind the counter or on a step"]
+  ],
+  "husk": [
+    [201.3, 5.2, 28.5, "the root of a stump, he sinks in by a step"],
+    [207.0, 5.3, 26.4, "the root of a stump, he sinks in by a step"],
+    [-40.5, 20.0, -6.3, "bake: a post, step or rock that still needs a body"]
   ]
 },
 "hall": {
+  "hollow": [
+    [393, 43.4, -42, "the edge of a tray"],
+    [385.5, 33.1, -21.1, "an awning"],
+    [411, 17.2, -47.4, "a pipe"]
+  ],
   "air": [
     [542.6, 8.4, -81.4, "a hedge, its leaves reach that high"],
     [542.1, 8.4, -102.4, "a hedge, its leaves reach that high"],
@@ -104,9 +127,23 @@
     [500.9, 3.5, 34.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
     [501.0, 3.5, -34.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
     [495.4, 3.5, -34.8, "bake: lay so before release 46 too, nobody has seen it flicker"]
+  ],
+  "husk": [
+    [432.0, 4.5, -97.5, "bake: a post, step or rock that still needs a body"],
+    [482.0, 4.5, -69.5, "bake: a post, step or rock that still needs a body"],
+    [456.5, 4.5, -97.0, "bake: a post, step or rock that still needs a body"],
+    [429.8, 4.5, 42.8, "bake: a post, step or rock that still needs a body"],
+    [502.0, 7.0, -76.0, "bake: a post, step or rock that still needs a body"],
+    [388.0, 5.7, 42.0, "bake: a post, step or rock that still needs a body"],
+    [458.2, 7.6, 42.8, "bake: a post, step or rock that still needs a body"],
+    [498.0, 7.0, -76.5, "bake: a post, step or rock that still needs a body"]
   ]
 },
 "snow": {
+  "hollow": [
+    [-48, 154, 10, "a heap of snow on the tunnel"],
+    [-49.2, 153.2, 6, "a heap of snow on the tunnel"]
+  ],
   "clip": [
     [-43.8, 90.4, 117.7, "chair or bench up against its house, touches by a hand"],
     [-44.3, 92.1, 114.1, "only touches, no room beside it"],
@@ -125,6 +162,10 @@
     [194.6, 11.7, -16.1, "bake: post, rope or beam in the way of the rail"]
   ],
   "ground": [
+    [-52.9, 152.7, 1.1, "the soft snow on the tunnel, he stands on the tunnel under it"],
+    [-52.9, 153.9, 3.6, "the soft snow on the tunnel, he stands on the tunnel under it"],
+    [-52.4, 155.1, 9.1, "the soft snow on the tunnel, he stands on the tunnel under it"],
+    [-49.4, 156.3, 18.1, "the soft snow on the tunnel, he stands on the tunnel under it"],
     [-36.4, 150.3, -1.4, "crest of the snow wall or rock round the top, its body is a little lower"],
     [-55.4, 141.2, 11.1, "crest of the snow wall or rock round the top, its body is a little lower"],
     [-37.4, 151.4, 3.6, "crest of the snow wall or rock round the top, its body is a little lower"],
@@ -145,6 +186,29 @@
     [-20.7, 33.1, -192.1, "bake: lay so before release 46 too, nobody has seen it flicker"],
     [-20.0, 33.0, -191.6, "bake: lay so before release 46 too, nobody has seen it flicker"],
     [-48.0, 33.1, -191.6, "bake: lay so before release 46 too, nobody has seen it flicker"]
+  ],
+  "husk": [
+    [-352.0, 138.7, 74.5, "the lowest branches, soft on purpose"],
+    [-549.0, 197.4, -57.0, "bake: a post, step or rock that still needs a body"],
+    [-258.0, 79.3, -97.5, "bake: a post, step or rock that still needs a body"],
+    [-309.1, 82.5, -112.5, "the lowest branches, soft on purpose"],
+    [-378.0, 141.6, 44.9, "bake: a post, step or rock that still needs a body"],
+    [-319.5, 130.6, 63.4, "the lowest branches, soft on purpose"],
+    [-539.4, 197.5, -83.4, "bake: a post, step or rock that still needs a body"],
+    [-616.7, 224.8, -25.5, "the lowest branches, soft on purpose"],
+    [-619.5, 225.6, -27.2, "the lowest branches, soft on purpose"],
+    [18.0, 150.5, 9.0, "bake: a post, step or rock that still needs a body"],
+    [13.5, 150.5, -15.0, "bake: a post, step or rock that still needs a body"],
+    [18.0, 150.5, -9.1, "bake: a post, step or rock that still needs a body"],
+    [4.1, 150.5, -20.6, "bake: a post, step or rock that still needs a body"],
+    [-6.0, 150.5, -23.9, "bake: a post, step or rock that still needs a body"],
+    [-12.0, 151.9, 19.3, "bake: a post, step or rock that still needs a body"],
+    [-260.2, 79.0, -101.2, "bake: a post, step or rock that still needs a body"],
+    [-263.0, 79.5, -102.5, "bake: a post, step or rock that still needs a body"],
+    [-381.6, 143.5, 6.9, "the lowest branches, soft on purpose"],
+    [-449.5, 172.6, -6.0, "bake: a post, step or rock that still needs a body"],
+    [-549.5, 197.8, -55.5, "bake: a post, step or rock that still needs a body"],
+    [-687.5, 252.8, 85.0, "the lowest branches, soft on purpose"]
   ]
 },
 "cloud": {
@@ -168,7 +232,7 @@
     [-99.8, 33.3, 33.4, "bake: lay so before release 46 too, nobody has seen it flicker"]
   ],
   "resets": [
-    [-39.0, 25.4, 81.0, "deck of a moored airship: he falls off or the net fetches him after 20 s (47: a step back)"]
+    [-39.0, 25.4, 81.0, "inside of an airship's hull, which is closed all round: nobody gets in"]
   ]
 },
 "city": {
@@ -196,9 +260,38 @@
     [81.6, 9.2, 148.1, "ledge inside the wall of a house"],
     [266.6, 9.2, 59.1, "ledge inside the wall of a house"],
     [324.1, 9.2, -173.9, "ledge inside the wall of a house"]
+  ],
+  "husk": [
+    [12.0, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [-15.2, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [-94.5, 4.7, 256.7, "the shop window, he sinks in by a step at most"],
+    [-145.8, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [-148.8, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [-167.8, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [5.2, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [-4.4, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [-5.6, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [-94.5, 4.7, 226.9, "the shop window, he sinks in by a step at most"],
+    [-158.2, 4.7, 223.5, "the shop window, he sinks in by a step at most"],
+    [-205.5, 4.7, 43.0, "the shop window, he sinks in by a step at most"],
+    [-205.5, 4.7, 34.8, "the shop window, he sinks in by a step at most"],
+    [-205.5, 4.7, 30.6, "the shop window, he sinks in by a step at most"]
   ]
 },
 "works": {
+  "hollow": [
+    [-9.8, 130.5, 411.7, "the cloth of the balloon"],
+    [42, 130, 409.5, "the cloth of the balloon"],
+    [-10, 130.5, 426.5, "the cloth of the balloon"],
+    [42, 130, 444, "the cloth of the balloon"],
+    [42, 130, 433.5, "the cloth of the balloon"],
+    [42.0, 130.0, 450.0, "the edge of a panel, the solid wall is right behind it"],
+    [42.0, 130.0, 414.0, "the edge of a panel, the solid wall is right behind it"],
+    [-12.0, 136.9, 767.0, "the edge of a panel, the solid wall is right behind it"],
+    [9.0, 136.9, 767.0, "the edge of a panel, the solid wall is right behind it"],
+    [42.0, 130.0, 420.0, "the edge of a panel, the solid wall is right behind it"],
+    [42.0, 130.0, 463.5, "the edge of a panel, the solid wall is right behind it"]
+  ],
   "clip": [
     [37.4, 90.2, 256.0, "only touches, no room beside it"],
     [39.4, 92.2, 436.6, "bake: coil touches its stand"]
@@ -238,9 +331,25 @@
     [37.4, 89.6, 327.0, "bake: lay so before release 46 too, nobody has seen it flicker"],
     [37.4, 89.6, 344.8, "bake: lay so before release 46 too, nobody has seen it flicker"],
     [8.6, 118.4, 344.8, "bake: lay so before release 46 too, nobody has seen it flicker"]
+  ],
+  "husk": [
+    [40.6, 90.5, 441.0, "bake: a post, step or rock that still needs a body"],
+    [-8.6, 90.5, 441.0, "bake: a post, step or rock that still needs a body"],
+    [40.8, 90.5, 413.7, "bake: a post, step or rock that still needs a body"],
+    [13.5, 136.9, 767.0, "bake: a post, step or rock that still needs a body"],
+    [40.6, 90.5, 454.5, "bake: a post, step or rock that still needs a body"],
+    [-0.3, 90.5, 406.2, "bake: a post, step or rock that still needs a body"],
+    [24.7, 90.5, 306.0, "bake: a post, step or rock that still needs a body"],
+    [40.6, 90.5, 427.4, "bake: a post, step or rock that still needs a body"],
+    [40.6, 90.5, 469.4, "bake: a post, step or rock that still needs a body"],
+    [41.3, 92.9, 440.3, "bake: a post, step or rock that still needs a body"],
+    [11.5, 136.9, 767.0, "bake: a post, step or rock that still needs a body"]
   ]
 },
 "home": {
+  "hollow": [
+    [-90.8, 17.1, -21.8, "a cloth on a line"]
+  ],
   "clip": [
     [-150.7, 30.8, -25.4, "stands on a sloping roof or sill"],
     [-127.7, 38.5, -38.7, "stands on a sloping roof or sill"]
@@ -250,6 +359,7 @@
     [-51.5, 13.0, -31.3, "bake: post, rope or beam in the way of the rail"]
   ],
   "ground": [
+    [-144.9, 41.1, -60.9, "roof ridge, awning or rock, he slides off beside it"],
     [-148.9, 41.7, -59.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
     [-133.9, 39.0, -36.4, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
     [-128.9, 39.2, -36.9, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
@@ -274,9 +384,25 @@
     [-30.9, 6.5, 38.6, "roof ridge, awning or rock pile off the way, he sinks in by a hand"],
     [-57.9, 6.2, 69.6, "loft of the boathouse, nobody gets in"],
     [-88.9, 15.7, 75.1, "rock pile off the way, he sinks in by a hand"]
+  ],
+  "husk": [
+    [-65.9, 8.1, 51.0, "bake: a post, step or rock that still needs a body"],
+    [-61.5, 3.3, 22.9, "bake: a post, step or rock that still needs a body"],
+    [-127.5, 23.4, -39.1, "bake: a post, step or rock that still needs a body"]
   ]
 },
 "ship": {
+  "hollow": [
+    [42, 40, 18, "a curtain"],
+    [42, 40, 24, "a curtain"],
+    [42, 40, 30, "a curtain"],
+    [42, 40, 36, "a curtain"],
+    [57, 40, 7.5, "a curtain"],
+    [42, 52.2, 18, "a curtain"],
+    [42, 52.2, 24, "a curtain"],
+    [42, 52.2, 30, "a curtain"],
+    [42, 52.2, 36, "a curtain"]
+  ],
   "clip": [
     [-63.4, 20.8, -17.8, "sits in a bath"],
     [73.3, 39.3, 48.6, "furniture with long posts, stands on them as meant"],

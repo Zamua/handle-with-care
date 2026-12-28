@@ -363,7 +363,7 @@ def fr_piers():
     for t in np.linspace(0, .97, 26):
         i = min(2, int(t * 3)); (x0, z0), (x1, z1) = M_[i], M_[i + 1]; f = t * 3 - i; L = math.hypot(x1 - x0, z1 - z0); o = s_.uniform(3.1, 4.9); W.put('f_rock', x0 + (x1 - x0) * f - (z1 - z0) / L * o, .5 - (o - 3) * .5, z0 + (z1 - z0) * f + (x1 - x0) / L * o, s_.uniform(0, 360), s_.uniform(.8, 1.5))
     x, z, y = 14., 61.6, G - .23; W.lathe((x, -5, z), [(4., 0), (4., 5 + y), (0, 5 + y)], QYD, 18, smooth=False)
-    W.lathe((x, y, z), [(1.9, 0), (1.9, .5), (1.5, .55), (1.25, 3.6), (1.7, 3.75), (1.7, 3.95), (0, 3.95)], M('plaster', '#f0e8d6', 2.4, wear=.4, dirt=.1), 16, smooth=False)
+    W.lathe((x, y, z), [(1.9, 0), (1.9, .5), (1.5, .55), (1.25, 3.6), (1.45, 3.75), (1.45, 3.95), (0, 3.95)], M('plaster', '#f0e8d6', 2.4, wear=.4, dirt=.1), 16, smooth=False)
     with W.set(solid=False): W.lathe((x, y + 1.5, z), [(1.44, 0), (1.35, 1.1)], M('plaster', '#c4452f', 2.4, wear=.4), 16); W.lathe((x, y + 3.95, z), [(.62, 0), (.62, .3)], IRG, 10); W.lathe((x, y + 4.25, z), [(.55, 0), (.55, .8)], M('plain', '#9fffc0', 1, .8), 10); W.lathe((x, y + 5.05, z), [(.75, 0), (.4, .4), (.08, .55), (.05, 1.), (0, 1.05)], IRG, 10); door2(x, y + .5, z + 1.42, 0, M('planks', '#2f5f5a', 1), .8, 1.2); [W.beam((x - 1.6 + .32 * u, y + .3 + 3.4 * u, z + s * .22), (x - 1.6 + .32 * (u + 1), y + .3 + 3.4 * (u + 1), z + s * .22), .04, .04, IRN, bevel=0) for u in (0,) for s in (-1, 1)]; [slim((x - 1.55 + .3 * u, y + .5 + 3.2 * u, z), (.04, .04, .44), IRN) for u in np.linspace(0, 1, 9)]
     hard(x - .5, z - .5, x + .5, z + .5, y + 3.95, y + 5.1, IRON); f_bench(13.2, 64.4, 200, y); W.put('f_gull', x + 1.3, y + 3.95, z - .6, 120)
 # ---------------------------------------------------------------- along the edge

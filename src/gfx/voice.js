@@ -1,5 +1,5 @@
 // Whoever else speaks in a scene: his line drives him. Words push the beat, each half sentence gets a new look and a new gesture, and while others talk he listens.
-import { damp, clamp, Spring } from './pose.js'; import { loudAt } from '../speech.js'; const { random, abs, sin } = Math;
+import { damp, clamp, Spring, eu } from './pose.js'; import { loudAt } from '../speech.js'; const { random, abs, sin } = Math;
 export class Voice {
   constructor(who) { this.who = who; this.t = random() * 9; this.sp = null; this.at = 0; this.i = 0; this.on = 0; this.beat = new Spring(190, 13); this.nodS = new Spring(120, 9); this.arm = [new Spring(90, 11), new Spring(90, 11)]; this.want = [0, 0]; this.turn = this.toT = 0; this.tilt = this.toL = 0; this.lean = this.toN = 0; this.up = 0; this.mouth = 0; }
   // ui.sp: the line on the screen, letter by letter. out: beat, nod, L, R (arms 0 to 1), turn, tilt, lean, up (surprise), mouth
@@ -11,3 +11,5 @@ export class Voice {
   }
   phrase(s) { const q = this.i++ % 4, k = random() < .5 ? 0 : 1, no = /^\W*(no|not|don't|can't|never)\b/i.test(s); this.want = q === 1 ? [.9, .9] : k ? [1, .15] : [.15, 1]; this.toT = no ? -.4 : (random() - .5) * .55; this.toL = (random() < .5 ? -1 : 1) * (.05 + random() * .10); this.toN = clamp(random() * 1.4 - .3, 0, 1); }
 }
+// the small feelers on a snail's cheeks: they lift and spread as the mouth opens, and sway a little when it is shut
+export const feelers = (j, t, V) => { const m = V.mouth, x = V.beat.x * .3 - m * .20 - V.up * .30, y = m * .16; eu(j.feelL.q, sin(t * 1.5) * .08 + x, sin(t * 1.1) * .07 + y, 0); eu(j.feelR.q, sin(t * 1.4 + 1) * .08 + x, sin(t * 1.0 + 2) * .07 - y, 0); };
