@@ -1,7 +1,7 @@
 // What only happens in the great ship: whole rooms that a bolt brings, and one short ride on the board. All the rest is what the levels before have taught, with their own rules: belts (hall), slides (snow), warm air (cloud), copper that moves or lets go (works), lifts (city).
 // Runs without a page. G.ship holds the rooms and the board; ship_make.js draws them
 import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { Hover } from '../sim/hover.js'; import hall from './hall_rules.js'; import cloud from './cloud_rules.js'; import works from './works_rules.js'; import { Slide, ride, rideAfter } from './snow_rules.js'; import { Elevator } from './city_rules.js'; import { PARTS } from './ship/parts.js';
-const V3 = THREE.Vector3, { sin, cos, min, max, hypot, abs, PI } = Math, NONE = () => false;
+const V3 = THREE.Vector3, { sin, cos, min, max, hypot, abs, atan2, PI } = Math, NONE = () => false;
 export const state = G => G.ship ??= { rooms: [], board: null, dash: null, lifts: [] };
 const sm = k => k * k * (3 - 2 * k);
 // a room out of somebody's house: hangs at `from`, comes to p as far as its bolt is turned, over `via` if there is one. Floor, two walls, a roof; open where one walks through. hooks: swing points that hang under it
@@ -17,10 +17,20 @@ export class Room {
     if (this.hooks.length) { this.H ??= this.hooks.map(id => { const h = G.hooks.find(h => h.id === id); return { h, d: h.p.clone().sub(this.to) }; }); for (const { h, d } of this.H) { h.p.copy(this.pos).add(d); h.low = this.k < 1; } }
   }
 }
+// the corridor bends, so the board goes round the bends by itself while he only goes forward. The more he steers, the less it does
+const BEND = [[-60, 63.6], [-44, 74.6], [-22, 84], [0, 87.4], [24, 84], [42, 73], [49, 66]], AHEAD = 11;
+const lead = (B, D, I) => {
+  const f = I.face ?? B.yaw, s = sin(f), c = cos(f), x = I.z * s - I.x * c, z = I.x * s + I.z * c; if (!B.rider || B.on || B.up || !(z > .3 || B.boost && z > -.25)) return;
+  let P = D.p, best = 1e9, q = null; // the nearest place on the middle line, and from there on along it
+  for (const [i, e] of BEND.entries()) { const ax = i ? BEND[i - 1][0] : P.x, az = i ? BEND[i - 1][1] : P.z, ux = e[0] - ax, uz = e[1] - az, k = max(0, min(1, ((B.pos.x - ax) * ux + (B.pos.z - az) * uz) / (ux * ux + uz * uz))), d = hypot(ax + ux * k - B.pos.x, az + uz * k - B.pos.z); if (d < best) { best = d; q = [i, k]; } }
+  let [i, k] = q, left = AHEAD, tx, tz; for (;;) { const ax = i ? BEND[i - 1][0] : P.x, az = i ? BEND[i - 1][1] : P.z, e = BEND[i], l = hypot(e[0] - ax, e[1] - az), r = l * (1 - k); if (r >= left || i === BEND.length - 1) { k = min(1, k + left / l); tx = ax + (e[0] - ax) * k; tz = az + (e[1] - az) * k; break; } left -= r; i++; k = 0; }
+  const d = atan2(tx - B.pos.x, tz - B.pos.z) - B.yaw, w = atan2(sin(d), cos(d)); if (abs(w) > 1.6) return; // he has turned round: his own business
+  const e = max(-1, min(1, x + max(-1, min(1, -w * 2.4)) * (1 - min(1, abs(x))) ** 2)); I.x = z * s - e * c; I.z = z * c + e * s;
+};
 // the short ride on his own board: only from its start, and at the other end he comes off by himself
 const NEAR = 2.6, dash = (G, S, dt, I) => {
   const H = G.hero, B = S.board, D = S.dash; if (!B) return; if (B.rider && H.seat !== B) B.rider = null;
-  if (B.rider) { G.owns = true; if (H.dead) B.off(); else if (hypot(B.pos.x - D.to.x, B.pos.z - D.to.z) < D.r) { B.off(true); H.vel.x *= .45; H.vel.z *= .45; G.emit('dashend', {}); } if (!B.up && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch); I.fire = I.aim = I.melee = I.throw = I.act = I.ride = I.blow = I.crouch = I.dodge = false; return; }
+  if (B.rider) { G.owns = true; if (H.dead) B.off(); else if (hypot(B.pos.x - D.to.x, B.pos.z - D.to.z) < D.r) { B.off(true); H.vel.x *= .45; H.vel.z *= .45; G.emit('dashend', {}); } if (!B.up && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch); lead(B, D, I); I.fire = I.aim = I.melee = I.throw = I.act = I.ride = I.blow = I.crouch = I.dodge = false; return; }
   B.boost = B.drift = false; B.own(H); if (hypot(D.p.x - H.pos.x, D.p.z - H.pos.z) > NEAR || abs(D.p.y - H.pos.y) > 1.6 || G.near || !B.ready(H)) return; G.canRide = G.owns = true; G.near = { k: 'ride' }; if (I.act || I.ride) { I.act = I.ride = false; B.out(H); B.pos.copy(D.p); B.yaw = B.way = D.yaw; G.near = null; G.canRide = false; G.emit('mount', {}); }
 };
 const init = G => { G.set = true; G.starts = {}; for (const o of G.valves) if (G.done.has('r:' + o.id)) { o.k = 1; o.st = 'done'; o.up = 0; const l = G.lifts.find(l => l.id === o.lift); if (l) l.wound = 1; } };

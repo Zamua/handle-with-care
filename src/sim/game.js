@@ -53,7 +53,7 @@ export class Game {
     else if (o.st === 'back') { const q = max(0, o.k - dt / 3); o.rot -= (o.k - q) * o.turns * 2 * PI; o.k = q; if (!q) { o.st = o.up ? 'ready' : 'rise'; o.t = 0; } }
     const top = BOLT.up - o.k * BOLT.turns * BOLT.pitch; o.y = BOLT.down + (top - BOLT.down) * o.up; o.m.on = o.up > .3; o.m.pos.set(o.p.x, o.p.y + o.y + .46, o.p.z); o.m.yaw = o.rot;
     // whoever stands on it goes up with it, also when it rises by a lot in one step. Nobody is ever in the middle of it
-    if (o.m.on && !H.turn && d < (rising ? .6 : .3) && H.pos.y > o.p.y - .3 && H.pos.y < o.m.pos.y + .45) H.pos.y = o.m.pos.y + .45;
+    if (o.m.on && !H.turn && d < (rising ? .6 : .3) && H.pos.y > o.p.y - .3 && H.pos.y < o.m.pos.y) H.pos.y = o.m.pos.y;
     if (D && !D.open) { D.k += (o.k * .72 - D.k) * min(1, dt * 14); if (o.k >= 1 && o.st === 'ready' && !o.fin) { o.fin = true; this.later.push([.30, () => this.open(o.opens)]); } }
     else if (!D && o.k >= 1 && o.st === 'ready') { if (o.hook) this.done.add('b:' + o.hook); if (o.lamps && !this.done.has('lit:' + o.lamps)) { this.done.add('lit:' + o.lamps); this.emit('lamps', { id: o.lamps, p: o.p }); } }
     // it sinks once he has let go of it
