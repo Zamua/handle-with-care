@@ -80,6 +80,9 @@ void main(){
 #ifdef FADE
  if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(1.2,.4,dist);if(t<L-.7&&L<11.&&vN.y<.75)k=max(k,smoothstep(.75,.3,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
+#ifdef GIVE
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(2.4,1.,dist),r=mix(2.,.95,clamp(t/max(L,.1),0.,1.));if(t<L-.7&&L<14.)k=max(k,smoothstep(r,r*.55,length(q-b*(t/L))));if(k>.01&&k>.02+.98*dither())discard;}
+#endif
  Surf s=surface(V,dist,Ng);vec3 gi=vG.rgb;if(uWave.w<1.){float q=smoothstep(uWave.z,uWave.z-9.,distance(vP.xz,uWave.xy));s.emit*=mix(uWave.w,1.,q);gi*=mix(.72,1.,q);}
  float sh=sunOn(vP,Ng,vT.a),ao=s.ao;
  // where he stands

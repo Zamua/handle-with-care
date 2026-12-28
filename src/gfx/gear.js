@@ -1,14 +1,14 @@
 // Things that move or break, of the same stuff as the town (bake/gear.py): crates, the shutter. Their light comes from the air where they stand.
 import * as THREE from 'three';
 import { mat } from './render.js'; import { worldF } from './shaders.js'; import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F } from './surface.js'; import { shape, readWorld, sortKinds } from './world.js';
-const KEYS = ['iA', 'iB', 'iC', 'iT'], D = { INST: 1, AIR: 1 }, two = { side: THREE.DoubleSide }; let W = null, own = null, sea = null, rk = null, M4 = null, M5 = null;
+const KEYS = ['iA', 'iB', 'iC', 'iT'], D = { INST: 1, AIR: 1 }, two = { side: THREE.DoubleSide }; let W = null, own = null, sea = null, rk = null, M4 = {};
 // boats.bin, for places with water to sail on, stays once it is there
 // rocket.bin: the rocket board, the same everywhere
 export const rocketGear = buf => { rk = readWorld(buf); };
 export const boatGear = buf => { if (buf) sea ??= readWorld(buf); };
 // a place may bring moving things of its own (id_gear.bin, named in the place as gear): they are looked up first
 export const readGear = buf => { W = readWorld(buf); }, placeGear = buf => { own = buf ? readWorld(buf) : null; }, gearLayers = () => [...W.J.layers, ...own?.J.layers || [], ...sea?.J.layers || [], ...rk?.J.layers || []];
-const made = extra => { const D_ = { ...D, ...extra }; return [mat(WORLD_V, worldF(SURFACE), { defines: { ...D_ } }), mat(WORLD_V, worldF(SURFACE), { ...two, defines: { ...D_, CUT: 1 } }), mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: D }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: D }), mat(WORLD_V, worldF(SURFACE), { defines: { ...D_, ROCK: 1 } }), mat(WORLD_V, worldF(SURFACE), { defines: { ...D_, GLASS: 1 } })]; }, mats = way => way ? M5 ??= made({ FADE: 1 }) : M4 ??= made();   // way: what stands between the camera and Hob makes way, as the town does
+const made = extra => { const D_ = { ...D, ...extra }; return [mat(WORLD_V, worldF(SURFACE), { defines: { ...D_ } }), mat(WORLD_V, worldF(SURFACE), { ...two, defines: { ...D_, CUT: 1 } }), mat(DEPTH_WORLD_V, `precision highp float; out vec4 o; void main(){o=vec4(1.);}`, { ...two, defines: D }), mat(DEPTH_WORLD_V, DEPTH_WORLD_F, { ...two, defines: D }), mat(WORLD_V, worldF(SURFACE), { defines: { ...D_, ROCK: 1 } }), mat(WORLD_V, worldF(SURFACE), { defines: { ...D_, GLASS: 1 } })]; }, mats = (way = '') => M4[way] ??= made(way && { [way]: 1 });   // way: what stands between the camera and Hob makes way: 'FADE' as the town does, 'GIVE' as somebody as big as a house does (shaders.js)
 // the same handling as Many in model.js: begin, add(matrix, r, g, b), end
 export class Gear {
   constructor(R, name, max, way) {

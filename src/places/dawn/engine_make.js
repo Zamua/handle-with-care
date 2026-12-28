@@ -15,7 +15,7 @@ export default X => {
   const at = (k, m, r = 1, g = 1, b_ = 1) => S.K[k]?.add(m, r, g, b_), close = (p, r) => clamp(1.3 - p.distanceTo(X.G.hero.pos) / r), once = (id, t = 0) => { const G = X.G; if (G.said.has(id)) return; G.said.add(id); G.later.push([t, () => X.say(id, 1)]); }, dust = (p, n, r, s = 1) => { for (let i = 0; i < n; i++) { const w = i / n * 6.28; X.fx.puff(a.set(p.x + sin(w) * r, p.y + .2, p.z + cos(w) * r), 1, DUST, s, 5, .9); } };
   const wet = p => p.x > -18.5;
   const step = (p, k) => { const d = close(p, 40); if (wet(p)) { const w = p.clone().setY(.1); snd('splash', w, .8 * k); X.fx.splash?.(w, '#cfe3ea', 3.2, 26); snd('foot', p, k); } else { snd('foot', p, 1.4 * k); snd('slam', p, .5 * k); snd('clang', p, .5 * k); dust(p, 9 * k | 0, 1.5, .8); } X.cam.hit(.34 * k * max(.12, d)); };
-  const load = () => { S.K = {}; for (const k in PIECES) S.K[k] = new X.Gear(R, k, PIECES[k], 1); S.rig = new Rig(at, step); S.folk = new Helpers(X, at); };
+  const load = () => { S.K = {}; for (const k in PIECES) S.K[k] = new X.Gear(R, k, PIECES[k], 'FADE'); S.rig = new Rig(at, step); S.folk = new Helpers(X, at); };
   // the last light in the lens is a small one, and it stays on
   const glow = (p, col, r, k) => X.fx.p({ x: p.x, y: p.y, z: p.z, s0: r, s1: r, c: col, k, kind: 9, now: 1, life: 1, pow: .01 });
   const own = { S, get rig() { return S.rig; }, get folk() { return S.folk; } }; X.engine = own;

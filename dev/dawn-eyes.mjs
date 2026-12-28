@@ -1,0 +1,11 @@
+// For dev/dawn-whole.mjs dry: what the page draws of the hauled homes, with nothing behind it, so that the camera minds the same things as in the page (cam.prey, cam.bulk, cam.full, cam.far)
+import fs from 'fs';
+export const KIT = `export { FoeGfx } from './gfx/foegfx.js'; export { HobGfx } from './gfx/hobgfx.js'; export { models, readModels, unpack } from './gfx/model.js'; export { default as carry } from './places/dawn/carry.js'; export { default as haul } from './places/dawn/haul.js';`;
+const some = () => { const f = function () { }; return new Proxy(f, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === 'then' || k === Symbol.iterator ? undefined : k in t ? t[k] : (t[k] = some()), apply: () => some(), construct: () => some() }); };
+export async function eyes(M, cam, C) {
+  const { THREE, FoeGfx, HobGfx, models } = M; document.createElement = () => Object.assign(some(), { width: 1, height: 1, getContext: () => some() }); globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() { } }); await M.unpack;
+  for (const n of ['models', 'people', 'snow_models', 'home_models']) { const b = fs.readFileSync(`public/${n}.bin`); M.readModels(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); } for (const p of Object.values(M.PLACES)) for (const [n, c] of Object.entries(p.cast || {})) FoeGfx.prototype[n] = c.draw;
+  const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), chunks = ['carry', 'carrysteps', 'carrytree'].map(k => { const m = new THREE.Object3D(); m.userData = { own: 'own:' + k, box: new THREE.Box3(V(-1, -1, -1), V(1, 1, 1)) }; return m; });
+  const R = Object.assign(some(), { scene: new THREE.Scene(), cam: C, q: { aniso: 1 }, qn: 'high', whole: true, addCaster() { }, dropCaster() { } }), X = { R, FoeGfx, models, G: null, hob: new HobGfx(R, 'hob'), T: 0, Gear: class { begin() { } add() { } end() { } dispose() { } }, once() { }, v: V, snd() { }, fx: some(), cam, ui: { who: null, sp: null }, mode: 'play', world: () => ({ chunks }), say() { } }, L = [M.carry.make(X), M.haul.make(X)];
+  return { on(k, d) { if (X.G) for (const l of L) l.on?.[k]?.(d); }, tick(dt, G) { X.G = G; X.T += dt; X.hob.step(dt, G.hero, 0); for (const l of L) l.tick(dt, G); } };
+}
