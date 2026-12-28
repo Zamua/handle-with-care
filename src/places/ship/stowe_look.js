@@ -1,6 +1,6 @@
 // How the great shell and whatever comes out of it is drawn. stowe_fight.js says what happens (G.ship.stowe and his foe), bake/ship_gears/stowe.py makes the stiff things: rooms, towers, furniture, hats, coats, plates.
 // He himself is the Stowe of every other scene (src/gfx/stowe.js), without his own shell; as long as he has a great one, without his own legs too
-import * as THREE from 'three'; import { models, Body } from '../../gfx/model.js'; import { Stowe } from '../../gfx/stowe.js'; import { eu, damp, clamp, sm, mix, wrap, Spring } from '../../gfx/pose.js'; import { LAYER, FLOOR, ARENA, DOME, TRIO, WHIRL, BELT, war, chairAt, own } from './stowe_fight.js';
+import * as THREE from 'three'; import { models } from '../../gfx/model.js'; import { Stowe } from '../../gfx/stowe.js'; import { eu, damp, clamp, sm, mix, wrap, Spring } from '../../gfx/pose.js'; import { LAYER, FLOOR, ARENA, DOME, TRIO, WHIRL, BELT, war, chairAt, own } from './stowe_fight.js';
 const { sin, cos, abs, PI, max, min, random, hypot, atan2, sqrt, exp } = Math, V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, v = (x, y, z) => new V3(x, y, z), rnd = (a, b) => a + random() * (b - a), X1 = v(1, 0, 0), Y1 = v(0, 1, 0), Z1 = v(0, 0, 1), hash = i => { const s = sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
 export const SMALL = .62; // as large as in the scenes after it
 const M = new M4(), N = new M4(), K = new M4(), qa = new Q4(), qb = new Q4(), a = v(), b = v(), c = v(), d = v(), one = v(1, 1, 1), back = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
@@ -32,8 +32,8 @@ export class Great {
   put(k, m, r = 1, g = 1, b_ = 1) { (this.G_[k] ??= this.gear(k)).add(m, r, g, b_); }
   gear(k) { const g = new this.X.Gear(this.X.R, k, MOST[k]); g.begin(); return g; }
   limb(k, p, q, w) { a.copy(q).sub(p); const l = a.length() || 1; this.put(k, M.compose(p, qa.setFromUnitVectors(Z1, a.divideScalar(l)), c.set(w, w, l))); }
-  clear() { this.loose.length = 0; this.big = -1; this.open = 0; this.fly = 1; for (const f of this.feet) f.p = null; if (this.S) this.S.B.on = false; if (this.C) this.C.B.on = false; if (this.D) this.D.on = false; this.crab = null; if (this.wr) this.wr.on = false; }
-  dispose() { for (const k in this.G_) this.G_[k].dispose(); this.S?.B.dispose(); this.C?.B.dispose(); this.D?.dispose(); this.wr?.dispose(); }
+  clear() { this.loose.length = 0; this.big = -1; this.open = 0; this.fly = 1; for (const f of this.feet) f.p = null; if (this.S) this.S.B.on = false; if (this.C) this.C.B.on = false; this.crab = null; if (this.wr) this.wr.on = false; }
+  dispose() { for (const k in this.G_) this.G_[k].dispose(); this.S?.B.dispose(); this.S?.rider?.dispose(); this.C?.B.dispose(); this.wr?.dispose(); }
   // something comes off and falls down
   drop(k, m, vel, col, life = 3) { if (this.loose.length > 80) this.loose.shift(); const p = v(), q = new Q4(), s = v(); m.decompose(p, q, s); this.loose.push({ k, p, q, s, v: vel, w: v(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(), sp: rnd(2, 7) / max(1, s.x * .7), t: 0, life: life * rnd(.8, 1.2), col, r: /room|knee|tower/.test(k) ? 1.2 * s.x : /furn/.test(k) ? .6 * s.x : .2 * s.x }); }
   shard(k, p, s) { const w = rnd(0, 6.28); this.drop(k, M.compose(a.set(p.x, FLOOR + .6, p.z), eu(qa, rnd(-1, 1), w, 0), c.setScalar(s)), v(sin(w) * rnd(3, 6), rnd(4, 8), cos(w) * rnd(3, 6)), null, 1.3); }
@@ -95,7 +95,7 @@ export class Great {
     else { for (const n of ['leg0L', 'leg1L', 'leg2L', 'leg0R', 'leg1R', 'leg2R']) if (j[n]) j[n].s.setScalar(1); const y1 = up * (DOME.h - 1.06 * s + .10 * sin(T * 3.1) + .12 * max(0, sin(T * 1.1))) + (hop) * 1.5 - this.duck * s * .5, tr = hot && up < .5 ? sin(T * 44) * .012 : 0; S.B.root.compose(a.set(f.pos.x + tr, FLOOR + y1 + (pose?.y || 0), f.pos.z), eu(qa, (hot && up < .5 ? .25 : 0) + LX * .3 + this.lean, f.yaw + (up > .5 ? sin(T * 1.7) * .9 : 0) + (pose?.yaw || 0), LZ * .3 + this.sway), c.setScalar(s)); S.onstep = this.step_ ??= (p, k) => X.snd('clack', p, k); }
     if (j.shell) j.shell.s.setScalar(pose?.shell ?? .001); S.step(dt, X.ui, { mood, look: pose?.look || 0, up: hop > .2 && lay === 3 ? 1 : 0, tuck: up > .5 ? .5 : wind ? .8 : 1, ride: hop > .05 || (st === 'spin' || puffd) && f.turnV > .1 });
     // who rides on his own shell
-    const rider = !!pose?.shell && !!models.derek; if (rider || this.D) { const D = this.D ??= new Body(X.R, 'derek'); D.on = rider && S.B.on; if (D.on) { D.root.copy(j.shell.w).multiply(N.compose(a.set(0, .50, -.10), eu(qa, sin(T * 1.2) * .04, 0, sin(T * .9) * .05), c.setScalar(.62 / (D.M.e || .6)))); D.flush(); (this.derek ??= v()).setFromMatrixPosition((D.b.head || D.B[0]).w); } }
+    if (S.rider) { S.rider.awake = true; if (S.rider.on) (this.derek ??= v()).setFromMatrixPosition(S.rider.D.B.b.head.w); }
     if (lay === 3) { this.coats = []; const bone = j.chest.w; COATS.forEach((q, i) => { const k = back(clamp((this.age - .1 - i * .03) / .4)); if (k <= 0) return; const fl = sin(T * 6 + i) * .05 * (1 + run) + op * .10 * sin(T * 13 + i * 2); N.compose(a.set(q.p.x, q.p.y - .72, q.p.z), eu(qa, 0, q.w, 0).multiply(eu(new Q4(), q.tip - run * .18 - (f.turnV || 0) * (st === 'spin' || puffd ? .75 : 0) + fl, 0, fl * .5)), c.setScalar(q.s * k)).premultiply(bone); this.put('stcoat', N, ...q.c); this.coats.push({ m: N.clone(), c: q.c }); }); }
     // where the camera of a scene finds his face
     S.B.at('head', this.head); const cab = g?.B.b.cab; if (cab) cab.w.copy(j.head.w).multiply(K.makeScale(1 / s, 1 / s, 1 / s)).multiply(K.makeTranslation(0, .12, -1.4));

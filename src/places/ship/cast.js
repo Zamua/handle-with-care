@@ -1,5 +1,5 @@
 // Who has a body only for the scenes of the great ship: Derek, Mr Stowe with nothing on, the teapot that hangs at Dennis's side, and the small gold key. The scenes (film.js) write into S, and from there it is drawn.
-import * as THREE from 'three'; import { Stowe } from '../../gfx/stowe.js'; import { Voice } from '../../gfx/voice.js'; import { Face } from '../../gfx/face.js'; import { eu, damp, Spring } from '../../gfx/pose.js'; import { Tin, WORN, OUT } from '../../gfx/tin.js';
+import * as THREE from 'three'; import { Stowe } from '../../gfx/stowe.js'; import { Derek } from '../../gfx/derek.js'; import { damp } from '../../gfx/pose.js'; import { Tin, WORN, OUT } from '../../gfx/tin.js';
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, Q4 = THREE.Quaternion, { sin, cos, min, max, abs, PI } = Math, v = (x = 0, y = 0, z = 0) => new V3(x, y, z), qe = (x, y, z, o = 'YXZ') => new Q4().setFromEuler(new THREE.Euler(x, y, z, o)), M = new M4(), one = v(1, 1, 1), UP = v(0, 1, 0);
 // where the teapot hangs on Dennis, and how large it is against the one that is modelled
 export const POT = .46, SIDE = [v(.235, -.115, .02), qe(0, -1.35, .10)], SMALL = .62;
@@ -11,20 +11,10 @@ export function nose(K, s, sway, roll, out) {
   N0.set(0, 1, 0).applyQuaternion(K.Q); Y0.copy(UP); const c = -N0.y; if (c < .62) { Y0.addScaledVector(N0, c).normalize().multiplyScalar(.785).addScaledVector(N0, -.62); } X0.set(0, 0, 1).applyQuaternion(K.Q); X0.addScaledVector(Y0, -X0.dot(Y0)).normalize(); Z0.crossVectors(X0, Y0);
   QB.setFromRotationMatrix(out.makeBasis(X0, Y0, Z0)).multiply(qe(sway, 0, roll)); X0.copy(NOSE).multiplyScalar(K.size).applyQuaternion(K.Q).add(K.P).addScaledVector(Y0.set(0, 1, 0).applyQuaternion(QB), -DROP * s); return out.compose(X0, QB, Z0.setScalar(s));
 }
-// a sea anemone: sways all the time like something in the water, speaks slowly, and his ten arms follow late
-class Derek {
-  constructor(R) { this.B = new X_.Body(R, 'derek'); this.V = new Voice('derek'); this.F = new Face(this.B.b, { k: .8, s: .8, wide: .30 }); this.T = 0; this.lag = [new Spring(18, 3.4), new Spring(18, 3.4)]; this.look = 0; }
-  step(dt, ui, { look = 0, hurry = 0, bow = 0, mood } = {}) {
-    const T = this.T += dt, b = this.B.b, V = this.V, E = (n, x, y = 0, z = 0) => eu(b[n].q, x, y, z); V.step(dt, ui); this.F.rest = mood; this.F.step(dt, ui, 'derek', V); this.look = damp(this.look, look, 3, dt); const s = sin(T * (.9 + hurry * 3)), c = cos(T * (.7 + hurry * 2.4)), n = V.nod * .5 + V.beat.x * .10, sx = this.lag[0].step(n + bow, dt), sz = this.lag[1].step(s * .10 + V.tilt * .5, dt);
-    E('stalk1', c * .03 + bow * .10 + hurry * .16, this.look * .2, s * .05); E('stalk2', n * .5 + bow * .45 - hurry * .10, this.look * .3, sin(T * .9 - .7) * .06); E('head', n * .7 + bow * .35 + sin(T * 1.3) * .015, this.look * .5 + V.turn * .35, V.tilt * .7 + sin(T * .9 - 1.4) * .05); E('tie', -n * .3, 0, sin(T * 1.1) * .04);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI + .16, w = sin(T * 1.25 - a * 1.4) * .16 + V.mouth * .10 * sin(T * 9 + i), o = .06 + .10 * sin(T * .6 + i * 2.2) + V.up * .25; E('t' + i, cos(a) * (w + o) - sx * .55, 0, -sin(a) * (w + o) - sz * .9); } this.B.flush();
-  }
-}
-let X_ = null;
 export class Cast {
-  constructor(X, G) { this.X = X_ = X; this.clear(); }
+  constructor(X, G) { this.X = X; this.clear(); }
   get(n) { const X = this.X; if (this[n + '_'] !== undefined) return this[n + '_']; const has = X.models[{ pot: 'potside', key: 'goldkey' }[n] || n]; return this[n + '_'] = !has ? null : n === 'derek' ? new Derek(X.R) : n === 'crab' ? new Stowe(X.R, 'crab') : new X.Body(X.R, n === 'pot' ? 'potside' : 'goldkey'); }
-  // derek { p, yaw, look, hurry, bow, mood }, crab { p, yaw, s, look, mood, shut (his eyes), curl (made small), tuck, up, high (metres, on tiptoe), nod, tin (0 to 1, he sits in the soup tin), L and R (his claws) }. tin alone: { p, yaw }, held out by somebody
+  // derek { p, yaw, look, hurry, bow, mood, shut (his eyes) }, crab { p, yaw, s, look, mood, shut (his eyes), curl (made small), tuck, up, high (metres, on tiptoe), nod, tin (0 to 1, he sits in the soup tin), L and R (his claws) }. tin alone: { p, yaw }, held out by somebody
   // a claw: see hold() in src/gfx/stowe.js
   // pot { p, yaw, lid, tilt }, lid: 'L' (its lid hangs from that claw), key { p, q, k, held: 'R' }: not there as long as p is missing
   clear() { this.S = { derek: null, crab: null, pot: null, key: { p: v(), on: false, q: new Q4() } }; }

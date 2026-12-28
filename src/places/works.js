@@ -22,7 +22,7 @@ export default {
         boss() { const G = X.G, z = G.zones.boss; G.fight = z; G.clearBoss?.(); const f = G.spawnAt('sergeant', 0, 136, 788, z, Math.PI); f.st = 'enter'; f.drop = false; f.w = 0; f.z = 5; X.foes.get(f).in = 1; z.left = 1; z.wave = 0; z.waves = [[]]; X.music('boss'); act.boss = f; },
       },
       over: {
-        arrive() { X.begin(); }, school() { X.play_('calm'); }, pots() { X.play_('calm'); }, boss() { if (!act.boss) X.own.go.boss(); act.boss.to('roar'); act.boss.phase = 0; X.G.hero.put(0, 136.05, 774, 0); X.cam.snap(X.G.hero, 0); X.play_('boss'); },
+        arrive() { X.begin(); }, school() { X.play_('calm'); }, pots() { X.play_('calm'); if (!X.G.said.has('k_alone')) { X.G.said.add('k_alone'); X.G.later.push([6, () => X.say('k_alone')]); } }, boss() { if (!act.boss) X.own.go.boss(); act.boss.to('roar'); act.boss.phase = 0; X.G.hero.put(0, 136.05, 774, 0); X.cam.snap(X.G.hero, 0); X.play_('boss'); },
         // the fight is over but not the level: she waits at her bench, behind the drum
         ending() { X.hob.on = true; X.G.quiet = false; X.play_('calm'); X.beaten(true); }, bench() { X.ending(); },
       },

@@ -23,7 +23,7 @@ export const NEAR = {};
 // a line's name for a voice is scene.number, counted from 0
 export const LINES = {
   arrive: [['dennis', 'There, now we can see a little. Stowe has locked the door, so we need to find another way out.'], ['hob', 'I saw our bakery on a shelf out there, so the rest of our street must be here too.'], ['dennis', 'Then let\'s get out of this room and find it!'], ['dennis', 'I can feel fresh air coming from that hatch up there.']],
-  locks: [['dennis', 'There\'s the train, Hob! And the door is wide open!'], ['stowe', 'Oh no, you don\'t! Derek, shut the door and lock it!'], ['hob', 'He\'s locked it with three big bolts.'], ['dennis', 'Then we\'ll find all three of them and turn them back!']],
+  locks: [['dennis', 'There\'s the train, Hob! And the door is wide open!'], ['stowe', 'Oh no, you don\'t! Derek, shut the door and lock it!'], ['hob', 'He\'s locked it with three big bolts, and they\'re all on our side.'], ['dennis', 'Then we\'ll find all three of them and turn them back!']],
   boss: [['stacker', 'You two have climbed all over my shelves! I\'d only just tidied them!'], ['hob', 'Sorry. We only want to go through that door behind you.'], ['stacker', 'Not until everything is back in its box. And that means you two as well!'], ['dennis', 'Can we at least have a box with a window?']],
   ending: [['dennis', 'You\'ve opened the door! Now everybody in this hall can get out.'], ['hob', 'There goes the train, and our whole street is on it.'], ['baker', 'Hob! We\'re over here! Please hurry!'], ['hob', 'Get in the van, Dennis. We\'re going to catch that train.'], ['dennis', 'I\'ve never been in the snow before!']],
 };

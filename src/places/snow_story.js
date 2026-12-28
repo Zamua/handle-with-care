@@ -17,6 +17,7 @@ export const TALK = {
   s_tunnel: [['dennis', 'When you hear the bell, a tunnel is coming. Please duck!']],
   s_wind: [['dennis', 'The wind is very strong here. It won\'t push you so much if you keep low.']],
   s_dining: [['stowe', 'Derek, those two have got out! Please close the curtain and bring me my pudding.'], ['hob', 'We\'ll deal with him after we\'ve stopped the train.']],
+  s_soup: [['dennis', 'Somebody\'s left us some soup! The note says, "Keep warm. D."'], ['hob', 'Did you write that?'], ['dennis', 'No. I\'d have said sorry as well.']],
   s_couple: [['dennis', 'That wagon behind us is full of robots! Undo the bolt, and we\'ll leave it behind.']],
   uncoupled: [['dennis', 'Goodbye, robots! There they go.']],
   master2: [['master', 'You caught it! I have never seen anybody do that before.'], ['master', 'The engine is over there on the turntable. Stowe told it not to stop for anyone.'], ['hob', 'We only want our houses back. I\'ll talk to it.']],

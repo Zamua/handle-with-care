@@ -8,6 +8,7 @@ export const TALK = {
   k_tip: [['dennis', 'Hob, the whole room is tipping over!']],
   k_count: [['bombs', 'One! Two! Five! Eleven!'], ['dennis', 'They\'re coming with us, Hob!']],
   k_wind: [['dennis', 'That robot has stopped. Is it all right?'], ['hob', 'I think it needs somebody to wind it up.']],
+  k_alone: [['dennis', 'There was nobody else in there, Hob. So who was he talking to?'], ['hob', 'Derek, I suppose.'], ['dennis', 'But I couldn\'t see him anywhere!']],
   k_high: [['tock', 'I can see you through my telescope! You\'re over halfway now.']],
   k_tick: [['tock', 'Be careful in the next hall. When the arrows start to tick, that piece is about to let go!']],
   k_dial: [['dennis', 'Mrs Tock? Does it hurt when you open somebody?'], ['tock', 'Not a bit. It only tickles.']],

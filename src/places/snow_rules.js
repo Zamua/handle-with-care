@@ -3,6 +3,7 @@ import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Boa
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI } = Math, a = new V3(), b = new V3(), c = new V3(), DOWN = new V3(0, -1, 0), wrap = d => atan2(sin(d), cos(d)), clamp = (x, l, h) => min(h, max(l, x));
 // the train runs above this height. The long run is higher still, but far in the west
 export const aboard = p => p.y > TRAIN && p.x > -300;
+export const SOUP = new V3(.05, 301.52, -21.15);
 export const TRAIN = 250, DECK = 300, SNOW = 297.1, DEEP = -50, GAP = -40.4, WIND = { calm: 2.4, warn: .9, blow: 1.9 }, LINE = { every: 13, bell: 2.2, v: 11, cars: [0, -6.1, -11.8], floor: 1.28 };
 // measured on the map, as the bake does it
 export class Slide {
@@ -61,6 +62,8 @@ function train(G, S, dt, I) {
   // tunnels, as long as he is up on the roofs
   const roof = H.pos.y > DECK + 4 && H.pos.z < 55 && H.pos.z > 20; if (!S.tun && roof && !H.dead && (S.tunT = (S.tunT ?? 1.2) - dt) < 0) { S.tun = { z: H.pos.z - 74, hit: false, bell: false }; }
   if (S.tun) { const q = S.tun; q.z += 24 * dt; const l = (H.pos.z - q.z - 15) / 24; if (!q.bell && l < 1.7) { q.bell = true; G.emit('tunnel', { q }); } q.in = abs(H.pos.z - q.z) < 15; if (q.in && !q.hit && H.pos.y > DECK + 4.3 && !H.crouch && !H.rail) { q.hit = true; tell(G, 's_tunnel'); G.hurt(9, a.set(H.pos.x, H.pos.y, H.pos.z - 2).clone(), 1.6); } for (const f of [...G.foes]) if (!f.dead && f.pos.y + f.k.h > DECK + 6.2 && abs(f.pos.z - q.z) < 15) f.die({ flat: true }); if (q.z > 110) { S.tun = null; S.tunT = 3.4; } }
+  // Derek has put out some soup for them, on the box behind the dining car. He takes it from close by, or as he goes past it, over the roof too
+  if (H.pos.y > DECK - .3 && (H.pos.z < SOUP.z - .8 || hypot(H.pos.x - SOUP.x, H.pos.z - SOUP.z) < 2) && H.pos.z > GAP && !H.dead && !G.done.has('soup')) { G.done.add('soup'); const n = min(H.hpMax - H.hp, 20); H.hp += n; G.emit('soup', { n, p: SOUP.clone() }); tell(G, 's_soup'); }
   // robots come out of the van behind him until he has uncoupled it
   const o = G.valves.find(o => o.id === 'couple'), past = G.check && (G.check.id === 'front' || G.check.id === 'top'); if (past && S.rear === undefined) { S.rear = 99; if (o) { o.k = 1; o.st = 'done'; } }
   if (o && S.van && S.rear === undefined) { if (o.k >= 1) { S.rear = 0; G.emit('uncoupled', {}); for (const f of G.foes) if (f.pos.z > GAP - .4) { f.gone = true; G.emit('gone', { f }); } G.foes = G.foes.filter(f => !f.gone); } else if (H.pos.z < GAP + .5 && !H.dead) { S.vanT = (S.vanT ?? 1.2) - dt; if (S.vanT < 0 && G.foes.filter(f => f.boxcar && !f.dead).length < 3 && (S.vanN = (S.vanN || 0) + 1) < 13) { S.vanT = 2.3; const x = (Math.random() - .5) * 1.6, f = G.spawnAt('packer', x, DECK + .1, S.van.p[2] + .4, null, PI); f.drop = false; f.boxcar = true; f.vel.set(x, 6.4, -9.5); f.leap = true; f.gnd = false; G.emit('vandoor', { f }); } } }

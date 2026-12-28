@@ -11,7 +11,7 @@ export const TALK = {
   w_camp: [['tannoy', 'Derek, nobody unwraps the big tree until I\'ve looked inside it!']],
   a2: [['ambrose', 'Hurry, dears! They\'re going to steal the big tree!'], ['hob', 'How do we get up there?'], ['ambrose', 'Swing across to it, and then climb all the way round.'], ['dennis', 'Oh no, not the swinging.']],
   w_base: [['ambrose', 'Here it is, dears. Up you go, and mind the steps.'], ['dennis', 'How is she ahead of us again?'], ['hob', 'I don\'t know, but I\'d love to learn her secret.'], ['ambrose', 'I can hear you, dear.']],
-  w_up: [['tannoy', 'Derek! Tie that tree down tight, we\'re lifting it any minute!']],
+  w_up: [['tannoy', 'Derek! Tie that tree down tight, we\'re lifting it any minute!'], ['dennis', 'Derek must be a giant, Hob, if he can tie up a whole tree.'], ['hob', 'Then let\'s hope he\'s a slow one.']],
   w_top: [['dennis', 'We\'re nearly at the top, and I can hear somebody stamping about up there.'], ['hob', 'Then let\'s go and stop them.']],
   phase1: [['night', 'Hold on tight! The whole tree\'s going up!']],
   phase2: [['night', 'I hate heights! Why did I take this job?']],

@@ -10,6 +10,7 @@ export const TALK = {
   shutter: [['nan', 'Well done, love! Now the gate\'s stuck, so turn that big bolt with your wrench. I\'d do it myself, but I\'m in a vending machine.']],
   cable: [['dennis', 'That rail goes all the way down to the harbour! Jump on, and hop over anything in the way.']],
   pier1: [['tannoy', 'Derek! Somebody is hitting my robots! Go and stop them!']],
+  q_derek: [['hob', 'Who\'s Derek?'], ['dennis', 'I don\'t know. Mr Stowe shouts for him all day long, but I\'ve never seen him.']],
   gap: [['hob', 'Let\'s swing from that ring on the crane.'], ['dennis', 'But my label says that I mustn\'t be swung!']],
   cause: [['hob', 'The bridge is broken, so we\'ll hop across on those floats.']],
   light: [['dennis', 'That\'s the lighthouse! The Foreman is up there, and he\'s got Mrs Oakley\'s house.']],

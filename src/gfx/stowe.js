@@ -1,9 +1,11 @@
 // Gordon Stowe, wherever he turns up: body from his Voice, face from his Face, feelers and claws that never quite stand still, and six legs that carry him (legs.js).
-import { Body } from './model.js'; import { Voice } from './voice.js'; import { Face } from './face.js'; import * as THREE from 'three'; import { eu, damp, Spring, limb } from './pose.js'; import { Legs } from './legs.js'; const { sin, cos, abs, max, min, PI } = Math, V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
+import { Body, models } from './model.js'; import { Rider } from './derek.js'; import { Voice } from './voice.js'; import { Face } from './face.js'; import * as THREE from 'three'; import { eu, damp, Spring, limb } from './pose.js'; import { Legs } from './legs.js'; const { sin, cos, abs, max, min, PI } = Math, V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
 // where a claw holds what it holds, seen from its joint
 const GRIP = new V3(-.035, -.012, .345), qI = new Q4(), qJ = new Q4(), qA = new Q4(), qB = new Q4(), qC = new Q4(), qD = new Q4(), P0 = new V3(), T0 = new V3(), T1 = new V3(), G0 = new V3(), POLE = new V3(), REST = new V3(), IN = new M4(), BODY = new M4(), E = new THREE.Euler();
 export class Stowe {
-  constructor(R, name = 'stowe') { this.B = new Body(R, name); this.V = new Voice('stowe'); this.F = new Face(this.B.b, { k: 1.7, s: 2.1, wide: .46, brow: .8, sit: -.004 }); this.T = 0; this.claw = 0; this.feel = new Spring(60, 5); this.G = new Legs(this.B); this.lag = new Spring(24, 5); this.sway = new Spring(24, 5); }
+  constructor(R, name = 'stowe') { this.B = new Body(R, name); this.V = new Voice('stowe'); this.F = new Face(this.B.b, { k: 1.7, s: 2.1, wide: .46, brow: .8, sit: -.004 }); this.T = 0; this.claw = 0; this.feel = new Spring(60, 5); this.G = new Legs(this.B); this.lag = new Spring(24, 5); this.sway = new Spring(24, 5); if (name === 'stowe' && models.derek) this.carry(new Rider(R)); }
+  // Derek is there whenever his shell is: nobody ever mentions him
+  carry(D) { this.rider = D; const B = this.B, m = B.mesh, show = () => { D.on = m.visible && B.b.shell.s.x > .5; }; Object.defineProperty(B, 'on', { get: () => m.visible, set: v => { m.visible = !!v; show(); } }); this.show = show; show(); }
   // up: he hangs in the beam. tape: he measures. mood: his face while nobody speaks, see face.js. look: turn of the head on top. ride: the floor under him moves. tuck: under 1 he stands with his legs drawn in. high: he stands on tiptoe (or lets himself down), in his own measure. onstep(place, how hard): a shoe comes down
   step(dt, ui, { up = 0, tape, mood, look = 0, ride, tuck, high } = {}) {
     const T = this.T += dt, j = this.B.b, V = this.V, E = (n, x, y = 0, z = 0) => j[n] && eu(j[n].q, x, y, z); V.step(dt, ui); this.F.rest = up ? 'wide' : mood; this.F.step(dt, ui, 'stowe', V); const bt = V.beat.x; this.feel.step(bt * .5 - V.up * .8, dt); this.look = damp(this.look || 0, look, 5, dt);
@@ -15,7 +17,7 @@ export class Stowe {
       E('arm' + n, -.20 + sin(T * 1.7 + x) * .05 - e * .6 - bt * .5 * e + (tape ? .5 : 0) - w * (.5 + sin(T * 5 + x * 2) * .3) + aw * .10 + sw * .05 * aw, x * (e * .26 - aw * .20), x * (.05 + e * .36 + w * .4)); E('fore' + n, -e * .42 - bt * .4 * e - w * .3 - aw * .34 + sw * .05 * aw, x * (e * .35 - aw * .55)); E('claw' + n, sin(T * 1.9 + x) * .08 - e * .5 + bt * .8 * e, 0, x * e * .4); E('pinch' + n, 0, x * -max(0, e * .35 * abs(sin(T * 4)) + bt * .3 + w * .3 * abs(sin(T * 9 + x))));
       E('palp' + n, sin(T * 5 + x) * .12 + V.mouth * .30, x * V.mouth * .25, sin(T * 4.1 + x) * .10); E('feel' + n, sin(T * 1.4 + x) * .12 + this.feel.x * .35 - lz * 1.2 - run * .3 + sin(W - 1.6) * .05 * go, sin(T * 1.1 + x * 2) * .16, x * this.feel.x * -.15);
     }
-    G.after(); this.B.flush();
+    G.after(); this.B.flush(); if (this.rider) { this.show(); if (this.rider.on) this.rider.step(dt, ui, j.shell, { called: !!ui.sp && ui.who === 'stowe' && /Derek/.test(ui.line || '') }); }
   }
   // after step: the tip of a claw goes to a place, and the arm comes along. n: L or R. o: { l: [x, y, z] by his chest, as he stands at rest, e: [pitch, yaw, roll] of the claw there. p: a place in the world, f: the turn there, m: how far he is on the way from l to p (without m: all the way), arc: how high he lifts it between them. k: 0 to 1, how much of all this }
   hold(n, o) {

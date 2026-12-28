@@ -15,7 +15,7 @@ export const TALK = {
   h_open: [['dennis', 'It\'s still dark down at the harbour front, and up on the hill.'], ['hob', 'Then that\'s where we\'re going.']],
   // front, hill
   h_walks: [['dennis', 'Hob, that house is getting up!'], ['hob', 'Then don\'t stand under its feet.']],
-  h_front: [['stowe', 'Derek, why is it so bright down there? I can\'t have people watching!']],
+  h_front: [['stowe', 'Derek, why is it so bright down there? I can\'t have people watching!'], ['dennis', 'Poor Derek. Do you think anybody ever says thank you to him?'], ['hob', 'I don\'t think so. If we ever meet him, we will.']],
   h_finch: [['finch', 'Good evening, Hob! The robots took my stairs away, but they forgot about my balloons.'], ['finch', 'Bang on my lamp if you\'d like one!']],
   h_hill: [['dennis', 'You can see your house from up here, Hob!'], ['hob', 'And the teapot\'s still on the roof.']],
   // the crane over Hob's lane, and the house on it
