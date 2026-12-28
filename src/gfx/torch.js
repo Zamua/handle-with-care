@@ -9,7 +9,7 @@ export class Torch {
   get held() { return this.up > .02; }
   // the arm, laid over whatever the rest of him does. With a weapon out, or while the wrench is at work, it has to wait
   pose(A, hob, h, m, dt) {
-    const work = m || h.hook || h.turn || h.dead || h.rail || h.cling || hob.aim > .1 || hob.shotT > 0; this.busy = work ? .7 : max(0, this.busy - dt); const on = this.to > 0 && !this.busy; if (on && hob.tool === 'gun' && !hob.free) hob.use('wrench');
+    const work = m || h.hook || h.turn || h.pull || h.dead || h.rail || h.cling || hob.aim > .1 || hob.shotT > 0; this.busy = work ? .7 : max(0, this.busy - dt); const on = this.to > 0 && !this.busy; if (on && hob.tool === 'gun' && !hob.free) hob.use('wrench');
     this.up += ((on ? this.to : 0) - this.up) * (1 - exp(-dt * (work ? 22 : 7))); if (this.up < .004) this.up = 0; const k = this.up * this.up * (3 - 2 * this.up); if (k > 0) for (const [i, v] of UP) A[i] += (v - A[i]) * k;
   }
   // the light itself, the fourth of the lamps that stay (a scene has the first three)

@@ -1,6 +1,6 @@
 // The toast shop: the way up its tower, the clock's hand that serves as its butter knife, and the lorry the hand falls into.
 // The rules are in the first half and also run in node; `make` draws. What stands there: bake/city_parts/sign.py; the moving things: bake/city_gears/sign.py
-import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { Round } from '../city_life.js'; import films from './sign_film.js';
+import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { haul } from '../../sim/pull.js'; import { Round } from '../city_life.js'; import films from './sign_film.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, exp, PI } = Math, rad = PI / 180, ease = x => x * x * (3 - 2 * x), clamp = (x, l, h) => min(h, max(l, x));
 // cradle: seconds it waits at each end and for one way. pop: seconds on the toaster until it goes off, how fast it throws him. lorry: metres from the kerb to its middle, speeds (nobody after it, in a bend, he is close, he is far, and how much slower it gets the longer the chase lasts). pull: from how near and how long until the hand is out
 export const S = { wait: 1.5, ride: 4.2, hold: .55, throw: 23.2, lane: 5.6, cruise: 9, bend: 15, run: 28.2, far: 8, tire: 11, reach: 10.5, side: 4.2, pull: 10, drop: 1.7, len: 8.6, fall: 23 };
@@ -8,7 +8,7 @@ const st = G => G.toast;
 export default {
   id: 'sign',
   ent(G, e) { if (e.k !== 'toast') return false; const T = G.toast ??= {}; T[e.id] = { p: new V3(...e.p), a: e.a * rad, up: e.up }; return true; },
-  before(G, dt) { const T = st(G); if (!T) return; if (!T.on) begin(G, T); cradle(G, T, dt); toaster(G, T, dt); bolt(G, T); lorry(G, T, dt); butter(G, T, dt); shop(G, T); if (G.done.has('g:loose')) G.city.goals?.hand?.set(T.L.o.x, T.L.y, T.L.o.z); },
+  before(G, dt, I) { const T = st(G); if (!T) return; if (!T.on) begin(G, T); cradle(G, T, dt); toaster(G, T, dt); bolt(G, T); lorry(G, T, dt, I); butter(G, T, dt); shop(G, T); if (G.done.has('g:loose')) G.city.goals?.hand?.set(T.L.o.x, T.L.y, T.L.o.z); },
   make: draw, films,
   who: { rusk: ['Mr Rusk', 2, 230, 'city_face.webp', 8], churn: ['Mrs Churn', 3, 400, 'city_face.webp', 8] },
   names: { g_crumb: 'The first crumb', g_jam: 'Jam, nearly empty' },
@@ -57,7 +57,7 @@ export function falls(G, dt) {
 const roll = (L, dt, to) => { L.v += clamp(to - L.v, -16 * dt, 9 * dt); L.s += L.v * dt; place(L); L.m.vel.set(sin(L.o.yaw) * L.v, 0, cos(L.o.yaw) * L.v); };
 // how far ahead the next bend begins, 0 in it
 const bend = L => { const W = L.way; let s = (L.s % W.len + W.len) % W.len, k = 0; while (k < 3 && s >= W.L[k & 1] + W.A) { s -= W.L[k & 1] + W.A; k++; } return max(0, W.L[k & 1] - s); };
-function lorry(G, T, dt) {
+function lorry(G, T, dt, I) {
   const L = T.L, h = T.hand, H = G.hero, B = G.city.board, ride = B?.rider === H; if (h.st === 'swing' || h.st === 'fall') return falls(G, dt); L.jolt = max(0, (L.jolt || 0) - dt * 1.6);
   if (L.st === 'home') { L.v = 0; L.m.vel.set(0, 0, 0); return; }
   const x = H.pos.x - L.o.x, z = H.pos.z - L.o.z, s = sin(L.o.yaw), c = cos(L.o.yaw), a = x * s + z * c, side = x * c - z * s, d = L.gap = hypot(x, z), low = abs(H.pos.y - L.y) < 4.5; let to = S.cruise;
@@ -69,7 +69,7 @@ function lorry(G, T, dt) {
   if (!ride && low && a > 3 && a < 15 && abs(side) < 2) { to = 0; L.honk = (L.honk ?? 0) - dt; if (L.honk < 0) { L.honk = 2.5; G.emit('honk', { p: L.m.pos.clone() }); } }
   roll(L, dt, to); if (h.st !== 'in') return;
   if (L.hunt && d < 60 && !G.said.has('g_chase')) { G.said.add('g_chase'); G.emit('say', { id: 'g_chase' }); }
-  const rear = -a - S.len / 2; L.near = low && !H.dead && (rear > -S.len * 1.6 && rear < S.reach && abs(side) < S.side); L.pull = clamp(L.pull + (L.near ? dt / S.pull : -dt * .012), 0, 1); if (L.near !== L.was) { L.was = L.near; if (L.near) G.emit('pulls', { p: L.m.pos.clone() }); }
+  const rear = -a - S.len / 2; L.near = low && !H.dead && (rear > -S.len * 1.6 && rear < S.reach && abs(side) < S.side); L.pull = clamp(L.pull + (L.near ? dt / S.pull : -dt * .012), 0, 1); if (L.near) haul(G, dt, I, 'hand', new V3(L.o.x - s * 1.6, L.y + 8.8 + ease(L.pull) * 1.1, L.o.z - c * 1.6), L.pull, { auto: true }); if (L.near !== L.was) { L.was = L.near; if (L.near) G.emit('pulls', { p: L.m.pos.clone() }); }
   if (L.pull >= 1) { h.st = 'out'; h.t = 0; h.from = new V3(L.o.x, L.y + 2.6, L.o.z); L.st = 'stop'; L.t = 0; L.near = false; G.done.add('part:hand'); G.emit('gothand', { p: h.from.clone() }); G.emit('say', { id: 'g_caught' }); G.later.push([1.2, () => G.emit('part', { id: 'hand', p: h.from.clone() })]); }
 }
 // blocks of butter slide off the back while he is after it: jump, or go round
@@ -102,8 +102,7 @@ function draw(X) {
       // where the hand is
       if (h.st === 'up') hang(h.p, LEAN); else if (h.st === 'swing') { const t = h.t; hang(h.p, LEAN * cos(min(t, SWING) / SWING * PI / 2 * 1.0) * (t < SWING ? 1 : 0)); } else if (h.st === 'fall') { const t = h.t - SWING; hang(b.set(h.p.x + (L.way.x - L.way.a - h.p.x) * min(1, t), h.p.y - S.fall / 2 * t * t, h.p.z), 0); }
       else if (h.st === 'in') { const k = L.pull, w = sin(time * 23) * .05 * (L.near ? 1 : .2) + sin(max(0, 1 - h.t) * 20) * .10 * max(0, 1 - h.t), s = sin(L.o.yaw), c = cos(L.o.yaw); e.set(-k * .5 + w * .4, L.o.yaw, PI + .14 + w); q.setFromEuler(e); W.part_hand.add(M.compose(b.set(L.o.x - s * 1.6, y + 7.9 + ease(k) * 1.1, L.o.z - c * 1.6), q, one)); b.y += .9; if (X.rnd(0, 1) < dt * 6 && C.distanceTo(b) < 160) fx.p({ x: b.x + X.rnd(-.5, .5), y: b.y - X.rnd(0, 5), z: b.z + X.rnd(-.5, .5), vy: .6, life: .6, s0: .35, s1: .05, c: [1, .85, .4], k: 4, kind: 3 });
-        // his wrench has hold of it
-        if (L.near) { const y0 = H.pos.y + 1.0; fx.beam([a.set(H.pos.x, y0, H.pos.z).clone(), b.clone()], '#4ad0ff', .05 + .07 * k, .05); fx.beam([a.clone(), b.clone()], '#e6fbff', .025, .05); if (X.rnd(0, 1) < dt * 22) fx.sparks(b, 1, '#9fe4ff', 4); } }
+ }
       else if (h.st === 'out') { const k = ease(min(1, h.t / 1.1)); e.set(h.t * 7, h.t * 5, 0); W.part_hand.add(M.compose(b.lerpVectors(h.from, a.set(H.pos.x, H.pos.y + 1.2, H.pos.z), k).setY(b.y + sin(k * PI) * 3), q.setFromEuler(e), sz.setScalar(1 - k * .97))); }
       if (L.st === 'home') for (const s of [1, -1]) put('sgn_pat', a.set(T.hand.p.x + 9.6, T.hand.p.y - 5.2, T.shop.p.z + 4.6 + s * .55), s > 0 ? 0 : PI);
       for (const p of L.drops) if (p.flat) put('sgn_splat', p.p, p.yaw, 0, 0, min(1, 9 - p.t)); else put('sgn_butter', p.p, p.yaw, 0, 0, clamp(9 - p.t, .01, 1));

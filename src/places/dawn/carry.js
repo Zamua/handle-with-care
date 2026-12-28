@@ -1,6 +1,6 @@
 // The house that is carried up the hill. Both brothers have it on their backs, the Big Plough pulls in front. It waits wherever Hob is needed, and goes on only while he is about, so it can't be lost.
 // { k: 'carry', p, up, boxes, steps, roof, plot, ramps, tree }: made in bake/dawn_parts/carry.py. { k: 'aboard7', id, at }: Lost Property on the house. What is behind him stands in G.done as 'c:<stop>'
-import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { state, isRight, mild } from '../dawn_rules.js'; import { Foe, KIND } from '../../sim/foes.js'; import { HobGfx } from '../../gfx/hobgfx.js'; import people from '../dawn_people.js';
+import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { state, isRight, mild } from '../dawn_rules.js'; import { haul } from '../../sim/pull.js'; import { Foe, KIND } from '../../sim/foes.js'; import { HobGfx } from '../../gfx/hobgfx.js'; import people from '../dawn_people.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, { sin, cos, min, max, abs, hypot, atan2, sign, sqrt, PI, random } = Math, a = new V3(), b = new V3(), q = new Q4(), qi = new Q4(), E = new THREE.Euler(0, 0, 0, 'YXZ'), UP = new V3(0, 1, 0), clamp = (x, l, h) => max(l, min(h, x)), wrap = d => atan2(sin(d), cos(d));
 export const SPEED = 2.2, GAP = 3.3, LEAD = 12.6, TIP = .27, NEAR = 24, ASIDE = 8;      // metres a second; how far each brother is from the middle; how far ahead the engine is; how far it tips; how near he has to be; how far the one behind steps aside at the end
 // ---- the way: corners with a round of its own size, a spot every quarter of a metre
@@ -76,15 +76,15 @@ class Carry {
   tipping(G, dt, I, id) {
     const H = G.hero, s = id === 'tip1' ? 1 : -1; if (this.phase === 'go') { this.phase = 'tip'; this.low = s; G.emit('c:tip', { id, p: this.m.pos.clone() }); }
     if (this.phase === 'tip') {
-      const on = this.inside(H.pos), high = on && this.aboard(H) && a.x * s > .7; this.high = high; let k = 0; if (high) k = 1; else if (!on && (id === 'tip2' || this.t > 22) && H.st === 'ground' && !H.dead && !H.lock && hypot(H.pos.x - this.m.pos.x, H.pos.z - this.m.pos.z) < 13) { G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p: this.m.pos, h: 2.5 }; if (I.grip) { k = 1.15; I.melee = I.throw = I.fire = false; I.act = false; I.x *= .2; I.z *= .2; this.rope = true; } }
-      this.pull = clamp(this.pull + dt * (k ? k / 2.6 : -.25), 0, 1); if (this.pull >= 1) { this.phase = 'ok'; this.t = 0; this.pull = 0; G.emit('c:straight', { id, p: this.m.pos.clone() }); }
+      const on = this.inside(H.pos), high = on && this.aboard(H) && a.x * s > .7; this.high = high; let k = 0, rope = 0, held = false; if (high) k = 1; else if (!on && (id === 'tip2' || this.t > 22) && H.st === 'ground' && !H.dead && !H.lock && hypot(H.pos.x - this.m.pos.x, H.pos.z - this.m.pos.z) < 13) { G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p: this.m.pos, h: 2.5 }; rope = haul(G, dt, I, id, a.set(s * 3.1, 2.9, -3.3).applyQuaternion(this.m.q).add(this.m.pos), this.pull); held = !!H.pull; } 
+      this.pull = clamp(this.pull + (rope ? rope * 1.15 / 2.6 : dt * (k ? 1 / 2.6 : held ? 0 : -.25)), 0, 1); if (this.pull >= 1) { this.phase = 'ok'; this.t = 0; this.pull = 0; G.emit('c:straight', { id, p: this.m.pos.clone() }); }
     } else if (this.t > 1.4) this.pass(G, id);
   }
   tilt(G, dt, moving) { const T = this.time, to = this.phase === 'tip' ? this.low * (TIP * (1 - this.pull) + .02 * sin(T * 2.3)) : sin(this.s * 1.3) * .022 * min(1, this.v); this.rv += ((to - this.roll) * 26 - this.rv * 5.5) * dt; this.roll += this.rv * dt; }
   // the tree: held on to and dragged off the ramp, down on to the street
   pulling(G, dt, I) {
-    const T = this.tree, H = G.hero; if (T.k >= 1) return; const l = hypot(H.pos.x - T.p.x, clamp(H.pos.z - T.p.z, -99, 99) - clamp(H.pos.z - T.p.z, -4.4, 4.4)); if (l > 7.5 || H.st !== 'ground' || H.dead || H.lock || this.busy(G)) { T.on = false; return; }
-    G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p: T.p }; T.on = !!I.grip; if (I.grip) { I.melee = I.throw = I.fire = false; I.act = false; I.x *= .2; I.z *= .2; T.k = min(1, T.k + dt / 1.9); if (T.k >= 1) { T.on = false; G.emit('c:tree', { p: T.p.clone() }); } }
+    const T = this.tree, H = G.hero; if (T.k >= 1) return; const l = hypot(H.pos.x - T.p.x, clamp(H.pos.z - T.p.z, -99, 99) - clamp(H.pos.z - T.p.z, -4.4, 4.4)); if (l > 7.5 || H.st !== 'ground' || H.dead || H.lock || this.busy(G)) return;
+    G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p: T.p }; T.k = min(1, T.k + haul(G, dt, I, 'tree', a.set(T.p.x + T.x, T.p.y + T.y, clamp(H.pos.z, T.p.z - 3.6, T.p.z + 2)), T.k) / 1.7); if (T.k >= 1) G.emit('c:tree', { p: T.p.clone() });
   }
   fell(G, dt) { const T = this.tree; if (T.k >= 1) T.t += dt; const k = T.k * .06, u = clamp(T.t / 1.3, 0, 1), w = u * u; T.x = k * 5 + 6.6 * w; T.z = k * 4 + 11.4 * w; T.y = -(this.y(T.p.x) - this.y(T.p.x + T.x)); T.roll = -w * 5.4; T.yaw = -.5 * w; T.m.on = T.t < .05 || T.t > 1.3; if (T.t > 1.3) { T.m.pos.set(T.p.x + T.x, T.p.y + T.y, T.p.z + T.z); T.m.yaw = T.yaw; } if (this.over && T.t < 9) T.t = 9; }
   // nobody is caught under it when it goes down, nor between the brothers' feet
@@ -104,7 +104,7 @@ export default {
   make: X => X.R && draw(X),
 };
 // ---- how it looks: both brothers and the engine, whoever looks out of the windows, the ropes, Mr Finch on his ladder
-const LADDER = [-160.6, 32.78, -9.2], WINDOWS = [['elder', 2.05, 1.05, PI / 2], ['child', -2.05, -1.05, -PI / 2]], DUST = '#cfc4b0', BLUE = [.08, .42, 1.3], PALE = [.5, 1.3, 1.9], WHITE = [2.2, 2.4, 2.6];
+const LADDER = [-160.6, 32.78, -9.2], WINDOWS = [['elder', 2.05, 1.05, PI / 2], ['child', -2.05, -1.05, -PI / 2]], DUST = '#cfc4b0';
 function draw(X) {
   const { R, snd, v } = X, A = new M4(), B = new M4(), N = new M4(), one = v(1, 1, 1), c0 = v(), S = { L: null, G: null };
   const once = (id, t = 0) => { const G = X.G; if (G.said.has(id)) return; G.said.add(id); G.later.push([t, () => X.say(id)]); }, talk = w => X.ui.sp && X.ui.who === w ? .12 + .5 * abs(sin(X.T * 8.5)) * (.6 + .4 * sin(X.T * 3.1)) : 0, dust = (p, n, r, s = 1) => { for (let i = 0; i < n; i++) { const w = i / n * PI * 2; X.fx.puff(a.set(p.x + sin(w) * r, p.y + .2, p.z + cos(w) * r), 1, DUST, s, 4, .9); } };
@@ -121,8 +121,6 @@ function draw(X) {
   // the big one works at night and is dark. What the little one carried has gone home
   const dress = o => { const b = o.g.boss; if (!b || o.dressed === b) return; o.dressed = b; b.own = false; b.damage = () => { }; if (!o.i) o.g.B.u.uTint.value.set(.03, .15, .30, .66); for (const n of ['houseA', 'houseB', 'houseC']) o.g.b[n]?.s.setScalar(0); };
   const cable = (p, o, w = .06, sag = .03) => { const L = [], l = p.distanceTo(o); for (let i = 0; i <= 10; i++) { const u = i / 10, q = p.clone().lerp(o, u); q.y -= sin(u * PI) * l * sag; L.push(q); } X.fx.ink.strip(L, w, [.10, .075, .045], 1, R.cam.position); };
-  // the light out of his wrench that holds on to something
-  const beam = (to, k) => { const from = v().setFromMatrixPosition(X.hob.b.handR.w), d = to.clone().sub(from), u = v().crossVectors(d, UP).normalize(), P = [], t = X.T, C = R.cam.position; for (let i = 0; i <= 18; i++) { const s = i / 18, e = sin(s * PI); P.push(from.clone().lerp(to, s).addScaledVector(u, e * .05 * sin(s * 15 - t * 40)).addScaledVector(UP, e * (.05 * cos(s * 11 - t * 33) - .12))); } const r = X.fx.rib; r.strip(P, .22, BLUE, .45, C); r.strip(P, .07, PALE, .9, C); r.strip(P, .022, WHITE, 1, C); X.fx.lamp(to, '#5fd8ff', 6, 1.4 * k + .4, .05); if (random() < .5) X.fx.sparks(to, 2, '#ffd27a', 5); X.hob.watch?.(null); };
   const stand = (o, dt, root) => { const g = o.g; o.h.ph = X.G.ph; g.on = true; g.line(X.ui.who, X.ui.sp); g.step(dt, o.h, 0); if (root) { g.B.root.compose(o.h.pos, root, one); g.B.flush(); } };
   return {
     leave: drop, reset() { S.shown = null; },
@@ -143,7 +141,6 @@ function draw(X) {
       const fi = S.finch, H = G.hero, d = R.cam.position.distanceTo(fi.h.pos) < 80; fi.g.on = fi.g.B.on = d; if (d) { fi.h.yaw += clamp(wrap(atan2(c.m.pos.x - fi.h.pos.x, c.m.pos.z - fi.h.pos.z) - fi.h.yaw), -2 * dt, 2 * dt); if (c.s > TURN && c.v > .3 && (S.wave = (S.wave || 0) - dt) < 0) { S.wave = 2.6; fi.g.play(random() < .5 ? 'cheer' : 'nod', 1.4); } stand(fi, dt); }
       // words on the way
       if (!scene && G.hero.pos.distanceTo(c.m.pos) < 40) { if (c.s > START + 11 && c.i < 2) once('h_2'); if (c.here === 'tree' && T.k < .2 && (G.zones.hill2?.fin ?? true)) once('h_block', .6); if (c.s > TURN + 5 && !c.over) once('h_1'); }
-      if (c.phase === 'tip' && c.rope) { const s = c.low; beam(v(s * 3.1, 2.9, -3.3).applyQuaternion(c.m.q).add(c.m.pos), c.pull); } c.rope = false; if (T.on) beam(v(T.p.x + T.x, T.p.y + T.y, clamp(H.pos.z, T.p.z - 3.6, T.p.z + 2)), T.k);
       if (c.phase === 'tip' && random() < dt * 2.2) { snd('squeak', c.m.pos, .5); }
     },
   };

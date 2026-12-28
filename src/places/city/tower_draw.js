@@ -1,6 +1,6 @@
 // What one sees and hears of the clock tower: wheels, the pendulum, lifts, hands and the bell, the great door, and of the fight: the cable, the clamps, cars that fly. What happens is in tower.js and tower_boss.js
 import * as THREE from 'three'; import { eu, damp, clamp, sm, mix, wrap } from '../../gfx/pose.js'; import { Person } from '../cloud_look.js'; import { SIZE } from '../city_life.js'; import { war, own, CLAMPS, PREY } from './tower_boss.js'; import { turned } from './tower.js';
-const V3 = THREE.Vector3, Q4 = THREE.Quaternion, { sin, cos, abs, PI, max, min, random, hypot, atan2, exp } = Math, FACE = 105, DEEP = [.05, .72, 2.4], MID = [.23, 1.7, 2.6], WHITE = [7, 8.7, 9], ROPE = [.15, .14, .17];
+const V3 = THREE.Vector3, Q4 = THREE.Quaternion, { sin, cos, abs, PI, max, min, random, hypot, atan2, exp } = Math, FACE = 105, ROPE = [.15, .14, .17];
 // wheels that only turn: x, y, z, how big, how fast (its sign is the way round), which way its face looks. Two that touch run against each other
 const N_ = 0, E_ = PI / 2, WALL = [
   // the foot, behind the gallery
@@ -28,11 +28,6 @@ export default X => {
   const cable = (T, f, w, k = 1) => {
     const o = T.o, C = R.cam.position, dir = atan2(f.pos.x - o.x, f.pos.z - o.z), y = o.y + 17.2, L = 12.35, ring = [[-L, -L], [L, -L], [L, L], [-L, L], [-L, -L]].map(([x, z]) => v(o.x + x, y, o.z + z)); X.fx.ink.strip(ring, .11, ROPE, k, C); const m = max(abs(sin(dir)), abs(cos(dir))), from = v(o.x + sin(dir) / m * L, y, o.z + cos(dir) / m * L), knot = own(f, 0, 2.6, -7.4, v()), P = [], tight = clamp((w.v || 0) / 18), len = from.distanceTo(knot), sag = len * (.07 - .055 * tight);
     for (let i = 0; i <= 22; i++) { const u = i / 22, p = from.clone().lerp(knot, u); p.y -= sin(u * PI) * sag; p.y += sin(X.T * 47 + u * 9) * .05 * tight * sin(u * PI); P.push(p); } X.fx.ink.strip(P, .10, ROPE, k, C); const g = X.foes.get(f)?.b; for (const q of w.clamps) if (!q.off) { own(f, q.p[0], q.p[1] + .1, q.p[2], b); X.fx.ink.strip([knot, b.clone()], .07, ROPE, k, C); }
-  };
-  // the light out of his wrench that holds on to a clamp
-  const beam = (w, f, k) => {
-    const hob = X.hob, A = v().setFromMatrixPosition(hob.b.handR.w), B = own(f, ...k.p, v()), d = B.clone().sub(A), L = d.length(), t = X.T, C = R.cam.position, P = [], u = v().crossVectors(d, UP).normalize(); for (let i = 0; i <= 18; i++) { const s = i / 18, e = sin(s * PI); P.push(A.clone().lerp(B, s).addScaledVector(u, e * .05 * sin(s * 15 - t * 40)).addScaledVector(UP, e * (.05 * cos(s * 11 - t * 33) - .12))); }
-    const rib = X.fx.rib; rib.strip(P, .22, DEEP, .45, C); rib.strip(P, .07, MID, .9, C); rib.strip(P, .022, WHITE, 1, C); for (const j of [0, 1]) rib.strip(P.map((p, i) => p.clone().addScaledVector(u, cos(i * 1.1 - t * 15 + j * PI) * .10).addScaledVector(UP, sin(i * 1.1 - t * 15 + j * PI) * .10)), .016, MID, .8, C); X.fx.lamp(B, '#5fd8ff', 6, 1.4 * k.k + .4, .05); if (random() < .5) X.fx.sparks(B, 2, '#ffd27a', 5);
   };
   return {
     S, tock,
@@ -83,7 +78,6 @@ export default X => {
         if (w && f) {
           const g = X.foes.get(f); if (w.mode === 'chase' && !S.nocable && !f.hang) cable(T, f, w); else if (S.snap > 0) { S.snap = max(0, S.snap - dt * 1.6); w.v = 0; cable(T, f, w, S.snap); }
           if (w.mode === 'chase' && g) for (const k of w.clamps) if (!k.off) { const e = k.k; M2.copy(g.b.body.w); M.compose(a.set(k.p[0], k.p[1] - 1.1 - .1 + e * .35, k.p[2] + .6), eu(q, 0, 0, sin(X.T * 40) * .16 * e), s3.setScalar(1 + e * .15)).premultiply(M2); const hot = w.close === k ? 1.35 + .35 * sin(X.T * 9) : 1; W.tw_clamp.add(M, hot, hot, hot * (w.close === k ? 1.3 : 1)); }
-          if (w.beam && w.f) beam(w, w.f, w.beam);
           for (const k of w.cars) { const h = SIZE[k.kind][1] / 2; q.setFromEuler(EU.set(k.rx, k.yaw, k.rz)); a.set(0, -h, 0).applyQuaternion(q).add(k.p); a.y += h + (k.down ? .02 : 0); const out = k.t > k.life - .3 ? max(.01, (k.life - k.t) / .3) : 1; W[k.kind].add(M.compose(a, q, s3.setScalar(out)), ...k.col); }
           if (!scene && w.mode === 'arena' && !S.stuck && !f.dead) { S.quiet += dt; if (S.quiet > 20) say('t_hook'); }
         }

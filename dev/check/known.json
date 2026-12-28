@@ -1,5 +1,5 @@
 {
-"quay": {
+"quay": { "stairs": [[-73, 23.5, 118, "loose planks round the tree, a climb with jumps"], [-15, 2.7, 6, "lobster pots, not stairs"]],
   "hollow": [
     [-90.8, 17.2, -20.2, "a cloth on a line"]
   ],
@@ -232,7 +232,7 @@
     [-39.0, 25.4, 81.0, "inside of an airship's hull, which is closed all round: nobody gets in"]
   ]
 },
-"city": {
+"city": { "stairs": [[-126, 4.2, 39, "the open side of a stair, not its foot"], [-14, 4.2, -246, "rows of benches, not stairs"], [268, 4.2, 61, "the open side of a stair, not its foot"]],
   "clip": [
     [-159.2, 4.4, 172.1, "only touches, no room beside it"]
   ],
@@ -338,7 +338,7 @@
     [11.5, 136.9, 767.0, "bake: a post, step or rock that still needs a body"]
   ]
 },
-"home": {
+"home": { "stairs": [[-73, 23.5, 118, "loose planks round the tree, a climb with jumps"], [-15, 2.7, 6, "lobster pots, not stairs"]],
   "hollow": [
     [-90.8, 17.1, -21.8, "a cloth on a line"]
   ],
@@ -455,7 +455,7 @@
     [61.9, 40.0, 57.1, "bake: lay so before release 46 too, nobody has seen it flicker"]
   ]
 },
-"dawn": {
+"dawn": { "stairs": [[-73, 23.5, 118, "loose planks round the tree, a climb with jumps"], [-15, 2.7, 6, "lobster pots, not stairs"]],
   "clip": [
     [-150.7, 30.8, -25.4, "stands on a sloping roof or sill"],
     [-127.7, 38.5, -38.7, "stands on a sloping roof or sill"]

@@ -33,7 +33,7 @@ export default async ({ J, game: G, jumps = 400, log, reach }) => {
   for (const g of groups(lost)) out.push({ at: [g.x, g.y, g.z], what: `he can stand here and is sent back (${g.n} spots${g.c.on > 1 ? ', by a long jump from ' + at(g.c.root[0]) + ' to ' + at(g.c.root[1]) : ''})` });
   if (reach) { G.emit = emit; return { L: L.filter(c => !c.lost), near4 }; }
   lap('reached'); // 2. from high spots, in the rules
-  const high = L.filter(c => !c.lost && [4, -4, 0, 0].some((a, j) => { const b = [0, 0, 4, -4][j], h = ph.floor(c.x + a * S, c.y + .5, c.z + b * S, 60, true); return h && c.y - h.p.y > 3; })), hit = [], N = jumps;
+  const high = L.filter(c => !c.lost && [4, -4, 0, 0].some((a, j) => { const b = [0, 0, 4, -4][j], h = ph.floor(c.x + a * S, c.y + .5, c.z + b * S, 60); return h && c.y - h.p.y > 3; })), hit = [], N = jumps;
   let runs = 0, wet = 0; for (; runs < N && high.length; runs++) { const c = high[Math.floor(rnd() * high.length)], w = rnd() * 2 * PI, how = runs % 3; start(c); for (let t = 0; t < 8 && !slip; t += dt) { step(w, how && abs(t - .15) < dt / 2 || how === 2 && abs(t - .6) < dt / 2, how === 2); if (H.board || t > 1.2 && H.st === 'ground' && H.tGnd > .3) break; } if (slip) { const p = slip.p, y = p.y - .6, h = ph.ray(new V(p.x, y + 1, p.z), DOWN, 3.5, true), e = { x: p.x, y, z: p.z, from: c, stay: slip.stay }; if (slip.stay ? !sea(e) : h && h.n.y > .7 && !sea({ y: h.p.y })) hit.push(e); else wet++; } }
   for (const g of groups(hit)) out.push({ at: [g.x, g.y, g.z], what: `a jump from ${at(g.c.from)} ends on ground here and he is sent back` });
   lap('jumped'); // 3. from where nothing leads back: backwards from the way, first by steps he surely makes, then two jumps at a time in the rules
