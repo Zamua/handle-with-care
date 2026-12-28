@@ -236,6 +236,8 @@ export class Game {
     const c = this.rules?.calm, now = !!(typeof c === 'function' ? c(this) : c) && !this.fight; this.still0 = now ? (this.still0 ?? 9) + dt : 0; const calm = now && (this.calm || this.still0 > 1.6);
     if (calm !== !!this.calm) { this.calm = this.hero.bare = calm; this.emit('arms', { on: !calm }); }
   }
+  // somebody is after him: then the button is the wrench, and only what he stands right in front of can be used
+  hunted() { return !!this.fight || this.foes.some(f => !f.dead && f.st !== 'sleep' && f.st !== 'work' && f.d < 12); }
   // empty hands: no blow, no throw and no aim. A crate next to him he opens with the wrench, a bolt he turns with it, and he strikes what the rules of the place name (`taps`: G => [{ p, say, r }]), all as an action
   handy(I) {
     const H = this.hero, hit = I.melee || I.blow; I.aim = I.melee = I.throw = I.blow = I.more = false; if (this.near?.k === 'valve') { if (hit) I.act = true; return; }
@@ -251,7 +253,7 @@ export class Game {
     // things that move under him
     for (const l of this.lifts) { const o = this.valves.find(o => o.lift === l.id); if (o) { this.wind(l, o, dt); continue; } const t = this.time + (l.ph || 0) * l.T, w = 2 * PI / l.T, m = l.m, k = (1 - cos(t * w)) / 2, x = l.p0.x + l.to[0] * k + l.sway[0] * sin(t * w), y = l.p0.y + l.to[1] * k + l.bob * sin(t * w * 1.7), z = l.p0.z + l.to[2] * k + l.sway[2] * sin(t * w); if (dt > 0) m.vel.set((x - m.pos.x) / dt, (y - m.pos.y) / dt, (z - m.pos.z) / dt); m.pos.set(x, y, z); if (m.vel.lengthSq() > 400) m.vel.set(0, 0, 0); }
     for (const d of Object.values(this.doors)) { if (d.open && d.k < 1) d.k = min(1, d.k + dt / 1.5); d.m.on = d.k < .9; const y = d.id.startsWith('bar') ? d.y0 - d.k * d.h * 1.02 : d.y0 + d.k * d.h; d.m.pos.y = y; }
-    this.near = null; if (!H.dead && !H.lock) for (const v of [...this.vendors.map(v => ({ k: 'shop', v })), ...this.valves.filter(v => v.st === 'ready' && v.k < 1 && !H.turn && !H.tilt).map(v => ({ k: 'valve', v }))]) if (v.v.p.distanceTo(H.pos) < (v.k === 'valve' ? BOLT.near : 2.7)) this.near = v;
+    this.near = null; if (!H.dead && !H.lock) for (const v of [...this.vendors.map(v => ({ k: 'shop', v })), ...this.valves.filter(v => v.st === 'ready' && v.k < 1 && !H.turn && !H.tilt).map(v => ({ k: 'valve', v }))]) if (v.v.p.distanceTo(H.pos) < (v.k === 'valve' ? BOLT.near : 2.7) && (v.k === 'valve' || !this.hunted() || hypot(v.v.p.x - H.pos.x, v.v.p.z - H.pos.z) < 1.95)) this.near = v;
     // swing points: only from the air. The one he is heading for wins, never the one he hangs from or has just let go
     if (H.st === 'ground') this.off = null; if (H.hook) this.off = H.hook.h; const press = I.grip && !this.grip0; this.grip0 = !!I.grip; this.under = false;
     if (!H.dead && !H.rail && !H.lock && !H.turn && !H.tilt) { const go = hypot(I.x, I.z) > .2, sp = hypot(H.vel.x, H.vel.z), x = go ? I.x : sp > 2 && !H.hook ? H.vel.x : sin(H.yaw), z = go ? I.z : sp > 2 && !H.hook ? H.vel.z : cos(H.yaw), l = hypot(x, z) || 1, far = 10; let bs = 1e9;

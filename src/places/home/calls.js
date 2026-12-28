@@ -41,7 +41,7 @@ export default {
     const S = state(G), H = G.hero; for (const h of heaps(G)) { const v = G.valves.find(v => v.id === h.bolt); if (v && v.k < 1) { if (!h.gone) v.st = 'under'; else if (v.st === 'under') { v.st = 'wait'; v.t = 0; } } }
     for (const n of S.neighbors) {
       n.t += dt; n.ready = n.st === 'wait' && (!n.need || G.done.has(n.need)); if (n.st === 'do') { how(n).step(G, n, dt); if (n.t > how(n).T) { n.st = 'rest'; n.t = 0; n.L = []; n.job = null; } continue; } if (n.st === 'rest') { if (n.t > REST) { n.st = 'wait'; n.t = 0; G.emit('neighborready', { n }); } continue; }
-      if (!n.ready || H.dead || H.lock) continue; let go = false; if (G.crank && !G.crank.back && G.crank.p.distanceTo(n.lamp) < 1.5) go = true; else if (H.pos.distanceTo(n.p) < 2.8 && !G.near) { G.near = { k: 'part', say: n.say }; if (I.act) { I.act = false; go = true; } }
+      if (!n.ready || H.dead || H.lock) continue; let go = false; if (G.crank && !G.crank.back && G.crank.p.distanceTo(n.lamp) < 1.5) go = true; else if (H.pos.distanceTo(n.p) < 2.8 && !G.near) { G.near = { k: 'part', say: n.say, i: 'talk', p: n.p, h: 2.5 }; if (I.act) { I.act = false; go = true; } }
       if (go) { n.L = how(n).pick(G, n); n.job = n.L.length ? null : how(n).other?.(G, n) || null; aimed(G, n); n.hit = 0; n.t = 0; n.st = 'do'; if (G.crank) G.crank.back = true; const none = !n.L.length && !n.job; G.emit('called', { n, none }); if (none) { n.st = 'rest'; n.t = REST - 6; } }
     }
   },

@@ -38,7 +38,7 @@ const NEAR = 4.5, HALL = 6, LAND = 13, within = (p, D, m = 1) => {
   const H = G.hero, B = S.board, D = S.dash; if (!B) return; if (B.rider && H.seat !== B) B.rider = null;
   if (B.rider) { G.owns = true; if (H.dead) B.off(); else if (hypot(B.pos.x - D.to.x, B.pos.z - D.to.z) < D.r) { B.off(true); H.vel.x *= .45; H.vel.z *= .45; G.emit('dashend', {}); } else if (!within(B.pos, D, 0)) B.off(true); if (!B.up && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch); if (B.rider && B.t > .5 && !H.lock) { G.canRide = true; if (I.ride) B.off(B.up); } if (B.rider) lead(B, D, I); I.fire = I.aim = I.melee = I.throw = I.act = I.ride = I.blow = I.crouch = I.dodge = false; return; }
   B.boost = B.drift = false; B.own(H); if (!within(H.pos, D)) return; G.owns = true; G.offer = !S.rode; if (!(G.canRide = B.ready(H))) return;
-  const near = !G.near && hypot(D.p.x - H.pos.x, D.p.z - H.pos.z) < NEAR; if (near) G.near = { k: 'ride' }; if (!(I.ride || near && I.act)) return;
+  const near = !G.near && hypot(D.p.x - H.pos.x, D.p.z - H.pos.z) < NEAR; if (near) G.near = { k: 'ride', p: D.p }; if (!(I.ride || near && I.act)) return;
   I.act = I.ride = false; B.out(H); if (!B.up) { const q = along(H.pos, D); B.yaw = B.way = atan2(q.x - H.pos.x, q.z - H.pos.z); } S.rode = true; G.offer = false; G.near = null; G.canRide = false; G.emit('mount', {});
 };
 const init = G => { G.set = true; G.starts = {}; for (const o of G.valves) if (G.done.has('r:' + o.id)) { o.k = 1; o.st = 'done'; o.up = 0; const l = G.lifts.find(l => l.id === o.lift); if (l) l.wound = 1; } };

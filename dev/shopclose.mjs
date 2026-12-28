@@ -10,6 +10,15 @@ for (const touch of [false, true]) {
   await open(); await p.waitForTimeout(400); await hit(...await mid('#sD h3')); await hit(...await mid('#sG button')); const gap = await p.evaluate(() => { const [a, b] = [...document.querySelectorAll('#sB button')].map(e => e.getBoundingClientRect()); return [(a.right + b.left) / 2, a.y + 20]; }); await hit(...gap); ok(n + ' inside stays', await mode() === 'shop', await mode());
   if (!touch) { await p.mouse.move(...await mid('#sD h3')); await p.mouse.down(); await p.mouse.move(80, 300); await p.mouse.up(); ok('dragged out stays', await mode() === 'shop'); }
   const am = await p.evaluate(() => game.G.arms.tacker.ammo); await hit(120, 300); await p.waitForTimeout(700); const e = await p.evaluate(() => ({ mode: game.mode, ammo: game.G.arms.tacker.ammo, acts: window.acts || [], fire: game.I.fireB || game.I.fireT })); ok(n + ' beside leaves and does not fire', e.mode === 'play' && e.ammo === am && !e.acts.length && !e.fire, e);
+  // leaving never turns the camera, from wherever he walked up and whichever way it looked, and it goes back to its place without a jump
+  for (const [side, look] of [[0, 0], [.7, -1.2], [-.7, 1.6], [0, 3]]) {
+    const e = await p.evaluate(async ([side, look]) => {
+      const g = game, V = g.G.vendors[0], H = g.G.hero, C = g.R.cam, w = V.yaw + side, next = () => new Promise(f => requestAnimationFrame(f)), dir = () => { const e = C.matrixWorld.elements; C.updateMatrixWorld(); return [-e[8], -e[9], -e[10]]; }, turn = (a, b) => Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) * 57.3;
+      H.put(V.p.x + Math.sin(w) * 1.9, V.p.y + .05, V.p.z + Math.cos(w) * 1.9, w + Math.PI); g.cam().snap(H, w + Math.PI + look); await next(); await next(); g.openShop(V); const t0 = performance.now(); while (performance.now() - t0 < 1200) await next();
+      const d0 = dir(); let last = C.position.clone(), jump = 0, most = 0; document.querySelector('#sX').click(); const t1 = performance.now(); let was = t1; while (performance.now() - t1 < 1200) { await next(); const now = performance.now(); most = Math.max(most, turn(d0, dir())); jump = Math.max(jump, C.position.distanceTo(last) / Math.max(.016, (now - was) / 1000)); last.copy(C.position); was = now; }
+      return { most, jump, far: C.position.distanceTo(H.pos) };
+    }, [side, look]); console.log('   ', side, look, JSON.stringify(e)); ok('leaving does not turn the camera', e.most < 3, e); ok('and it is back behind him', e.far > 2 && e.far < 7, e);
+  }
   await open(); await p.waitForTimeout(300); if (touch) await p.tap('#sX'); else await p.click('#sX'); ok('Leave still leaves', await mode() === 'play'); await p.close();
 }
 console.log(bad ? bad + ' BAD' : 'all good'); await b.close(); fs.rmSync(D, { recursive: true }); process.exit(bad ? 1 : 0);

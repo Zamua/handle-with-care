@@ -76,7 +76,7 @@ class Carry {
   tipping(G, dt, I, id) {
     const H = G.hero, s = id === 'tip1' ? 1 : -1; if (this.phase === 'go') { this.phase = 'tip'; this.low = s; G.emit('c:tip', { id, p: this.m.pos.clone() }); }
     if (this.phase === 'tip') {
-      const on = this.inside(H.pos), high = on && this.aboard(H) && a.x * s > .7; this.high = high; let k = 0; if (high) k = 1; else if (!on && (id === 'tip2' || this.t > 22) && H.st === 'ground' && !H.dead && !H.lock && hypot(H.pos.x - this.m.pos.x, H.pos.z - this.m.pos.z) < 13) { G.near = { k: 'part', say: 'Hold to pull' }; if (I.grip) { k = 1.15; I.melee = I.throw = I.fire = false; I.act = false; I.x *= .2; I.z *= .2; this.rope = true; } }
+      const on = this.inside(H.pos), high = on && this.aboard(H) && a.x * s > .7; this.high = high; let k = 0; if (high) k = 1; else if (!on && (id === 'tip2' || this.t > 22) && H.st === 'ground' && !H.dead && !H.lock && hypot(H.pos.x - this.m.pos.x, H.pos.z - this.m.pos.z) < 13) { G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p: this.m.pos, h: 2.5 }; if (I.grip) { k = 1.15; I.melee = I.throw = I.fire = false; I.act = false; I.x *= .2; I.z *= .2; this.rope = true; } }
       this.pull = clamp(this.pull + dt * (k ? k / 2.6 : -.25), 0, 1); if (this.pull >= 1) { this.phase = 'ok'; this.t = 0; this.pull = 0; G.emit('c:straight', { id, p: this.m.pos.clone() }); }
     } else if (this.t > 1.4) this.pass(G, id);
   }
@@ -84,7 +84,7 @@ class Carry {
   // the tree: held on to and dragged off the ramp, down on to the street
   pulling(G, dt, I) {
     const T = this.tree, H = G.hero; if (T.k >= 1) return; const l = hypot(H.pos.x - T.p.x, clamp(H.pos.z - T.p.z, -99, 99) - clamp(H.pos.z - T.p.z, -4.4, 4.4)); if (l > 7.5 || H.st !== 'ground' || H.dead || H.lock || this.busy(G)) { T.on = false; return; }
-    G.near = { k: 'part', say: 'Hold to pull' }; T.on = !!I.grip; if (I.grip) { I.melee = I.throw = I.fire = false; I.act = false; I.x *= .2; I.z *= .2; T.k = min(1, T.k + dt / 1.9); if (T.k >= 1) { T.on = false; G.emit('c:tree', { p: T.p.clone() }); } }
+    G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p: T.p }; T.on = !!I.grip; if (I.grip) { I.melee = I.throw = I.fire = false; I.act = false; I.x *= .2; I.z *= .2; T.k = min(1, T.k + dt / 1.9); if (T.k >= 1) { T.on = false; G.emit('c:tree', { p: T.p.clone() }); } }
   }
   fell(G, dt) { const T = this.tree; if (T.k >= 1) T.t += dt; const k = T.k * .06, u = clamp(T.t / 1.3, 0, 1), w = u * u; T.x = k * 5 + 6.6 * w; T.z = k * 4 + 11.4 * w; T.y = -(this.y(T.p.x) - this.y(T.p.x + T.x)); T.roll = -w * 5.4; T.yaw = -.5 * w; T.m.on = T.t < .05 || T.t > 1.3; if (T.t > 1.3) { T.m.pos.set(T.p.x + T.x, T.p.y + T.y, T.p.z + T.z); T.m.yaw = T.yaw; } if (this.over && T.t < 9) T.t = 9; }
   // nobody is caught under it when it goes down, nor between the brothers' feet

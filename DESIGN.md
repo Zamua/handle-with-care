@@ -52,6 +52,8 @@ Two materials only. Worn painted metal with rivets and brass: what is pressed or
 
 Controls: what a key, pad button or touch button does stands only in `src/controls.js` (`ACTS`, `TB`). A hint on the screen never names a key itself: it says `{jump}`, `{use}`, `{move}`, and `Controls.hint()` puts the key there that does it now. A new action goes into `ACTS` and `down()` in `src/input.js`. Test: `dev/keys.mjs`.
 
+Using things (user, 2026-12-28): the button at the lower right lights up and shows what it would do; the words float over the thing, without a plate, so that nobody takes them for a button (a tap on them works all the same). All of it in `src/use.js`: a place that sets `G.near = { k: 'part', say }` gives with it `i` (a name from `ICON`) and `p` (where the thing is). While somebody is after him (`hunted()`), Nan's opens only from right in front. Test: `dev/use-page.mjs`.
+
 ## Place 1: Pell Quay, on Low Tilly (late morning, sea, ringed planet, Stowe's ship over everything)
 Storyboard:
 1. The opening, about 95 seconds. Stowe's ship slides in at dusk; on its deck Dennis, a bomb, stands too near the edge and is knocked off. At Hob's counter Mrs Oakley waves her storage bill, cut off by a whistle. He comes through the roof into Hob's living room (behind the shop, `home()` in `bake/harbor.py`; in play he can go in through the front door, or fall in through the hole in the roof: `holes` in `quay.js`, test `dev/house.mjs`), sticks at seven, sees that somebody lives here, and would rather not. "Well, have a seat."

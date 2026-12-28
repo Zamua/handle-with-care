@@ -78,7 +78,7 @@ const GIVE = {
 const NAME = { noodles: 'Noodles', tea: 'Bubble tea', ice: 'Ice cream', balloon: 'Balloon', sock: 'Sock', news: 'Paper' };
 function shop(G, P, H, I, dt) {
   const B = G.city.board; let best = null, bd = 2.9; for (const k in SELLERS) { const w = P.by[k]; if (!w) continue; const q = SELLERS[k], d = near(H, w, OFF) ? hypot(w.x - H.pos.x, w.z - H.pos.z) : OFF; if (d < bd) { bd = d; best = k; } if (d < 8 && P.mute <= 0 && !G.city.hear && !(P.call[k] > G.time) && !(k === 'balloon' && G.done.has('balloon'))) { P.call[k] = G.time + 90; bubble(G, P, q.call); } }
-  if (!best || B?.rider || G.near) return; const D = G.done, second = best === 'sock' && D.has('sock1'); if (best === 'balloon' && D.has('balloon') || D.has('sock2') && best === 'sock') return; const cost = second ? 500 : SELLERS[best].cost; G.near = { k: 'part', say: `${NAME[best]}, ${cost}`, part: best }; if (!I.act || H.dead || H.lock) return; I.act = false; G.near = null;
+  if (!best || B?.rider || G.near) return; const D = G.done, second = best === 'sock' && D.has('sock1'); if (best === 'balloon' && D.has('balloon') || D.has('sock2') && best === 'sock') return; const cost = second ? 500 : SELLERS[best].cost; G.near = { k: 'part', say: `${NAME[best]}, ${cost}`, part: best, i: 'cart', p: { x: P.by[best].x, y: H.pos.y, z: P.by[best].z }, h: 2.4 }; if (!I.act || H.dead || H.lock) return; I.act = false; G.near = null;
   if (G.money < cost) { G.emit('poor', {}); return; } G.money -= cost; P.mute = 2; GIVE[best](G, P); const L = second ? SELLERS.sock.more : SELLERS[best].sold; if (L) bubble(G, P, L); G.emit('bought', { id: best, p: H.pos.clone() });
 }
 export default {

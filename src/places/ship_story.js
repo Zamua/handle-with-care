@@ -17,7 +17,7 @@ export const TALK = {
   t9_bath: [['local', 'Do you mind? I\'ve been waiting for the water to get hot all week.'], ['hob', 'Sorry. We\'ll come back when you\'re dry.']],
   k9_room2: [['stowe', 'Derek, somebody keeps moving my rooms!'], ['derek', 'I\'ll look into it, sir.']],
   k9_stairs: [['dennis', 'Those stairs are the wrong way up!'], ['hob', 'It\'s a good thing I\'ve got my boots on.']],
-  k9_room3: [['dennis', 'The room\'s going up, and we\'re still in it!']],
+  k9_room3: [['dennis', 'Hob, is this room a lift?'], ['hob', 'It is now.']],
   k9_ride: [['dennis', 'Are we allowed to ride a hoverboard indoors?'], ['hob', 'Just this once.']],
   k9_clocks: [['dennis', 'So many clocks! And every one of them says something different.'], ['hob', 'Yours is the only one I\'m going by.']],
   // the Doorman

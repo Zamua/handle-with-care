@@ -21,7 +21,7 @@ export default {
       // whoever has put the phone down for a while goes on by himself, very slowly
       E.v += ((shut ? 0 : hold ? 1 : E.idle > 16 ? .3 : 0) - E.v) * min(1, dt * (hold ? 1.6 : 2.4)); E.u = min(E.gap > 0 ? to : 1, E.u + E.v * dt / LONG);
       if (step && E.u >= to - 1e-4 && E.gap <= 0) { E.i++; E.gap = step[2]; G.emit('said_up', { id: step[1], i: E.i }); } if (!step && E.gap <= 0 && !E.over) { E.over = true; G.emit('ontop', {}); }
-      if (!hold && (E.sum < 1.2 || E.idle > HINT) && !E.over && E.i < STEPS.length) G.near = { k: 'part', say: 'Hold to go up' }; return;
+      if (!hold && (E.sum < 1.2 || E.idle > HINT) && !E.over && E.i < STEPS.length) G.near = { k: 'part', say: 'Hold to go up', i: 'up' }; return;
     }
     if (!G.done.has('end') || G.fight || H.lock || H.dead) return; const near = ([, x, y, z, , , r]) => hypot(H.pos.x - x, H.pos.z - z) < r && Math.abs(H.pos.y - y) < 3;
     for (const m of MORNING) if (!G.said.has(m[5]) && near(m)) { G.said.add(m[5]); G.emit('say', { id: m[5] }); break; }

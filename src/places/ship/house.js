@@ -104,8 +104,8 @@ export default {
     if (z.on && !z.fin && z.wave > 0 && !(z.left > 0) && L.falls >= z.wave) { S.next = (S.next || 0) + dt; if (S.next > 1.2) { S.next = 0; G.nextWave(z); } } else S.next = 0;
     L.step(dt); neighbors(G, S, dt);
     if (!H.dead && !H.lock && !G.near) {
-      if (S.nb.st === 'wait' && z.on && !z.fin && S.bell && hypot(H.pos.x - S.bell.x, H.pos.z - S.bell.z) < 2.4 && abs(H.pos.y - S.bell.y) < 1.5) { G.near = { k: 'part', say: 'Ring' }; if (I.act) { I.act = false; ring(G, S); } }
-      if (z.fin && L.st === 'home' && !G.done.has('teapot') && S.pot && hypot(H.pos.x - S.pot.x, H.pos.z - S.pot.z) < 2.1 && abs(H.pos.y - S.at.y) < 1) { G.near = { k: 'part', say: 'Take' }; if (I.act) { I.act = false; G.done.add('teapot'); G.emit('teapot', { p: S.pot.clone() }); } }
+      if (S.nb.st === 'wait' && z.on && !z.fin && S.bell && hypot(H.pos.x - S.bell.x, H.pos.z - S.bell.z) < 2.4 && abs(H.pos.y - S.bell.y) < 1.5) { G.near = { k: 'part', say: 'Ring', i: 'bell', p: S.bell, h: .6 }; if (I.act) { I.act = false; ring(G, S); } }
+      if (z.fin && L.st === 'home' && !G.done.has('teapot') && S.pot && hypot(H.pos.x - S.pot.x, H.pos.z - S.pot.z) < 2.1 && abs(H.pos.y - S.at.y) < 1) { G.near = { k: 'part', say: 'Take', i: 'hand', p: S.pot, h: .8 }; if (I.act) { I.act = false; G.done.add('teapot'); G.emit('teapot', { p: S.pot.clone() }); } }
     }
     // the way out opens only for somebody who has got what he came for
     const v = G.valves.find(v => v.id === 'out'); if (v && v.k < 1) { if (!G.done.has('teapot')) v.st = 'under'; else if (v.st === 'under') { v.st = 'wait'; v.t = 0; } }

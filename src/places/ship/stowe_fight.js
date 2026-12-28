@@ -116,7 +116,7 @@ export const put = 'Put the wrench down';
 function still_(G, S, dt, I) {
   const B = S.bare, H = G.hero, f = S.f; B.t += dt; if (H.dead) return; I.fire = I.throw = false; H.inv = max(H.inv, .5);
   if (B.said === undefined && B.t > 2.2) { B.said = 1; G.emit('say', { id: 'k9_bare' }); }
-  if (!B.down) { const press = I.act || I.melee; I.melee = false; if (flat(H.pos, f.pos) < 5 && H.st === 'ground' && B.t > 1.2) { G.near = { k: 'part', say: put }; if (press) { I.act = false; B.down = true; B.d = 0; H.lock = true; H.vel.set(0, 0, 0); H.yaw = atan2(f.pos.x - H.pos.x, f.pos.z - H.pos.z); G.emit('stwrench', { p: H.pos.clone() }); } } return; }
+  if (!B.down) { const press = I.act || I.melee; I.melee = false; if (flat(H.pos, f.pos) < 5 && H.st === 'ground' && B.t > 1.2) { G.near = { k: 'part', say: put, i: 'down' }; if (press) { I.act = false; B.down = true; B.d = 0; H.lock = true; H.vel.set(0, 0, 0); H.yaw = atan2(f.pos.x - H.pos.x, f.pos.z - H.pos.z); G.emit('stwrench', { p: H.pos.clone() }); } } return; }
   I.melee = I.act = false; B.d += dt; H.yaw = turn(H.yaw, atan2(f.pos.x - H.pos.x, f.pos.z - H.pos.z), dt * 6); if (B.d > 2.3 && !B.over) { B.over = true; const z = f.zone; if (z) { z.fin = true; z.left = 0; } G.fight = null; G.done.add('z:boss'); G.done.add('bare'); H.lock = false; G.emit('bare', { p: f.pos.clone() }); }
 }
 export const rules = {
