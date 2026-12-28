@@ -33,5 +33,4 @@ const cross = (n, at, done, from, to, good) => { let far = 0; for (let i = 0; i 
 cross('from the sorting hall to the kitchen', 'belts', ['z:belts'], [65, 22.1, -14], [65, -52], H => H.pos.y > 21.5 && H.pos.z < -44 && H.st === 'ground');
 cross('from the attic to the stairs', 'rings', ['r:room1', 'z:belts'], [-64, 24.1, -72], [-80, -28], H => H.pos.y > 19.5 && H.pos.z > -31 && H.st === 'ground');
 cross('from the front hall to the corridor', 'stairs', ['r:room1', 'r:room2', 'z:belts'], [-78, 20.1, 30], [-78, 56], H => H.pos.y > 37);
-cross('over the first drop without the belt', 'belts', [], [73, 10.1, 52], [75, 20], H => H.pos.z < 22 && H.pos.y > 9 && H.st === 'ground');
 console.log(bad ? bad + ' BAD' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

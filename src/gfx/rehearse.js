@@ -9,12 +9,12 @@ export function rehearse(R, world) {
   });
   // the pieces of the place change shape with distance, and shader close to the camera
   const C = world.chunks.map(m => { const u = m.userData, own = m.L?.[0] || m.geometry; put(m, 'geometry', m.geometry); if (Array.isArray(m.material)) put(m, 'material', m.material); return { m, k: u.kinds, G: [...(u.lod || [u.own_ || own]), u.bulk || null] }; }); for (const c of C) c.G.forEach(thin);
-  const as = i => { for (const c of C) c.m.geometry = c.G[i] || c.G[0]; }, near = on => { for (const c of C) if (c.k) c.m.material = c.k.map(q => (on ? world.fade : world.by)[q]); };
+  const as = i => { for (const c of C) c.m.geometry = c.G[i] || c.G[0]; }, near = on => { for (const c of C) if (c.k) c.m.material = c.k.map(q => (on ? world.fade : world.by)[q]); world.scatter?.near(on); };
   const e = U0(), draw = (rt, side, c) => { r.setRenderTarget(rt, side); r.clear(); r.render(S, c); }, at = cam.position; cam.updateMatrixWorld();
   R.swap(true); for (const s of R.sun) R.sunMap(s, at); cam.layers.set(1); for (let i = 0; i < 4; i++) { as(i); draw(R.pre, 0, cam); } R.swap(false);
   e.uEnvOn.value = 0; e.uScreenOn.value = 0; const back = R.cube[1 - R.eye.front]; back.texture.generateMipmaps = false; R.eyeCam.position.copy(at); R.eyeCam.updateMatrixWorld(true);
   for (const on of [false, true]) { near(on); for (const i of [3, 0]) { as(i); draw(back, 0, R.eyeCam.children[0]); } cam.layers.set(0); draw(R.rt, 0, cam); } e.uDepth.value = R.rt.depthTexture; cam.layers.set(2); draw(R.veil, 0, cam); cam.layers.set(0);
-  r.setRenderTarget(null); while (undo.length) undo.pop()(); e.back(); R.eye.at = null; for (const s of R.sun) s.at = null;
+  r.setRenderTarget(null); world.scatter?.near(false); while (undo.length) undo.pop()(); e.back(); R.eye.at = null; for (const s of R.sun) s.at = null;
   const gl = r.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));       // waits until the card is really done
 }
 const U0 = () => { const was = ['uEnvOn', 'uScreenOn', 'uDepth'].map(k => [k, U[k].value]); return { ...U, back() { for (const [k, v] of was) U[k].value = v; } }; };
