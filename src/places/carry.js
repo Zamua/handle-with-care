@@ -3,7 +3,7 @@ import * as THREE from 'three'; import { Hover } from '../sim/hover.js'; import 
 const O = new THREE.Vector3(), board = (G, o) => G.deck ??= Object.assign(o.board?.(G) || new Hover(G.ph, O, 0, null), { mine: true });
 export const carried = (rules, o = {}) => ({
   ...rules, deck: G => board(G, o), // there from the first picture on, also in a scene before the first step
-  before(G, dt, I) { const B = board(G, o); G.canRide = G.owns = false; if (!o.board) ride(G, B, dt, I, { shut: !o.free?.(G), never: !o.free }); rules.before?.(G, dt, I); },
+  before(G, dt, I) { const B = board(G, o); G.canRide = G.owns = G.offer = false; if (!o.board) ride(G, B, dt, I, { shut: !o.free?.(G), never: !o.free }); rules.before?.(G, dt, I); },
   after(G, dt, I) { rules.after?.(G, dt, I); told(G, G.deck); },
 });
 // what a place draws, and the board with it. bare(G): scenes in which it would be in the way. What the place returns may still have to be made, so it is added to and not copied

@@ -30,9 +30,11 @@ export class Rocket {
   // the board from where Dennis hangs: p his bone, w how he is turned
   from(p, w, T, size) { this.Q.copy(w).multiply(LAY(T.tip, q).invert()); this.P.copy(MID).applyQuaternion(w).multiplyScalar(size).add(p).sub(b.copy(T.at).applyQuaternion(this.Q).multiplyScalar(size)); }
   dispose() { this.set(null); for (const n in this.W) this.W[n].dispose(); }
+  // his body was worked out in the frame of the wall he stands on and has just been laid into the world: the board goes with it
+  moved(M, Q) { if (!this.mode || !this.drew) return; this.P.applyMatrix4(M); this.Q.premultiply(Q); this.draw(...this.drew); }
   // once the bones are where they are. show: is he drawn at all
   draw(show, size = 1) {
-    const { W } = this; for (const n in W) W[n].begin(); if (this.mode && show && this.on) {
+    const { W } = this; this.drew = [show, size]; for (const n in W) W[n].begin(); if (this.mode && show && this.on) {
       if (this.back && this.k >= 1) { const C = this.hob.b.chest.w; q.setFromRotationMatrix(M.extractRotation(C)); a.copy(this.hob.b.dennis.l).add(this.o1).applyMatrix4(C); qa.copy(q).multiply(this.q1); this.from(a, qa, HANG, size); } this.seen = true;
       M.compose(this.P, this.Q, s.setScalar(this.size)); W.deck.add(M, 1, 1, 1, 2); const f = 1 - .80 * this.fold; for (const z of [RING[0], -RING[0]]) W.ring.add(N.compose(a.set(0, RING[1], z), q.identity(), b.set(1, f, 1)).premultiply(M), 1, 1, 1, 2);
       qa.copy(this.Q).multiply(LAY(this.tip, q)); a.copy(this.at).multiplyScalar(size).applyQuaternion(this.Q).add(this.P); W.dock.add(M.compose(a, qa, s.setScalar(size))); s.set(1, 1, 1);

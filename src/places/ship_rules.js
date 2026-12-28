@@ -19,19 +19,27 @@ export class Room {
 }
 // the corridor bends, so the board goes round the bends by itself while he only goes forward. The more he steers, the less it does
 const BEND = [[-60, 63.6], [-44, 74.6], [-22, 84], [0, 87.4], [24, 84], [42, 73], [49, 66]], AHEAD = 11;
+// the spot on its middle line AHEAD metres on from p, and in d how far p is from that line
+const along = (p, D, o = {}) => {
+  let P = D.p, best = 1e9, q = null; // the nearest place on the middle line, and from there on along it
+  for (const [i, e] of BEND.entries()) { const ax = i ? BEND[i - 1][0] : P.x, az = i ? BEND[i - 1][1] : P.z, ux = e[0] - ax, uz = e[1] - az, k = max(0, min(1, ((p.x - ax) * ux + (p.z - az) * uz) / (ux * ux + uz * uz))), d = hypot(ax + ux * k - p.x, az + uz * k - p.z); if (d < best) { best = d; q = [i, k]; } }
+  let [i, k] = q, left = AHEAD, tx, tz; for (;;) { const ax = i ? BEND[i - 1][0] : P.x, az = i ? BEND[i - 1][1] : P.z, e = BEND[i], l = hypot(e[0] - ax, e[1] - az), r = l * (1 - k); if (r >= left || i === BEND.length - 1) { k = min(1, k + left / l); tx = ax + (e[0] - ax) * k; tz = az + (e[1] - az) * k; break; } left -= r; i++; k = 0; }
+  o.x = tx; o.z = tz; o.d = best; return o;
+};
 const lead = (B, D, I) => {
   const f = I.face ?? B.yaw, s = sin(f), c = cos(f), x = I.z * s - I.x * c, z = I.x * s + I.z * c; if (!B.rider || B.on || B.up || !(z > .3 || B.boost && z > -.25)) return;
-  let P = D.p, best = 1e9, q = null; // the nearest place on the middle line, and from there on along it
-  for (const [i, e] of BEND.entries()) { const ax = i ? BEND[i - 1][0] : P.x, az = i ? BEND[i - 1][1] : P.z, ux = e[0] - ax, uz = e[1] - az, k = max(0, min(1, ((B.pos.x - ax) * ux + (B.pos.z - az) * uz) / (ux * ux + uz * uz))), d = hypot(ax + ux * k - B.pos.x, az + uz * k - B.pos.z); if (d < best) { best = d; q = [i, k]; } }
-  let [i, k] = q, left = AHEAD, tx, tz; for (;;) { const ax = i ? BEND[i - 1][0] : P.x, az = i ? BEND[i - 1][1] : P.z, e = BEND[i], l = hypot(e[0] - ax, e[1] - az), r = l * (1 - k); if (r >= left || i === BEND.length - 1) { k = min(1, k + left / l); tx = ax + (e[0] - ax) * k; tz = az + (e[1] - az) * k; break; } left -= r; i++; k = 0; }
-  const d = atan2(tx - B.pos.x, tz - B.pos.z) - B.yaw, w = atan2(sin(d), cos(d)); if (abs(w) > 1.6) return; // he has turned round: his own business
+  const { x: tx, z: tz } = along(B.pos, D), d = atan2(tx - B.pos.x, tz - B.pos.z) - B.yaw, w = atan2(sin(d), cos(d)); if (abs(w) > 1.6) return; // he has turned round: his own business
   const e = max(-1, min(1, x + max(-1, min(1, -w * 2.4)) * (1 - min(1, abs(x))) ** 2)); I.x = z * s - e * c; I.z = z * c + e * s;
 };
-// the short ride on his own board: only from its start, and at the other end he comes off by himself
-const NEAR = 2.6, dash = (G, S, dt, I) => {
+// the ride on his own board: he may get on and off anywhere from the landing before the corridor to its other end, where he comes off by himself. HALL: how far to the side of its middle line that reaches, LAND: how far round the start, NEAR: there the action button gets it out too
+const NEAR = 4.5, HALL = 6, LAND = 13, within = (p, D, m = 1) => {
+  const y = p.y - D.p.y; if (y < -4 || y > 7 || hypot(p.x - D.to.x, p.z - D.to.z) < D.r + m) return false; return along(p, D).d < HALL || y > -1 && hypot(p.x - D.p.x, p.z - D.p.z) < LAND;
+}, dash = (G, S, dt, I) => {
   const H = G.hero, B = S.board, D = S.dash; if (!B) return; if (B.rider && H.seat !== B) B.rider = null;
-  if (B.rider) { G.owns = true; if (H.dead) B.off(); else if (hypot(B.pos.x - D.to.x, B.pos.z - D.to.z) < D.r) { B.off(true); H.vel.x *= .45; H.vel.z *= .45; G.emit('dashend', {}); } if (!B.up && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch); lead(B, D, I); I.fire = I.aim = I.melee = I.throw = I.act = I.ride = I.blow = I.crouch = I.dodge = false; return; }
-  B.boost = B.drift = false; B.own(H); if (hypot(D.p.x - H.pos.x, D.p.z - H.pos.z) > NEAR || abs(D.p.y - H.pos.y) > 1.6 || G.near || !B.ready(H)) return; G.canRide = G.owns = true; G.near = { k: 'ride' }; if (I.act || I.ride) { I.act = I.ride = false; B.out(H); B.pos.copy(D.p); B.yaw = B.way = D.yaw; G.near = null; G.canRide = false; G.emit('mount', {}); }
+  if (B.rider) { G.owns = true; if (H.dead) B.off(); else if (hypot(B.pos.x - D.to.x, B.pos.z - D.to.z) < D.r) { B.off(true); H.vel.x *= .45; H.vel.z *= .45; G.emit('dashend', {}); } else if (!within(B.pos, D, 0)) B.off(true); if (!B.up && B.rider) { H.safe.copy(B.pos); H.safeYaw = B.yaw; } B.boost = !!I.fire && !H.lock; B.drift = !!(I.low || I.crouch); if (B.rider && B.t > .5 && !H.lock) { G.canRide = true; if (I.ride) B.off(B.up); } if (B.rider) lead(B, D, I); I.fire = I.aim = I.melee = I.throw = I.act = I.ride = I.blow = I.crouch = I.dodge = false; return; }
+  B.boost = B.drift = false; B.own(H); if (!within(H.pos, D)) return; G.owns = true; G.offer = !S.rode; if (!(G.canRide = B.ready(H))) return;
+  const near = !G.near && hypot(D.p.x - H.pos.x, D.p.z - H.pos.z) < NEAR; if (near) G.near = { k: 'ride' }; if (!(I.ride || near && I.act)) return;
+  I.act = I.ride = false; B.out(H); if (!B.up) { const q = along(H.pos, D); B.yaw = B.way = atan2(q.x - H.pos.x, q.z - H.pos.z); } S.rode = true; G.offer = false; G.near = null; G.canRide = false; G.emit('mount', {});
 };
 const init = G => { G.set = true; G.starts = {}; for (const o of G.valves) if (G.done.has('r:' + o.id)) { o.k = 1; o.st = 'done'; o.up = 0; const l = G.lifts.find(l => l.id === o.lift); if (l) l.wound = 1; } };
 export default {

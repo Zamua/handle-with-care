@@ -17,7 +17,7 @@ export function camStep(cam, dt, H, I, set) {
 export function bodyStep(hob, R, H, step) {
   const F = H.tilt; if (!F) { if (hob.tilted) { hob.tilted = null; hob.p0 = null; hob.lock = [null, null]; } return step(H); }
   if (!hob.tilted) { hob.tilted = F; hob.p0 = null; hob.lock = [null, null]; } const v = seen(H, F, F.ph ??= new Tilted(H.ph, F), F.in(H.pos), true), C = R.cam.position, c0 = C.clone(); F.in(C, C); step(v); C.copy(c0);
-  M.compose(F.t, F.q, ONE); hob.B.root.premultiply(M); hob.B.flush(); for (const p of new Set([hob.crank, ...Object.values(hob.props)])) if (p?.on) { p.mesh.position.applyMatrix4(M); p.mesh.quaternion.premultiply(F.q); } hob.grown?.follow(hob.crank); hob.q?.matrix.premultiply(M);
+  M.compose(F.t, F.q, ONE); hob.B.root.premultiply(M); hob.b.dennis.loose?.premultiply(M); hob.B.flush(); hob.rocket?.moved(M, F.q); for (const p of new Set([hob.crank, ...Object.values(hob.props)])) if (p?.on) { p.mesh.position.applyMatrix4(M); p.mesh.quaternion.premultiply(F.q); } hob.grown?.follow(hob.crank); hob.q?.matrix.premultiply(M);
 }
 // ---- a robot on a wall. What flies off him is handed over in the world
 const spots = ['puff', 'star', 'sparks', 'scrap', 'lamp', 'skirt', 'ringUp', 'boom'];
