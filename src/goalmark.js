@@ -21,6 +21,8 @@ export class GoalMark {
     // beside the picture: on the right above the buttons of a phone, on the left below the numbers
     if (side) { x = (behind ? x < 0 : x > 0) ? X : -X; y = x > 0 ? clamp(y, .16, .45) : clamp(y, -.34, min(-.12, 1 - 460 / h)); } else y = clamp(y, -.45, 1 - 2 * max(g.tip ? 195 : 124, (this.ty || 0) + 64 - 2 * max(0, (x * .5 + .5) * w - (this.tx || 0) - 46)) / h);   // below the pause button, the boss's bar and, on the left, the numbers
     const a = side ? (x > 0 ? -90 : 90) : 0, sx = (x * .5 + .5) * w; this.off = !!note && abs(sx - w / 2) < note.w / 2 + 44 && (.5 - y * .5) * h - 60 < note.b; this.see(this.off ? 0 : 1); if (this.off) return; this.e.style.transform = `translate(${((x * .5 + .5) * w).toFixed(1)}px,${((.5 - y * .5) * h).toFixed(1)}px)`; if (a !== this.a) { this.a = a; this.arrow.style.setProperty('--a', a + 'deg'); }
+    // over a round button it would hide the very thing he has to see
+    { const c = !side && d < 19 && G.knocks?.some(o => (!o.done || G.time - o.at < .6 /* just hit */) && hypot(o.p.x - p.x, o.p.y - p.y, o.p.z - p.z) < 1.5 /* some move */); if (c !== this.cover) { this.cover = c; this.e.style.visibility = c ? 'hidden' : ''; } }
     const t = d < 3 ? '' : round(d) + ' m'; if (t !== this.said) this.text.textContent = this.said = t;
   }
 }

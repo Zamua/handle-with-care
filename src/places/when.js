@@ -16,7 +16,7 @@ const ALL = {
 };
 export const WHEN = {
   quay: {
-    tacker: { over: won('market') }, gate: { over: past('roofs') }, block: { over: past('market') }, shutter: { ok: won('market'), over: bolt('shutter') }, cable: { over: past('pier1') }, pier1: { war: 1, over: won('pier1') }, q_derek: { over: past('light'), wait: 25, far: 60 }, gap: { over: past('pier2'), see: [63, 13.5, -30] },
+    q_hung: { wait: 20, over: any(done('n:tacker'), past('roofs')), see: [-76.4, 11.8, 29] }, q_knock: { over: any(done('n:tacker'), past('roofs')) }, tacker: { over: won('market') }, gate: { over: past('roofs') }, block: { over: past('market') }, shutter: { ok: won('market'), over: bolt('shutter') }, cable: { over: past('pier1') }, pier1: { war: 1, over: won('pier1') }, q_derek: { over: past('light'), wait: 25, far: 60 }, gap: { over: past('pier2'), see: [63, 13.5, -30] },
     cause: { over: past('light') }, light: { over: any(beat, won('light')), see: [78, 30, 63.5] }, hot: fight(), roofmen: now({ ok: G => G.fight?.id === 'pier1' }), ladder: fight(),
   },
   wood: {

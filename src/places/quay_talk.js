@@ -15,7 +15,7 @@ export const HEARD = [
   // the first street, on the way over the roofs
   { at: 'first', L: [['local', 'Something fell through Hob\'s roof last night.'], ['baker', 'What was it?'], ['local', 'A bomb. He made it a cup of tea.']] },
   { at: 'first', L: [['sailor', 'I\'ve locked my front door, so nobody can steal my house.'], ['keeper', 'But they\'re taking the whole house.'], ['sailor', 'Yes, but they won\'t be able to get in.']] },
-  { at: 'first', L: [['singer', 'They took my house while I was in the bath!'], ['clerk', 'That\'s terrible! What did you do?'], ['singer', 'I washed my hair.']] },
+  { at: 'first', L: [['singer', 'They took my house this morning!'], ['clerk', 'That\'s terrible! What did you do?'], ['singer', 'I went to my sister\'s. She\'s got a nicer kitchen.']] },
   { at: 'first', L: [['keeper', 'Hob mended my toaster last week.'], ['fisher', 'Does it work now?'], ['keeper', 'It works so well that my toast landed next door.']] },
   { at: 'first', L: [['child', 'Can I have another bun?'], ['baker', 'You\'ve had three already.'], ['child', 'But that was this morning.'], ['baker', 'It\'s still this morning.']] },
   { at: 'first', L: [['clerk', 'The lane is blocked, so I came home over the roofs.'], ['elder', 'Wasn\'t that dangerous?'], ['clerk', 'Not at all. I met three of my neighbours.']] },
@@ -43,10 +43,10 @@ export const HAIL = [
   [['keeper', 'Hob! My kettle\'s broken again!']],
   [['fisher', 'Hob! If you see my house up there, could you turn the oven off?']],
   [['child', 'Hello, bomb!'], ['dennis', 'Hello!']],
-  [['clerk', 'There\'s a hole in your roof, Hob. I thought you\'d want to know.']],
+  [['clerk', 'There\'s a hole in your roof, Hob!']],
   [['singer', 'Good luck, Hob! I\'m writing a song about you.']],
   [['sailor', 'Go and get Mrs Oakley\'s house back, Hob!']],
-  [['elder', 'Is he heavy, dear?'], ['dennis', 'I\'ve been told I\'m quite light for a bomb.']],
+  [['elder', 'Is he heavy, dear?'], ['dennis', 'No, I\'m only little!']],
   [['local', 'You\'re going the right way, Hob. Just keep climbing!'], 'first'],
   [['child', 'Can I have a go with your wrench?']],
 ];

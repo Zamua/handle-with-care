@@ -21,7 +21,7 @@ export const HEARD = [
 export const HAIL = [
   [['elder', 'Put a hat on, dear! Your ears will fall off.']],
   [['child', 'Do you want to build a snowman? This one needs a friend!']],
-  [['fisher', 'Walk slowly on the ice, Hob! The fish are asleep.']],
-  [['keeper', 'If you want the ski lift, it\'s up by the ticket house!'], ['dennis', 'Thank you! We do like going up.']],
+  [['fisher', 'Walk slowly on the ice, Hob! It\'s very slippery.']],
+  [['keeper', 'If you want the ski lift, it\'s up by the ticket house!'], ['dennis', 'Thank you very much!']],
 ];
 export const HOORAY = [['local', 'Hooray! Now the trains might run on time.'], ['child', 'Do that again! I wasn\'t looking!']];

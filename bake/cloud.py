@@ -125,15 +125,7 @@ p = T(-128, 11.6); wind(p[0], 55, p[1], 2.5, 74, 7.); p = T(-128, 11.6); E_('gus
 for tt, R, y, a, n, k in ((52, 7.4, YB, 30, (2, 1), 'wwa'), (-64, 7.2, YC_, 0, (2, 1), 'wsw'), (-98, 10, YC_, 60, (2,), 'wa'), (-154, 7.4, YDD, 20, (3, 1), 'wbww'), (-190, 7.4, YDD, 0, (2,), 'sa'), (60, 7.4, YE, 0, (2, 1), 'wmw'), (-30, 8, YE, 40, (2,), 'as')): p = T(tt, R); crates(p[0], y, p[1], a, n, k)
 W.cyl((TC[0], YE, TC[1]), .5, 6, BRASS, 14); W.lathe((TC[0], YE + 6, TC[1]), [(.6, 0), (1.2, .5), (.6, 1.1), (.1, 3.2), (0, 3.3)], GOLD, 18)      # the vane itself turns: drawn by the game
 p = T(240, 7.6); E_('say', p[0], YE, p[1], id='c_vane', r=5); p = T(95, 8.6); E_('lost', p[0], YE + .6, p[1], id='c_hat')
-s = T(241, 9.4); RAIL = [(s[0], YE + 1., s[1]), (96, 74.5, -60), (76, 68, -72), (54, 60, -64), (42, 52, -44), (50, 44, -32), (66, 37, -42), (80, 30, -64), (88, 23, -90), (84, 17.5, -110), (75, 14.4, -121)]
-E_('rail', pts=[[round(float(v), 2) for v in p] for p in RAIL], id='cable'); RUN = through(RAIL); W.pipe(RUN - V(0, .1, 0), .10, M('panel', '#ffc93f', 1.), 8, solid=False)
-_t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(RAIL), axis=0), axis=1))]; CS = CubicSpline(_t, np.array(RAIL))
-def side(t0, t1, off, dy, n): o = []; [o.append((lambda p, d: [round(float(v), 2) for v in (p[0] + d[2] * off, p[1] + dy, p[2] - d[0] * off)])(CS(t), (lambda d: d / math.hypot(d[0], d[2]))(CS(t, 1)))) for t in np.linspace(t0, t1, n)]; return o
-R2, R3 = side(30, 96, 4.6, .6, 7), side(110, _t[-1] - 20, -4.6, .5, 7)
-for k, pts in (('cable2', R2), ('cable3', R3)): E_('rail', pts=pts, id=k); W.pipe(through(pts) - V(0, .085, 0), .085, M('panel', '#ffc93f', 1.), 8, solid=False)
-for i in range(6, len(RUN) - 4, 9):      # small balloons carry the line; flags between them
-    a, d = RUN[i], RUN[i + 1] - RUN[i - 1]; d /= np.linalg.norm(d); e = V(d[2], 0, -d[0]) * (3.2 if (i // 9) % 2 else -3.2); W.pipe([a - V(0, .3, 0), a + e * .6 + V(0, .5, 0), a + e + V(0, 3.4, 0)], .04, ROPE, 5, solid=False); balloon(a[0] + e[0], a[1] + 3.4, a[2] + e[2], 1.5, 60 + i, 8)
-for i in range(0, len(RUN) - 9, 9): bunting(RUN[i] - V(0, .35, 0), RUN[i + 9] - V(0, .35, 0), .2, 9)
+# the parcel line down to the nets: rails, signs and carts are made by the game (src/places/rides/cloud.js)
 
 # ================================================================ E the nets under the town
 Y = 11.; NET = M('cloth', '#c9a86a', .5)

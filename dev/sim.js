@@ -6,3 +6,4 @@ export { mount } from '../src/sim/plate.js';
 export { layout } from '../src/sim/edge.js';
 export { goalOf, GOALS } from '../src/places/goals.js';
 export { goals as cityGoals } from '../src/places/city/start.js';
+export { covers } from '../src/places/stacker_moves.js';

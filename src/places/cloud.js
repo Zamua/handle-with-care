@@ -1,5 +1,5 @@
 // Fairweather: a market town on balloons, pink and gold, and the lamps come on while he climbs
-import { WHO, NAMES, TALK } from './cloud_story.js'; import films from './cloud_film.js'; import cast from './cloud_cast.js'; import rules, { STAGE } from './cloud_rules.js'; import { CloudSea, Lean, Winds, Things, Buyers, Person, Snail } from './cloud_look.js'; import * as VAST from './cloud_vast.js'; import people from './cloud_people.js';
+import { WHO, NAMES, TALK } from './cloud_story.js'; import films from './cloud_film.js'; import cast from './cloud_cast.js'; import rules, { STAGE } from './cloud_rules.js'; import { CloudSea, Lean, Winds, Things, Buyers, Person, Snail } from './cloud_look.js'; import * as VAST from './cloud_vast.js'; import people from './cloud_people.js'; import parcels from './rides/cloud.js';
 // small ships let containers down onto the deck and behind the stage, and the last ones come when he thinks he is through
 const foe = (zone, wave, t, x, y, z, a = 0) => ({ k: 'foe', zone, wave, t, p: [x, y, z], a });
 const more = [
@@ -11,6 +11,8 @@ const more = [
 // people of the market. They have come to buy, and nobody has told them anything
 const folk = (who, x, z, a, act = 'chat', y = 22, o = {}) => ({ k: 'folk', who, act, p: [x, y, z], a, ...o });
 more.push(folk('baker', -5.4, 22.6, 60), folk('elder', -4.2, 23.6, -120), folk('clerk', 5.6, 22.4, -70), folk('singer', 4.3, 21.6, 110), folk('sailor', -4.6, 12.4, 100, 'stroll', 22, { to: [[-3.4, 22, 19], [3.8, 22, 19], [4.2, 22, 10]] }), folk('keeper', 5.2, 12.6, -90), folk('fisher', 4, 11.6, 60), folk('child', -2.6, 28, 160, 'stroll', 22, { to: [[2.6, 22, 21], [-3, 22, 10]] }), folk('baker', -15, 9.6, 90, 'sweep'), folk('elder', 6, 64, -140, 'lean', 20));
+// the wind up to the big deck stands still until the button at its edge is hit (src/sim/knock.js, the wind in cloud_rules.js)
+more.push({ k: 'knock', id: 'air', p: [60.9, 40.6, .6], a: -90, reach: 21, big: 1.7, post: [60.9, 38, .6] });
 more.push(...VAST.more);      // always last: a saved game knows crates by their number
 const { sin, cos, min, max, abs, PI, random, hypot, atan2 } = Math, B = 40, FACE = 0;
 const mix = (a, b, k) => { const o = {}; for (const n in a) o[n] = Array.isArray(a[n]) ? a[n].map((x, i) => x + (b[n][i] - x) * k) : a[n] + (b[n] - a[n]) * k; return o; };
@@ -20,7 +22,7 @@ const pink = { ...gold, sun: [1, .56, .36], sunI: 7.0, zen: [.10, .15, .46], hor
 const dusk = { ...gold, sun: [1, .46, .32], sunI: 4.6, zen: [.03, .045, .20], hor: [.70, .27, .42], haze: [.32, .17, .34], hazeSun: [1.3, .42, .30], gi: [2.0, 1.7, 2.8], gnd: [.26, .13, .26], cloud: .38, stars: .8, exposure: 1.10, sat: 1.04, bloom: 1.35 };
 const sky = k => k < .5 ? mix(gold, pink, k * 2) : mix(pink, dusk, k * 2 - 1), TOP = [[1.45, 1.02, .78], [1.05, .62, .64], [.50, .30, .46]], LOW = [[.42, .34, .56], [.33, .20, .45], [.10, .08, .24]];
 export default {
-  more, id: 'cloud', next: 'city', clockEnd: '0:06', name: 'Fairweather', sub: 'Upper Muchelm', first: 'pier', sea: [-150, -200, 150, 130], water: { shallow: [.5, .4, .4], deep: [.4, .3, .4], calm: .3 }, models: 'cloud_models.bin', also: 'wood_models.bin', swap: {},
+  more, runs: [parcels], id: 'cloud', next: 'city', clockEnd: '0:06', name: 'Fairweather', sub: 'Upper Muchelm', first: 'pier', sea: [-150, -200, 150, 130], water: { shallow: [.5, .4, .4], deep: [.4, .3, .4], calm: .3 }, models: 'cloud_models.bin', also: 'wood_models.bin', swap: {},
   // crates that are something else than the bake says: x, y, z, kind. Explosive ones moved away from an edge he would be blown off
   crateAs: [[107.35, 69, -45.24, 'w'], [14.6, 40, -160, 'b']],
   env: gold, tough: 2.7, prey: 3, arena: 16.1, floorY: 3, plan: [['gavel', 'lots', 'gavel'], ['swing', 'gavel', 'house', 'gavel'], ['house', 'gavel', 'swing', 'lots', 'gavel']], boss: 'cloud_boss', bossName: 'The Auctioneer', barge: [60, 150, -260], who: WHO, names: { ...NAMES, ...VAST.NAMES }, people, life: VAST.life, talk: TALK, films, cast, rules, doors: [[-7.6, 22, 26.4], [9.6, 22, 17], [-9.6, 22, 17], [-36.4, 20, 61.4], [28, 20, 59], [-40.6, 22, 37], [-54, 22, 33], [-54, 22, 15], [-68, 27, 32], [-68, 27, 7], [-82, 27, 25], [-111, 32, 31], [-100, 32, 32.6], [72, 22, 33], [80, 22, 33.6], [-108.6, 30, -31]],
@@ -50,6 +52,8 @@ export default {
         boss() { if (!act.boss) boss(); act.boss.to('roar'); act.boss.phase = 0; S.scene = null; X.G.hero.put(0, B + .05, -132.4, FACE); X.cam.snap(X.G.hero, FACE); X.play_('boss'); }, ending() { clear(); X.ending(); },
       },
       on: {
+        // the big fan starts: a blast goes up the whole shaft, from the fan past the edge of the platform to the deck
+        knock({ o }) { if (o.id !== 'air') return; const w = X.G.sky.winds.find(w => w.by === 'air'); snd('beam', w.p, 1); X.cam.hit(.25); w.gust = 1; for (let i = 0; i < 9; i++) X.G.later.push([.1 + i * .12, () => { const k = i / 9, c = cos(i * 2.4) * w.r * .8, s = sin(i * 2.4) * w.r * .8; X.fx.puff(a.set(w.p.x + c, w.p.y + 1 + k * w.h, w.p.z + s).clone(), 2, '#ffffff', .7, 1.6, .7, 5); }]); },
         creak({ q }) { snd('squeak', a.copy(X.G.zones.deck.p), .8); X.cam.shake = max(X.cam.shake, .25); }, tip({ q }) { const p = X.G.zones.deck.p; snd('beam', p, .6); snd('slam', p, .5); X.cam.hit(.5); }, level() { snd('squeak', X.G.zones.deck.p, .5); },
         scenery() { snd('squeak', X.G.zones.back.p, .5); }, flatland({ q }) { snd('slam', q.p, .6); X.fx.puff(q.p, 12, '#e8cfa8', 1.6, 4, .8); X.cam.hit(max(0, .35 - q.p.distanceTo(X.G.hero.pos) / 40)); },
         pop({ p }) { snd('pop', p); X.fx.scrap(p, 14, ['#e8584a', '#f6e3bd'], false, 6); X.fx.ringUp(p, 1.6, '#fff0d0', .16); }, housed({ p }) { snd('wood', p || X.G.hero.pos, .6); if (p) X.fx.sparks(p, 4, '#ffe0a0', 3); },

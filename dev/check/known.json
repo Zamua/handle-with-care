@@ -66,12 +66,7 @@
     [161.0, 5.2, -16.1, "stands half in the earth, as meant"]
   ],
   "rails": [
-    [67.5, 20.1, -26.0, "the roof of the look-out over its start, only when he jumps"],
-    [85.8, 21.4, -33.7, "the hook that carries the rail itself"],
-    [121.4, 17.2, -45.9, "the hook that carries the rail itself"],
-    [127.5, 14.5, -25.9, "the hook that carries the rail itself"],
-    [124.6, 9.0, 15.2, "the hook that carries the rail itself"],
-    [124.1, 15.1, -27.8, "bake: post, rope or beam in the way of the rail"]
+    [67.5, 20.1, -26.0, "the roof of the look-out over its start, only when he jumps"]
   ],
   "people": [
     [3.2, 20.6, -75.0, "brushes a corner for less than two metres"],
@@ -79,6 +74,7 @@
   ],
   "husk": [
     [201.3, 5.2, 28.5, "the root of a stump, he sinks in by a step"],
+    [202.5, 5.2, -2.8, "the root of a stump, he sinks in by a step"],
     [207.0, 5.3, 26.4, "the root of a stump, he sinks in by a step"],
     [-40.5, 20.0, -6.3, "bake: a post, step or rock that still needs a body"]
   ]
@@ -209,6 +205,9 @@
   ]
 },
 "cloud": {
+  "husk": [
+    [119.2, 61.5, -51.7, "the thin sail beside the stairs, its two sides are one sheet"]
+  ],
   "clip": [
     [-110.2, 32.1, 32.6, "bake: ships and houses too close together"],
     [-43.4, 19.4, 86.0, "bake: ships and houses too close together"],

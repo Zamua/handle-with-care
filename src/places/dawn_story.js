@@ -60,7 +60,7 @@ export const TALK = {
   h_bolt: [['foreman', 'It\'s in the right place, Hob! Now tighten that big bolt, so it never flies off again.']],
   r_1: [['plum', 'Take one of my balloons, dear. The yellow ones are the strong ones.']],
   r_2: [['dennis', 'There\'s still one bolt that holds it up here.']],
-  r_3: [['sergeant', 'It\'s coming down! Slowly, everybody! There are stairs in it!']],
+  r_3: [['sergeant', 'It\'s coming down! Slowly, everybody!']],
   r_4: [['dennis', 'The lamp\'s on again! Now everybody can see where home is.']],
   run1: [['dennis', 'Bits of the ship are falling off! Look out in front!']],
   run2: [['dot', 'You\'re flying, Hob! I taught my board that!']],

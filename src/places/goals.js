@@ -7,7 +7,7 @@ const won = id => G => !!G.zones[id]?.fin || G.done.has('z:' + id), valve = (G, 
 // he has reached this checkpoint, or a later one. Only for places with one way through
 const past = id => G => G.checks.indexOf(G.check) >= G.checks.findIndex(k => k.id === id);
 const check = id => G => G.checks.find(k => k.id === id)?.p, zone = id => G => G.zones[id]?.p, bolt = id => G => valve(G, id)?.p, spot = (x, y, z) => () => ({ x, y, z }), or = (...L) => G => { for (const f of L) { const p = f(G); if (p) return p; } };
-const to = (t, id) => [t, past(id), check(id)], win = (t, id) => [t, won(id), or(G => G.fight === G.zones[id] && foe(G)?.pos, zone(id))], turn = (t, id) => [t, wound(id), bolt(id)];
+const to = (t, id) => [t, past(id), check(id)], win = (t, id) => [t, won(id), or(G => G.fight === G.zones[id] && foe(G)?.pos, zone(id))], turn = (t, id) => [t, wound(id), bolt(id)], hit = (t, id, ...more) => [t, did('n:' + id, ...more), G => G.knocks.find(o => o.id === id)?.p];
 // the robot that is nearest to him, so that the last one behind a crate is found
 function foe(G) { let o = null, b = 1e9; for (const f of G.foes) { const d = f.dead || f.gone || f.zone !== G.fight ? 1e9 : f.pos.distanceToSquared(G.hero.pos); if (d < b) { b = d; o = f; } } return o; }
 // the boss himself once he is there
@@ -18,11 +18,11 @@ const ROOFS = [[-81.2, 10.4, 8.6], [-82.4, 12.1, 3.4], [-87.4, 14.4, 5.8], [-87.
 // level 8: from the quay a balloon goes up to the hill's street
 const balloon = G => { const o = G.hero.pos.y < 8 && G.home?.balloons.find(o => o.id === 'onward'), h = valve(G, 'lamps_hill')?.p; return o && h && G.hero.pos.distanceTo(o.a) < G.hero.pos.distanceTo(h) ? o.m.pos : null; };
 export const GOALS = {
-  quay: [['Get Mrs Oakley\'s house back',
+  quay: [['Get Mrs Oakley\'s house back', ['Get the tacker down', G => !!G.arms.tacker || past('roofs')(G), or(G => G.knocks.find(o => o.id === 'tacker' && !o.done)?.p, spot(-77.8, 8, 29))],
     ['Go over the roofs to the market', past('market'), or(roofs, check('market'))], win('Clear the market', 'market'), turn('Open the shutter', 'shutter'), to('Ride the rail to the harbour', 'pier1'), win('Clear the pier', 'pier1'), turn('Raise the ring on the crane', 'gap'), to('Swing to the next pier', 'pier2'),
     win('Clear the second pier', 'pier2'), to('Cross to the lighthouse', 'light'), last('Beat the Foreman', 'light')]],
   wood: [['Save the big tree',
-    to('Climb up into the trees', 'ring'), to('Cross the rope bridge', 'deck'), win('Clear the deck', 'deck'), turn('Open the gate', 'shutter'), to('Slide down the parcel line', 'camp'), win('Clear the camp', 'camp'), to('Swing across to the big tree', 'base'), to('Climb the big tree', 'top'), last('Stop them at the top', 'top')]],
+    to('Climb up into the trees', 'ring'), to('Cross the rope bridge', 'deck'), win('Clear the deck', 'deck'), turn('Open the gate', 'shutter'), to('Slide down the parcel line', 'camp'), win('Clear the camp', 'camp'), hit('Get the gate open', 'camp', 'd:bar2'), to('Swing across to the big tree', 'base'), to('Climb the big tree', 'top'), last('Stop them at the top', 'top')]],
   hall: [['Find our street', turn('Get out of the dark room', 'hatch'), ['Look along the shelves', said('h_bake'), check('bakery')]],
     ['Catch the train', ['Get down to the big door', said('locks'), check('square')],
       [['Bolt in the parcel works', did('r:works'), bolt('works')], ['Bolt past the houses', did('r:houses'), bolt('houses')], ['Bolt past the lighthouse', did('r:lock3'), bolt('lock3')]], last('Get through the big door', 'door')]],
@@ -30,7 +30,7 @@ export const GOALS = {
     to('Get to the village', 'village'), to('Get to the ski lift', 'slide'), to('Ride down to the station', 'yard'), win('Clear the station', 'yard'), turn('Turn the points', 'points'), turn('Swing the signal across', 'signal'), to('Get onto the train', 'wagon')],
     ['Stop the train', turn('Leave the robots\' wagon behind', 'couple'), to('Get to the front', 'front'), win('Clear the front wagon', 'flat'), last('Stop the engine', 'top')]],
   cloud: [['Stop the sale',
-    to('Go to the market', 'market'), ['Ride the wind up', G => won('deck')(G) || !!G.zones.deck?.on, zone('deck')], win('Clear the big deck', 'deck'), turn('Start the big fan', 'fan1'), to('Ride the wind to the tower', 'vane'), to('Get down to the nets', 'net'), to('Take a house up to the theatre', 'back'),
+    to('Go to the market', 'market'), hit('Start the fan', 'air', 'z:deck'), ['Ride the wind up', G => won('deck')(G) || !!G.zones.deck?.on, zone('deck')], win('Clear the big deck', 'deck'), turn('Start the big fan', 'fan1'), to('Ride the wind to the tower', 'vane'), to('Get down to the nets', 'net'), to('Take a house up to the theatre', 'back'),
     win('Clear the back of the stage', 'back'), turn('Raise the curtain', 'curtain'), last('Beat the Auctioneer', 'stage')]],
   city: [['Find out who made Dennis', ['Ask down in the street', did('met:dot'), G => G.city?.goals?.dot]],
     ['Get to Mrs Tock in the big clock', [part('Wheel, at a café', 'wheel'), part('Pendulum, in the park', 'pendulum'), part('Clock hand, on a tower', 'hand')],

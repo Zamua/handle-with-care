@@ -103,14 +103,14 @@ export const ERRANDS = {
   hat: {
     ask: [['hatter', 'I\'ve made a hat for every cat in the city, but Duchess still hasn\'t got hers.'], ['hatter', 'She runs away as soon as anybody runs up to her.'], ['hob', 'Then we\'ll go very slowly.']],
     again: [['dennis', 'That was too fast. She\'s gone round the corner.']],
-    end: [['hob', 'There you are, Duchess. Very smart.'], ['dennis', 'She\'s purring! Or is that me?']],
+    end: [['hob', 'There you are, Duchess. Very smart.'], ['dennis', 'She\'s purring!']],
     after: [['hatter', 'Now all the dogs want one!']],
   },
 };
 // who sells things: call as he comes near, sold when he has bought, more the second time. cost in washers
 export const SELLERS = {
   noodles: { cost: 20, call: [['noodles', 'Hot noodles! They\'re longer than you are!']], sold: [['noodles', 'There you go. You\'ll feel better straight away.']] },
-  tea: { cost: 60, call: [['tea', 'Bubble tea! It wakes everything up!']], sold: [['dennis', 'Hob, even the tacker\'s had some!']] },
+  tea: { cost: 60, call: [['tea', 'Bubble tea! It wakes everything up!']], sold: [['dennis', 'Look, Hob! It\'s filled your tacker up as well!']] },
   ice: { cost: 15, call: [['ice', 'Ice cream! I\'ve got two flavours, cold and very cold!']], sold: [['hob', 'That really is very cold.']] },
   balloon: { cost: 30, call: [['balloon', 'Would your little friend like a balloon?'], ['dennis', 'Can we, Hob? Please?']], sold: [['dennis', 'I\'ve got a balloon!']] },
   sock: { cost: 5, call: [['sock', 'Get your lovely sock here! Only five washers!']], sold: [['hob', 'Where\'s the other one?'], ['sock', 'The other one costs five hundred.']], more: [['dennis', 'Two socks! Now all I need is feet.']] },

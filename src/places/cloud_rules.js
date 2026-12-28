@@ -29,7 +29,7 @@ function scenery(G, S, dt) {
 const under = (q, p, r) => abs(p.x - q.p.x) < q.w / 2 + r && abs(p.z - q.p.z) < .3 + r && p.y < q.p.y + 5 && p.y > q.p.y - 1;
 export default {
   ent(G, e) {
-    const S = sky(G), p = new V3(...e.p); if (e.k === 'wind') { S.winds.push({ ...e, p, s: e.by && !G.done.has('d:' + e.by) ? 0 : 1, a: random() * 6 }); return true; } if (e.k === 'gust') { S.gusts.push({ ...e, p }); return true; } if (e.k === 'tell') { S.tells.push({ ...e, p }); return true; }
+    const S = sky(G), p = new V3(...e.p); if (e.k === 'wind') { const by = e.by || (hypot(p.x - 56.4, p.z + 4.6) < .5 ? 'air' : undefined) /* a button starts this one */; S.winds.push({ ...e, by, p, s: by && !G.done.has('d:' + by) && !G.done.has('n:' + by) ? 0 : 1, a: random() * 6 }); return true; } if (e.k === 'gust') { S.gusts.push({ ...e, p }); return true; } if (e.k === 'tell') { S.tells.push({ ...e, p }); return true; }
     if (e.k === 'flat') { const m = new Mover('flat', e.w, e.h, .36, 11); m.pos.set(p.x, p.y + e.h + 15, p.z); m.on = false; G.ph.movers.push(m); S.flats.push({ id: e.id, set: e.set, p, w: e.w, tall: e.h, h: 1, v: 0, m }); return true; }
     return false;
   },
@@ -40,7 +40,7 @@ export default {
   before(G, dt, I) {
     const S = sky(G), H = G.hero, p = H.pos; let up = null;
     for (const w of S.winds) {
-      let to = 1; if (w.by) { const o = G.valves.find(o => o.opens === w.by); to = o ? o.k : 0; if (o && o.k >= 1) G.done.add('d:' + w.by); } if (w.beat) { const [T, on, at] = w.beat, u = (G.time / T + at) % 1; to = u < on ? 1 : 0; w.soon = u > 1 - .9 / T; } w.s += clamp(to - w.s, -dt * 1.8, dt * 2.6); w.a += dt * (1.5 + w.s * 17);
+      let to = 1; if (w.by) { const o = G.valves.find(o => o.opens === w.by); to = o ? o.k : G.done.has('n:' + w.by) || G.zones.deck?.on || fin(G, 'deck') ? 1 : 0; if (o && o.k >= 1) G.done.add('d:' + w.by); } if (w.beat) { const [T, on, at] = w.beat, u = (G.time / T + at) % 1; to = u < on ? 1 : 0; w.soon = u > 1 - .9 / T; } w.s += clamp(to - w.s, -dt * 1.8, dt * 2.6); w.a += dt * (1.5 + w.s * 17);
       const top = w.p.y + w.h; if (w.s > .2 && p.y > w.p.y - 1 && p.y < top + 1.2 && hypot(p.x - w.p.x, p.z - w.p.z) < w.r + .25) up = max(up ?? -9, min(w.v * w.s, (top - p.y) * 2.4));
     }
     H.wind = up; if (up !== null && H.st === 'air' && H.jumps > 1 && H.gliding) H.jumps = 1;      // the wind gives him his second jump back

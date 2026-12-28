@@ -1,6 +1,6 @@
 // Who works only in the storage hall: a crate that grows legs when somebody comes near, and the Stacker, who wants everything in a box.
 // step has this = Foe (src/sim/foes.js) and runs in node too; draw has this = FoeGfx (src/gfx/foegfx.js)
-import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { turn, wrap } from '../sim/hero.js'; import drawn from './hall_look.js'; import { MOVE, BIG } from './stacker_moves.js';
+import * as THREE from 'three'; import { Mover } from '../sim/phys.js'; import { turn, wrap } from '../sim/hero.js'; import drawn from './hall_look.js'; import { MOVE, BIG, REACH } from './stacker_moves.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), rnd = (x, y) => x + random() * (y - x);
 function sticker(dt, d, to, H) {
   const G = this.G, dy = abs(H.pos.y - this.pos.y);
@@ -16,6 +16,7 @@ function sticker(dt, d, to, H) {
 const PLAN = [['box', 'parcel'], ['box', 'broom', 'box', 'parcel'], ['broom', 'box', 'parcel', 'box']], SLAMS = [2, 3, 3];
 const wall = (G, on, b) => { const W = G.bigW ??= [0, 1, 2, 3, 4].map(i => { const m = new Mover('stack', i % 2 ? .2 : BIG.w, i > 3 ? .2 : BIG.h, i % 2 || i > 3 ? BIG.w : .2, 3); m.on = false; G.ph.movers.push(m); return m; }); W.forEach((m, i) => { m.on = on; if (!on) return; const w = b.yaw + i * PI / 2, r = i > 3 ? 0 : BIG.w / 2 - .1; m.yaw = b.yaw; m.pos.set(b.p.x + sin(w) * r, b.p.y + BIG.h, b.p.z + cos(w) * r); }); };
 export function bigStep(G, dt) { const f = G.fight?.boss && G.foes.find(f => f.t === 'stacker'), b = f?.box; if (!b) { if (G.bigW?.[0].on) wall(G, false); return; } // under it he is held by its measure alone, so that the camera may stay outside
+  { const z = f.home, x = f.pos.x - z.x, y = f.pos.z - z.z, k = min(1, 17.5 / (hypot(x, y) || 1)); if (f.st !== 'enter') { f.pos.x = z.x + min(15, x * k); f.pos.z = z.z + y * k; } }
   wall(G, b.st === 'down' && !f.dead && !f.got && f.st !== 'caught', b); if (f.st === 'caught' && G.hero.st !== 'rail') { const H = G.hero, R = BIG.w / 2 - .6; H.pos.x = max(b.p.x - R, min(b.p.x + R, H.pos.x)); H.pos.z = max(b.p.z - R, min(b.p.z + R, H.pos.z)); H.pos.y = min(H.pos.y, b.p.y + .9); } }
 function stacker(dt, d, to, H) {
   const G = this.G, z = this.home, ph = this.hp > this.max * .66 ? 0 : this.hp > this.max * .33 ? 1 : 2, st = this.st, at = x => Array.isArray(x) ? x[ph] : x, face = r => { this.yaw = turn(this.yaw, to, dt * r); }, box = this.box ??= { p: new V3(z.x + 3, z.y, z.z + 5.5), yaw: .3, st: 'down', m: new THREE.Matrix4() }, setDown = () => { if (box.st !== 'held') return; box.st = 'down'; box.p.set(this.pos.x + sin(this.yaw) * 3.6, z.y, this.pos.z + cos(this.yaw) * 3.6); box.yaw = this.yaw; };
@@ -25,6 +26,8 @@ function stacker(dt, d, to, H) {
   if (st === 'enter') return; if (st === 'roar') { this.moveV = 0; face(3); if (this.s > MOVE.roar) next(); return; }
   if (st === 'move') {
     if (!this.goal || this.s < dt * 1.5) { const w = atan2(this.pos.x - z.x, this.pos.z - z.z) + (this.way = -(this.way || 1)) * rnd(1, 2.2), r = rnd(4, 8.5); this.goal = new V3(z.x + sin(w) * r, z.y, z.z + cos(w) * r); this.laps = ph === 2 ? 3 : 0; }
+    // the broom is 17 m long, so he comes near before he takes it out
+    if (this.s > at(MOVE.move) && this.s < 7) { if (!this.plan?.length) this.plan = PLAN[ph].slice(); if (this.plan[0] === 'broom' && !walk(H.pos.x, H.pos.z, 7 + ph, 11)) return; }
     // in the last third he runs about
     if (walk(this.goal.x, this.goal.z, [3.4, 4.6, 8.6][ph], .8) && this.laps-- > 0) { const w = atan2(this.goal.x - z.x, this.goal.z - z.z) + this.way * 1.9; this.goal.set(z.x + sin(w) * 7.5, z.y, z.z + cos(w) * 7.5); }
     if (d < 2.1 && this.moveV > 6 && H.pos.y - this.pos.y < 2 && !(this.bump > this.age)) { this.bump = this.age + 1.5; G.hurt(8, this.pos, 1.8); } if (this.moveV < .1) face(3); if (this.s > at(MOVE.move)) { this.moveV = 0; if (!this.plan?.length) this.plan = PLAN[ph].slice(); const w = this.plan.shift(); this.n = 0; this.to(w === 'box' ? 'fetch' : w); } return;
@@ -34,7 +37,7 @@ function stacker(dt, d, to, H) {
   this.moveV = 0; if (st === 'lift') { if (this.s < MOVE.grip) this.yaw = turn(this.yaw, atan2(box.p.x - this.pos.x, box.p.z - this.pos.z), dt * 8); else { box.st = 'held'; face(4); } if (this.s > MOVE.lift) this.to('aim'); return; }
   // the ring on the floor follows Hob, stands still for a moment, and then the box comes down
   if (st === 'aim') {
-    const x = H.pos.x - z.x, y = H.pos.z - z.z, k = min(1, 14.4 / (hypot(x, y) || 1)); a.set(z.x + x * k, z.y, z.z + y * k); this.mark = this.s < dt * 1.5 || !this.mark ? a.clone() : this.mark.lerp(a, min(1, dt * 8)); face(7); const D = hypot(this.mark.x - this.pos.x, this.mark.z - this.pos.z), v = D > 3.9 ? min(9 + ph * 1.5, (D - 3.8) * 4) : D < 3.2 ? -4 : 0; this.pos.x += sin(this.yaw) * v * dt; this.pos.z += cos(this.yaw) * v * dt; this.moveV = abs(v);
+    const x = H.pos.x - z.x, y = H.pos.z - z.z, k = min(1, REACH / (hypot(x, y) || 1)); a.set(z.x + min(16, x * k), z.y, z.z + y * k); this.mark = this.s < dt * 1.5 || !this.mark ? a.clone() : this.mark.lerp(a, min(1, dt * 8)); face(7); const D = hypot(this.mark.x - this.pos.x, this.mark.z - this.pos.z), v = D > 3.9 ? min(9 + ph * 1.5, (D - 3.8) * 4) : D < 3.2 ? -4 : 0; this.pos.x += sin(this.yaw) * v * dt; this.pos.z += cos(this.yaw) * v * dt; this.moveV = abs(v);
     G.warn(this.mark, BIG.r, this.s / (at(MOVE.aim) + MOVE.contact)); if (this.s > at(MOVE.aim)) { this.to('slam'); G.emit('swing', { f: this }); } return;
   }
   if (st === 'slam') {

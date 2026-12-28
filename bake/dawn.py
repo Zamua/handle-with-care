@@ -5,7 +5,7 @@ import glob, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); s_ = open(HERE + '/home.py').read()
 # the tools of the town by night: clear, hard, crates_, keep, carried, near_, dry
-head = s_.split('# ---------------------------------------------------------------- what is gone')[0]; exec(compile(head, 'home.py', 'exec')); tail = s_[s_.index('def near_(c):'):s_.index("if __name__ == '__main__':")]; exec(compile(tail, 'home.py', 'exec'))
+TOWN = 'dawn'; head = s_.split('# ---------------------------------------------------------------- what is gone')[0]; exec(compile(head, 'home.py', 'exec')); tail = s_[s_.index('def near_(c):'):s_.index("if __name__ == '__main__':")]; exec(compile(tail, 'home.py', 'exec'))
 def grab(name, x0, x1, y0, y1, z0, z1, pick=lambda p: True):
     """whatever lies wholly in this box becomes one piece that the game moves (own:<name>). It is no longer solid: the game puts the solid there"""
     lo, hi = np.array([x0, y0, z0]), np.array([x1, y1, z1]); n = 0

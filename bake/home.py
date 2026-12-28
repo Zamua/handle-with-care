@@ -5,7 +5,7 @@ import glob, os, sys
 import numpy as np
 from town_night import town, HERE
 DRY, QUICK = 'dry' in sys.argv, 'quick' in sys.argv
-g = town(); globals().update({k: v for k, v in g.items() if not k.startswith('__')})
+g = town([("NIGHT = ''", f"NIGHT = '{globals().get('TOWN', 'home')}'")]); globals().update({k: v for k, v in g.items() if not k.startswith('__')})
 ENTS, W.ents = W.ents, []
 def clear(x0, x1, y0, y1, z0, z1, pick=lambda p: True):
     """takes away whatever lies wholly inside this box, seen or solid, and the scattered things in it"""
@@ -53,7 +53,7 @@ for x, z in ((-59., 16.4), (-59., 22.6)): [container(x, 3.2 + k * 2.5, z, 90, c,
 DISTRICTS = [('harbour', (18, 130, -105, 130), (68, -9)), ('market', (-104, 18, -83, -27.5), (-74, -53)), ('lane', (-95.8, -62.5, -27.5, 70), (-81, 40)), ('front', (-62.5, 18, -27.5, 95), (-30, 24)), ('hill', (-215, 18, -180, 130), (-146, -4))]
 E_('districts', 0, 0, 0, L=[[i, list(b), list(o)] for i, b, o in DISTRICTS])
 E_('start', 78, 6.2, 48, 180); E_('check', 78, 6.2, 48, 180, id='rock', r=5)
-keep('lift', 'f1', 'f2'); keep('rail', 'cable2', 'bell'); keep('hook', 'gap')
+keep('lift', 'f1', 'f2'); keep('rail', 'bell'); keep('hook', 'gap')
 for e in ENTS:
     if e['k'] == 'rail' and e['id'] == 'cable': W.ents.append({**e, 'pts': [[54, 4.0, -56], [46, 6.4, -50], [34, 9.2, -40], [18, 12.4, -36], [2, 15.6, -40], [-16, 17.8, -50], [-30, 16.6, -58], [-37, 16.1, -60]]})
 # the rock and the causeway

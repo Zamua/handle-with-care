@@ -6,6 +6,8 @@ export const TALK = {
   fell: [['dennis', 'Waaaah!'], ['dennis', 'Not agaaain!'], ['dennis', 'Hold on tiiight!']],
   tacker: [['hob', 'I\'ve got my tacker back! Now let\'s stop those robots nicking the whole street.']],
   gate: [['dennis', 'I\'ve got a rocket motor! Jump, then jump again, and I\'ll give you a push.'], ['hob', 'What does it run on?'], ['dennis', 'Tea.']],
+  q_hung: [['hob', 'That\'s my tacker! They\'ve hung it up where I can\'t reach it.']],
+  q_knock: [['dennis', 'Could you throw your wrench at that button, Hob?']],
   block: [['hob', 'They\'ve blocked the lane, so we\'ll go over the roofs.'], ['dennis', 'Won\'t people mind?'], ['hob', 'They\'ve got bigger problems.']],
   shutter: [['nan', 'Well done, love! Now the gate\'s stuck, so turn that big bolt with your wrench. I\'d do it myself, but I\'m in a vending machine.']],
   cable: [['dennis', 'That rail goes all the way down to the harbour! Jump on, and hop over anything in the way.']],
@@ -35,5 +37,5 @@ export const LINES = {
   ending: [['foreman', 'Mr Stowe is going to hear about this!'], ['hob', 'We got the house back, but now they\'ve taken the lighthouse.'], ['stowe', 'That\'s the lighthouse and the bakery done. Derek, we\'ll take the big trees next!'], ['stowe', 'Am I taller than the lighthouse now? Measure me again, Derek!'], ['stowe', 'Oh, it\'s you! Well, you\'re too late.'], ['hob', 'We have to follow that ship, but my van hasn\'t worked in years.'], ['dennis', 'What does it need?'], ['hob', 'A new motor.'], ['dennis', 'Where would we get one of those?'], ['dennis', 'I\'ve never been a van before!']],
 };
 // what a player finds out alone: said only to one who has stayed near the spot for a while (main.js, `say`)
-export const HELP = new Set(['cable', 'cause', 'w_gate', 'h_dark', 'h_hot', 's_blower', 's_slide', 's_points', 's_wind', 's_gap', 's_couple', 'c_wind', 'c_shafts', 'c_fans', 'c_float', 'k_boots', 'k_need', 'k_great', 'k_run']);
+export const HELP = new Set(['q_knock', 'cable', 'cause', 'w_gate', 'h_dark', 'h_hot', 's_blower', 's_slide', 's_points', 's_wind', 's_gap', 's_couple', 'c_wind', 'c_shafts', 'c_fans', 'c_float', 'k_boots', 'k_need', 'k_great', 'k_run']);
 export const TIPS = { boots: ['{move}', 'Up the glowing wall'], move: ['{move}', 'Run'], jump: ['{jump}', 'Jump twice'], glide: ['Hold {jump}', 'Glide'], crank: ['{m}', 'Wrench'], fire: ['{fire}', 'Fire'], wheel: ['{w}', 'Weapons'], high: ['{c} + {jump}', 'High jump'], strafe: ['{aim}', 'Aim'], throw: ['{thr}', 'Throw the wrench'], push: ['{move}', 'Push'], swing: ['{jump}, hold {use}', 'Swing'], ride: ['{ride}', 'Ride'], go: ['Hold {fire}', 'Go'], drift: ['Hold {c}', 'Drift', 'Slide to drift'] };

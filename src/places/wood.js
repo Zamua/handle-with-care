@@ -1,5 +1,5 @@
 // Tall Acre: the last of the evening sun comes sideways through very big trees, mist over dark water
-import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Voice, feelers } from '../gfx/voice.js'; import { WHO, NAMES, TALK, NEAR } from './wood_story.js'; import films from './wood_film.js'; import * as VAST from './wood_vast.js'; import people from './wood_people.js';
+import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Voice, feelers } from '../gfx/voice.js'; import { WHO, NAMES, TALK, NEAR } from './wood_story.js'; import films from './wood_film.js'; import * as VAST from './wood_vast.js'; import people from './wood_people.js'; import line from './rides/wood.js'; import { posts } from '../sim/rides.js';
 // crates off the path and small finds that are not in the baked file: x, y, z, the lowest two and the one on top
 const HEAPS = [[-5, 3.2, 6, 'wwm'], [4, 3.2, 14, 'ww'], [-5, 17.5, 14, 'wwa'], [7, 17.5, 9, 'ws'], [22, 17.5, -34, 'wmw'], [29, 17.5, -36, 'wwa'], [31, 17.5, -29, 'ww'], [38, 17.5, -31, 'wws'], [41, 17.5, -40, 'wwm'], [51, 17.5, -18, 'wwa'], [55, 17.49, -24, 'wm'], [142, 38, -111, 'aws'], [145, 25, -84, 'was'], [149, 38, -84, 'aas'], [149, 31, -82, 'wwa'], [152, 9.9, -81, 'wws'], [160, 38, -85, 'aw'], [166, 38, -112, 'sa'], [170, 38, -105, 'aws']];
 const more = HEAPS.flatMap(([x, y, z, t], i) => { const a = i * 1.3, c = Math.cos(a) * .47, d = Math.sin(a) * .47; return [...t].map((t, j) => ({ k: 'crate', t, a: -a * 57.3 + j * 5, p: j === 2 ? [x, y + .92, z] : [x + (j ? c : -c), y, z + (j ? d : -d)] })); });
@@ -9,7 +9,9 @@ const post = (x, y, z, a) => ({ k: 'foe', zone: 'camp', wave: 1, t: 'mover', p: 
 more.push({ k: 'box', zone: 'deck', wave: 2, p: [27, 17.5, -20], a: 55, foes: ['packer', 'packer', 'packer'] }, post(183.7, 7.45, -8, -90), post(183.8, 9.95, -3.5, -90), post(161, 7.45, 8, 130), post(160.2, 7.45, -14.5, 60));
 // bolts for his wrench: two lifts he winds up himself, standing on them, and the gate of the post line
 more.push({ k: 'valve', id: 'u1', lift: 'u1', turns: 3, p: [-2.688, 10.5, 1.726], a: 75 }, { k: 'valve', id: 'shutter', opens: 'shutter', after: 'deck', p: [48.6, 17.52, -26], a: 90, to: [54.8, -26] }, { k: 'valve', id: 'u3', lift: 'u3', turns: 4, p: [150.038, 27.8, -120.011], a: 11 });
-more.push(...VAST.more);      // always last: a saved game knows crates by their number
+// the gate behind the camp: its button runs to and fro over it, and the gate goes down when a thrown wrench hits it (src/sim/knock.js)
+more.push({ k: 'knock', id: 'camp', opens: 'bar2', after: 'camp', p: [165.2, 9.6, -17.3], a: 0, way: [5.6, 0, 0], T: 6 });
+more.push(posts(line)); more.push(...VAST.more);      // always last: a saved game knows crates by their number
 const less = e => e.zone === 'deck' && e.wave === 2 && e.t === 'packer' && e.p[0] < 43 || e.zone === 'camp' && e.wave === 1 && e.t === 'mover' && !e.post;
 const { sin, cos, min, max, abs, PI, random, hypot, atan2, exp } = Math, TREE = [154, -100], TOP = 38, HALL = [60, 142.25, -22.4], SHIP = 13.8, BOARD = [24, 143.75, -21.5];
 const evening = { az: 247, el: 27, sun: [1, .68, .36], sunI: 8.0, zen: [.10, .26, .42], hor: [.62, .74, .62], haze: [.36, .52, .47], hazeSun: [1.5, .86, .34], gi: [2.9, 3.5, 4.0], gnd: [.16, .17, .13], fog: [.0036, .085, 0, .0013], air: 1.1, cloud: .34, stars: 0, exposure: .92, sat: 1.18, bloom: 1.3, rays: .34 };
@@ -22,7 +24,7 @@ const mix = (a, b, k) => { const o = {}; for (const n in a) o[n] = Array.isArray
 export default {
   // crates that are something else than the bake says: x, y, z, kind. Explosive ones moved away from an edge he would be blown off
   crateAs: [[141.6, 12.92, -85.74, 'w'], [20.68, 17.5, -28.56, 'b']],
-  more, less, sway: { a: [7.990, 17.5, 2.010], b: [22.777, 17.5, -12.777], sag: 1.1, w: 1.3 },
+  more, less, runs: [line], sway: { a: [7.990, 17.5, 2.010], b: [22.777, 17.5, -12.777], sag: 1.1, w: 1.3 },
   id: 'wood', deep: true, next: 'hall', name: 'Tall Acre', sub: 'Muchelm', first: 'land', sea: [-130, -190, 290, 170], water: { shallow: [.20, .19, .07], deep: [.022, .034, .026], calm: .5, foam: .4, mirror: [.66, .74, .56] }, models: 'wood_models.bin', saw: true, shutter: 'shutter2', swap: { cardboard: 'trunk', tiles: 'shingle' },
   sayAt: { w_top: [150, 27.8, -120, 5] },
   env: evening, tough: 1.6, arena: 16.1, bossAt: 16.4, plan: [['hook', 'log'], ['log', 'charge', 'sweep', 'hook'], ['stamp', 'log', 'charge', 'load', 'hook']], boss: 'wood_boss', bossName: 'The Night Foreman', barge: [140, 118, -190], who: WHO, names: { ...NAMES, ...VAST.NAMES }, people, life: VAST.life, talk: TALK, films,
@@ -71,7 +73,7 @@ export default {
         arrive() { X.stage.vanFly = false; X.stage.van.on = true; S.van = null; S.at = null; X.hob.on = true; X.G.quiet = false; X.G.hero.put(0, 2.7, 69, PI); X.begin?.(); },
         boss() { if (!act.boss || act.boss.st === 'enter') { if (!act.boss) boss(); act.boss.to('roar'); act.boss.phase = 0; } X.G.hero.yaw = .192; X.cam.snap(X.G.hero, .192); X.play_('boss'); }, ending() { X.stage.barge.on = true; X.ending(); },
       },
-      won(id) { if (id === 'camp') X.G.later.push([.8, () => X.G.open('bar2')]); },
+      won() { },
       on: {
         'h:swing'() { vast.swing(); },
         door({ d }) { if (d.id === 'shutter') say('w_gate'); },

@@ -98,6 +98,14 @@ Magenta, a diamond (the swing ring is blue and round, magnet steel is blue with 
 - One point, one meaning: up, over a gap, or on to the next point. A miss lands him where he stood or at the last check, never in a place without a way out. No gate may be skipped with it.
 - All points are in `src/places/reels.js`, no bake. A lift it stands in for stays as a still floor. Rules `REEL`, `onReel`, `fling` in `src/sim/hero.js`, `reels` in `src/sim/game.js`; model `bake/reel.py`. Test `dev/reel.mjs [places]`, film `dev/film/reel.js`. Put `reel(id, P)` into the walk test of the place.
 
+## Round buttons (the user, 2026-12-28: "there's never a part where we teach the player how to throw the wrench ... that could also be a recurring puzzle")
+
+- One look in every place: yellow and black rim, a ring of blue light, a pale cap with a wrench on it. Dark once it is done. Only a thrown wrench presses it.
+- It always does something he sees happen from where he stands.
+- The first one is in Hob's yard, on the hoist that holds his tacker. Nothing is shut there: whoever runs past goes on without a gun and finds the marker on it. Later: 2 it moves, 3 two at once, 5 across a gap.
+- When it is lit, the throw goes to it. The words come only while he sees it, and never again after three.
+- How to add one: the head of `src/sim/knock.js`. Tests: `dev/knock.mjs`, `dev/knock-page.mjs`.
+
 ## Dialogue rules
 The user, 2026-12-26: "trying to be too clever and jam too many jokes at once ... if kids play this they'll be confused". A child of eight has to follow every line on the first hearing.
 Do:

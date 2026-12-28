@@ -1,0 +1,5 @@
+// A line to slide along: at(s) is the point s metres from its start, dir(s) which way it goes there, near(p) where it comes closest
+import * as THREE from 'three'; const V3 = THREE.Vector3, { min, max } = Math;
+export class Rail { constructor(pts, id, fine = 400) { this.id = id; this.c = new THREE.CatmullRomCurve3(pts.map(p => new V3(...p)), false, 'centripetal'); this.c.arcLengthDivisions = fine; this.len = this.c.getLength(); this.n = Math.ceil(this.len / .5); this.pt = this.c.getSpacedPoints(this.n); }
+  at(s, o = new V3()) { const q = min(max(s / this.len, 0), 1) * this.n, i = min(this.n - 1, q | 0); return o.copy(this.pt[i]).lerp(this.pt[i + 1], q - i); } dir(s, o = new V3()) { const q = min(max(s / this.len, 0), 1) * this.n, i = min(this.n - 1, q | 0); return o.copy(this.pt[i + 1]).sub(this.pt[i]).normalize(); }
+  near(p) { let bd = 1e9, bi = 0; for (let i = 0; i <= this.n; i++) { const d = this.pt[i].distanceToSquared(p); if (d < bd) { bd = d; bi = i; } } return { d: Math.sqrt(bd), s: bi / this.n * this.len }; } }

@@ -27,5 +27,5 @@ function heap(J, arr, shape, edge = []) {
   const cross = (p, q) => { D.copy(q).sub(p); const l = D.length(); return l < 1e-4 ? null : hit(p, D.divideScalar(l).clone(), l); };
   // does a point lie inside something: most ways out lead through the back of a surface
   const DIR = [[1, .03, .02], [-1, .02, .05], [.03, 1, .02], [.02, -1, .04], [.04, .03, 1], [.02, .05, -1]].map(d => new THREE.Vector3(...d).normalize()), within = p => { let n = 0; for (const d of DIR) if (hit(p, d, 60)?.back) n++; return n; };
-  return { bvh, V, X, own, which, hit, cross, within, name: h => h.own ? J.kinds[h.own - 1]?.name || 'fence' : 'place' };
+  return { bvh, V, X, own, which, tint, hit, cross, within, name: h => h.own ? J.kinds[h.own - 1]?.name || 'fence' : 'place' };
 }

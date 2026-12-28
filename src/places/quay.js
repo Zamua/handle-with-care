@@ -2,6 +2,7 @@ import films from './quay_film.js';
 import people from './quay_people.js';
 import * as HILL from './quay_hill.js';
 import front from './quay_front.js';
+import bay from './rides/quay.js';
 import rules from './quay_trail.js';
 // Pell Quay: late morning, low haze over the sea, a big ringed neighbour in the sky
 // crates off the path (dev/more.mjs finds the spots), and what is not in the baked file: x, y, z, the lowest two and the one on top
@@ -14,7 +15,9 @@ more.push({ k: 'box', zone: 'market', wave: 1, p: [-65, 11, -58], a: -75, foes: 
 more.push({ k: 'valve', id: 'shutter', opens: 'shutter', after: 'market', p: [-58.4, 11.02, -58], a: 90, to: [-54.0, -58] });
 // one winds the ring of the crane up out of the water, one lets the barrier at the end of the harbour down
 more.push({ k: 'valve', id: 'gap', hook: 'gap', after: 'pier1', p: [63, 3.02, -40.4], a: 0, to: [63, -36.2] }, { k: 'valve', id: 'bar2', opens: 'bar2', after: 'pier2', p: [71.4, 3.02, .2], a: 0, to: [72.4, 4.4] });
-const less = e => e.k === 'valve' && e.p[2] === -65.6 || e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
+// his tacker hangs in a cage over the way out of the yard, and only the round button up on the hoist lets it down: here he learns to throw the wrench (src/sim/knock.js). The baked one lay in the lane
+more.push({ k: 'knock', id: 'tacker', p: [-74.6, 11.2, 29.42], a: 0, drops: { what: 'tacker', p: [-77.8, 8.02, 29], from: 3.6, post: [-74.6, 8, 29] } }, { k: 'say', id: 'q_hung', p: [-78, 8, 36], r: 7 }, { k: 'say', id: 'q_knock', p: [-78, 8, 34], r: 9 });
+const less = e => e.k === 'pickup' || e.k === 'valve' && e.p[2] === -65.6 || e.zone === 'market' && e.wave === 1 && e.t === 'packer' || e.zone === 'pier1' && e.wave === 2 && e.t === 'mover' && !e.post || e.zone === 'pier2' && e.wave === 2 && e.t === 'lifter';
 // the people of the town (src/gfx/folk.js). Who has no model yet is left out
 const folk = (who, x, y, z, a, act, ...to) => more.push({ k: 'folk', who, p: [x, y, z], a, act, to: to.length ? to : undefined });
 folk('keeper', -88.5, 11.05, -48.5, 75, 'lean'); folk('baker', -89.3, 11.05, -56, 200, 'chat'); folk('keeper', -85.7, 11.05, -67.5, 10, 'lean'); folk('fisher', -60.5, 11.05, -37.3, 200, 'lean');
@@ -39,7 +42,7 @@ export default {
   staged: ['market'],   // these words are a scene, played as soon as the fight of the same name is on (and before it moves)
   // crates that are something else than the bake says: x, y, z, kind. Explosive ones moved away from an edge he would be blown off
   crateAs: [[60, 3, 2.6, 'w'], [65.3, 3, -47.2, 'w'], [-90, 11, -66, 'b']],
-  more, less, doors: [[-94.6, 11.05, -50.6], [-77.6, 11.05, -72.8], [-94.2, 11.05, -61], [-68, 11.05, -72.6], [-54.6, 11.05, -47], [-66, 11.05, -34]],
+  more, less, runs: [bay], doors: [[-94.6, 11.05, -50.6], [-77.6, 11.05, -72.8], [-94.2, 11.05, -61], [-68, 11.05, -72.6], [-54.6, 11.05, -47], [-66, 11.05, -34]],
   id: 'quay', deep: true, prey: 3.4, name: 'Pell Quay', sub: 'Low Tilly', sea: [-210, -175, 130, 130], floor: -2.5, arena: [78, 52, 17.9], gate: [[69.2, 34.75], [78.5, 33.3]],
   env: { az: 272, el: 30, amb: [1.42, 1.85, 2.6], sun: [1, .73, .43], sunI: 7.8, zen: [.055, .20, .60], hor: [.52, .74, 1.10], haze: [.52, .64, .86], hazeSun: [1.05, .56, .26], gi: [3.4, 3.2, 3.5], gnd: [.19, .18, .27], fog: [.0007, .05, 0, .0009], air: .22, cloud: .44, exposure: .74, sat: 1.18, bloom: 1.25, rays: .30 },
   night: { az: 40, el: 48, sun: [.52, .68, 1], sunI: 1.0, zen: [.008, .020, .060], hor: [.030, .062, .115], haze: [.030, .058, .10], hazeSun: [.05, .08, .14], gnd: [.012, .016, .026], gi: [.20, .27, .42], fog: [.0022, .05, 0, .0012], cloud: .30, stars: 1, exposure: 1.7, sat: 1.0, bloom: 1.5, rays: .05 },

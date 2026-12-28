@@ -6,7 +6,7 @@ export const TALK = {
   t9_oakley: [['oakley', 'If any robot comes near this van, it\'ll get the hoover.']],
   t9_baker: [['baker', 'I\'ve found my own oven up here! There\'ll be warm rolls when you come back.']],
   t9_finch: [['finch', 'I\'m counting my balloons, Hob. We might need every one of them to get people home.']],
-  t9_nan: [['nan', 'They took my machine while I was still in it, love. So, what can I get you?']],
+  t9_nan: [['nan', 'They took my machine as well, love. So, what can I get you?']],
   // belts, frost, rings, stairs, the ride
   k9_belts: [['dennis', 'The sofas are going for a ride! Can we jump on?'], ['hob', 'Pick a comfortable one.']],
   k9_room1: [['dennis', 'You\'ve moved somebody\'s whole living room!'], ['hob', 'Then let\'s go through it. Wipe your feet.']],
@@ -31,8 +31,8 @@ export const TALK = {
   // Hob's house
   k9_house: [['dennis', 'There\'s your house, Hob!'], ['hob', 'And they\'re turning my shop upside down.']],
   b9_oakley: [['oakley', 'We heard the noise, Hob! We\'re coming through!']],
-  k9_fell: [['dennis', 'The teapot! It fell right through my hole!'], ['hob', 'It landed on my armchair. Good chair!']],
-  k9_pot: [['dennis', 'Here it is! Can I carry it?'], ['hob', 'You can. Hold on to it tightly.'], ['dennis', 'The kettle\'s still warm. Have we got time for a cup of tea?'], ['hob', 'We\'ll have one when we get home.']],
+  k9_fell: [['dennis', 'The teapot! It fell right through my hole!'], ['hob', 'It landed on my armchair!']],
+  k9_pot: [['dennis', 'Here it is! Can I carry it?'], ['hob', 'You can. Hold on to it tightly.'], ['dennis', 'Have we got time for a cup of tea?'], ['hob', 'We\'ll have one when we get home.']],
   k9_roof: [['dennis', 'Hob, they\'ve taken your whole roof off!'], ['hob', 'Hey! I live under that!']],
   k9_hole: [['dennis', 'There\'s still a hole in it, Hob! It\'s exactly our size.']],
   k9_missed: [['dennis', 'It fell right round us!'], ['hob', 'I\'m glad I never mended that hole.']],
@@ -52,8 +52,8 @@ export const TALK = {
   k9_small: [['dennis', 'He\'s getting smaller, Hob!'], ['hob', 'I think he was small all along.']],
   k9_derek: [['derek', 'Please, sir. Do look at what they\'ve brought you.']],
   idle: [['dennis', 'Somebody\'s slippers are still by the bed.'], ['hob', 'They\'ll be glad to have them back.']],
-  idle2: [['dennis', 'What do we say to Mr Stowe when we find him?'], ['hob', 'Good evening. That\'s always a good start.']],
-  idle3: [['dennis', 'I can see the harbour from here! It\'s tiny.'], ['hob', 'It only looks tiny. It\'s still got everything in it.']],
+  idle2: [['dennis', 'What do we say to Mr Stowe when we find him?'], ['hob', 'We say good evening.']],
+  idle3: [['dennis', 'I can see the harbour from here! It\'s tiny.'], ['hob', 'It only looks tiny.']],
 };
 export const LINES = {
   arrive: [['dennis', 'Hob, look! It\'s all rooms! There must be hundreds of them!'], ['oakley', 'That\'s my bathroom up there! I\'ve been looking for that all evening!'], ['hob', 'Then my house must be in here too, and the teapot with it.'], ['baker', 'You two go and find it. We\'ll keep the hatch open for you.'], ['dennis', 'What\'s that light in the middle?'], ['hob', 'I think that\'s where Mr Stowe lives. And he\'s got your key.'], ['stowe', 'Derek! I can feel a draught. Is somebody at the door?']],

@@ -4,7 +4,7 @@ export const NAMES = { c6_glove: 'Glove, still waving', c6_kite: 'Paper plane, f
 export const TALK = {
   c6_sea: [['dennis', 'The board is turning round all by itself!'], ['hob', 'I think it wants to go home.']],
   c6_down: [['dennis', 'There\'s a lift, but it would be quicker to jump!']],
-  c6_cafe: [['hob', 'That table is the wheel from the big clock!'], ['crumb', 'Is it? I found it in the street, and it\'s just right for a big cake.'], ['crumb', 'You can have it if you bring me my new table. They delivered it to the roof.'], ['dennis', 'Why didn\'t you fetch it?'], ['crumb', 'Because of the stairs. And because of the cake.']],
+  c6_cafe: [['hob', 'That table is the wheel from the big clock!'], ['crumb', 'Is it? I found it in the street, and it\'s just right for a big cake.'], ['crumb', 'You can have it if you bring me my new table. They delivered it to the roof.'], ['dennis', 'Why didn\'t you fetch it?'], ['crumb', 'Because of the stairs.']],
   c6_again: [['crumb', 'My new table is still up on the roof. The stairs are inside.']],
   c6_table: [['dennis', 'That\'s a very big table for such small stairs.'], ['hob', 'It\'s got a sunshade, so maybe it can fly.']],
   c6_thanks: [['crumb', 'Oh, that\'s much nicer! Take your wheel, and thank you.']],

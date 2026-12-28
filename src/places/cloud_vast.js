@@ -37,6 +37,13 @@ export const ride = {
 // ---------------------------------------------------------------- small balloons with parcels float along the way on: into the first wind, over the terraces, up to the deck
 const POST = [[13, 23.4, 4], [17.4, 24, .2], [18, 31.4, -.4], [27, 31.2, 0], [38.6, 31, -1], [39.4, 36.4, -1], [47.6, 36.6, -3], [55.6, 36.4, -4.4], [56.4, 41.6, -4.6], [66, 43.4, -6]], LEG = POST.slice(1).map((p, i) => hypot(...p.map((x, j) => x - POST[i][j]))), LONG = LEG.reduce((a, b) => a + b);
 const along = (s, o) => { let i = 0; while (i < LEG.length - 1 && s > LEG[i]) s -= LEG[i++]; const p = POST[i], q = POST[i + 1], k = min(1, s / LEG[i]); return o.set(p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k); };
+// a parcel that would come between the camera (C) and him (H) drifts aside, and back when the view is free again. p: where it would be, changed in place, o: what it remembers
+export const WIDE = 2.4;
+export function aside(p, C, H, o, dt) {
+  const x = H.x - C.x, y = H.y + 1 - C.y, z = H.z - C.z, l = x * x + y * y + z * z || 1, k = max(0, min(1, ((p.x - C.x) * x + (p.y - C.y) * y + (p.z - C.z) * z) / l)), f = hypot(x, z) || 1, rx = -z / f, rz = x / f, dx = p.x - C.x - x * k, dy = p.y - C.y - y * k, dz = p.z - C.z - z * k, s = dx * rx + dz * rz;
+  let to = 0; if (hypot(dx, dy, dz) < WIDE) { o.side ||= s < 0 ? -1 : 1; to = o.side * Math.sqrt(max(0, WIDE * WIDE - dy * dy)) - s; if (to * o.side < 0) to = 0; } else o.side = 0;
+  const e = 1 - Math.exp(-dt * 5); o.x = (o.x || 0) + (rx * to - (o.x || 0)) * e; o.z = (o.z || 0) + (rz * to - (o.z || 0)) * e; p.x += o.x; p.z += o.z; return p;
+}
 // others drift to and fro over the town: middle x, height, middle z, how far round, which way from the middle, how far to each side of it, size. The arcs are chosen so that nothing stands in them
 const SKY = [
   [10.6, 15.6, -19.7, 105.3, 3.142, .924, 1.8], [31.8, 38.4, -42.8, 145.3, 3.752, .627, 2.9], [7.3, 43.4, -35.6, 143.8, 5.288, .679, 2.6], [29.7, 60.6, -36.5, 94.4, 2.74, .932, 2.2],
@@ -46,7 +53,7 @@ const SKY = [
 ];
 const TINT = [[1, 1, 1], [.75, 1.15, 1.25], [1.1, 1.1, .7], [.85, 1.25, .95], [1.15, .85, 1.1]], AIR = [[30, 52, -20, 120, 210, 1], [-60, 66, 0, 95, 260, -1], [20, 30, 40, 150, 330, 1]];
 export const make = X => {
-  const { snd } = X, M4 = THREE.Matrix4, own = new Map(), A = new M4(), B = new M4(), M = new M4(), q = new THREE.Quaternion(), p = new V3(), c = new V3(), UP = new V3(0, 1, 0), axis = new V3(), S = { T: 0, puck: 0, v: 0, sway: 0, sv: 0 }, silk = new Many(X.R, 'silk', 34, true), load = new X.Gear(X.R, 'crate_w', 30), at = {};
+  const { snd } = X, M4 = THREE.Matrix4, own = new Map(), A = new M4(), B = new M4(), M = new M4(), q = new THREE.Quaternion(), p = new V3(), c = new V3(), UP = new V3(0, 1, 0), axis = new V3(), S = { T: 0, puck: 0, v: 0, sway: 0, sv: 0, by: [] }, silk = new Many(X.R, 'silk', 34, true), load = new X.Gear(X.R, 'crate_w', 30), at = {};
   for (const m of X.world().chunks) { const n = m.userData.own; if (!n || n === 'bridge') continue; m.updateMatrix(); (own.get(n) || own.set(n, []).get(n)).push({ m, base: m.matrix.clone(), box: m.userData.box.clone() }); }
   // moves a piece by A (from where it was baked). T: the whole town leans, while the deck tips
   const move = (name, T) => { for (const o of own.get(name) || []) { o.m.matrix.multiplyMatrices(A, o.base); if (T) o.m.matrix.premultiply(T); o.m.matrixWorld.copy(o.m.matrix); o.m.userData.box.copy(o.box).applyMatrix4(A); } };
@@ -64,7 +71,7 @@ export const make = X => {
         turn('mill', MILL, sin(PI / 9), 0, cos(PI / 9), -S.T * .5, T); S.sv += (-S.sway * 26 - S.sv * .5) * dt; S.sway += S.sv * dt; turn('bell', [BELL[0], BELL[1], BELL[2]], 1, 0, 0, S.sway * .32, T); if (S.ring && (S.rt -= dt) < 0) { S.ring--; S.rt = 1; snd('bell', at.bell, .6); }
         if (S.v || S.puck > 0) { S.puck += S.v * dt; S.v -= 7.2 * dt; if (S.puck > 5.9 && S.v > 0) { S.v = -.5; snd('bell', at.tell); X.fx.sparks(new V3(55, 29.4, 45), 10, '#ffe0a0', 4); once('k_strong', [56.6, 23.4, 46], 160); } if (S.puck <= 0) { S.puck = 0; S.v = 0; } } A.makeTranslation(0, S.puck, 0); move('puck', T);
         // parcels on their way up to the sale
-        for (let i = 0; i < 9; i++) { const s = (S.T * 2.1 + i * LONG / 9) % LONG, k = clamp(min(s, LONG - s) / 3, .01, 1); along(s, a); a.y += sin(S.T * 1.3 + i * 2) * .25; hang(a, i + S.T * .2, .85 * k, .62 * k, TINT[i % 5], T); if (!T && k > .5 && a.distanceTo(C) < 34) for (const e of [-1, 1]) X.fx.ink.strip([new V3(a.x + e * .22 * k, a.y + .56 * k, a.z), new V3(a.x + e * .08 * k, a.y + 1.05 * k, a.z)], .014, [.42, .30, .18], .95, C); }
+        for (let i = 0; i < 9; i++) { const s = (S.T * 2.1 + i * LONG / 9) % LONG, k = clamp(min(s, LONG - s) / 3, .01, 1); along(s, a); a.y += sin(S.T * 1.3 + i * 2) * .25; if (!T && X.mode === 'play') aside(a, C, G.hero.pos, S.by[i] ??= {}, dt); hang(a, i + S.T * .2, .85 * k, .62 * k, TINT[i % 5], T); if (!T && k > .5 && a.distanceTo(C) < 34) for (const e of [-1, 1]) X.fx.ink.strip([new V3(a.x + e * .22 * k, a.y + .56 * k, a.z), new V3(a.x + e * .08 * k, a.y + 1.05 * k, a.z)], .014, [.42, .30, .18], .95, C); }
       }
       for (const [i, [x, y, z, r, mid, to, size]] of SKY.entries()) { const w = mid + sin(i * 2.4 + S.T * 1.6 / (r * to)) * to; a.set(x + cos(w) * r, y + sin(S.T * .4 + i) * 1.2, z + sin(w) * r); hang(a, w, size, size * .55, TINT[i % 5], T); }
       for (const [i, [x, y, z, r, sec, d]] of AIR.entries()) { const w = i * 2.1 + d * S.T * TAU / sec; A.makeRotationY(-w + (d > 0 ? 0 : PI)).setPosition(x + cos(w) * r, y + sin(S.T * .3 + i) * 1.4, z + sin(w) * r); move('air' + i, T); }

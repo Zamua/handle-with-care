@@ -1,5 +1,5 @@
 // What Hob can use right now: the picture on the button, the words over the thing, and where the thing stands. A place that sets G.near = { k: 'part', say } gives with it `i`, a name from ICON, and `p`, where the thing is (`h`: how far above it the words float)
-import * as THREE from 'three';
+import * as THREE from 'three'; import { KNOCK } from './sim/knock.js';
 // all in a field of 24 by 24, drawn like the other buttons: one shape, cream with a dark line round it
 export const ICON = {
   cart: 'M-1 1h4.600l1.200 4H24l-2.800 10.500H7L3 4.300H-1zM8.800 17.800a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18.800 17.800a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
@@ -17,14 +17,15 @@ export const ICON = {
   box: 'M-.5 5l4-5.500h17l4 5.500v3h-25zM1 10h7.500v4.500h7V10H23v14H1z',
   board: 'M-.5 6.500c1-1.600 3-1.200 4 .3L4.800 8.500h14.400l1.300-1.700c1-1.500 3-1.900 4-.3C23 10.500 21.500 13 18.500 13h-13C2.500 13 1 10.500-.5 6.500zM3 16.500h6.500V20H3zM14.500 16.500H21V20h-6.500z'
 };
-const P = new THREE.Vector3(), O = { i: '', t: '', p: P, hold: false };
-const to = (i, t, p, h) => { O.i = i; O.t = t; O.hold = t.startsWith('Hold'); P.set(p.x, p.y + h, p.z); return O; };
+const P = new THREE.Vector3(), O = { i: '', t: '', p: P, hold: false, key: '' };
+const to = (i, t, p, h, key = 'use') => { O.i = i; O.t = t; O.key = key; O.hold = t.startsWith('Hold'); P.set(p.x, p.y + h, p.z); return O; };
 // null: nothing to use. `i` alone, without words: he is at it already, so the button keeps its picture until he lets go. `news`: Nan has a gun he can buy
-export function use(G, { touch = false, news = false } = {}) {
+export function use(G, { touch = false, pad = false, news = false } = {}) {
   const H = G.hero, n = G.near, T = H.turn;
   if (T) return T.o.k >= 1 ? to('hand', 'Let go', T.o.p, 1.6) : to('bolt', '', T.o.p, 1.6);
   if (H.hook) return to(H.hook.reel ? 'reel' : 'hook', '', H.pos, 2);
-  if (!n) return null; const p = n.p || n.v?.p || H.pos;
+  // a round button that a throw would hit now: how one throws, until he has done it a few times
+  if (!n) { const o = G.aimKnock; return o && o.seen > .3 && (G.stats.knocks || 0) < KNOCK.words ? to('wrench', touch || pad ? 'Hold to throw' : 'Throw', o.p, 1.0, 'thr') : null; } const p = n.p || n.v?.p || H.pos;
   if (n.k === 'shop') return to('cart', news ? 'New gun' : touch ? '' /* her own sign and the cart say it */ : 'Nan\'s', p, 3.1);
   if (n.k === 'valve') return to('bolt', 'Hold to turn', p, 1.6);
   if (n.k === 'hook') return n.v.reel ? to('reel', 'Grapple', p, 1.2) : to('hook', 'Hold to swing', p, 1.1);

@@ -1,7 +1,7 @@
 // What people in the street say to each other as he walks past. The names are kinds of people, a voice belongs to the kind; at: where it is said (city/overhear.js). More of them: city/people_talk.js
 export const HEARD = [
   { at: 'street', L: [['local', 'I\'ve lived here for ten years, and I still can\'t find my flat.'], ['clerk', 'Which building is it?'], ['local', 'The tall one.']] },
-  { at: 'street', L: [['baker', 'I bought a bed that makes itself.'], ['sailor', 'That sounds lovely.'], ['baker', 'I was still in it.']] },
+  { at: 'street', L: [['baker', 'I bought a bed that makes itself.'], ['sailor', 'That sounds lovely.'], ['baker', 'Yes, but it does it at five in the morning!']] },
   { at: 'street', L: [['clerk', 'The lift in my building talks to me.'], ['singer', 'What does it say?'], ['clerk', 'Mostly that I should take the stairs.']] },
   { at: 'street', L: [['clerk', 'My boss says I can work from home now.'], ['keeper', 'What do you do?'], ['clerk', 'I drive a bus.']] },
   { at: 'street', L: [['fisher', 'Is this the queue for the noodles?'], ['elder', 'No, this is the queue for the queue.']] },

@@ -234,12 +234,7 @@ ropes([(ST + 3.3, YS, MK[1] - 3.2), (ST + 3.3, YS, MK[1] - 5.2), (ST + 12.8, YS,
 for X in (6., 11.4): [W.cyl((ST + X, YS, MK[1] + Z), .16, 4.6, LOG, 10) for Z in (-3.8, 3.8)]
 W.quad((ST + 4.6, YS + 4.4, MK[1] + 5.2), (ST + 12.8, YS + 4.4, MK[1] + 5.2), (ST + 12.8, YS + 6.6, MK[1]), (ST + 4.6, YS + 6.6, MK[1]), SHINGT); W.quad((ST + 12.8, YS + 4.4, MK[1] - 5.2), (ST + 4.6, YS + 4.4, MK[1] - 5.2), (ST + 4.6, YS + 6.6, MK[1]), (ST + 12.8, YS + 6.6, MK[1]), SHINGT); W.quad((ST + 4.6, YS + 4.38, MK[1] - 5.2), (ST + 12.8, YS + 4.38, MK[1] - 5.2), (ST + 12.8, YS + 4.38, MK[1] + 5.2), (ST + 4.6, YS + 4.38, MK[1] + 5.2), DECKD); lantern(ST + 8, YS + 4.4, MK[1] + 2.6, .4); lantern(ST + 8, YS + 4.4, MK[1] - 2.6, .4)
 E_('check', ST + 6, YS, MK[1], 90, id='post', r=3.4); E_('say', ST + 7, YS, MK[1], id='w_line', r=4); crates(ST + 5, YS, MK[1] + 4, 0, (2,), 'sa'); crates(ST + 5, YS, MK[1] - 4, 0, (2, 1), 'awa'); W.box((ST + 9.6, YS, MK[1] - 4), (1.6, 1.3, 1.2), M('panel', '#c93a30', 2), bevel=.1); W.box((ST + 9.6, YS + .95, MK[1] - 3.38), (.8, .08, .03), DARKG)
-rx = ST + 11.6; RAIL = [(rx, YS + 1., -26), (80, YS + 2.2, -29), (98, 20.6, -45), (116, 18, -49), (129, 15.6, -35), (123, 13.4, -17), (112, 11.6, -4), (117, 9.8, 12), (133, 8.3, 15), (146, 7.2, 3)]
-E_('rail', pts=[list(map(float, p)) for p in RAIL], id='cable')
-from scipy.interpolate import CubicSpline
-_t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(RAIL), axis=0), axis=1))]; CS = CubicSpline(_t, np.array(RAIL))
-def side(t0, t1, off, dy, n): o = []; [o.append((lambda p, d: [round(float(v), 2) for v in (p[0] + d[2] * off, p[1] + dy, p[2] - d[0] * off)])(CS(t), (lambda d: d / math.hypot(d[0], d[2]))(CS(t, 1)))) for t in np.linspace(t0, t1, n)]; return o
-R2, R3 = side(26, 92, 4.6, .6, 7), side(70, _t[-1] - 16, -4.6, .5, 8); E_('rail', pts=R2, id='cable2'); E_('rail', pts=R3, id='cable3')
+# the post line itself is made in code: src/places/rides/wood.js
 def through(pts, k=12):
     """the same curve as the game's rails: centripetal Catmull-Rom"""
     p = [np.array(q, float) for q in pts]; p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]; o = []
@@ -247,12 +242,8 @@ def through(pts, k=12):
         t0 = 0.; t1 = t0 + np.linalg.norm(b - a) ** .5; t2 = t1 + np.linalg.norm(c - b) ** .5; t3 = t2 + np.linalg.norm(d - c) ** .5
         for t in np.linspace(t1, t2, k, endpoint=False): A1 = (t1 - t) / (t1 - t0) * a + (t - t0) / (t1 - t0) * b; A2 = (t2 - t) / (t2 - t1) * b + (t - t1) / (t2 - t1) * c; A3 = (t3 - t) / (t3 - t2) * c + (t - t2) / (t3 - t2) * d; B1 = (t2 - t) / (t2 - t0) * A1 + (t - t0) / (t2 - t0) * A2; B2 = (t3 - t) / (t3 - t1) * A2 + (t - t1) / (t3 - t1) * A3; o.append((t2 - t) / (t2 - t1) * B1 + (t - t1) / (t2 - t1) * B2)
     return np.array(o + [p[-2]])
-RUN = through(RAIL)
-for pts, r_ in ((RUN, .10), (through(R2), .085), (through(R3), .085)): W.pipe(pts - V(0, r_, 0), r_, M('panel', '#ffc93f', 1.), 8, solid=False); [W.cyl(tuple(pts[i] - V(0, .32, 0)), .16, .2, IRON, 8, solid=False) for i in range(4, len(pts), 9)]
-# trees the line goes round; their arms carry it
+# trees beside the line
 for i, (x, z, r_) in enumerate(((112.5, -33, 4.4), (127, 0, 4.), (92, -30, 2.8), (103, -62, 3.6), (142, -38, 3.8), (98, 6, 3.4), (122, 30, 4.2))): bole(x, z, r_, 60, seed=40 + i, seg=32); [root(x, z, t, r_, 7, i * 5 + t, .8, .8) for t in (30, 150, 270)]; canopy(x, 56, z, 17, 40 + i, 10); [glims(x + cos(a) * r_ * 1.02, 13 + a, z + sin(a) * r_ * 1.02, 90 - math.degrees(a), 5, i, 1.8) for a in (.8, 2.9, 5.)]; [shelf((x, z), t, r_ + .5, 6 + q * 3.7 + i, 1.1 + .3 * (q % 2)) for q, t in enumerate((20, 140, 250, 330))]
-for s_, tx, tz, r_ in ((62, 112.5, -33, 4.), (84, 112.5, -33, 4.), (108, 112.5, -33, 4.), (136, 127, 0, 3.8), (158, 127, 0, 3.8), (20, 92, -30, 2.6)):
-    p = RUN[np.argmin(np.linalg.norm(RUN - CS(s_), axis=1))]; d = V(p[0] - tx, 0, p[2] - tz); d /= np.linalg.norm(d); s_ in (84, 108) or W.beam((tx + d[0] * r_, p[1] + 1.8, tz + d[2] * r_), (p[0], p[1] - .35, p[2]), .3, .36, LOG); W.beam((tx + d[0] * r_, p[1] - 2.6, tz + d[2] * r_), (p[0] - d[0] * 1.5, p[1] - .4, p[2] - d[2] * 1.5), .22, .26, LOG)
 
 # ================================================================ D the camp: Stowe's people pack the wood
 Y = YC; cx, cz = CP

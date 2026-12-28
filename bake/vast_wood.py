@@ -1,6 +1,8 @@
 """The wide wood round the way through Tall Acre: shores one can walk on, more trees with decks, the clear-cut behind the camp, and the forest that goes on to the horizon.
 Run inside wood.py. The way through itself (landing, first tree, market deck, post line, camp, hooks, big tree) stays where it was.
 Trees, huts and stumps are shapes that are stored once (W.kind) and stand in many places: that is why so much more wood weighs less than before"""
+import re, json
+from scipy.interpolate import CubicSpline
 import shapely.geometry as sg
 from shapely.ops import unary_union
 def plain(build):
@@ -185,12 +187,16 @@ for i, (t, y) in enumerate(((35, 6.0), (25, 5.9), (98, 6.5), (109, 6.2), (120, 5
 def humps(): [W.blob((x, low_y(x, z) + r * .35, z), r, GRASS.but(tint=np.array([.50, .86, .42])), i, .16, 1.3, 14, .95, solid=True) for i, (x, z, r) in enumerate(HUMPS)]
 # ================================================================ the forest
 q = np.random.RandomState(91); LANDS_ = unary_union([sg.Polygon(p) for p in (LAND_S, LAND_N, LAND_W)]); TREES = []
-WAYS_ = [(0, 66, 19), (2, 46, 12), (3, 32, 16), (*T1, 21), (*MK, 31), (ST + 8, MK[1], 14), (*CP, 34), (bx, -48, 19), (bx, -70, 17), (*GT, 45), (8, -12, 11), (18, -10, 11), (34, 104, 10), (24, 92, 9), (-15, 80, 11), (17, 84, 10), (112.5, -33, 12), (127, 0, 11), (92, -30, 9), (103, -62, 10), (142, -38, 10), (98, 6, 10), (122, 30, 10), (bx - 19, z0 - 22, 10), (bx + 16, z0 - 38, 10)] + [(CS(t)[0], CS(t)[2], 11) for t in np.linspace(0, _t[-1], 24)]
+LINE_ = [(67.4, -26.0), (74.841, -26.624), (80.864, -29.575), (86.071, -34.001), (91.064, -39.051), (96.445, -43.875), (102.732, -47.628), (109.683, -49.521), (116.647, -48.798), (122.892, -45.103), (127.447, -39.296), (129.309, -32.459), (128.155, -25.489), (124.635, -19.013), (119.541, -13.547), (114.494, -8.49), (111.666, -2.506), (112.372, 4.688), (116.128, 11.151), (122.176, 14.912), (129.42, 15.64), (136.628, 13.671), (142.565, 9.345), (146.0, 3.0)]      # where the old post line ran, still kept clear, or every bush of the wood would grow somewhere else
+WAYS_ = [(0, 66, 19), (2, 46, 12), (3, 32, 16), (*T1, 21), (*MK, 31), (ST + 8, MK[1], 14), (*CP, 34), (bx, -48, 19), (bx, -70, 17), (*GT, 45), (8, -12, 11), (18, -10, 11), (34, 104, 10), (24, 92, 9), (-15, 80, 11), (17, 84, 10), (112.5, -33, 12), (127, 0, 11), (92, -30, 9), (103, -62, 10), (142, -38, 10), (98, 6, 10), (122, 30, 10), (bx - 19, z0 - 22, 10), (bx + 16, z0 - 38, 10)] + [(x, z, 11) for x, z in LINE_]
 WAYS_ += [(a + (c - a) * t, b + (d - b) * t, 8) for a, b, c, d in ((-110, -34, 6, -42), (101, 46, 101, 132), (206, -44, 292, -62)) for t in np.linspace(0, 1, 16)]      # where the boats go
 # footpaths: no trunk, no root, no grass (the people walk there: src/places/wood_people.js)
 PATHS = [[(-3, 72), (-14, 78), (-26, 84), (-38, 86), (-43, 84), (-52, 79), (-63, 86), (-63, 95), (-54, 101.5), (-42, 100)], [(-40, 82), (-42, 72), (-43, 64)], [(-46, 36), (-40, 26), (-28, 24), (-16, 27), (-6, 30)], [(36, 80), (40, 68), (43, 58)], [(41, 40), (41, 32), (48, 24), (58, 28), (62, 42)], [(-68, 74), (-82, 72), (-96, 60), (-96, 40), (-84, 30), (-72, 34)], [(12, 72), (36, 80), (38, 86)]]
 ROAD = unary_union([sg.LineString(p) for p in PATHS]); WAYS_ += [(p.x, p.y, 8.5) for l in ROAD.geoms for d in np.arange(0, l.length, 4) for p in (l.interpolate(d),)] if hasattr(ROAD, 'geoms') else []
 clear = lambda x, z, r: not any(math.hypot(x - a, z - b) < c + r for a, b, c in WAYS_ + FREE)
+# the long ride (src/places/rides/wood.js): a tree that would stand in its way is thrown for as always, but not built
+_r = np.array(json.loads(re.search(r'way: (\[\[.*?\]\])', open('src/places/rides/wood.js').read()).group(1))); _u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_r, axis=0), axis=1))]; RIDE_ = CubicSpline(_u, _r)(np.arange(0, _u[-1], 3))[:, [0, 2]]
+in_ride = lambda x, z, r=13: np.hypot(RIDE_[:, 0] - x, RIDE_[:, 1] - z).min() < r
 for _ in range(1500):          # on the shores, where he walks among them
     x, z = q.uniform(-104, 78), q.uniform(0, 122); s = q.uniform(.75, 1.5)
     if len(TREES) > 30 or not LANDS_.buffer(-1.5).contains(sg.Point(x, z)) or not clear(x, z, s * 2.6 - 2) or any(math.hypot(x - a, z - b) < 12.5 for a, b, *_ in TREES): continue
@@ -201,10 +207,10 @@ SHORE = len(TREES); LAND_ALL = unary_union([LANDS_, LC])
 for _ in range(9000):          # all round, in the water and beyond, thinner the farther
     a, d = q.uniform(0, 6.28), 330 * math.sqrt(q.uniform(0, 1)); x, z = 80 + cos(a) * d * 1.05, -20 + sin(a) * d; far_ = LAND_ALL.distance(sg.Point(x, z)); w = 14 + 5 * min(1, d / 200)
     if len(TREES) > 330 or far_ < 7 or not clear(x, z, 2) or any(math.hypot(x - a_, z - b_) < w for a_, b_, *_ in TREES): continue
-    k = len(TREES); s = q.uniform(.8, 1.55); TREES.append((x, z, s)); W.group = 'main'; tree(x, -1.5, z, s, k, solid=far_ < 40 or any(math.hypot(x - c[0], z - c[1]) < 45 for c in TT + (MK, GT)))
+    k = len(TREES); s = q.uniform(.8, 1.55); TREES.append((x, z, s)); W.group = 'main'; built = not in_ride(x, z); tree(x, -1.5, z, s, k, solid=far_ < 40 or any(math.hypot(x - c[0], z - c[1]) < 45 for c in TT + (MK, GT))) if built else None
     if k % 6 == 1 and d < 250:           # somebody lives there too: lit windows between the trunks
-        y = q.uniform(9, 26); W.put('decklet', x, y, z, 0, s * 1.02); t0 = q.uniform(0, 360)
-        for j, dt in enumerate((0, 115, 240)[:2 + k % 2]): p = pol((x, z), t0 + dt, 5.6 * s); W.put('hut%d' % ((k + j) % 4), p[0], y, p[1], 90 - t0 - dt, .85)
+        y = q.uniform(9, 26); t0 = q.uniform(0, 360); W.put('decklet', x, y, z, 0, s * 1.02) if built else None
+        for j, dt in enumerate((0, 115, 240)[:2 + k % 2] if built else ()): p = pol((x, z), t0 + dt, 5.6 * s); W.put('hut%d' % ((k + j) % 4), p[0], y, p[1], 90 - t0 - dt, .85)
 # what grows on the shores
 FEAT = unary_union([sg.Point(a, b).buffer(c - 6) for a, b, c in FREE if c > 7] + [sg.LineString([(0, 69), (0, 56)]).buffer(2.6), sg.LineString([(3, 42), (3, 24)]).buffer(2.6), sg.Point(*T1).buffer(7.5), ROAD.buffer(1.7)])
 def grow(P, n, dens, seed, dry=False):

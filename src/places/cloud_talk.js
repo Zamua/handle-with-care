@@ -26,9 +26,9 @@ export const HEARD = [
   { at: 'under', L: [['elder', 'It\'s nice and dry down here.'], ['keeper', 'There\'s soup dripping on your head.'], ['elder', 'I didn\'t say it wasn\'t tasty.']] },
 ];
 export const HAIL = [
-  [['child', 'You came up here in a basket! I saw you!'], ['dennis', 'It was my first time, and I didn\'t look down once!']],
+  [['child', 'You came up here in a basket! I saw you!'], ['dennis', 'We did! It was brilliant!']],
   [['keeper', 'If you want to see the theatre, follow the little parcels! They go up on the wind.'], 'market'],
-  [['elder', 'Don\'t lean over the edge, dear. The last one who did that lives downstairs now.']],
+  [['elder', 'Don\'t lean over the edge, dear! It\'s a long way down.']],
   [['sailor', 'Hop on the balloon if you want to cross! It always comes back.'], 'harbour'],
 ];
-export const HOORAY = [['local', 'Hooray! Now we can hear ourselves think!'], ['child', 'Do it again!']];
+export const HOORAY = [['local', 'Hooray! They\'ve all gone!'], ['child', 'Do it again!']];

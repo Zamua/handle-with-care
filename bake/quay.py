@@ -310,14 +310,16 @@ W.show = True
 E_('check', -43, 15, -56, 90, id='cable', r=5); crates(-46.4, 15, -51.4, 0, (2, 1), 'saa'); lamp(-36.4, 15, -50.4, -90); rail([(-47.4, -49.3), (-35.3, -49.3), (-35.3, -56.4)], 15.); rail([(-35.3, -63.6), (-35.3, -67.7), (-47.4, -67.7)], 15.); E_('say', -42, 15, -57, id='cable', r=5); planter(-46.6, 15, -66.6, 1.1)
 RAIL = [(-37, 16.1, -60), (-30, 16.6, -58), (-16, 17.8, -50), (2, 15.6, -40), (18, 12.4, -36), (34, 9.2, -40), (46, 6.4, -50), (54, 4.2, -56)]
 RAIL2 = [(-14, 19.6, -45), (0, 17.2, -35), (16, 14., -31), (30, 11.2, -34.5), (40, 9.2, -41)]
-E_('rail', pts=[list(p) for p in RAIL], id='cable'); E_('rail', pts=[list(p) for p in RAIL2], id='cable2')
+# level 1 itself has a longer line, made in code (src/places/rides/quay.js). Levels 8 and 10 take the old one from here, level 8 only the first of the two
+NIGHT = ''
+NIGHT and E_('rail', pts=[list(p) for p in RAIL], id='cable'); NIGHT == 'dawn' and E_('rail', pts=[list(p) for p in RAIL2], id='cable2')
 def pylon(x, z, h):
     g = -5; [W.beam((x + a * 1.7, g, z + b * 1.7), (x + a * .5, h, z + b * .5), .28, .28, REDP) for a in (-1, 1) for b in (-1, 1)]
     for i in range(5): t0, t1 = i / 5, (i + 1) / 5; s0, s1 = 1.7 - 1.2 * t0, 1.7 - 1.2 * t1; y0, y1 = g + (h - g) * t0, g + (h - g) * t1; [W.beam((x - s0, y0, z + q * s0), (x + s1, y1, z + q * s1), .12, .12, WHITEP, solid=False) for q in (-1, 1)]; [W.beam((x + q * s0, y0, z - s0), (x + q * s1, y1, z + s1), .12, .12, WHITEP, solid=False) for q in (-1, 1)]
     W.box((x, h, z), (2.6, .4, 1.4), YEL)
 WHITEP = M('panel', '#f4efe4', 2.4)
 W.show = False
-pylon(-7.5, -48.5, 14.6); pylon(26, -31.2, 7.4)
+if NIGHT: pylon(-7.5, -48.5, 14.6); pylon(26, -31.2, 7.4)
 W.show = True
 # what he slides along: a worn steel tube, a thinner one below it, ties between, held up by the pylons
 def through(pts, k=12):
@@ -336,7 +338,8 @@ def track(pts, posts, r=.13):
         if t + 1.3 < s[-1]: W.beam(tuple(a - [0, .76, 0]), tuple(b - [0, .24, 0]), .05, .05, REDP, solid=False)
         if i % 4 == 0: W.cyl(tuple(a - [0, .30, 0]), .19, .16, IRON, 10, solid=False)
     for (x, y, z) in posts: p = c[np.argmin(np.linalg.norm(c[:, [0, 2]] - [x, z], axis=1))]; W.beam((x, y, z), (p[0], p[1] - .74, p[2]), .3, .3, YEL, solid=False)
-track(RAIL, [(-36.6, 15, -60), (-7.9, 14.9, -48.3), (26, 7.7, -31.9), (53.6, 3, -56)]); track(RAIL2, [(-7.1, 14.9, -48.3), (26, 7.7, -31.0)], .11)
+if NIGHT: track(RAIL, [(-36.6, 15, -60), (-7.9, 14.9, -48.3), (26, 7.7, -31.9), (53.6, 3, -56)])
+if NIGHT == 'dawn': track(RAIL2, [(-7.1, 14.9, -48.3), (26, 7.7, -31.0)], .11)
 
 # ================================================================ D the harbour
 Y = 3.

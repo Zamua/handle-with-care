@@ -21,7 +21,7 @@ export const HEARD = [
   { at: 'garden', L: [['child', 'Which horse is the fastest?'], ['elder', 'They all go at the same speed, dear.'], ['child', 'Then mine is winning!']] },
 ];
 export const HAIL = [
-  [['keeper', 'Hob! Have you come to take us all home?'], ['dennis', 'Yes! We\'ve only got one van, so it might take a while.']],
+  [['keeper', 'Hob! Have you come to take us all home?'], ['dennis', 'Yes! We\'re taking everybody home!']],
   [['baker', 'Follow the lights in the floor, Hob. They\'ll take you to the bolts!']],
   [['child', 'You can ride on the houses! I\'ve done it nine times!']],
   [['elder', 'Hob, dear! If you find a telescope up there, it\'s mine.']],

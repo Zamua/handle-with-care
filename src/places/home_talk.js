@@ -16,7 +16,7 @@ export const HEARD = [
 export const HAIL = [
   [['child', 'It\'s Hob! He\'s turned the lights on!']],
   [['keeper', 'Your house is still there, Hob! I can see it from here!']],
-  [['fisher', 'Thank you, Hob! I\'ve been sitting in the dark with a fish.']],
+  [['fisher', 'Thank you, Hob! I couldn\'t see a thing!']],
   [['elder', 'Mind your step, dear. They\'ve left furniture everywhere.'], ['dennis', 'Thank you! We will!']],
   [['sailor', 'Give those robots a good shake from me, Hob!']],
 ];
