@@ -1,0 +1,5 @@
+// he buys a weapon at a machine of Nan's: window.BUY = [arm, number of the machine]. Films with dev/film.mjs, the script before this one sets BUY
+const g = window.game, [arm, n] = window.BUY; g.newGame({ place: g.place.id, check: '', open: [g.place.id], done: ['again'], money: 9000, arms: { tacker: { lvl: 2, ammo: 60 }, paint: { lvl: 1, ammo: 9 } }, cur: 'tacker', wrench: { lvl: 1, xp: 0 }, said: ['gate', 'lane', 'idle', 'idle2', 'idle3', 'locks', 't:boom', 't:hot', 't:solder', 'low'] }); g.begin(); for (let i = 0; g.scene() && i < 9; i++) { g.skip(); step(.05); } g.gifts.length = 0; g.rises.length = 0;
+const G = g.G, H = G.hero, V = G.vendors[n], s = Math.sin(V.yaw), c = Math.cos(V.yaw); G.quiet = true; if (G.says) G.says.length = 0; for (const f of G.foes) { f.gone = true; G.emit('gone', { f }); } G.foes.length = 0;
+H.put(V.p.x + s * 1.9 + c * .3, V.p.y + .05, V.p.z + c * 1.9 - s * .3, V.yaw + Math.PI); g.cam().snap(H, H.yaw); step(.6); g.openShop(V); step(.5); const fps = window.FPS || 30;
+return { n: Math.round(6.4 * fps), at(i, t) { if (i === Math.round(.6 * fps)) g.ui.onBuy(arm); return {}; } };

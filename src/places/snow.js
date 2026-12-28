@@ -19,7 +19,7 @@ export default {
   title: { hob: [13, 106, 101.5, 1.2], fill: [15, 108, 103], cam: (t, tall) => [[16.6 + sin(t) * .8, 107.4, 104.4 + cos(t * .8) * .4], [tall ? 12 : 9.6 + sin(t * .7) * .3, tall ? 107.2 : 108.0, 96], tall ? 52 : 44] },
   // what a visitor from a link has with him, as if he had come here the long way
   beaten: { zone: 'top', t: 'plough', who: 'plough', at: [0, 150, 3, 0], fall: 1.6, rails: [0, 0], turn(G, a) { G.snow.disc.a = a; G.snow.disc.w = 0; } },
-  gifts: { top: 'flat' },
+  sells: 'flat',
   guest: { wrench: { lvl: 3 }, suit: ['boots', 'gloves', 'vest'], money: 5200, solder: 8, lvl: 9, cur: 'tacker', open: ['quay', 'wood', 'hall', 'snow'], at: { quay: { check: 'light', done: ['end'], said: [], gone: [] }, wood: { check: 'top', done: ['end'], said: [], gone: [] }, hall: { check: '', done: ['end'], said: [], gone: [] } }, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 4, ammo: 120 }, paint: { lvl: 3, ammo: 18 }, horn: { lvl: 3, ammo: 12 }, phone: { lvl: 2, ammo: 4 }, cables: { lvl: 2, ammo: 120 } } },
   make(X) {
     const { THREE, R, U, act, snd, say, v, rnd, sm, damp, eu, wrap, Body, Prop, models } = X, M4 = THREE.Matrix4, V3 = THREE.Vector3, Q4 = THREE.Quaternion, UP = v(0, 1, 0), one = v(1, 1, 1), a = v(), b = v(), q0 = new Q4(), q1 = new Q4(), M = new M4(), N = new M4(), clamp = (x, l = 0, h = 1) => min(h, max(l, x));

@@ -8,5 +8,5 @@ export default {
   held(G, z) { const h = state(G).house; return z.id === 'yard' && !!h && h.st !== 'flat' && h.st !== 'gone'; },
   before(G, dt, I) { state(G).house?.before(dt, I); direct(G, dt); },
   after(G, dt) { state(G).house?.after(dt); },
-  place: { tests: { spawn, begin }, gear: 'home_gear.bin', also: 'home_cast.bin', ...(ARMS.lamp ? { gifts: { yard: 'lamp' } } : {}), bossName: 'The Two Foremen', beaten: { zone: 'yard', t: 'foreman', who: 'night', at: [-78.2, 8, 24.4, .35], fall: .9, sink: 0 } },
+  place: { tests: { spawn, begin }, gear: 'home_gear.bin', also: 'home_cast.bin', sells: 'lamp', bossName: 'The Two Foremen', beaten: { zone: 'yard', t: 'foreman', who: 'night', at: [-78.2, 8, 24.4, .35], fall: .9, sink: 0 } },
 };

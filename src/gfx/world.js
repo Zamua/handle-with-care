@@ -1,5 +1,5 @@
 // A baked place (bake/worldkit.py): pictures of surfaces, chunks of stone, light in the corners, light in the air, and what is scattered about in it.
-import { bodies } from '../sim/bodies.js'; import { Hides } from './hides.js'; import * as THREE from 'three';
+import { bodies } from '../sim/bodies.js'; import { things } from '../sim/things.js'; import { Hides } from './hides.js'; import * as THREE from 'three';
 import { U, worldF } from './shaders.js';
 import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F, NAMES, SLOTS } from './surface.js';
 import { Scatter } from './scatter.js'; import { Sway } from './sway.js';
@@ -37,7 +37,7 @@ export async function loadSurfaces(R, buf, noise, used = NAMES.slice(0, 16), swa
   weave.end(); [tA, tB].forEach((t, k) => { gl.bindTexture(gl.TEXTURE_2D_ARRAY, ids[k]); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); const p = R.r.properties.get(t); p.__webglTexture = ids[k]; p.__webglInit = true; p.__version = t.version; t.addEventListener('dispose', () => gl.deleteTexture(ids[k])); }); R.r.resetState(); U.uTexA.value = tA; U.uTexB.value = tB; U.uLay.value = lay;
 }
 // slim(): the place stands, only what is solid is still asked for (every new game reads it again), and the file can go
-export function readWorld(buf) { const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n, kept = new Map(); return { J, arr: (T, q) => { if (kept.has(q)) return kept.get(q); const [at, len, s] = q; return s ? thick(T, buf, o + at, len, s) : new T(buf.slice(o + at, o + at + len * T.BYTES_PER_ELEMENT)); }, slim(id) { this.more_ ??= bodies(this, id) || []; for (const [T, q] of [[Float32Array, J.col.p], [Uint8Array, J.col.l]]) kept.set(q, this.arr(T, q)); buf = null; } }; }
+export function readWorld(buf) { const n = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n, kept = new Map(); return { J, arr: (T, q) => { if (kept.has(q)) return kept.get(q); const [at, len, s] = q; return s ? thick(T, buf, o + at, len, s) : new T(buf.slice(o + at, o + at + len * T.BYTES_PER_ELEMENT)); }, slim(id) { this.more_ ??= bodies(this, id) || []; this.things_ ??= things(this); for (const [T, q] of [[Float32Array, J.col.p], [Uint8Array, J.col.l]]) kept.set(q, this.arr(T, q)); buf = null; } }; }
 // a corner is told as the step from the one before it, high and low bytes apart (thin in bake/worldkit.py)
 function thick(T, buf, at, len, s) {
   const a = new T(len), w = a.BYTES_PER_ELEMENT, x = new { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array }[w](a.buffer), b = new Uint8Array(buf, at, len * w), n = len / s; let q = 0;

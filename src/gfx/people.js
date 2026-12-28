@@ -133,7 +133,7 @@ export class People {
     this.speak(dt, G);
     C0.begin(); for (const k in this.kit) this.kit[k].begin(); let seen = 0;
     for (const p of this.all) {
-      if (p.L && !p.L.done) continue; const d = hypot(p.x - cam.x, p.z - cam.z); if (d > reach + 12) { if (p.flee && !this.calm) this.back(p); continue; } if (this.D.awake) { p.up = this.D.awake(p); if (p.up < .02 && !p.body) continue; } this.mind(p, dt, G, town, war);
+      if (p.L && !p.L.done) continue; const d = hypot(p.x - cam.x, p.z - cam.z); if (d > reach + 12) { if (p.flee && !this.calm) this.back(p); continue; } if (this.D.awake) { p.up = this.D.awake(p); if (p.up < .02 && !p.body) continue; } this.mind(p, dt, G, town, war); if (G.clear && !p.boat && hypot(p.x - G.clear.p.x, p.z - G.clear.p.z) < G.clear.r) { p.vis = 0; if (p.body) p.body.k = 0; }   // a film is shot here: nobody walks through it
       const mv = MOVES[p.clip], len = C0.by[p.who]?.lens[p.clip] || C0.by[p.who]?.lens.stand || 4; p.ph = (p.ph + dt / len * (mv ? p.v / (mv * p.size) : .85 + p.off * .3)) % 1; const there = p.vis * (p.up ?? 1) * (p.way ?? 1) * (p.body ? 1 - clamp(p.body.k * 2 - 1) : 1); if (there < .02) continue; const s = C0.by[p.who]; if (!s) continue; if (!C0.add(s, p.x, p.y, p.z, p.yaw, p.clip, p.ph, 0, p.size, p.tint, there)) continue; seen++;
       if (d > (small ? 12 : 22) && d < reach * .7 && p.clip !== 'sit' && !p.boat) this.spots.add(p.x, p.y, p.z, there * (1 - sm(reach * .4, reach * .7, d))); const t = s.track[p.clip]; if (t && d < (small ? 48 : 80)) this.hold(p, t);
     }

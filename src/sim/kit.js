@@ -1,7 +1,7 @@
 // What Hob carries besides guns: his wrench, which learns with use, and a suit won piece by piece. Numbers and rules only. game.js calls in from where things happen.
 import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, min, max, hypot } = Math, a = new V3(), b = new V3();
 // dmg and need by level. need: damage done with it until the next one; a bolt turned counts as much as `bolt`
-export const WRENCH = { id: 'crank', name: 'Wrench', best: 'Torque of the Town', col: '#ff8a2c', dmg: [1, 1.2, 1.4, 1.65, 2], need: [250, 1300, 2800, 4500], bolt: 40 };
+export const WRENCH = { id: 'crank', name: 'Wrench', best: 'Torque of the Town', col: '#ff8a2c', dmg: [1, 1.2, 1.4, 1.65, 2], need: [900, 4000, 9000, 15000], bolt: 100 };
 // one piece a place, in a fight that gives no gun
 // The armor waits for a new look: with ARMOR on it is won, worn and shown again (build.mjs then packs suit.bin too)
 export const ARMOR = false;

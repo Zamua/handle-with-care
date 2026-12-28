@@ -29,8 +29,10 @@ export class Crowd {
     for (const k in g.props) g.props[k].dispose?.(); g.B.dispose(); return { name, L, m, d, T, S, mf, tall: M.box?.max.y || g.b.head.r.y * 1.28 };
   }
   begin() { for (const s of this.sets) for (const l of s.L) l.n = 0; this.all = 0; }
+  static clear = null;   // { p, r }: a film is shot there, nobody stands in it
   // one of them: kind, where, which way he looks, what he does, where in it he is (0..1), how fast, tint
   add(s, x, y, z, yaw, clip, off, pace, size, tint) {
+    const q = Crowd.clear; if (q && hypot(x - q.p.x, z - q.p.z) < q.r) return;
     const c = this.R.cam.position, d = hypot(x - c.x, y - c.y, z - c.z), vis = this.way(x, z, c); if (vis < .02) return; const small = this.R.qn === 'low' || this.R.qn === 'least'; if (d > (small ? 95 : 150)) return; const f = this.fr, b = this.ball; b.center.set(x, y + .8, z); if (d > 14 && (f && !f.intersectsSphere(b) || this.hid?.point(x, y + 1.3, z))) return;
     const l = s.L[d > (small ? 24 : 45) ? 2 : d > (small ? 9 : 22) ? 1 : 0]; if (l.n >= this.most) return; const i = l.n++ * 4, ci = NAMES.indexOf(clip), cy = cos(yaw) * size, sy = sin(yaw) * size, [A, B, E, Q, K] = l.A.map(a => a.array); A[i] = cy; A[i + 1] = 0; A[i + 2] = sy; A[i + 3] = x; B[i] = 0; B[i + 1] = size; B[i + 2] = 0; B[i + 3] = y; E[i] = -sy; E[i + 1] = 0; E[i + 2] = cy; E[i + 3] = z; Q[i] = tint[0]; Q[i + 1] = tint[1]; Q[i + 2] = tint[2]; Q[i + 3] = vis; K[i] = ci * F; K[i + 1] = F; K[i + 2] = off; K[i + 3] = pace / CLIPS[clip].at[s.name]; this.all++;
   }

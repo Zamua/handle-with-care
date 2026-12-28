@@ -23,6 +23,8 @@ const S = {
   soup: () => { document.getElementById('boss').classList.remove('on'); game.ui.hush(); setTimeout(() => bub(innerWidth * .45, 60), 350); },
   wheel: () => { document.getElementById('pot').remove(); document.getElementById('bub').remove(); game.ui.wheel(game.G); game.ui.point('paint'); },
   shop: () => { game.ui.unwheel(); game.openShop(game.G.vendors[0]); fast(1.2); see(); },
+  buy: () => { const G = game.G; game.ui.onLeave(); for (const k of ['horn', 'phone', 'cables']) delete G.arms[k]; G.stock = () => new Set(['horn', 'phone']); G.money = 2150; game.openShop(G.vendors[0]); fast(1.2); see(); },
+  dear: () => { game.G.money = 900; game.ui.fillShop(); },
   pause: () => { document.getElementById('sX').click(); fast(1.5); see(); game.pause ? game.pause(true) : document.getElementById('pauseB').click(); fast(.1); },
   keys: () => { game.ctl.open('pause'); },
   ear: () => { if (game.I.kind0 !== 'touch') document.querySelector('[data-id=jump] .ky').click(); else { game.ctl.left = true; game.ctl.write(); game.ctl.lay(); game.ctl.draw('touch'); game.ctl.pick('bJ'); } },

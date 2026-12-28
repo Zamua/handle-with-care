@@ -1,0 +1,4 @@
+# buying at Nan's machines, as films in out/buy: sh dev/buy.sh (on the Mac)
+mkdir -p out/buy; one() { echo "window.BUY=['$2',$3];window.FPS=$4" > out/buy/$1-$3.js; QUAL=high Q="?place=$1" LOG=out/buy/$1-$3.json node dev/film.mjs . out/buy/$1-$3.mp4 1280x720 $4 out/buy/$1-$3.js dev/film/buy.js > out/buy/$1-$3.txt 2>&1; }
+one quay horn 0 30 & one wood horn 0 30 & one quay horn 1 10 & wait; one wood horn 1 10 & one wood phone 2 10 & one hall phone 0 10 & wait; one snow cables 0 10 & one snow cables 1 10 & one cloud flat 0 10 & wait
+one cloud flat 1 10 & one city piano 0 10 & one city piano 1 10 & wait; one works toast 0 10 & one works toast 1 10 & one home cuckoo 0 10 & wait; one home cuckoo 1 10 & one ship lamp 0 10 & one ship lamp 1 10 & wait; one dawn lamp 0 10 & one dawn horn 1 10 & wait; cat out/buy/*.txt

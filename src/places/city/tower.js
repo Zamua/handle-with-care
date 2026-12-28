@@ -25,7 +25,7 @@ export class Tower {
 }
 const near = (T, p, r = 60) => hypot(p.x - T.o.x, p.z - T.o.z) < r;
 export default {
-  id: 'tower', who: WHO, talk: TALK, near: {}, films, cast, place: { boss: 'city_boss', bossName: 'The Tow Truck', gifts: { tower: 'toast' }, staged: [], plan: [['hook', 'cars', 'hook', 'drive'], ['drive', 'hook', 'cars', 'hook'], ['cars', 'drive', 'hook', 'drive', 'hook']], beaten: { zone: 'tower', t: 'tow', who: 'tow', at: [98.5, 5, -39.4, PI], fall: 1.1 } },
+  id: 'tower', who: WHO, talk: TALK, near: {}, films, cast, place: { boss: 'city_boss', bossName: 'The Tow Truck', sells: 'toast', staged: [], plan: [['hook', 'cars', 'hook', 'drive'], ['drive', 'hook', 'cars', 'hook'], ['cars', 'drive', 'hook', 'drive', 'hook']], beaten: { zone: 'tower', t: 'tow', who: 'tow', at: [98.5, 5, -39.4, PI], fall: 1.1 } },
   ent(G, e) {
     if (e.k === 'tower') { G.tower = Object.assign(new Tower(G, e), { lifts: G.tower?.lifts || [] }); return true; }
     if (e.k === 'elevator' && e.need) { const l = new Elevator(G, e); l.need = e.need; ((G.tower ??= {}).lifts ??= []).push(l); return true; }
