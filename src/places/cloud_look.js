@@ -65,8 +65,8 @@ export class Things {
 // ---- the rich and the silly, in their seats round the stage. They bob, hold up their numbers, and cheer for whoever is winning
 const WHO = ['baker', 'elder', 'singer', 'clerk', 'sailor', 'keeper', 'fisher'];
 export class Buyers {
-  constructor(X, n) { this.X = X; this.L = []; this.joy = 0; this.n = n; this.hat = new Many(X.R, 'tophat', n); this.bon = new Many(X.R, 'bonnet', n); this.pad = new Many(X.R, 'paddle', n); this.bid = 0; }
-  fill() { for (let i = 0; i < this.n; i++) { const k = i / (this.n - 1), row = i % 3, A = (-118 + k * 236) * PI / 180, r = 19.6 + row * 2.4, y = 40.9 + row * 1.1, B = new this.X.Body(this.X.R, WHO[(i * 3 + (i / 7 | 0)) % WHO.length]); B.u.uTint.value.set(...[[.35, .10, .22, .35], [.10, .20, .42, .35], [.42, .30, .08, .35], [.10, .32, .28, .35], [0, 0, 0, 0]][i % 5]); this.L.push({ B, A, p: v(STAGE[0] + sin(A) * r, y, STAGE[1] + cos(A) * r), yaw: A + PI, s: random() * 9, e: 0, hat: i % 2, pad: i % 3 === 0, mood: rnd(.7, 1.2) }); } }
+  constructor(X, n) { this.X = X; this.L = []; this.joy = 0; this.n = n; this.hat = new Many(X.R, 'tophat', n); this.bon = new Many(X.R, 'bonnet', n); this.pad = new Many(X.R, 'paddle', n); this.bid = 0; const w = this.warm = new X.Body(X.R, WHO[0], 1.5); w.on = false; w.mesh.userData.still = true; /* so that their shader is made behind the loading picture */ }
+  fill() { for (let i = 0; i < this.n; i++) { const k = i / (this.n - 1), row = i % 3, A = (-118 + k * 236) * PI / 180, r = 19.6 + row * 2.4, y = 40.9 + row * 1.1, B = new this.X.Body(this.X.R, WHO[(i * 3 + (i / 7 | 0)) % WHO.length], 1.5 /* whoever sits before the lens makes way, as the bosses do */); B.u.uTint.value.set(...[[.35, .10, .22, .35], [.10, .20, .42, .35], [.42, .30, .08, .35], [.10, .32, .28, .35], [0, 0, 0, 0]][i % 5]); this.L.push({ B, A, p: v(STAGE[0] + sin(A) * r, y, STAGE[1] + cos(A) * r), yaw: A + PI, s: random() * 9, e: 0, hat: i % 2, pad: i % 3 === 0, mood: rnd(.7, 1.2) }); } }
   cheer(k) { this.joy = max(this.joy, k); }
   step(dt, G, show, side) {
     const X = this.X, t = X.T; if (show && !this.L.length) this.fill(); this.joy = max(0, this.joy - dt * .45); this.hat.begin(); this.bon.begin(); this.pad.begin(); if (!show) { for (const f of this.L) f.B.on = false; return; } const C = X.R.cam.position, H = G.hero.pos;
@@ -77,10 +77,15 @@ export class Buyers {
       const up = e, R = max(up, bid); eu(j.armL.q, -.35 * sit - 2.2 * up + sin(t * 9 + f.s) * .3 * up, 0, .25 * up + .05); eu(j.foreL.q, -.8 * sit * (1 - up) - .5 * up, 0, 0); eu(j.armR.q, -.35 * sit * (1 - R) - 2.3 * R + sin(t * 9 + f.s + 1) * .25 * up, 0, -.25 * R - .05); eu(j.foreR.q, -.8 * sit * (1 - R) - .35 * R, 0, 0); B.flush(); this.top(f);
     }
   }
-  top(f) { const h = f.B.b.head.w, m = f.B.M; f.topY ??= m.lo[1] + m.G.boundingBox.max.y - m.G.boundingBox.min.y - f.B.b.head.r.y - .09; M.copy(h).multiply(M2.makeRotationZ(f.hat ? .08 : -.05).setPosition(0, f.topY, -.02)); (f.hat ? this.hat : this.bon).add(M, ...(f.hat ? [[1, 1, 1], [1.5, .7, .8], [.8, 1.3, 1]][f.s * 3 % 3 | 0] : [[1, 1, 1], [.8, 1.2, 1.3], [1.2, 1.1, .7]][f.s * 3 % 3 | 0])); if (f.pad) { M.copy(f.B.b.handR.w).multiply(M2.makeRotationX(PI * .9).setPosition(-.03, -.07, .04)); this.pad.add(M); } }
-  dispose() { for (const f of this.L) f.B.dispose(); this.L.length = 0; for (const g of [this.hat, this.bon, this.pad]) { this.X.R.scene.remove(g.mesh); this.X.R.dropCaster(g.mesh); g.mesh.material.dispose(); } }
+  // is his head see-through by more than half? The same sum as in the shader (charshade.js): then hat and number go with it
+  faded(e) {
+    const c = this.X.R.cam.position, H = U.uHero.value, F = U.uFoe.value; if (H.w < -.5) return false; const near = (b, wide) => { P1.set(b.x, b.y, b.z).sub(c); const L = P1.length(), t = P0.dot(P1) / L; return [L, t, P1.multiplyScalar(t / L).distanceTo(P0) / wide(t / L)]; };
+    P0.set(e[12], e[13], e[14]).sub(c); if (P0.length() < 2.6) return true; const [L, t, k] = near(H, u => (2 - 1.05 * clamp(u, 0, 1)) * 1.4); if (t < L - .7 && L < 14 && k < .8) return true; if (F.w < .5) return false; const [M, s, q] = near(F, u => .9 + 1.9 * u); return s > .2 && s < min(M - 7, 11) - .7 && q < .8;
+  }
+  top(f) { const h = f.B.b.head.w; if (this.faded(h.elements)) return; const m = f.B.M; f.topY ??= m.lo[1] + m.G.boundingBox.max.y - m.G.boundingBox.min.y - f.B.b.head.r.y - .09; M.copy(h).multiply(M2.makeRotationZ(f.hat ? .08 : -.05).setPosition(0, f.topY, -.02)); (f.hat ? this.hat : this.bon).add(M, ...(f.hat ? [[1, 1, 1], [1.5, .7, .8], [.8, 1.3, 1]][f.s * 3 % 3 | 0] : [[1, 1, 1], [.8, 1.2, 1.3], [1.2, 1.1, .7]][f.s * 3 % 3 | 0])); if (f.pad) { M.copy(f.B.b.handR.w).multiply(M2.makeRotationX(PI * .9).setPosition(-.03, -.07, .04)); this.pad.add(M); } }
+  dispose() { for (const f of this.L) f.B.dispose(); this.L.length = 0; this.warm.dispose(); for (const g of [this.hat, this.bon, this.pad]) { this.X.R.scene.remove(g.mesh); this.X.R.dropCaster(g.mesh); g.mesh.material.dispose(); } }
 }
-const M2 = new M4();
+const M2 = new M4(), P0 = v(0, 0, 0), P1 = v(0, 0, 0);
 // ---- somebody who speaks: the body of a townsman, with a name of his own
 export class Person {
   constructor(X, model, who, p, yaw, tint) { this.X = X; this.who = who; const g = this.g = new HobGfx(X.R, model); g.me = who; if (tint) g.B.u.uTint.value.set(...tint); this.h = { pos: p.clone(), vel: v(0, 0, 0), yaw, st: 'ground', kind: 'fall', jumps: 0, tAir: 0, landV: 0, inv: 0, ph: X.G?.ph, turnV: 0 }; this.yaw = yaw; this.seen = 0; }

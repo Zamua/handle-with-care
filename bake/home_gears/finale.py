@@ -59,7 +59,7 @@ def roof_(w):
         for i in range(n):
             p = V(*a) + d * (i + .5) / n; ang = math.degrees(math.atan2(-d[1], abs(d[2])))
             with w.at(*p, R=rot(ang * s)): w.box((0, 0, 0), (2 * HU + .7, .11, l / n + .07), M('plain', '#c4482e' if i % 2 else '#b03e28', 1.), bevel=0)
-        with w.at(s * (HU - .1), HH, 0, 90 * s): w.mesh([(-HW, 0, 0), (HW, 0, 0), (0, R_, 0)], [[0, 1, 2]], [(0, 0), (8, 0), (4, 3)], OUT_); w.mesh([(-HW, 0, -.02), (HW, 0, -.02), (0, R_, -.02)], [[0, 2, 1]], [(0, 0), (8, 0), (4, 3)], WOOD_)
+        with w.at(s * (HU - .1), HH, 0, 90 * s): g = .05 + (R_ + .07) * E / (HW + E) - .05; P = [(-HW, 0), (HW, 0), (HW, g), (0, R_ + .06), (-HW, g)]; uv = [((x + HW) * 4 / HW, y * 1.2) for x, y in P]; w.mesh([(x, y, 0) for x, y in P], [[0, 1, 2], [0, 2, 3], [0, 3, 4]], uv, OUT_); w.mesh([(x, y, -.02) for x, y in P], [[0, 2, 1], [0, 3, 2], [0, 4, 3]], uv, WOOD_)
     w.box((0, HH + R_ + .06, 0), (2 * HU + .8, .2, .34), M('plain', '#8f3322', 1.), bevel=0); w.box((2.5, HH + 1.2, -1.2), (.8, 2.3, .8), M('plain', '#b0705a', 1.), bevel=0); w.box((2.5, HH + 3.5, -1.2), (.95, .16, .95), CO, bevel=0)
     for x in (-3, 3): w.box((x, HH + R_ + .1, 0), (.3, .3, .5), INK, bevel=0)
 kind('hs_roof', roof_, 40)

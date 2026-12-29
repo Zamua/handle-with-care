@@ -48,7 +48,7 @@ export function hands(g, glass, o) {
     // use, only when the game offers something. Kept while it is to be held
     const may = G.near || H.hook || H.turn; if (use) use++; if ((I.act || I.grip) && may && !use) { if (o.touch && !g.I.ctx && !H.hook && !H.turn) { P.lost++; } else { B.use(true); use = 1; } } else if (use > 3 && !I.grip) { B.use(false); use = 0; } else if (I.act && use > 12 && !H.hook && !H.turn) { B.use(false); use = 0; }
   };
-  P.free = () => { for (const c of [...on]) c[0] === 'M' && c.length === 2 ? mouse(+c[1], false) : key(c, false); for (const id in F) finger(id, F[id].el, false); look = null; jump = use = owe = riding = 0; };
+  P.free = () => { for (const c of [...on]) c[0] === 'M' && c.length === 2 ? mouse(+c[1], false) : key(c, false); for (const id in F) finger(+id, F[id].el, false); look = null; jump = use = owe = riding = 0; };
   return P;
 }
 // the last fight, as in dev/ship-stowe.mjs, but for somebody in the page

@@ -74,9 +74,9 @@ export const GIVES = { packer: 1.2, foreman: 1.5, stacker: 1.5, plough: 1.5, auc
 // one body with bones. Poses are set as turns relative to the bone above; flush() works out the rest
 const none = M => M.none ??= (() => { const G = new THREE.BufferGeometry(), L = M.L.at(-1); for (const k in L.attributes) G.setAttribute(k, L.attributes[k]); G.setIndex(L.index); G.setDrawRange(0, 0); return G; })();
 export class Body {
-  constructor(R, name) {
+  constructor(R, name, way) {
     const M = this.M = models[name], n = M.bones.length; this.R = R; this.u = { ...own(), uBones: { value: Array.from({ length: n * 3 }, () => new THREE.Vector4()) } };
-    this.way = GIVES[name] || ''; this.mat = mat(SKIN_V(n), SKIN_F, look(R, M, this.u)); if (this.way) this.mat.defines = { ...this.mat.defines, GIVE: this.way }; this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
+    this.way = way || GIVES[name] || ''; this.mat = mat(SKIN_V(n), SKIN_F, look(R, M, this.u)); if (this.way) this.mat.defines = { ...this.mat.defines, GIVE: this.way }; this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
     this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush(); this.mesh.near = () => this.far(true) * lens(R) < SMALL; this.mesh.within = F => this.seen(F);
     if (M.L.length > 1) { this.mesh.updateMatrixWorld = () => { const i = this.far(), L = this.L ?? M.L; this.mesh.L = [this.seen() ? L[i] : none(M), L[Math.max(i, 1)]]; }; this.mesh.updateMatrixWorld(); }   // called once a frame when the camera stands where it will be for the picture
   }
