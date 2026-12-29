@@ -13,6 +13,8 @@ export async function tidy() {
 }
 // a packet is kept as a Blob: that lies outside of the page's own memory
 export async function file(name, on) { if (!F) return fetchAll(name, on); const q = F[name]; if (!q) throw new Error('no ' + name); if (typeof q === 'string') return unzip(await fetchAll('a/' + q, on)); const [i, at, n] = q; const b = await (got[i] ??= fetchAll('a/' + P[i][0], on).then(b => { const z = new Blob([b]); gone(b); return z; })); return unzip(await b.slice(at, at + n).arrayBuffer()); }
+// asks for files that are needed a little later, so that they come together with the first ones
+export const early = (names, on) => F ? Promise.all([...new Set(names.map(n => F[n]).filter(Array.isArray).map(q => q[0]))].map(i => got[i] ??= fetchAll('a/' + P[i][0], on).then(b => { const z = new Blob([b]); gone(b); return z; }))) : Promise.resolve();
 // what belongs to a place: let go of it when he has left (unpacked it lives on elsewhere), and put the next one by while he plays, so that the way there is short and works without a network
 export const drop = id => { for (const i of O[id] || []) delete got[i]; };
 export async function fetchAhead(id) { if (!O[id] || navigator.connection?.saveData || !navigator.serviceWorker?.controller) return; for (const i of O[id]) try { if (!await caches.match('a/' + P[i][0])) await (await fetch('a/' + P[i][0], { priority: 'low' })).arrayBuffer(); } catch { return; } }
