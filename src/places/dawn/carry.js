@@ -102,12 +102,11 @@ class Carry {
     } else if (this.t > 1.4) this.pass(G, id);
   }
   tilt(G, dt, moving) { const T = this.time, to = this.phase === 'tip' ? this.low * (TIP * (1 - this.pull) + .02 * sin(T * 2.3)) : sin(this.s * 1.3) * .022 * min(1, this.v); this.rv += ((to - this.roll) * 26 - this.rv * 5.5) * dt; this.roll += this.rv * dt; }
-  // the tree: its thick end sits fast in the planks until the thin end has been pulled round, then all of it can be dragged off the ramp, down on to the street
+  // the tree: he pulls at whichever end he likes. First it comes loose and turns, then all of it can be dragged off the ramp, down on to the street
   pulling(G, dt, I) {
     const T = this.tree, H = G.hero; if (T.k >= 1) return; const l = hypot(H.pos.x - T.p.x, clamp(H.pos.z - T.p.z, -99, 99) - clamp(H.pos.z - T.p.z, -4.4, 4.4)); if (l > 7.5 || H.st !== 'ground' || H.dead || H.lock || this.busy(G)) return;
     begin(G, 'hill2'); const thin = H.pull ? H.pull.id === 'thin' : H.pos.z > T.p.z + .4, p = thin ? T.thin : T.thick; G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p };
-    if (thin) { const s = haul(G, dt, I, 'thin', p, T.turn, { stuck: T.turn >= 1 }); T.turn = min(1, T.turn + s / 1.3); if (T.turn >= 1 && s) { H.pull = null; H.calm = .14; G.emit('c:turn', { p: p.clone() }); } }
-    else { const s = haul(G, dt, I, 'thick', p, T.k, { stuck: T.turn < 1 }); T.k = min(1, T.k + s / 1.5); T.shake = H.pull?.held && T.turn < 1 ? H.pull.s : 0; if (T.shake && !T.told) { T.told = true; G.emit('c:stuck', { p: p.clone() }); } if (T.k >= 1) G.emit('c:tree', { p: T.p.clone() }); }
+    const was = T.turn, loose = was < 1, s = haul(G, dt, I, thin ? 'thin' : 'thick', p, loose ? was : T.k); if (loose) { T.turn = min(1, was + s / 1.3); T.shake = H.pull?.held && !thin ? H.pull.s * .5 : 0; if (T.turn >= 1) G.emit('c:turn', { p: p.clone() }); } else { T.k = min(1, T.k + s / 1.5); T.shake = 0; if (T.k >= 1) G.emit('c:tree', { p: T.p.clone() }); }
   }
   fell(G, dt) {
     const T = this.tree; if (T.k >= 1) T.t += dt; if (!G.hero.pull) T.shake = 0; const k = T.k * .06, u = clamp(T.t / 1.3, 0, 1), w = u * u, n = T.turn * T.turn * (3 - 2 * T.turn); T.x = k * 5 + n * .5 + 6.6 * w; T.z = k * 4 + 11.4 * w; T.y = -(this.y(T.p.x) - this.y(T.p.x + T.x)); T.roll = -w * 5.4 + (T.shake || 0) * .05 * sin((this.time || 0) * 30); T.yaw = .24 * n * (1 - w) - .5 * w;
@@ -156,7 +155,7 @@ function draw(X) {
     on: {
       'c:go'() { once('h_go'); snd('trainhorn', S.f?.pos); }, 'c:roll'({ on, p }) { snd(on ? 'metal' : 'squeak', p, .7); if (!on) snd('crumple', p, .5); },
       'c:tip'({ id, p }) { snd('squeak', p, 1.2); snd('crumple', p); X.cam.hit(.3); once(id === 'tip1' ? 'h_3' : 'h_tip2', .2); }, 'c:straight'({ id, p }) { snd('slam', p); X.cam.hit(.35); dust(p.clone().setY(p.y - 1), 8, 3.4, .7); if (id === 'tip1') once('h_ok', .8); },
-      'c:tree'({ p }) { snd('crack', p); snd('whoosh', p); X.G.later.push([1.2, () => { const q = v(p.x + 6.9, 23.6, p.z + 9); snd('slam', q); X.cam.hit(.4); dust(q, 14, 3, 1.1); }]); }, 'c:turn'({ p }) { snd('crack', p, .7); snd('clack', p); X.cam.hit(.15); dust(p, 6, 1.2, .5); }, 'c:stuck'({ p }) { snd('strain', p, .7); once('h_thin', .3); }, haul({ id }) { if (id === 'hill3') once('h_hook', .3); }, 'c:hook'({ p }) { snd('clack', p); snd('ding', p, .6); X.cam.hit(.12); }, 'c:off'({ p }) { snd('crumple', p, .6); }, 'c:free'({ p }) { snd('clack', p); snd('trainhorn', p); once('h_4', .8); }, 'c:plot'() { once('h_plot'); }, 'c:down'({ p }) { snd('slam', p); snd('boom', p, .5); X.cam.hit(.6); dust(p, 18, 4.6, 1.3); once('h_bolt', 1.2); },
+      'c:tree'({ p }) { snd('crack', p); snd('whoosh', p); X.G.later.push([1.2, () => { const q = v(p.x + 6.9, 23.6, p.z + 9); snd('slam', q); X.cam.hit(.4); dust(q, 14, 3, 1.1); }]); }, 'c:turn'({ p }) { snd('crack', p, .7); snd('clack', p); X.cam.hit(.15); dust(p, 6, 1.2, .5); }, haul({ id }) { if (id === 'hill3') once('h_hook', .3); }, 'c:hook'({ p }) { snd('clack', p); snd('ding', p, .6); X.cam.hit(.12); }, 'c:off'({ p }) { snd('crumple', p, .6); }, 'c:free'({ p }) { snd('clack', p); snd('trainhorn', p); once('h_4', .8); }, 'c:plot'() { once('h_plot'); }, 'c:down'({ p }) { snd('slam', p); snd('boom', p, .5); X.cam.hit(.6); dust(p, 18, 4.6, 1.3); once('h_bolt', 1.2); },
     },
     tick(dt, G) {
       const c = G && C(G); if (!c) return; if (!S.L || S.G !== G) { drop(); load(G, c); }
@@ -170,7 +169,7 @@ function draw(X) {
       if (!far) for (const x of [-1.5, 1.5]) if (!G.done.has('c:last')) cable(v(x, -.6, 5.).applyQuaternion(c.m.q).add(c.m.pos), v(x * .3, 1.5, -3.5).applyEuler(E.set(c.eng.pitch, c.eng.yaw, 0)).add(c.eng.pos), .06, .02);
       // the airship that takes the front end: it comes in from the west once the engine is off, and goes when the house stands
       S.ship ??= new X.Gear(R, 'tug', 1); S.ship.begin(); if (!far && G.done.has('c:last') && c.gone < 5) { const u = clamp((c.s - STOPS[4][1]) / (STOPS[5][1] - STOPS[4][1]), 0, 1), k = 1 - u * u * (3 - 2 * u), up = min(60, c.gone * c.gone * 2.2), at = v(c.m.pos.x - 46 * k, c.m.pos.y + SHIP.hang + 7 * k + up + .2 * sin(X.T * .7), c.m.pos.z + 8 * k); S.ship.add(A.compose(at, q.setFromAxisAngle(UP, .3), one)); if (k < .02) for (const [i, h] of c.hooks.entries()) { cable(at.clone().add(v(i ? -2 : 2, 0, 0)), h.p, .08, .01); if (c.here === 'hook' && h.k < 1 && G.hero.pull?.id !== h) shine(h.p, dt); } } S.ship.end();
-      if (c.here === 'tree' && c.tree.k < 1 && !G.hero.pull) shine(c.tree.turn < 1 && !c.tree.told ? G.hero.pos.z > c.tree.p.z + .4 ? c.tree.thin : c.tree.thick : c.tree.turn < 1 ? c.tree.thin : c.tree.thick, dt);
+      if (c.here === 'tree' && c.tree.k < 1 && !G.hero.pull) shine(G.hero.pos.z > c.tree.p.z + .4 ? c.tree.thin : c.tree.thick, dt);
       const near = R.cam.position.distanceTo(c.m.pos) < 60; for (const o of S.in) { o.g.on = o.g.B.on = near; if (!near) continue; o.h.pos.copy(o.at).applyQuaternion(c.m.q).add(c.m.pos); o.h.yaw = c.yaw + o.yaw; stand(o, dt, q.copy(c.m.q).multiply(qi.setFromAxisAngle(UP, o.yaw))); }
       const fi = S.finch, H = G.hero, d = R.cam.position.distanceTo(fi.h.pos) < 80; fi.g.on = fi.g.B.on = d; if (d) { fi.h.yaw += clamp(wrap(atan2(c.m.pos.x - fi.h.pos.x, c.m.pos.z - fi.h.pos.z) - fi.h.yaw), -2 * dt, 2 * dt); if (c.s > TURN && c.v > .3 && (S.wave = (S.wave || 0) - dt) < 0) { S.wave = 2.6; fi.g.play(random() < .5 ? 'cheer' : 'nod', 1.4); } stand(fi, dt); }
       // words on the way

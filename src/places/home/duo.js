@@ -84,7 +84,7 @@ export function direct(G, dt) {
 }
 // ---- the neighbors can do something about the big ones, too: they open the moment
 const big = (G, n) => { const D = duo(G); return !D?.run || D.a.dead ? [] : [D.a, D.b].filter(f => !/roar|hot|lift|drag|enter/.test(f.st)).sort((x, y) => x.pos.distanceToSquared(n.p) - y.pos.distanceToSquared(n.p)).slice(0, 1); };
-for (const [who, at, st] of [['oakley', .6, 'drag'], ['finch', .5, 'lift'], ['baker', .7, 'stuck']]) {
+for (const [who, at, st] of [['oakley', .6, 'drag'], ['finch', .9, 'lift'], ['baker', .7, 'stuck']]) {
   const was = { ...DO[who] }; DO[who].pick = (G, n) => { const L = who === 'baker' ? [] : was.pick(G, n); return L.length ? L : duo(G)?.run && G.fight ? big(G, n) : was.pick(G, n); };
   DO[who].step = (G, n, dt) => { const f = n.L[0]; if (!f?.duo) return was.step(G, n, dt); if (n.hit || n.t < at || f.dead) return; n.hit = 1; f.skid = f.run = 0; if (st === 'stuck') { f.stuck = 3.2; f.dough = 3.2; G.emit('dough', { n, f }); open(f); } else { f.drag = n.p; f.to(st); G.emit(st === 'lift' ? 'lifted' : 'dragged', { n, f }); } };
 }

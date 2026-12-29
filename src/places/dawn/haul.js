@@ -1,6 +1,6 @@
 // Where the homes are hauled back there are no robots, only things to work out. Six of them, in the places where a fight used to be; a bolt or the next part of the way waits for each, as it did for the fight (G.zones[id].fin, saved as 'z:<id>').
 // market: a floating house is led to the Stacker (haul_market.js). stack2: what has slid to the low side of a terrace is pulled up again. stack3: a house that is caught on the tower is swung free
-// hill: a heap of furniture lies in the road (haul_hill.js). hill2: the tree, thin end first. hill3: the ropes of an airship are pulled down on to the house, so that the brother in front can go (in carry.js, where the house is). Nothing in here can be lost, and every state leads on (dev/dawn-haul.mjs tries them all)
+// hill: a heap of furniture lies in the road (haul_hill.js). hill2: the tree, by either end. hill3: the ropes of an airship are pulled down on to the house, so that the brother in front can go (in carry.js, where the house is). Nothing in here can be lost, and every state leads on (dev/dawn-haul.mjs tries them all)
 import { Vector3 as V3 } from 'three'; import { pull } from '../../sim/pull.js'; import { MARKET } from './haul_market.js'; import { HILL } from './haul_hill.js';
 const { min } = Math;
 export const HAUL = { market: { wash: 237 }, stack2: { wash: 162 }, stack3: { wash: 238 }, hill: { wash: 367, solder: 1 }, hill2: { wash: 116 }, hill3: { wash: 388, solder: 1 } };      // what the robots paid there before: DESIGN.md, "Balance"

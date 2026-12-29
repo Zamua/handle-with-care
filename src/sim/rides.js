@@ -6,7 +6,7 @@
 import * as THREE from 'three'; import { Rail } from './rail.js';
 const V3 = THREE.Vector3, { min, max, abs, sign, hypot, atan2, sin, PI } = Math, clamp = (x, a, b) => min(b, max(a, x)), a = new V3(), b = new V3(), n = new V3(), sm = x => x * x * (3 - 2 * x);
 export const R = {
-  hop: .36, wait: .62,         // seconds a change of rail takes, and the longest he flies when the other rail is only about to begin
+  hop: .36, wait: .62, soon: 1.6,         // seconds a change of rail takes, the longest he flies when the other rail is only about to begin, and how early a jump that way still means the rail
   far: 8.5, up: 1.15,          // how far off the other rail may be, and how high he goes over
   late: .20, keep: .45,        // so long he can still hop after the end of a rail, and so long a push counts before there is a rail
   jump: 8.6, fall: 26, duck: .55, low: .5,   // the jump on the rail; how long one press ducks at least; how high he must be over what lies low
@@ -43,12 +43,16 @@ export class Ride {
   beside(r, u, off, d, v) {
     let best = null; for (const o of this.sides) { if (o === r) continue; const t = max(R.hop, (o.u0 + 1 - u) / v), w = u + v * t; if (t > R.wait || w > o.u1 - (o.last ? 6 : 2)) continue; const x = (o.side(w) - off) * d; if (x < 1 || x > R.far || best && best.x <= x) continue; best = { r: o, x, t }; } return best;
   }
+  // a rail on that side that he can only just not reach yet: whoever presses too early for it stays on
+  soon(q, d) { const x = q.r.side(q.u); return this.sides.some(o => o !== q.r && o.u0 > q.u && o.u0 - q.u < q.v * R.soon && (o.side(o.u0) - x) * d > 1 && (o.side(o.u0) - x) * d < R.far); }
   step(H, q, dt, I) {
-    const G = this.G; if (q.u === undefined) { q.u = q.r.u(q.s); q.arm = false; q.want = q.wantT = q.duck = q.held = q.over = q.wob = 0; q.open = 1; } this.u = q.u; if (q.open < 1) q.open = min(1, q.open + dt / R.open);
+    const G = this.G; if (q.u === undefined) { q.u = q.r.u(q.s); q.arm = false; q.want = q.wantT = q.duck = q.held = q.over = q.wob = 0; q.open = 1; for (const t of this.things) { if (t.k !== 'gift') t.up = true; t.on_ = 0; } } this.u = q.u; if (q.open < 1) q.open = min(1, q.open + dt / R.open);
     if (q.fall) return this.down(H, q, dt);
     q.v += (this.pace() - q.v) * min(1, dt * 1.4); const was = q.u; q.u += q.v * dt; this.u = q.u; this.way.dir(q.u, n); const l = hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, right = I.z * nx - I.x * nz, back = -(I.x * nx + I.z * nz);
     // ---- one push to the side is one rail over. Whoever goes on holding gets on to the next one after a while
     if (abs(right) < .35) { q.arm = true; q.held = 0; } else if (abs(right) > .55 && !q.arm && !q.hop && (q.held += dt) > .5) { q.arm = true; q.held = 0; } if (q.arm && abs(right) > .55) { q.arm = false; q.want = sign(right); q.wantT = R.keep; q.held = 0; } if (q.wantT > 0 && (q.wantT -= dt) <= 0) q.want = 0;
+    // off it for good: jump to a side where no other rail is and none is about to begin, or a second jump on the way up
+    const off = q.hop || q.want || q.u >= q.r.u1 ? null : H.offRail(q, nx, nz, I), d = sign(right); if (off && !(off === 'side' && abs(right) > .35 && (this.beside(q.r, q.u, q.r.side(q.u), d, q.v) || this.soon(q, d)))) return H.leap(q, nx, nz, I, off);
     if (I.jump && !q.want && abs(right) > .35 && this.beside(q.r, q.u, q.r.side(q.u), sign(right), q.v)) { q.want = sign(right); q.wantT = R.keep; q.arm = false; } else if (I.jump) H.buf = .2; else H.buf = max(0, H.buf - dt);
     if (I.low || I.crouch || back > .75 && abs(right) < .4) q.duck = max(q.duck, R.duck); else q.duck = max(0, q.duck - dt);
     const end = q.u >= q.r.u1 && !q.hop; if (this.tries >= R.help && !q.hop && !q.want) this.lead(q);

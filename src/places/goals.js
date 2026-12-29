@@ -1,13 +1,13 @@
 // What he is after, for the pause page: one goal, and under it the steps he knows of. It is worked out afresh from the state of the game each time, so it fits an old save as well (test: dev/goals.mjs).
 // A place is a list of chapters: [goal, ...stages]. A stage is one step, or a list of steps he may take in any order. The next stage is only shown once the one before is done, so nothing is given away.
 // A step: [words, done(G), at(G)]. at: where in the world it is, { x, y, z }; things that move are asked anew each time. Few words, plain ones, and nothing he hasn't seen or been told
-import { FIGHTS } from './goal_fights.js';
+import { FIGHTS } from './goal_fights.js'; import { WAYS, NOW, along } from './ways.js';
 const did = (...k) => G => k.some(k => G.done.has(k)), said = k => G => G.said.has(k), beat = did('beat', 'end');
 const won = id => G => !!G.zones[id]?.fin || G.done.has('z:' + id), valve = (G, id) => G.valves.find(o => o.id === id), wound = id => G => G.done.has('r:' + id) || valve(G, id)?.k >= 1;
 // he has reached this checkpoint, or a later one. Only for places with one way through
 const past = id => G => G.checks.indexOf(G.check) >= G.checks.findIndex(k => k.id === id);
 const check = id => G => G.checks.find(k => k.id === id)?.p, zone = id => G => G.zones[id]?.p, bolt = id => G => valve(G, id)?.p, spot = (x, y, z) => () => ({ x, y, z }), or = (...L) => G => { for (const f of L) { const p = f(G); if (p) return p; } };
-const to = (t, id) => [t, past(id), check(id)], win = (t, id) => [t, won(id), or(G => G.fight === G.zones[id] && foe(G)?.pos, zone(id))], turn = (t, id) => [t, wound(id), bolt(id)], hit = (t, id, ...more) => [t, did('n:' + id, ...more), G => G.knocks.find(o => o.id === id)?.p];
+const to = (t, id) => [t, past(id), check(id)], win = (t, id) => [t, won(id), zone(id)], turn = (t, id) => [t, wound(id), bolt(id)], hit = (t, id, ...more) => [t, did('n:' + id, ...more), G => G.knocks.find(o => o.id === id)?.p];
 // the robot that is nearest to him, so that the last one behind a crate is found
 function foe(G) { let o = null, b = 1e9; for (const f of G.foes) { const d = f.dead || f.gone || f.zone !== G.fight ? 1e9 : f.pos.distanceToSquared(G.hero.pos); if (d < b) { b = d; o = f; } } return o; }
 // the boss himself once he is there
@@ -47,15 +47,28 @@ export const GOALS = {
   dawn: [['Help everybody home', [['Help at the market', did('lit:market'), or(G => ['stack1', 'stack2', 'stack3'].map(id => valve(G, id)).find(o => o && o.k < 1)?.p, check('market'))], ['Help on the hill', did('lit:hill'), or(G => G.dawn?.carry?.m?.pos, check('hill'))], ['Help at the lighthouse', did('lit:rock'), or(bolt('lamp'), check('rock'))]]],
     ['Get the key for Dennis\'s clock', ['Get back to the harbour', did('chased'), check('bay')], last('Stop the engine', 'bay')]],
 };
-// { goal, over, steps: [{ t, ok, at }], at, tip }: the steps to show, at most three: those of this stage, or this one and the two behind him. at: where to go next, the nearest one if there are several
-// ANY: steps of one stage may be taken in any order, and the way goes to the nearest. false: one after the other, as they stand in the list, and only the first open one has a place
-export const ANY = false;
+// ---- where exactly he goes for a step: { at, way, now }. way: which spot of the way it is, so that the marker comes again with each. now: a few words under the step, when something else comes first
+// A bolt sleeps until the fight round it is won: then the fight is what comes next, and in a fight the robot that is nearest. Nothing here ever points to a bolt that can't be turned yet (test: dev/goals.mjs)
+const FIRST = 'Beat the robots there first', SAY = { home: { hill: 'Beat the robots on the square' } };
+export const sleeps = (G, p) => { const o = p && G.valves.find(o => o.k < 1 && o.st !== 'ready' && o.st !== 'rise' && Math.hypot(o.p.x - p.x, o.p.y - p.y, o.p.z - p.z) < .1); return o && (o.st === 'under' || o.after && !G.zones[o.after]?.fin) ? o : null; };
+// the bolt right beside him that can't be turned yet
+export const dozing = G => !G.fight && !G.hero.lock && !G.hero.dead && G.valves?.find(b => b.k < 1 && Math.abs(b.p.y - G.hero.pos.y) < 3 && Math.hypot(b.p.x - G.hero.pos.x, b.p.z - G.hero.pos.z) < 3.4 && sleeps(G, b.p)) || null;
+// the words for a fight that comes first. Where things are hauled (level 10) nobody is there to be beaten
+export const first = (G, id) => G.place === 'dawn' ? undefined : SAY[G.place]?.[id] || FIRST;
+function whither(G, q) {
+  const F = G.fight; if (F && !F.boss) { const f = foe(G), n = G.foes.filter(f => !f.dead && !f.gone && f.zone === F).length; return { at: f?.pos /* nobody for a moment, between two waves */, way: `${F.id} ${F.wave} ${n && n < 3 ? n : ''}`, now: G.valves.some(o => o.after === F.id && o.k < 1) ? first(G, F.id) : undefined }; }
+  const own = NOW[G.place]?.[q[0]]?.(G); if (own?.at) return { at: own.at, way: own.n, now: own.at.now };
+  let to = q[2](G), now, stop; if (!to) return {}; const o = sleeps(G, to); if (o && o.st !== 'under') { const z = G.zones[o.after]; now = first(G, z.id); to = z.p; stop = p => Math.abs(p.y - z.p.y) < 6 && !!z.inside?.(p.x, p.z); }
+  const L = WAYS[G.place]?.[q[0]]; if (!L) return { at: to, now, way: o ? 'first' : undefined }; const w = along(G, L, to, stop); return { at: w.at, way: w.n + (o ? 'f' : ''), now: w.at.now || now };
+}
+// { goal, over, steps: [{ t, ok, at, now }], at, tip }: the steps to show, at most three: those of this stage, or this one and the two behind him. at: where to go next, the nearest one if there are several
+// Steps of one stage are done one after the other, as they stand in the list, and only the first open one has a place
 export function goalOf(G) {
   const C = GOALS[G.place]; if (!C) return null; const L = C.flatMap(([goal, ...S]) => S.map(s => ({ goal, steps: Array.isArray(s[0]) ? s : [s] }))), over = beat(G), fin = s => s.steps.every(q => q[1](G)); let i = 0; if (over) i = L.length; else for (let k = L.length - 1; k >= 0; k--) if (fin(L[k])) { i = k + 1; break; }
   // the last step may be done a moment before the level counts as won
-  const now = L[i], goal = (now || L.at(-1)).goal, show = [], put = (q, ok) => { const p = ok ? null : q[2](G); show.push({ t: q[0], ok, at: p ? { x: p.x, y: p.y, z: p.z } : null }); };
+  const now = L[i], goal = (now || L.at(-1)).goal, show = [], put = (q, ok) => { const w = ok || show.some(s => !s.ok) ? {} : whither(G, q), p = w.at; show.push({ t: q[0], ok, at: p ? { x: p.x, y: p.y, z: p.z } : null, way: w.way, now: w.now }); };
   if (now?.steps.length > 1) for (const q of now.steps) put(q, q[1](G)); else { for (const s of L.slice(0, i).filter(s => s.goal === goal && s.steps.length === 1).slice(-2)) put(s.steps[0], true); if (now) put(now.steps[0], false); }
   // against a boss: what can be done right now
   const boss = G.fight?.boss && now && G.foes.find(f => f.k.boss && !f.dead && f.st !== 'enter' && f.st !== 'sleep'), tip = boss && FIGHTS[boss.t]?.(boss, G) || null; if (tip) { if (show.length > 2) show.shift(); show.push({ t: tip[0], ok: false, at: tip[1], tip: true }); }
-  const p = G.hero.pos, far = s => (s.at.x - p.x) ** 2 + (s.at.y - p.y) ** 2 + (s.at.z - p.z) ** 2, open = show.filter(s => s.at).sort((a, b) => ANY ? far(a) - far(b) : 0); if (!ANY) for (const s of open.slice(1)) if (!s.tip) s.at = null; return { goal, over: !now, steps: show, at: tip ? tip[1] : open[0]?.at || null, i, way: G.tower?.way?.n, stay: !!G.tower?.far, tip: tip && { t: tip[0], n: tip[2] || 0, hp: boss.hp } };
+  const open = show.filter(s => s.at); return { goal, over: !now, steps: show, at: tip ? tip[1] : open[0]?.at || null, i, way: G.tower?.way?.n ?? show.find(s => !s.ok && !s.tip)?.way, stay: !!G.tower?.far, tip: tip && { t: tip[0], n: tip[2] || 0, hp: boss.hp } };
 }

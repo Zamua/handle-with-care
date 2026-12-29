@@ -60,7 +60,7 @@ export default {
     const h = S(G); for (const o of h.hang) swing(o, G, dt); for (const q of h.aboard) q.q.p.copy(h.hang.find(o => o.id === q.on).m.pos).add(q.at); h.turn?.step(G, dt);
     // Mr Finch: the first time he is called his balloon comes down, and from then on it is there
     const T = state(G), n = T.neighbors.find(n => n.id === 'finch1'), o = T.balloons.find(o => o.id === 'finch'); if (!n || !o) return;
-    if (!G.done.has('finch')) n.own ??= { T: 2.4, pick: () => [{}], step() { G.done.add('finch'); } }; if (G.done.has('finch')) { if (n.st !== 'do') n.own = undefined; if (h.down === 0 && !h.sent) h.down = COME; h.down = min(COME, h.down + dt); } else h.sent = 1;
+    if (!G.done.has('finch')) n.own ??= { say: () => 'Call the balloon', T: 2.4, pick: () => [{}], step() { G.done.add('finch'); } }; if (G.done.has('finch')) { if (n.st !== 'do') n.own = undefined; if (h.down === 0 && !h.sent) h.down = COME; h.down = min(COME, h.down + dt); } else h.sent = 1;
     if (h.down < COME) { const k = h.down / COME; o.k = o.goal = 0; o.m.on = false; o.m.vel.set(0, 0, 0); o.m.pos.copy(o.a); o.m.pos.y += FAR * (1 - k) ** 2; } else if (!o.m.on) { o.m.on = true; G.emit('balloonhere', { b: o }); }
   },
   // bell, clock, pendulum and windmill go on as in the first level

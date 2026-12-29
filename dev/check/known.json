@@ -396,7 +396,7 @@
     [42, 52.2, 30, "a curtain"],
     [42, 52.2, 36, "a curtain"]
   ],
-  "clip": [
+  "clip": [[1.2, 28.1, -27.3, "the carpet's step lies over the dark edge of the floor"], 
     [-63.4, 20.8, -17.8, "sits in a bath"],
     [73.3, 39.3, 48.6, "furniture with long posts, stands on them as meant"],
     [20.7, 15.3, 77.8, "hat on its hook"],

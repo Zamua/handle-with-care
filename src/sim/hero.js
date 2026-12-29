@@ -21,6 +21,8 @@ export const THROW = [11, 12, 13, 14, 15];
 export const FALL = { shut: .62, dead: 1.15, max: 26, min: 9, high: 2.3, sec: .86, room: 2.75, hop: .30 };
 // a long fall that ends on firm ground, with nothing done about it by the player: Dennis breaks it, late. least: only when he would hit the ground faster than this (m/s, 8 m of falling), spin: s his motor runs before it pulls, soft: how fast he then sinks (m/s), pull: how hard it takes hold, over: m of floating at the end, most: s, then he lets go (a slope too steep to stand on)
 export const BREAK = { least: 22.6, spin: .26, soft: 4, pull: 9, over: 1.2, most: 1.3, keep: .4 };
+// jumping off a rail. along: the stick points at least so far away from its way (cosine), again and low: a second press counts from this height on and, once he comes down, no lower than this (m), keep: how much of the rail's way stays in it, up and back: how fast up, and how much of his pace is left when he jumps back, side and on: so long this rail doesn't catch him again (s)
+export const OFF = { along: .77, again: .12, low: .9, keep: .6, up: 8.8, back: .6, side: 1.2, on: 3 };
 export const blow = (n, lvl) => ROW[(lvl || 1) - 1][n];
 // the bolt that opens a gate: at = when the beam has it and he goes to it, lock = when the wrench sits in it. How often round, how fast (turns of the clock, rad/s), how high it stands and how far it sinks in one turn
 export const BOLT = { turns: 2, speed: 3.3, up: .47, down: -.41, pitch: .09, r: 1.06, arm: .36, back: .3, at: .54, go: .26, lock: .82, near: 3.4 };
@@ -127,14 +129,22 @@ export class Hero {
   // the lunge: straight ahead, never over an edge
   dash(m, q) { const v = this.vel, on = m.t > .09 && m.t < q.hit, sx = sin(this.yaw), sz = cos(this.yaw); let k = on ? q.dash * m.k : 0; if (on && this.edgy()) k = 0; if (on || m.t < q.hit + .06) { v.x = sx * k; v.z = sz * k; } m.dash = k > 1; }
   swing(n, I, wl) { this.mBuf = 0; this.row = 0; const q = blow(n, this.wlvl) || blow(0, this.wlvl); if (wl > .2) this.yaw = atan2(I.x, I.z); let k = wl > .2 || n ? 1 : .55; const t = this.near?.(this.pos, this.yaw); if (t) { this.yaw = atan2(t.x - this.pos.x, t.z - this.pos.z); k = min(1.6, max(0, (hypot(t.x - this.pos.x, t.z - this.pos.z) - .9) / ((q.step || 7) * .16))); } if (q.dash) k = t ? 1 : .42; this.m = { n, q, t: 0, k }; this.emit('whoosh', { n }); }
-  // ---- rails: a curve to slide along; jump to leave it or to clear what lies on it, left and right change to the next one
+  // ---- rails: a curve to slide along. Jump clears what lies on it and comes down on it again; jump with the stick to the side or back, or a second jump on the way up, takes him off it wherever he is. Left and right change to the next one
+  // does he want off now? nx, nz: which way the rail goes. 'side': where the stick points, 'on': straight ahead
+  offRail(q, nx, nz, I) { if (!I.jump || this.lock) return null; const l = hypot(I.x, I.z); if (l > .4 && (I.x * nx + I.z * nz) / l < OFF.along) return 'side'; return q.y > OFF.again && (q.vy > 0 || q.y > OFF.low) ? 'on' : null; }
+  // off it with the pace he has. He can still jump once more and glide
+  leap(q, nx, nz, I, how) {
+    const l = hypot(I.x, I.z), side = how === 'side', x = side ? nx * OFF.keep + I.x / l : nx, z = side ? nz * OFF.keep + I.z / l : nz, m = hypot(x, z) || 1, v = q.v * (side && (I.x * nx + I.z * nz) / l < -.5 ? OFF.back : 1);
+    this.rail = null; this.leave('jump'); this.jumps = 1; this.vel.set(x / m * v, OFF.up, z / m * v); this.yaw = atan2(x, z); this.offFor = side ? OFF.side : OFF.on; this.emit('jump', { kind: 'jump' });
+  }
   ride(r, s) { this.cling = null; this.rail = { r, s, v: max(9, hypot(this.vel.x, this.vel.z)), y: 0, vy: 0, side: 0, lean: 0, off: null }; this.st = 'rail'; this.m = null; this.dodge = null; this.gliding = false; this.emit('rail', {}); }
   onRail(dt, I) {
     if (this.rail.r.ride) return this.rail.r.ride.step(this, this.rail, dt, I);
-    const q = this.rail, L = q.r.len; q.v += (15.5 - q.v) * min(1, dt * .8); q.s += q.v * dt; if (I.jump) this.buf = .16; else this.buf = max(0, this.buf - dt); if (q.y <= 0 && this.buf > 0) { q.vy = 8.6; q.y = .01; this.buf = 0; this.emit('jump', { kind: 'rail' }); } if (q.y > 0) { q.vy -= 26 * dt; q.y = max(0, q.y + q.vy * dt); if (q.y === 0) this.emit('clack', {}); }
+    const q = this.rail; q.v += (15.5 - q.v) * min(1, dt * .8); q.s += q.v * dt; const n0 = q.r.dir(q.s, b), nl = hypot(n0.x, n0.z) || 1, off = this.offRail(q, n0.x / nl, n0.z / nl, I); if (off) { const d = I.x * n0.z - I.z * n0.x, o = off === 'side' && !q.hop && abs(d) > .5 ? q.r.beside?.(q.s, sign(d), this.pos) : null; if (!o || o.s > o.r.len - 8) return this.leap(q, n0.x / nl, n0.z / nl, I, off); q.gone = true; q.hop = { t: 0, from: this.pos.clone() }; q.r = o.r; q.s = o.s; q.y = q.vy = q.wait = 0; this.emit('jump', { kind: 'rail' }); I.jump = false; }
+    if (I.jump) this.buf = .16; else this.buf = max(0, this.buf - dt); if (q.y <= 0 && this.buf > 0) { q.vy = 8.6; q.y = .01; this.buf = 0; this.emit('jump', { kind: 'rail' }); } if (q.y > 0) { q.vy -= 26 * dt; q.y = max(0, q.y + q.vy * dt); if (q.y === 0) this.emit('clack', {}); }
     const c = q.r.at(q.s, a), n = q.r.dir(q.s, b); this.yaw = atan2(n.x, n.z); const side = I.x * n.z - I.z * n.x; q.lean += (side * -.5 - q.lean) * min(1, dt * 6); this.side = side;
     if (q.hop) { q.hop.t += dt / .42; const k = min(1, q.hop.t); this.pos.copy(q.hop.from).lerp(c, k); this.pos.y += sin(k * PI) * 1.2; if (k >= 1) { q.hop = null; this.emit('clack', {}); } } else { this.pos.set(c.x, c.y + .05 + q.y, c.z); if (abs(side) < .35) q.gone = false; if (abs(side) > .6 && q.y <= 0 && !q.gone) { const o = q.r.beside?.(q.s, sign(side), this.pos); if (o && (q.wait = (q.wait || 0) + dt) > .03) { q.gone = true; q.hop = { t: 0, from: this.pos.clone() }; q.r = o.r; q.s = o.s; q.wait = 0; this.emit('jump', { kind: 'rail' }); } } else q.wait = 0; }
-    this.vel.set(n.x * q.v, 0, n.z * q.v); if (q.s >= L - .3) { this.rail = null; this.leave('jump'); this.jumps = 1; this.vel.set(n.x * 8.5, 7.5, n.z * 8.5); this.emit('jump', { kind: 'jump' }); }
+    this.vel.set(n.x * q.v, 0, n.z * q.v); if (q.s >= q.r.len - .3) { this.rail = null; this.leave('jump'); this.jumps = 1; this.vel.set(n.x * 8.5, 7.5, n.z * 8.5); this.emit('jump', { kind: 'jump' }); }
   }
   // ---- the hook: he throws the crank's end over a ring and swings. A point that reels (h.reel) does not let him swing, it pulls him in
   grapple(h) { this.cling = null; this.hook = { h, L: max(3.2, min(h.len, this.pos.distanceTo(h.p) * .95)), t: 0 }; this.gnd = null; this.crouch = false; if (h.reel) this.hook.reel = { s: 0, stuck: 0 }; this.st = 'hook'; this.m = null; this.gliding = false; this.dodge = null; this.vel.y = max(this.vel.y, -4); this.jumps = 1; this.emit('hook', {}); }

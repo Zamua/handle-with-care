@@ -49,7 +49,7 @@ const cast = { doorman: {
     } },
   step(dt, d, to, H) {
     const G = this.G, R = G.ballroom, still = [0, 0]; if (!R) return still; R.f = this; this.fold = 0; this.vel.y = 0; R.next -= dt; const look = w => { this.yaw = turn(this.yaw, to, dt * w); };
-    if (this.st === 'enter') { look(2.2); if (!R.film && this.s > .5) { this.to('move'); R.next = .9; } return still; }
+    if (this.st === 'enter') { look(2.2); this.ready = !R.film; if (!R.film && this.s > .5) { this.to('move'); R.next = .9; } return still; }
     if (R.due && ['move', 'knock', 'air', 'open'].includes(this.st)) { R.due = 0; R.phase++; if (R.phase > 2) { yields(G, R, this); return still; } this.to(R.phase === 1 ? 'host' : 'shut'); R.guests = [...GUESTS[R.phase - 1]]; G.emit('ballphase', { n: R.phase }); if (R.phase === 1) { R.ev = 0; G.emit('say', { id: 'd9_kitchen' }); } }
     // he claps his hands, and the room changes
     if (this.st === 'host') { look(1.2); if (this.s > EVENT.end) { this.to('knock'); R.worlds = ['guest']; } return still; }

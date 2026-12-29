@@ -55,7 +55,7 @@ export default {
     if (e.k === 'belt') return hall.ent(G, e); if (e.k === 'wind' || e.k === 'gust' || e.k === 'tell') return cloud.ent(G, e); return ['wheel', 'plate', 'spin', 'turnhall', 'strip'].includes(e.k) && works.ent(G, e);
   },
   // a long fall with nothing below it is over. Wherever there is a floor he lands and looks for the way up
-  low(G) { const H = G.hero, p = H.pos; if (H.lock || H.rail || H.hook || H.tilt) return -14; return H.st === 'air' && !H.gliding && H.vel.y < -15 && p.y < H.safe.y - 14 && !G.ph.ray(p.clone(), new V3(0, -1, 0), 60, true) ? p.y + 1 : -14; },
+  low(G) { const H = G.hero, p = H.pos; if (H.lock || H.rail || H.hook || H.tilt) return -14; /* thrown over the banister in the middle of the ballroom's fight: back into it, not on to whatever lies 40 m below */ if (G.fight?.id === 'ball' && p.y < 36) return p.y + 1; return H.st === 'air' && !H.gliding && H.vel.y < -15 && p.y < H.safe.y - 14 && !G.ph.ray(p.clone(), new V3(0, -1, 0), 60, true) ? p.y + 1 : -14; },
   before(G, dt, I) {
     if (!G.set) init(G); const S = state(G), H = G.hero; G.copper ??= []; G.belts ??= []; G.bells ??= []; for (const o of G.valves) if (o.k >= 1 && !G.done.has('r:' + o.id)) { G.done.add('r:' + o.id); G.emit('starts', { id: o.id }); }
     hall.before(G, dt, I); cloud.before(G, dt, I); const B = G.belts; G.belts = []; works.before(G, dt, I); G.belts = B; if (G.snow) { G.snow.t += dt; if (!H.seat) ride(G, G.snow, dt, I); }
