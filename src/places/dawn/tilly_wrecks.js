@@ -5,7 +5,7 @@ export const WRECKS = [
   { k: 'twreck1', bone: 'head', at: [33, -10.4, 97.6], out: [.55, 0, .83], l: 13 },   // the fishing boat, on her left horn like an earring
   { k: 'twreck2', bone: 'armAR', at: [-86, 14.5, 23], out: [-.62, .55, .56], l: 0, stuck: 1 },   // the mast with its lantern, in the back of her right arm
   { k: 'twreck3', bone: 'armBL', at: [150, -14.5, 16], out: [0, -1, 0], l: 14 },   // the light buoy, on a chain from her left wrist
-  { k: 'tnet', bone: 'armAL', at: [98, -17.5, 16], out: [.3, -.95, 0], l: 9 }, { k: 'tnet', bone: 's2', at: [-58, -25, -22], out: [-.7, -.7, 0], l: 9 },
+  { k: 'tnet', bone: 'armAL', at: [98, -17.5, 16], out: [.3, -.95, 0], l: 9 }, { k: 'tnet', bone: 's2', at: [58, -25, -22], out: [.7, -.7, 0], l: 9 },
   { k: 'tweed', bone: 'jaw', at: [-9, -16.5, 116], out: [0, 0, 1], l: 11 }, { k: 'tweed', bone: 'jaw', at: [9, -16.5, 116], out: [0, 0, 1], l: 11 }, { k: 'tweed', bone: 'armBL', at: [124, -15.5, 16], out: [0, -1, 0], l: 11 }, { k: 'tweed', bone: 'armBR', at: [-124, -15.5, 16], out: [0, -1, 0], l: 11 },
   { k: 'tweed', isle: 0, at: [5, -7, 17], out: [.2, 0, 1], l: 11 }, { k: 'tweed', isle: 2, at: [-5, -7, 17], out: [-.2, 0, 1], l: 11 }, { k: 'tweed', bone: 'head', at: [-33.6, 1.6, 84.2], out: [-.9, 0, .4], l: 11 },
 ];

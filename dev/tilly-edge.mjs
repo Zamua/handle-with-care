@@ -1,0 +1,13 @@
+// node dev/tilly-edge.mjs: nobody leaves Big Tilly's fight by mistake. In every round he rides, boosts and glides away from her in all directions, for two minutes each time without turning. He has to stay in her sea, in the fight, on the water and unhurt by the edge. Without a page
+process.env.PLACE = 'dawn'; process.env.BIN ||= 'public/dawn.bin'; const { start, PLACES } = await import('./home-kit.mjs'), { player } = await import('./tilly-bot.mjs'), R = PLACES.dawn.tillyTests, { hypot, max, sin, cos, atan2, PI } = Math, E = process.env; let bad = 0;
+const [CX, CZ] = R.SEA.p; for (const n of [0, 1, 2]) for (const how of ['ride', 'boost', 'glide']) {
+  const K = start({ done: ['lit:market', 'lit:hill', 'lit:rock', 'z:market', 'z:hill', 'z:rock', 'one', 'chased', 'beat', 'end', 'z:bay'], arms: { tacker: { lvl: 1, ammo: 99 } }, cur: 'tacker' }, { silent: true, on: k => { evs[k] = (evs[k] || 0) + 1; } }), evs = {}, { G, H, tick } = K, B = G.dawn.ride; tick(); const T = G.dawn.tilly, row = [];
+  T.kept.n = n; H.put(860, .4, -380, 1.9); B.pos.copy(H.pos); B.mount(H); R.arrive(T, false); const bot = player(K, R, 'idle'), hp = T.f.hp;
+  for (let j = 0; j < (+E.N || 6); j++) {
+    const w = j / (+E.N || 6) * 2 * PI; let far = 0, backs = 0, was = false, away = 0, nan = 0, still = 0, x = 0, z = 0, step = 0; B.rider = null; H.put(CX + sin(w) * 200, how === 'glide' ? 130 : .4, CZ + cos(w) * 200, w); H.st = 'air'; H.hook = H.cling = H.pull = null; T.fly = null; B.up = false; B.vel.set(0, 0, 0); B.pos.copy(H.pos); if (how !== 'glide') B.mount(H);
+    for (let i = 0; i < 60 * (how === 'glide' ? 90 : 60); i++) { G.hero.hp = G.hero.hpMax; const u = atan2(H.pos.x - CX, H.pos.z - CZ), I = B.rider ? bot.steer(u, { fire: how !== 'ride' }) : { x: sin(u), z: cos(u), jump: i === 5, glide: true, held: true }; x = H.pos.x; z = H.pos.z; const hid = H.hid; tick(I); if (!hid && !H.hid) { const d = hypot(H.pos.x - x, H.pos.z - z); if (d > 2.4 && E.V) console.log('step', d.toFixed(1), T.move?.m, T.fly?.home, H.st, !!B.rider, K.at(), 'from', x.toFixed(0), z.toFixed(0)); step = max(step, d); } const l = hypot(H.pos.x - CX, H.pos.z - CZ); far = max(far, l); if (T.fly?.home && !was) backs++; was = !!T.fly?.home; if (T.st !== 'fight' || G.fight !== T.zone) away++; if (!isFinite(l)) nan++; }
+    const b = far > R.SEA.r + 140 || away || nan || step > 2.4 || T.f?.hp !== hp || !backs; if (b) bad++; row.push((b ? 'BAD ' : '') + 'far ' + far.toFixed(0) + ' back ' + backs + (away ? ' AWAY ' + away : '') + ' step ' + step.toFixed(1));
+  }
+  console.log(n, how.padEnd(5), row.join(' | '), E.V ? JSON.stringify(evs) : '');
+}
+console.log(bad ? bad + ' BAD' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

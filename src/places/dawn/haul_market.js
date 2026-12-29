@@ -12,7 +12,7 @@ class Herd {
   step(G, dt, I, Q) {
     const S = G.stack, H = G.hero; if (!S?.who.stacker) return; S.herd = this; if (this.t >= 0) { this.t += dt; return; } this.T += dt;
     const z = G.zones.market; if (!z.on && z.inside(H.pos.x, H.pos.z) && abs(H.pos.y - z.p.y) < 6 && !H.dead) Q.begin('market');
-    const C = S.who.stacker.p, dx = H.pos.x - this.p.x, dz = H.pos.z - this.p.z, l = hypot(dx, dz) || 1, s = H.pos.y < 17 ? Q.pull({ p: this.end, r: HERD.r, k: 1 - min(1, hypot(C.x - this.p.x, C.z - this.p.z) / 26), walk: true, id: 'herd' }) : 0, v = this.v;
+    const C = S.who.stacker.p, dx = H.pos.x - this.p.x, dz = H.pos.z - this.p.z, l = hypot(dx, dz) || 1, s = H.pos.y < 17 ? Q.pull({ p: this.end, r: HERD.r, k: 1 - min(1, hypot(C.x - this.p.x, C.z - this.p.z) / 26), walk: true, id: 'herd', say: 'Hold to pull' }) : 0, v = this.v;
     if (s && l > .8) { v.x += dx / l * HERD.pull * s; v.z += dz / l * HERD.pull * s; } if (!H.pull) { const x = HERD.x - this.p.x, y = HERD.z - this.p.z, m = hypot(x, y); if (m > 1) { v.x += x / m * HERD.wind * dt; v.z += y / m * HERD.wind * dt; } }
     const f = Math.exp(-HERD.drag * dt); v.x *= f; v.z *= f; this.p.x = min(HERD.box[1], max(HERD.box[0], this.p.x + v.x * dt)); this.p.z = min(HERD.box[3], max(HERD.box[2], this.p.z + v.z * dt));
     { const x = this.p.x - S.p.x, y = this.p.z - S.p.z, m = hypot(x, y); if (m < HERD.tower) { this.p.x = S.p.x + x / m * HERD.tower; this.p.z = S.p.z + y / m * HERD.tower; } } this.tail(min(1, dt * 5));
@@ -36,7 +36,7 @@ class Load {
   step(G, dt, I, Q) {
     const S = G.stack, H = G.hero, q = S?.parts?.stB; if (!q) return; const z = G.zones.stack2, on = S.spot(H.pos), here = on.i === 2 && on.z > 3.2 && H.st === 'ground'; if (here && !S.bent(G, 0)) Q.begin('stack2'); if (z.on && !z.fin) {
       const lean = 1 - this.k, free = this.L.filter(l => !l.up); let n = free.find(l => H.pull?.id === l) || (here ? free.reduce((m, l) => !m || abs(l.z - on.z) < abs(m.z - on.z) ? l : m, null) : null);
-      if (n) { const right = on.x < n.x - .5, s = Q.pull({ p: n.p, id: n, r: LOAD.r, k: (LOAD.low - n.x) / (LOAD.low - n.high), stuck: !right }); n.held = H.pull?.held && H.pull.id === n; n.shake = n.held && !s ? H.pull.s : 0; if (s) n.x -= LOAD.speed * n.v * s; if (n.x <= n.high) { n.x = n.high; n.up = true; G.emit('loadup', { p: n.p.clone() }); } }
+      if (n) { const right = on.x < n.x - .5, s = Q.pull({ p: n.p, id: n, r: LOAD.r, k: (LOAD.low - n.x) / (LOAD.low - n.high), stuck: !right, say: 'Hold to pull up' }); n.held = H.pull?.held && H.pull.id === n; n.shake = n.held && !s ? H.pull.s : 0; if (s) n.x -= LOAD.speed * n.v * s; if (n.x <= n.high) { n.x = n.high; n.up = true; G.emit('loadup', { p: n.p.clone() }); } }
       for (const l of free) if (!l.up && !(l === n && l.held)) { l.held = false; l.shake = 0; if (l.x < LOAD.low) { l.x = min(LOAD.low, l.x + LOAD.back * max(.4, lean) * dt); if (l.x >= LOAD.low) G.emit('loadback', { p: l.p.clone() }); } }
       if (this.L.every(l => l.up) && this.k > .97) Q.solved('stack2', H.pos.clone().setY(H.pos.y + 1));
     }
@@ -55,7 +55,7 @@ class Swing {
   step(G, dt, I, Q) {
     const S = G.stack, H = G.hero; if (!S?.parts?.stC) return; S.swing = this; const z = G.zones.stack3; S.help[2] = z.fin ? .4 : 0; if (this.t >= 0) { this.t += dt; S.help[2] = .4 * min(1, this.t); return; } this.T += dt;
     const on = S.spot(H.pos), here = on.i === 4 && on.x > 3.5 && H.st === 'ground' && !S.bent(G, 1); if (here) Q.begin('stack3');
-    const s = z.on && on.i >= 4 ? Q.pull({ p: this.p, id: 'swing', r: SWING.r, k: min(1, abs(this.x) / SWING.off) }) : 0, d = S.p.x + 5.8 - SWING.x;
+    const s = z.on && on.i >= 4 ? Q.pull({ p: this.p, id: 'swing', r: SWING.r, k: min(1, abs(this.x) / SWING.off), say: 'Hold to pull' }) : 0, d = S.p.x + 5.8 - SWING.x;
     this.v += (-(SWING.w ** 2) * this.x - SWING.drag * this.v) * dt + Math.sign(d) * SWING.pull * s; if (abs(this.x) < SWING.idle * .5 && abs(this.v) < SWING.idle * SWING.w * .8) this.v += Math.sign(this.v || 1) * .3 * dt; this.x = max(-6.4, this.x + this.v * dt);
     this.p.set(SWING.x + this.x - 3.2, SWING.y + 1.1, SWING.z); if (z.on && this.x > SWING.off && this.v > 0) { this.t = 0; H.pull = null; G.emit('swungfree', { p: this.p.clone() }); Q.solved('stack3', H.pos.clone().setY(H.pos.y + 1)); }
   }

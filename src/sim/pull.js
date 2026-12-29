@@ -8,14 +8,14 @@ export const strain = u => sm(0, .38, u) * (1 - sm(.62, 1, u)), rate = s => (.25
 const able = H => !H.dead && !H.lock && !H.thrown && !H.m && !H.dodge && !H.turn && !H.hook && !H.rail && !H.cling && (rides(H) || H.st === 'ground' && !(H.stun > 0));
 // on a board his feet and the boost stay his own, and a blow's daze stands still there (hero.js counts it down only on foot)
 const rides = H => !!(H.seat || H.board), quiet = I => { I.melee = I.throw = I.blow = I.more = false; }, hush = (I, H) => { quiet(I); if (!rides(H)) I.fire = I.act = false; };
-// id: which thing, p: where the light takes hold of it, k: how far it has come (0 to 1). auto: he holds on by himself, without a button. walk: he may go slowly while he holds it. stuck: it holds but doesn't give, he gets no seconds for it (H.pull.s, 0 to 1, is how hard he hauls right now: let the thing shake with it). push: it goes away from him, so he leans into it with the light instead of hauling (what a place says on the screen has to fit: Hold to push)
+// id: which thing, p: where the light takes hold of it, k: how far it has come (0 to 1). auto: he holds on by himself, without a button. walk: he may go slowly while he holds it. stuck: it holds but doesn't give, he gets no seconds for it (H.pull.s, 0 to 1, is how hard he hauls right now: let the thing shake with it). push: it goes away from him, so he leans into it with the light instead of hauling
 export function haul(G, dt, I, id, p, k = 0, { auto = false, walk = false, stuck = false, push = false } = {}) {
   const H = G.hero; let q = H.pull; if (!auto && I.grip) hush(I, H); if (q && q.id !== id) return 0;
   if (!q) { if (!auto && !I.grip || !able(H)) return 0; q = H.pull = { id, p: p.clone(), t: 0, h: 0, s: 0, k, auto, held: false, line: null, push }; H.emit('pull', { p: q.p }); }
   q.p.copy(p); q.k = k; q.walk = walk; q.near = true; return q.held && !stuck && (auto || I.grip) ? dt * rate(q.s) : 0;
 }
-// the same with the words on the screen, for a point he has to be near to (r metres; h: how far above it the words float; tag: where, if not over p itself). The same p every time (or an id), or he lets go and takes hold anew
-export function pull(G, dt, I, { p, r = 9, k = 0, id = p, push = false, tag = p, say = push ? 'Hold to push' : 'Hold to pull', h, ...o }) {
+// the same with the words on the screen (say: every thing brings its own, for what he really does to it, and nothing here guesses one), for a point he has to be near to (r metres; h: how far above it the words float; tag: where, if not over p itself). The same p every time (or an id), or he lets go and takes hold anew
+export function pull(G, dt, I, { p, r = 9, k = 0, id = p, push = false, tag = p, say, h, ...o }) {
   const H = G.hero; if (H.pos.distanceTo(p) > r || !able(H) && !H.pull) return 0; G.near = { k: 'part', say, i: 'pull', p: tag, h }; return haul(G, dt, I, id, p, k, { push, ...o });
 }
 export function pulling(G, dt, I) {

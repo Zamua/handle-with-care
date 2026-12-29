@@ -86,7 +86,7 @@ class Carry {
   }
   // the airship's two ropes, one for each end of the roof. When both hold it, the front brother can go; the house goes on once he is out of its way
   hooking(G, dt, I) {
-    const H = G.hero, left = this.hooks.filter(h => h.k < 1); if (left.length) { begin(G, 'hill3'); if (this.t < .6) return; const n = left.find(h => H.pull?.id === h) || left.reduce((m, h) => !m || h.p.distanceTo(H.pos) < m.p.distanceTo(H.pos) ? h : m, null); n.k = min(1, n.k + pull(G, dt, I, { p: n.p, id: n, r: SHIP.r, k: n.k }) / SHIP.time); if (n.k >= 1) { H.pull = null; H.calm = .14; G.emit('c:hook', { p: n.p.clone() }); } return; }
+    const H = G.hero, left = this.hooks.filter(h => h.k < 1); if (left.length) { begin(G, 'hill3'); if (this.t < .6) return; const n = left.find(h => H.pull?.id === h) || left.reduce((m, h) => !m || h.p.distanceTo(H.pos) < m.p.distanceTo(H.pos) ? h : m, null); n.k = min(1, n.k + pull(G, dt, I, { p: n.p, id: n, r: SHIP.r, k: n.k, say: 'Hold to pull down' }) / SHIP.time); if (n.k >= 1) { H.pull = null; H.calm = .14; G.emit('c:hook', { p: n.p.clone() }); } return; }
     if (!this.off) { this.off = 1e-4; solved(G, 'hill3', H.pos.clone().setY(H.pos.y + 1)); G.emit('c:off', { p: this.men[0].pos.clone() }); } if (this.off > .6) this.pass(G, 'hook');
   }
   // those who have let go walk off; the airship lets go when the house stands, and goes up
@@ -97,7 +97,7 @@ class Carry {
   tipping(G, dt, I, id) {
     const H = G.hero, s = id === 'tip1' ? 1 : -1; if (this.phase === 'go') { this.phase = 'tip'; this.low = s; G.emit('c:tip', { id, p: this.m.pos.clone() }); }
     if (this.phase === 'tip') {
-      const on = this.inside(H.pos), high = on && this.aboard(H) && a.x * s > .7; this.high = high; let k = 0, rope = 0, held = false; if (high) k = 1; else if (!on && (id === 'tip2' || this.t > 22) && H.st === 'ground' && !H.dead && !H.lock && hypot(H.pos.x - this.m.pos.x, H.pos.z - this.m.pos.z) < 13) { G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p: this.m.pos, h: 2.5 }; rope = haul(G, dt, I, id, a.set(s * 3.1, 2.9, -3.3).applyQuaternion(this.m.q).add(this.m.pos), this.pull); held = !!H.pull; } 
+      const on = this.inside(H.pos), high = on && this.aboard(H) && a.x * s > .7; this.high = high; let k = 0, rope = 0, held = false; if (high) k = 1; else if (!on && (id === 'tip2' || this.t > 22) && H.st === 'ground' && !H.dead && !H.lock && hypot(H.pos.x - this.m.pos.x, H.pos.z - this.m.pos.z) < 13) { G.near = { k: 'part', say: 'Hold to pull straight', i: 'pull', p: this.m.pos, h: 2.5 }; rope = haul(G, dt, I, id, a.set(s * 3.1, 2.9, -3.3).applyQuaternion(this.m.q).add(this.m.pos), this.pull); held = !!H.pull; } 
       this.pull = clamp(this.pull + (rope ? rope * 1.15 / 2.6 : dt * (k ? 1 / 2.6 : held ? 0 : -.25)), 0, 1); if (this.pull >= 1) { this.phase = 'ok'; this.t = 0; this.pull = 0; G.emit('c:straight', { id, p: this.m.pos.clone() }); }
     } else if (this.t > 1.4) this.pass(G, id);
   }

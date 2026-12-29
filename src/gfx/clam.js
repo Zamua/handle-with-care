@@ -13,11 +13,11 @@ export function halves(M) {
 const RED = [1, .17, .10], N = 32;
 export function clamShow(K) {
   const { v, rnd, sm, snd } = K, rings = [], flats = [], q0 = new Q4(), q1 = new Q4(), T = new V3(), A = new M4(), E = new THREE.Euler();
-  let lid = null, gold = null, pearl = null, open = 0, vel = 0, hold = 0, beat = 9, kick = 0, held = 0, heard = 0, gape = 0;
+  let lid = null, gold = null, pearl = null, open = 0, vel = 0, hold = 0, beat = 9, kick = 0, gape = 0;
   const wet = () => K.G.sea || !!K.place.sea, thing = () => K.hob.gun?.M.name === 'w_clam' ? K.hob.gun : null, ground = p => K.place.id === 'snow' ? '#f4f8ff' : '#cfc4b0';
   // the ground on its way: from where it was a step before, up a step or down a bank; where there is none, the sea, or nothing
   const under = (x, y, z) => { const f = K.G.ph.floor(x, y + 1.3, z, 9), s = wet() ? seaY(x, z) : -1e3; return f && f.p.y > s - .05 ? [f.p.y, 0] : s > -99 && s > y - 12 ? [s, 1] : [y, 2]; };
-  const pulse = (p, k = 1) => { snd('pulse', p, k); K.fx.lamp(p, '#ff4a30', 4 * k, .8 * k, .3); beat = 0; };
+  const pulse = (p, k = 1) => { K.fx.lamp(p, '#ff4a30', 4 * k, .8 * k, .3); beat = 0; };
   K.pulse = p => { gape = 1.9; /* the reveal: the mouth stays open, so that the pearl is seen */ const q = p.clone().setY(p.y + .9); pulse(q, 1); K.fx.ringUp(q, 2.6, '#ff6a52', .5); };
   return {
     on: {
@@ -35,8 +35,8 @@ export function clamShow(K) {
     step(dt) {
       const G = K.G, H = G.hero, C = K.R.cam.position, fx = K.fx, pr = thing(), w = G.arms.clam;
       // ---- in his hand. The shell breathes with the pearl; a shot tears it open
-      held = pr ? held + dt : 0; if (!pr) heard = 0; if (lid) for (const q of [lid, gold, pearl]) q.on = false;
-      hold = max(0, hold - dt); gape = pr ? max(0, gape - dt) : 0; kick = max(0, kick - dt * 3.2); beat += dt; const empty = w && w.ammo <= 0, every = empty ? 2.3 : 1.15; if (beat > every && !hold) { beat = 0; if (pr && held > .2 && heard < 3 && K.mode === 'play') { heard++; snd('pulse', H.pos, .5); } } const lub = exp(-(((beat - .06) / .055) ** 2)) + .6 * exp(-(((beat - .27) / .07) ** 2)), pump = (empty ? .35 : 1) * lub;
+      if (lid) for (const q of [lid, gold, pearl]) q.on = false;
+      hold = max(0, hold - dt); gape = pr ? max(0, gape - dt) : 0; kick = max(0, kick - dt * 3.2); beat += dt; const empty = w && w.ammo <= 0, every = empty ? 2.3 : 1.15; if (beat > every && !hold) { beat = 0; } const lub = exp(-(((beat - .06) / .055) ** 2)) + .6 * exp(-(((beat - .27) / .07) ** 2)), pump = (empty ? .35 : 1) * lub;
       const to = hold > 0 ? 1.08 : gape > 0 ? .62 + .05 * pump : .05 * pump; vel += ((to - open) * (hold > 0 ? 900 : 170) - vel * (hold > 0 ? 34 : 24)) * min(dt, .02); open += vel * min(dt, .02); if (open < -.10) { open = -.10; vel = -vel * .3; if (kick > 0) kick = 0; } if (hold <= 0 && gape <= 0 && this.was > 0) this.shut = true; if (this.shut && open < .10) { this.shut = false; if (pr) snd('clack', H.pos); } this.was = hold || gape;
       if (pr) {
         if (!lid) { const P = halves(pr.M), m5 = K.models.w5_clam, make = (name, g) => { const q = new K.Prop(K.R, name); q.mesh.geometry = g; return q; }; lid = make('w_clam', P[1]); pearl = make('w_clam', P[2]); gold = make('w5_clam', halves(m5)[1]); }

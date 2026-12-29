@@ -3,7 +3,7 @@
 // A place gives its rides as `runs: [...]` (src/places/rides/). Everything is measured in metres along the middle of the way: u, and `off` to the right of it.
 //   way: points of the middle. rails: [[u, off], ...] each, the first is where he gets on, the one with `last` is where he gets off. pace: [[u, metres a second], ...]
 //   things: { k, on: number of the rail, u }: 'low' (jump), 'bar' (duck), 'block' (change), 'cart' (comes towards him and meets him at u, change), 'gift' (a balloon to jump for), 'washers' (from u to `to`; high: he has to jump for them)
-import * as THREE from 'three'; import { Rail } from './rail.js';
+import * as THREE from 'three'; import { Rail } from './rail.js'; import { BACK } from './both.js';
 const V3 = THREE.Vector3, { min, max, abs, sign, hypot, atan2, sin, PI } = Math, clamp = (x, a, b) => min(b, max(a, x)), a = new V3(), b = new V3(), n = new V3(), sm = x => x * x * (3 - 2 * x);
 export const R = {
   hop: .36, wait: .62, soon: 1.6,         // seconds a change of rail takes, the longest he flies when the other rail is only about to begin, and how early a jump that way still means the rail
@@ -12,7 +12,7 @@ export const R = {
   jump: 8.6, fall: 26, duck: .55, low: .5,   // the jump on the rail; how long one press ducks at least; how high he must be over what lies low
   half: { low: .5, bar: .5, block: .7, cart: 1.6 }, cart: .5, seen: 115, near: 1.5,   // half as long as each is; a cart goes so many metres for each of his, sets out so far ahead of him, and sounds its horn again so many seconds before they meet
   ease: [[3, .9], [5, .8], [7, .72]], help: 6,   // after so many tries so much of the pace, and from when on the game hops for him
-  off: .75, open: .3,         // seconds he falls, and in which the picture opens again
+  back: 17, off: .75, open: .3,         // seconds he falls, and in which the picture opens again
 };
 const line = (K, u) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] < u) i++; if (K.length < 2) return K[0][1]; const [u0, x] = K[i], [u1, y] = K[i + 1], k = clamp((u - u0) / (u1 - u0 || 1), 0, 1); return x + (y - x) * sm(k); };
 // one of the rails: like any other, and it knows where it is along the way
@@ -47,7 +47,7 @@ export class Ride {
   soon(q, d) { const x = q.r.side(q.u); return this.sides.some(o => o !== q.r && o.u0 > q.u && o.u0 - q.u < q.v * R.soon && (o.side(o.u0) - x) * d > 1 && (o.side(o.u0) - x) * d < R.far); }
   step(H, q, dt, I) {
     const G = this.G; if (q.u === undefined) { q.u = q.r.u(q.s); q.arm = false; q.want = q.wantT = q.duck = q.held = q.over = q.wob = 0; q.open = 1; for (const t of this.things) { if (t.k !== 'gift') t.up = true; t.on_ = 0; } } this.u = q.u; if (q.open < 1) q.open = min(1, q.open + dt / R.open);
-    if (q.fall) return this.down(H, q, dt);
+    if (q.fall) return this.down(H, q, dt); if (q.w < 0) return this.back(H, q, dt, I);
     q.v += (this.pace() - q.v) * min(1, dt * 1.4); const was = q.u; q.u += q.v * dt; this.u = q.u; this.way.dir(q.u, n); const l = hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, right = I.z * nx - I.x * nz, back = -(I.x * nx + I.z * nz);
     // ---- one push to the side is one rail over. Whoever goes on holding gets on to the next one after a while
     if (abs(right) < .35) { q.arm = true; q.held = 0; } else if (abs(right) > .55 && !q.arm && !q.hop && (q.held += dt) > .5) { q.arm = true; q.held = 0; } if (q.arm && abs(right) > .55) { q.arm = false; q.want = sign(right); q.wantT = R.keep; q.held = 0; } if (q.wantT > 0 && (q.wantT -= dt) <= 0) q.want = 0;
@@ -73,6 +73,14 @@ export class Ride {
       if (t.k !== 'block' && !q.wob) { t.up = false; q.wob = 5; q.v *= .72; q.lean = (q.lean < 0 ? -1 : 1) * 1.1; G.emit('ridehit', { t, p: H.pos.clone() }); } else return this.fail(H, q, t.k, t);
     }
     for (const w of this.washers) if (!w.got && w.r === r && abs(w.u - q.u) < 1 && (q.hop ? k > .6 : abs(w.y - .75 - q.y) < .8)) { w.got = true; G.take({ k: 'money', v: this.q.worth || 3, p: w.p }); }
+  }
+  // back the way he came: nothing is in the way and nothing comes towards him, and where a rail ends the line changes by itself
+  back(H, q, dt, I) {
+    q.v += (R.back - q.v) * min(1, dt * 1.4); q.u -= q.v * dt; this.u = q.u; this.way.dir(q.u, n).negate(); const l = hypot(n.x, n.z) || 1, nx = n.x / l, nz = n.z / l, first = this.sides[0], off = q.hop ? null : H.offRail(q, nx, nz, I); if (off) return H.leap(q, nx, nz, I, off);
+    H.buf = I.jump ? .2 : max(0, H.buf - dt); if (q.y <= 0 && H.buf > 0 && !q.hop) { q.vy = R.jump; q.y = .01; H.buf = 0; H.emit('jump', { kind: 'rail' }); } if (q.y > 0) { q.vy -= R.fall * dt; q.y = max(0, q.y + q.vy * dt); if (q.y === 0) H.emit('clack', {}); }
+    if (!q.hop && q.r !== first && q.u - q.r.u0 < q.v * R.hop + 2) { const w = q.u - q.v * R.hop, x = q.r.side(q.u); let o = null; for (const e of this.sides) if (e !== q.r && e.u0 < q.r.u0 && w > e.u0 && w < e.u1 && (!o || abs(e.side(w) - x) < abs(o.side(w) - x))) o = e; if (o) { q.hop = { t: 0, len: R.hop, from: q.r, y: q.y, d: 1 }; q.r = o; q.y = q.vy = 0; H.emit('jump', { kind: 'rail' }); H.emit('whoosh', {}); } }
+    const r = q.r; q.s = r.s(q.u); if (q.hop) { const h = q.hop, k = min(1, (h.t += dt) / h.len); put(this.way, q.u, h.from.side(max(q.u, h.from.u0)), a); put(this.way, q.u, r.side(q.u), b); H.pos.copy(a).lerp(b, sm(k)); H.pos.y += .05 + h.y * (1 - k) + sin(k * PI) * R.up; if (k >= 1) { q.hop = null; H.emit('clack', {}); } } else { put(this.way, q.u, r.side(max(q.u, r.u0)), H.pos); H.pos.y += .05 + q.y; }
+    H.yaw = atan2(nx, nz); H.side = 0; q.lean += (0 - q.lean) * min(1, dt * 7); H.vel.set(nx * q.v, 0, nz * q.v); if (q.u <= r.u0 + .3 && !q.hop) { H.rail = null; H.leave('jump'); H.jumps = 1; H.vel.set(nx * BACK.out, BACK.up, nz * BACK.out); H.emit('jump', { kind: 'jump' }); }
   }
   // too many tries: just before he has to, it hops for him
   lead(q) { const r = q.r, u = q.u, near = this.things.find(t => t.up && t.r === r && (t.k === 'block' || t.k === 'cart') && t.u - 2 > u && t.u - u < q.v * .75), end = !r.last && r.u1 - u < q.v * .7; if (!near && !end) return; const ok = [1, -1].map(d => [d, this.beside(r, u, r.side(u), d, q.v)]).filter(([, o]) => o && !this.things.some(t => t.up && t.r === o.r && (t.k === 'block' || t.k === 'cart') && t.u > u && t.u - u < q.v * 1.6)); if (ok.length) { q.want = ok[0][0]; q.wantT = R.keep; } }

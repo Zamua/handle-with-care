@@ -37,7 +37,7 @@ export function fresh(G) {
   const S = state(G), done = G.done.has('tilly'), T = S.tilly = { G, st: done ? 'back' : 'sleep', t: 0, rig: new Rig(), spot: [v(), v(), v()], mid: v(), y: 0, beat: 0, bt: 0, n: 0, get round() { return min(2, this.n); }, kept: { n: 0, seen: false }, waves: [], move: null, i: 0, pose: asleep, k: 1.2, dark: 0, sway: { side: 0, lean: 0 } }; solid(G, T); flat(T); home(T); return T;
 }
 export function home(T) { const H = T.G.done.has('tilly') ? BACKHOME : HOME; T.st = T.G.done.has('tilly') ? 'back' : 'sleep'; T.t = 0; T.soon = false; unlean(T); T.pose = { ...asleep, dy: DEEP.sleep }; Object.assign(T.rig.S, T.pose); T.rig.v = 0; T.rig.eye = null; T.climb.close(); lay(T, H.p[0], H.p[1], H.yaw, DEEP.sleep); T.rig.step(0, T.pose); settle(T, 0); }
-// ---- the pulse: slow and deep, two beats like a heart, and it is the old time of the lighthouse. T.beat jumps to 1 with each and dies away
+// ---- her breath, only seen and never heard (the user did not like the heartbeat it once was): T.beat jumps to 1 with each and dies away
 export const PULSE = 1.5; function pulse(T, dt) { const f = T.st === 'fight' ? 1.35 + T.round * .18 : T.st === 'back' ? .62 : 1, was = T.bt; T.bt += dt * f / PULSE; T.beat = max(0, T.beat - dt * 3.2); for (const at of [0, .24]) if (Math.floor(T.bt - at) > Math.floor(was - at)) { T.beat = at ? .62 : 1; if (T.st !== 'back' || T.heard) T.G.emit('tillybeat', { k: T.beat, p: T.mid }); } }
 const dist = T => hypot(T.G.hero.pos.x - T.mid.x, T.G.hero.pos.z - T.mid.z);
 // ---- the board throws him through the air to a spot: he can't miss it
@@ -90,9 +90,9 @@ const STEP = {
   // the scene is asked for, it begins as soon as he stands on something. Should it never come, she goes without it
   stir(T) { if (T.t > 10) setOff(T); },
   sleep(T, dt, H, B) {
-    const G = T.G, d = dist(T); if (!awake(T) || H.dead || H.lock) return; const c = closing(T, H, B), first = G.shown && !G.said.has('ti_woke'); if (d < HEAR && H.pos.x > 90) { /* the first time they talk about it in the scene, nothing may cut them short there */ if (!first) say(G, 'ti_pulse', .3); T.heard = (T.heard || 0) + dt; }
+    const G = T.G, d = dist(T); if (!awake(T) || H.dead || H.lock) return; const c = closing(T, H, B), first = G.shown && !G.said.has('ti_woke'); if (d < HEAR && H.pos.x > 90) { T.heard = (T.heard || 0) + dt; }
     /* a moment before: all of her has to be there by then (tilly_make.js) */ T.soon = d < NEAR + 40 && T.heard > (first ? 0 : d < 80 ? 1 : 4) || d < NEAR + 75 && c > 12;
-    /* the first time a short scene shows how they wake up (tilly_film.js, tillyoff). After it he goes after them */ if (first) { if (B.rider && !B.on && (c > 12 ? d - c * .5 < NEAR - 8 : d < NEAR && T.heard > 2)) { T.st = 'stir'; T.t = 0; G.said.add('ti_woke'); /* kept in the save: it comes once */ G.said.add('ti_pulse'); G.emit('tillystirs', {}); } return; }
+    /* the first time a short scene shows how they wake up (tilly_film.js, tillyoff). After it he goes after them */ if (first) { if (B.rider && !B.on && (c > 12 ? d - c * .5 < NEAR - 8 : d < NEAR && T.heard > 2)) { T.st = 'stir'; T.t = 0; G.said.add('ti_woke'); /* kept in the save: it comes once */ G.emit('tillystirs', {}); } return; }
     /* whoever comes fast is noticed in time: she is off before he is there */ if (d < NEAR && B.rider && (T.heard > (d < 80 ? 2.5 : 6) || c > 12 && T.heard > 1 && d - c * 1.4 < 100)) { setOff(T); say(G, 'ti_goes', 1.6); }
   },
   // three islands swim ahead of him, never out of his sight, and wait when he falls back. The way is long enough for one talk
@@ -133,7 +133,7 @@ function wave(T, w) { w.t = 0; w.r ??= 0; T.waves.push(w); G_emit(T, 'tillywave'
 // a wall or a ring that runs over the water
 function waves(T, dt, H, B) {
   const G = T.G; for (const w of [...T.waves]) {
-    w.t += dt; w.r = (w.r || 0) + w.v * dt; const x = H.pos.x - w.p.x, z = H.pos.z - w.p.z, low = H.pos.y - swell(H.pos.x, H.pos.z); if (w.r > w.max) { T.waves.splice(T.waves.indexOf(w), 1); continue; } if (w.did || H.dead || H.lock) continue;
+    w.t += dt; w.r = (w.r || 0) + w.v * dt; const x = H.pos.x - w.p.x, z = H.pos.z - w.p.z, low = H.pos.y - swell(H.pos.x, H.pos.z); if (w.r > w.max) { T.waves.splice(T.waves.indexOf(w), 1); continue; } if (w.did || w.home || H.dead || H.lock) continue;
     if (w.k === 'ring') { const d = hypot(x, z); if (abs(d - w.r) < 3 && low < 1.1) /* on the crest itself, unless he is in the air over it */ { w.did = 1; if (B.rider) { B.up = true; B.vel.y = 9; B.pos.y += .4; } G.hurt(9, null, 1); G.emit('tillysoak', { p: H.pos.clone() }); } }
     else { const s = sin(w.yaw), q = cos(w.yaw), f = x * s + z * q, side = x * q - z * s; if (abs(side) > w.w || abs(f - w.r) > 3.2 || low > w.h * .5 + 1.5) continue; w.did = 1; const u = -(B.vel.x * s + B.vel.z * q); if (B.rider && u > (T.wet ? 0 : WALL.fast)) { /* whoever has been washed away once only has to face it the second time */ T.wet = 0; w.rode = 1; G.emit('tillyrode', { p: H.pos.clone() }); up_(T, max(H.pos.y, T.rig.p[11].y) + (T.round === 2 ? 26 : 10)); T.rode = 1; } else { T.wet = 1; G.hurt(WALL.hurt, null, 1); if (B.rider) { B.up = true; B.pos.y += .5; const [X, Z] = inwards(H.pos, s, q); B.vel.set(X * 26, 13, Z * 26); } G.emit('tillysoak', { p: H.pos.clone() }); } }
   }
@@ -293,7 +293,18 @@ export function soft(f, k, from, o) { o.clang = 1; return 0; }
 function out(T, p) { flare(T); const G = T.G, f = T.f, q = T.move, L = T.climb.left(T.round); f.hp = max(1, f.max * (1 - T.climb.done)); if (p.id === 'h0' || p.id === 'h1') { if (L.length) say(G, 'ti_one', .8); } if (L.length) return; T.n++; T.kept.n = min(2, T.n); T.i = 0; if (q.m === 'on') q.end = q.t; else { say(G, 'ti_more', 1.2); go(T, 'soothe'); } }
 function fight(T, dt, H, B, I) {
   const G = T.G, q = T.move, f = T.f; T.safe = max(0, (T.safe || 0) - dt); if (H.dead || !q) return; if (G.quiet) return; q.t += dt; f.s += dt; if (f.st === 'enter') return; if (q.m === 'on' || !T.round && T.rig.S.stand > .5) { const p = T.climb.work(dt, I, T.round); if (p) out(T, p); if (T.move !== q || T.st !== 'fight') return; } waves(T, dt, H, B); clear(T, dt, H, B); if (!T.move || T.move !== q) return; MOVE[q.m](T, q, dt, H, B); if (T.st !== 'fight') return; if (T.move?.m !== 'on') f.pos.setFromMatrixPosition(T.rig.M.head);
-  const l = hypot(H.pos.x - SEA.p[0], H.pos.z - SEA.p[1]); if (l > SEA.r + 60 && !T.far) { T.far = 1; say(G, 'ti_far'); } if (l < SEA.r) T.far = 0; if (l > SEA.out) flee(T);
+  edge(T, dt, H, B);
+}
+// out of her sea nobody rides by mistake: a big breaker comes in from outside, lifts him and carries him back towards her. No wall, no harm, and her anger stays as it is
+export const EDGE = { warn: SEA.r + 10, on: SEA.r + 40, max: SEA.r + 85, v: 34, h: 13, w: 95, back: 235, high: 24 };
+function edge(T, dt, H, B) {
+  const G = T.G, x = H.pos.x - SEA.p[0], z = H.pos.z - SEA.p[1], l = hypot(x, z) || 1, X = x / l, Z = z / l; T.edgeT = max(0, (T.edgeT || 0) - dt); if (l > 1200) return flee(T); /* he is somewhere else altogether */ if (l < SEA.r - 20) T.far = 0; if (H.dead || H.lock || H.rail || H.hook || T.fly) return; const V = B.rider ? B.vel : H.vel, out = V.x * X + V.z * Z, low = H.pos.y - swell(H.pos.x, H.pos.z) < 14;
+  if (l > EDGE.warn && out > 6 && !T.far) { T.far = 1; say(G, 'ti_far'); }
+  const w = T.waves.find(w => w.home); if (!w && l > EDGE.on && out > 4 && low && !T.edgeT) { const d = 62 + out * .5; T.edgeT = 2.5; wave(T, { k: 'wall', home: 1, p: v(H.pos.x + X * d, 0, H.pos.z + Z * d), yaw: atan2(-X, -Z), w: EDGE.w, h: EDGE.h, v: EDGE.v, max: d + 90 }); }
+  const met = w && !w.did && (H.pos.x - w.p.x) * -X + (H.pos.z - w.p.z) * -Z < w.r + 5; if (!met && l < EDGE.max) return;
+  if (!low) { /* he glides high over it: the storm leans against him, more and more */ const k = clamp((l - EDGE.max) / 30); if (out > -12 * k) { V.x -= X * (out + 12 * k) * min(1, 5 * dt); V.z -= Z * (out + 12 * k) * min(1, 5 * dt); } if (l > EDGE.max + 30) { const o = l - EDGE.max - 30; (B.rider ? B.pos : H.pos).add(c.set(-X * o, 0, -Z * o)); } return; }
+  if (w) w.did = 1; /* back in: straight towards the middle, but beside her and not on her */ const R = T.rig.base, at = atan2(X, Z); let to = null; for (let i = 0; i < 15 && !to; i++) { const u = at + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .16; b.set(SEA.p[0] + sin(u) * EDGE.back, .2, SEA.p[1] + cos(u) * EDGE.back); if (T.rig.S.stand < .5 || hypot(b.x - R.x, b.z - R.z) > 135) to = b; } to ??= b;
+  T.safe = max(T.safe, 3.5); if (!B.rider) H.pull = null; fling(T, to, H.pos.y + EDGE.high, { home: 1 }); G.emit('tillyrode', { p: H.pos.clone() });
 }
 // she is tired out. Nobody dies here
 export function finish(T) { const G = T.G, f = T.f, z = T.zone; if (T.st === 'end') return; f.dead = true; f.hp = 0; T.pearl = T.spot[1].clone(); leaveZone(T); uncheck(T); T.st = 'end'; T.t = 0; G.hero.inv = 9; T.pose = { ...calm, lift: .7, lid: .35, low: .7 }; T.k = 1.4; T.climb.close(); G.bounty(f.pos.clone(), 'tilly'); G.emit('tillytired', { p: f.pos.clone() }); if (!G.shown) over(T); }

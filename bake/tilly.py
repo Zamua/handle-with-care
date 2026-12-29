@@ -29,8 +29,8 @@ def near(P, e, far, f):
     return o
 def radius(P):
     p = P / K; z = np.clip(p[..., 2], Z0, Z1); w = IW(z); h = np.where(p[..., 1] > 0, IU(z), ID(z)); return p, w, h
-# where the old irons sit (dawn_gears/tilly.py draws them), and the ring the chain has rubbed raw round her neck
-SORE = [((46, -33, -10), 7.5), ((-46, -33, -10), 7.5), ((-31, 9, 47.5), 5.0), ((0, 18.5, 70), 5.2), ((41.5, 2, 42), 3.4), ((0, 26.5, 42), 3.4)]
+# where the old irons sit (dawn_gears/tilly.py draws them; none on her chest, and the one in her left arm has no wound, because both arms share one picture), and the ring the chain has rubbed raw round her neck
+SORE = [((-66.5, -11, -29.5), 6.0), ((-21.8, 18.3, 47), 5.0), ((0, 18.5, 70), 5.2), ((41.5, 2, 42), 3.4), ((0, 26.5, 42), 3.4)]
 def sore(P):
     """1 in the middle of a wound, running out to 0 where the skin is well again; and the rim that has swollen round it"""
     p = P / K; m, sw = np.zeros(P.shape[:-1]), np.zeros(P.shape[:-1]); n = .10 * noise(P, .05, 31.)

@@ -4,7 +4,6 @@ export const WHO = { night: ['The Night Foreman', 0, 96, 'home_face2.webp'], bak
 export const NAMES = { z_quay1: 'Doormat, slightly singed', z_quay2: 'Snow globe with real weather', z_quay3: 'The missing piece of a jigsaw', z_market1: 'Spare key, under a flowerpot', z_market2: 'Teaspoon, one of six', z_market3: 'Slippers for three feet', z_hill1: 'Letter to a next-door neighbour', z_hill2: 'Hot-water bottle, still warm', z_hill3: 'House number seven', z_rock1: 'Foghorn for beginners', z_rock2: 'Bedtime book with a bookmark', z_rock3: 'Biscuit tin full of buttons' };
 export const TALK = {
   // far out on the water, for whoever rides there
-  ti_pulse: [['hob', 'Do you hear that pulsing sound, Dennis?'], ['dennis', 'Yes! It\'s coming from those three little islands.'], ['hob', 'It goes on and off, just like our lighthouse used to.']],
   ti_goes: [['dennis', 'Hob! The islands are swimming away!'], ['hob', 'Then we\'d better go after them.']],
   ti_after: [['dennis', 'Can islands do that?'], ['hob', 'None that I\'ve ever met.']],
   ti_wall: [['hob', 'Straight at the wave, Dennis! As fast as we can!']],
@@ -57,7 +56,7 @@ export const TALK = {
   in_fall: [['dennis', 'Never mind, Hob. The light will take us up again.']],
   in3: [['dennis', 'It\'s letting go of everything!'], ['tock', 'And look how gently it\'s doing it.']],
   // the way there
-  m_1: [['stacker', 'Oh no, that one\'s crooked. Hob, could you push it, please?']],
+  m_1: [['stacker', 'Oh no, that one\'s crooked. Hob, could you straighten it, please?']],
   m_2: [['auction', 'A pink house with a cat in the window! Who\'s missing a pink house?']],
   m_3: [['local', 'Come in, come in! Mind the butter, it keeps sliding down the table!']],
   m_4: [['stacker', 'That\'s the highest one I\'ve ever made. Can we leave it like this until Sunday?']],
@@ -83,9 +82,9 @@ export const TALK = {
   idle2: [['dennis', 'What will you do when this is all over?'], ['hob', 'I\'ll mend the roof.'], ['dennis', 'I\'m still sorry about that.']],
 };
 export const LINES = {
-  tillyoff: [['hob', 'Do you hear that pulsing sound, Dennis?'], ['dennis', 'Yes! It\'s coming from those three little islands.'], ['hob', 'It goes on and off, just like our lighthouse used to.'], ['dennis', 'Hob! The islands are swimming away!'], ['hob', 'Then we\'d better go after them.']],
+  tillyoff: [['dennis', 'Hob! The islands are swimming away!'], ['hob', 'Then we\'d better go after them.']],
   tilly: [['hob', 'It\'s gone quiet. And where have the islands gone?'], ['dennis', 'Hob, they just swam right underneath us!'], ['hob', 'Hold tight, Dennis.']],
-  tillyend: [['hob', 'When did you last get some sleep, old girl?'], ['dennis', 'It\'s the lighthouse, Hob! It used to blink at her every night!'], ['hob', 'Can you blink like that, Dennis?'], ['dennis', 'I can try.'], ['dennis', 'It still beats like her heart, Hob.'], ['hob', 'Goodnight, old girl.']],
+  tillyend: [['hob', 'When did you last get some sleep, old girl?'], ['dennis', 'It\'s the lighthouse, Hob! It used to blink at her every night!'], ['hob', 'Can you blink like that, Dennis?'], ['dennis', 'I can try.'], ['hob', 'Goodnight, old girl.']],
   arrive: [['oakley', 'Look up there, Hob! The ship\'s breaking apart, and our houses are falling out of it!'], ['derek', 'There were far too many houses on board. It couldn\'t carry them all.'], ['tock', 'And the key is still inside its engine. I can\'t stop Dennis\'s clock without it.'], ['stowe', 'This is all my fault, isn\'t it?'], ['hob', 'Yes. But you can help us put it right.'], ['dennis', 'There isn\'t much time left on my clock, Hob.'], ['hob', 'We can\'t reach the key until the ship comes down. So we\'ll help everybody home first.']],
   // all three places are all right: the ship comes down into the bay, and its engine climbs out
   one: [['derek', 'Everybody stand back! Here it comes!'], ['stowe', 'That\'s my engine! It\'s climbing out all by itself!'], ['tock', 'It\'s still got the key!'], ['dennis', 'Hob, my clock says one now.'], ['hob', 'Hold on tight, Dennis.']],

@@ -22,7 +22,7 @@ class Moor {
     // once the ship is down nothing of it stands about on the rock any more
     if (G.done.has('one')) { if (!this.gone) { this.gone = true; G.ph.movers = G.ph.movers.filter(m => !this.all.includes(m)); } return; } if (this.fin) return;
     const near = due(G, 'rock') && !H.dead && hypot(H.pos.x - MOOR.round[0], H.pos.z - MOOR.round[1]) < 16 && abs(H.pos.y - MOOR.y) < 5; if (near && !z.on) Q.begin('rock'); if (!I.grip) { this.off = false; this.rest = 0; }
-    const dx = H.pos.x - p.x, dz = H.pos.z - p.z, l = hypot(dx, dz) || 1, s = near && z.on && !this.off ? Q.pull({ p: this.c, id: 'moor', r: MOOR.r, k: 1 - this.high / (FULL - MOOR.near), walk: true, stuck: this.rest > 0 }) : 0, held = H.pull?.id === 'moor' && H.pull.held;
+    const dx = H.pos.x - p.x, dz = H.pos.z - p.z, l = hypot(dx, dz) || 1, s = near && z.on && !this.off ? Q.pull({ p: this.c, id: 'moor', r: MOOR.r, k: 1 - this.high / (FULL - MOOR.near), walk: true, stuck: this.rest > 0, say: 'Hold to pull' }) : 0, held = H.pull?.id === 'moor' && H.pull.held;
     // he can't walk away from it while he pulls: at the edge he goes along it (also in the blink in which a kerb makes him let go), and where a wall there would lead him out he stands
     if (near && z.on && !this.off && (I.grip || H.pull?.id === 'moor')) { const u = H.pos.x - MOOR.round[0], w = H.pos.z - MOOR.round[1], d = hypot(u, w) || 1; if (d > MOOR.hold) for (const v of [I, H.vel]) { const o = (v.x * u + v.z * w) / d; if (d > MOOR.hold + .25 && o > -.4 * hypot(v.x, v.z)) v.x = v.z = 0; else if (o > 0) { v.x -= u / d * o; v.z -= w / d * o; } } }
     this.shake = held ? H.pull.s : 0; const x0 = p.x, z0 = p.z;

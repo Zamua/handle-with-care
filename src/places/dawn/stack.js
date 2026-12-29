@@ -100,7 +100,7 @@ export default {
   },
   talk: {
     m_0: [['stacker', 'Hob, could you pull that pink house over to me, please?']], m_13: [['dennis', 'That blue house is caught on the tower!'], ['hob', 'I\'ll pull each time it swings towards us.']],
-    m_1: [['stacker', 'Oh no, that one\'s crooked. Hob, could you push it, please?']], m_2: [['auction', 'A pink house with a cat in the window! Who\'s missing a pink house?']], m_3: [['local', 'Come in, come in! Mind the butter, it keeps sliding down the table!']], m_4: [['stacker', 'That\'s the highest one I\'ve ever made. Can we leave it like this until Sunday?']],
+    m_1: [['stacker', 'Oh no, that one\'s crooked. Hob, could you straighten it, please?']], m_2: [['auction', 'A pink house with a cat in the window! Who\'s missing a pink house?']], m_3: [['local', 'Come in, come in! Mind the butter, it keeps sliding down the table!']], m_4: [['stacker', 'That\'s the highest one I\'ve ever made. Can we leave it like this until Sunday?']],
     m_5: [['stacker', 'Oh, that\'s much better, thank you! But now the next one up is crooked.']], m_6: [['dennis', 'Everything\'s slid down to one side!']], m_7: [['elder', 'Have you seen my egg? It rolled out of the door when the house tipped over.']], m_8: [['child', 'The whole house moved! Can you do it again?']], m_9: [['stacker', 'Hold on tight up there! I\'ve got three more to put underneath!']],
     m_10: [['auction', 'A blue house with a very wet umbrella! Does anybody know this umbrella?']], m_11: [['auction', 'And a green house with a tuba in the bath! I think we all know whose that is.']], m_12: [['dennis', 'Look, Hob! There\'s a slide that goes all the way down!']],
   },

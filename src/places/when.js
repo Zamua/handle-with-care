@@ -63,7 +63,7 @@ export const WHEN = {
     d_chase: now({ wait: 8, far: 400, over: any(G => !!G.fight, beat) }), run1: now({ wait: 5, far: 400, over: any(beat, done('chased')) }), run2: now({ wait: 5, far: 400, over: any(beat, done('chased')) }),
     ...lines('c_stacker c_plough c_auction c_brothers c_sergeant c_plum c_ambrose c_oakley w_leg w_top w_eye in1 in2 in3 in_fall b_up b_bench b_told b_sit b_more b_all b_shut b_bells b_bell2', now({ wait: 4, far: 90, over: beat })),
     // out on the water he is fast, and what is said there is about what he sees at that moment
-    ti_pulse: now({ wait: 6, far: 400, over: done('tilly') }), ti_goes: now({ wait: 8, far: 600, over: done('tilly') }), ti_after: now({ wait: 8, far: 600, over: done('tilly') }), ti_gulp: now({ wait: 3, far: 600, ok: G => G.dawn?.tilly?.move?.m === 'gulp', over: done('tilly') }), ...lines('ti_wall ti_hurt ti_one ti_chain ti_cross ti_glow ti_neck ti_inside ti_more ti_far', now({ wait: 4, far: 600, over: done('tilly') })),
+    ti_goes: now({ wait: 8, far: 600, over: done('tilly') }), ti_after: now({ wait: 8, far: 600, over: done('tilly') }), ti_gulp: now({ wait: 3, far: 600, ok: G => G.dawn?.tilly?.move?.m === 'gulp', over: done('tilly') }), ...lines('ti_wall ti_hurt ti_one ti_chain ti_cross ti_glow ti_neck ti_inside ti_more ti_far', now({ wait: 4, far: 600, over: done('tilly') })),
     ...lines('e_up1 e_up2 e_up3 e_1 e_2 e_3 e_4 e_5 e_6', now({ wait: 9, far: 900 })), ...lines('e_morn e_stowe e_tock e_derek e_dot e_oakley e_night', {}), idle: { over: beat }, idle2: { over: beat },
   },
   city: {
