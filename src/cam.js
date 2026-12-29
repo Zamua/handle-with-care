@@ -6,7 +6,7 @@ const TRAIL = { foot: [13, .5], ride: [36, 0], near: [52, 0], bolt: [14, 0] };
 // the same for its height, from "so many times a second" as a plain follower would have it. Its second order lets no single step of a stair through
 const FEEL = [[0, 0], [.34, 0], [-.34, 0], [0, .28]], e2 = new V3(), e3 = new V3(), f2 = new V3();
 // on a touch screen a boss's life bar hangs lower: close to a big one it looks so much higher over him, so that his face is under the bar, not behind it
-const UP = 4, BACK = 2.2; // BACK: and so much further back it stands
+const UP = 4, BACK = 2.2, ROOM = 6, WIDE = 1.35, SIDE = .5; /* ROOM: how much it wants behind it in a corner, WIDE: turned further round than that it can't have both of them in the picture, SIDE: how far out to the side he may stand for it */ // BACK: and so much further back it stands
 const quick = k => 2 / (1 / k + 1 / 60);
 export class Cam {
   // the first wall that way. What stands on an open floor (prey.open) is none: the shader lets it make way. A fourth value names a mover there that is none from above either
@@ -39,14 +39,23 @@ export class Cam {
     this.auto = I.look[0] ? 0 : damp(this.auto || 0, auto, 6, dt); this.yaw += this.auto * dt;
     if (h.rail) this.yaw += wrap(h.yaw - this.yaw) * min(1, dt * (this.free > .5 ? 3 : .3));
     // somebody who has to stay in the picture (prey: p his middle, r how much room he takes, up: how far over him it looks, so that he stands lower in the picture, soft: out in the open, where posts don't count and it goes in and out gently, as without him, open: [x, z, r] a floor on which nothing that stands counts as a wall): left alone it comes round to him and looks up at him, and it never backs into him
-    const pr = this.prey; let round = 0, near0 = 0; if (pr && this.free > .5 && !h.rail && !I.still) {
+    const pr = this.prey; let round = 0, near0 = 0; if (!pr?.soft) this.so = null; if (pr && this.free > .5 && !h.rail && !I.still) {
       const x = pr.p.x - h.pos.x, z = pr.p.z - h.pos.z, l = hypot(x, z) || 1, y = pr.p.y + (pr.up ?? (I.touch && this.boss && !this.tilt && pr.r > 2 ? UP * sm(16, 8, l) : 0)) - h.pos.y - 1.3; a.set(h.pos.x, h.pos.y + 1.3, h.pos.z); const r = this.wall(a, d.set(-x / l, 0, -z / l), 6, 2), s0 = wrap(Math.atan2(x, z) - this.yaw);
       // a wall close behind him: then it stands along that wall instead (k: how far round him) and looks between the two of them. Behind him it would stick to his head, and he would hide the one he fights
       let k = 0; if (r && abs(r.n.y) < .7) {
         const n = Math.atan2(r.n.x, r.n.z) + (r.n.x * x + r.n.z * z < 0 ? PI : 0), way = Math.atan2(x, z), gap = r.d * abs(cos(way - n)), m = Math.acos(clamp((.4 - gap) / 7, -1, 1)), off = wrap(way + PI - n); if (!this.by || abs(off) < PI - .5) this.by = off < 0 ? -1 : 1;
         if (abs(off) > m) k = wrap(n + this.by * m - way - PI); near0 = max(0, 1.5 - gap); (this.offD ??= new V3()).set(sin(n), 0, cos(n));
+        // soft: houses stand round that floor, with corners in them, and one wall alone doesn't say where there is room. It looks round, from the spot off the wall where it will stand, for the least turn that has real room, keeps to the side it has taken and leaves it only once that side is shut for a while
+        if (pr.soft) {
+          const way = Math.atan2(x, z) + PI, S = this.so ??= { k: 0, side: 0, shut: 0, n: 0 }; a.addScaledVector(this.offD, near0);
+          if (S.n-- <= 0) {
+            S.n = 3; const room = w => { let l = 9; for (const o of [-.4, .4]) { e2.set(a.x + cos(w) * o, a.y, a.z - sin(w) * o); const q = this.wall(e2, d.set(sin(w), .08, cos(w)), 9, 2); if (q) l = min(l, q.d); } return l; };
+            const find = s => { let b = null; for (let i = 0; i < 12; i++) { const u = i * .2, l1 = room(way + u * s), g = min(7.5, l1); if (b && u - Math.atan2(g * sin(u), l + g * cos(u)) > WIDE) continue; if (l1 > ROOM) return { k: u * s, l: l1, ok: true }; if (!b || l1 > b.l + .3) b = { k: u * s, l: l1, ok: false }; } return b; };
+            let s = S.side || (this.by || 1), q = find(s); S.shut = q.ok ? 0 : S.shut + 1; if (!S.side || S.shut > 6 && !q.ok) { const o = find(-s); if (o.ok && (!q.ok || abs(o.k) < abs(q.k)) || !q.ok && o.l > q.l + 1.5) { q = o; s = -s; S.shut = 0; } } S.side = s; S.k = q.k;
+          } k = S.k; if (k) this.by = Math.sign(k);
+        }
       } // he stands well out to the side of the picture: past him there is only the wall
-      const a0 = Math.atan2(7.5 * sin(k), l + 7.5 * cos(k)), see = k - Math.sign(k) * min(abs(k - a0) * 1.35, Math.atan(Math.tan(this.c.fov * PI / 360) * this.c.aspect * (I.touch ? .36 : .50) /* the buttons stand at the right */)); round = k - see;
+      const a0 = Math.atan2(7.5 * sin(k), l + 7.5 * cos(k)), see = k - Math.sign(k) * min(abs(k - a0) * 1.35, Math.atan(Math.tan(this.c.fov * PI / 360) * this.c.aspect * (pr.soft ? SIDE : I.touch ? .36 : .50) /* the buttons stand at the right */)); round = k - see;
       const s = wrap(s0 + see), over = max(0, abs(s) - .10); this.yaw += Math.sign(s) * min(over, 1.3) * 2.6 * sm(1, 4, l) * ((this.full || this.bulk) && this.tight ? this.bulk?.[0]?.[4] > 4 ? .7 : .25 : 1) * dt; this.pitch = damp(this.pitch, clamp(.26 - Math.atan2(y, l * max(.2, cos(s0)) + 9), -.42, .17), 3, dt);
     } this.off = damp(this.off || 0, near0, 4, dt);
     // big bodies (bulk) behind him: nobody touches the picture, so it goes round to where there is room, the shorter way
@@ -54,7 +63,7 @@ export class Cam {
       const cp = cos(this.pitch), D = 9, room = w => { d.set(sin(this.yaw + w) * cp, -sin(this.pitch), cos(this.yaw + w) * cp); a.set(h.pos.x, h.pos.y + 1.4, h.pos.z); let l = D; if (this.bulk) for (const b of this.bulk) l = min(l, this.full ? max(.5, off(b, a, d)) : ball(b, a, d, .6)); /* full: walls too. A post is no wall, with free sight on both sides of it */ if (all) { d.negate(); const far = (k, m) => { e2.set(a.x + cos(this.yaw + w) * k, a.y, a.z - sin(this.yaw + w) * k); return this.ph.ray(e2, d, m, 3)?.d ?? D; }, r = min(far(-.4, 3.4), far(.4, 3.4)); if (r < l && min(far(-.8, 5.3), far(.8, 5.3)) < D) l = r; } return l; }; const now = room(0); let to = 0, best = now;
       if (best < D - 1) for (let i = 1; i < 9; i++) for (const k of [this.away || 1, -(this.away || 1)]) { const w = i * .22 * k, l = room(w) - i * .35; if (l > best + .6) { best = l; to = w; } } if (to) this.away = Math.sign(to); /* somebody turns it himself: it looks where he wants it to and only stands further round */ if (this.free < .3) { if (now < 2.2 || abs(this.orb || 0) > .1 && now < 3.4) round = clamp(to, -1.1, 1.1); to = 0; } this.tight = now < 1.8 || this.tight && now < 3; /* whoever makes way for it needn't be gone round so far */ this.veer = damp(this.veer || 0, clamp(to * 4, -3.2, 3.2) * (pr && this.bulk?.[0]?.[4] > 4 ? .35 : 1), 9, dt); this.yaw += this.veer * dt;
     } else { this.veer = 0; this.tight = false; }
-    this.orb = damp(this.orb || 0, round, !this.full || pr ? 3 : round ? 7 : 4, dt); this.wing = damp(this.wing || 0, pr ? 1 : 0, 3, dt);
+    { const o = this.orb || 0, to = damp(o, round, !this.full || pr ? pr?.soft ? 5 : 3 : round ? 7 : 4, dt); this.orb = pr?.soft ? o + clamp(to - o, -2.4 * dt, 2.4 * dt) : to; } this.wing = damp(this.wing || 0, pr ? 1 : 0, 3, dt);
     // on the board it looks where the way goes, a little ahead of him, and tips over the edge with him. In the chair it hangs beside him
     const bd = h.board, seat = h.seat; if (bd) { const l = bd.L.dir(min(bd.L.len, bd.s + 16), d), way = Math.atan2(l.x, l.z), to = h.yaw + clamp(wrap(way - h.yaw), -1, 1) * .45, k = this.free > .5 ? 1 : .25; this.yaw += wrap(to - this.yaw) * (1 - Math.exp(-(bd.up ? 1.9 : 3.6) * k * dt)); this.steep = damp(this.steep ?? .3, clamp(-l.y, -.1, .7), 2.2, dt); this.pitch = damp(this.pitch, .13 + this.steep * .75, 2.6 * k, dt); } else this.steep = undefined;
     if (seat && this.free > .5) { this.yaw += wrap(seat.way + (seat.part ? 1.1 * (1 - seat.k) : 2.25) - this.yaw) * (1 - Math.exp(-(seat.turn || 2.2) * dt)); this.pitch = damp(this.pitch, seat.pitch ?? .10, 2, dt); } this.bd = damp(this.bd || 0, bd || seat ? 1 : 0, 3, dt); this.vk = damp(this.vk || 0, bd || seat?.fast ? clamp(((bd || seat).v - 8) / (seat?.mine ? 25 : 20), 0, 1) : 0, 2.5, dt); this.tip = damp(this.tip || 0, bd && !bd.up ? bd.e : seat?.e || 0, 5, dt);
