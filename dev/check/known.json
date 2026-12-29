@@ -63,6 +63,9 @@
   ]
 },
 "wood": {
+  "resets": [
+    [235.0, 0.5, -15.3, "the steep bank on the far shore, he slides down it into the water"]
+  ],
   "clip": [
     [198.0, 5.3, 49.6, "sits in a hollow log or on a stump, as meant"],
     [206.0, 5.3, 53.0, "sits in a hollow log or on a stump, as meant"],

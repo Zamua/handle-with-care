@@ -10,7 +10,7 @@ export function room(ph, p) {
 const firm = B => { const { x, y, z } = B.pos; for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(B.floor(x + i * 1.1, z + k * 1.1, y) - y) > .6) return false; return true; };
 // one step, before he himself moves. o.shut: here it stays where it is, o.keep: an action that belongs to the place and not to the board, o.never: in this place it only hangs on his back. G.owns: there is a button for it, G.canRide: and it would do something now
 export function ride(G, B, dt, I, o = {}) {
-  const H = G.hero; if (B.rider && H.seat !== B) B.rider = null; B.mine = true; G.owns = !o.never; if ((B.look = (B.look || 0) - dt) < 0) { B.look = .12; B.in = room(G.ph, H.pos); } const no = o.shut || B.in && !(B.rider && B.water) /* under a quay he would fall in */ || !!G.fight && !G.fight.ride;
+  const H = G.hero; if (B.rider && H.seat !== B) B.rider = null; B.mine = true; G.owns = !o.never; if ((B.look = (B.look || 0) - dt) < 0) { B.look = .12; B.in = !G.hole && room(G.ph, H.pos); } if (G.hole) B.in = false; const no = o.shut || B.in && !(B.rider && B.water) /* under a quay he would fall in */ || !!G.fight && !G.fight.ride;
   if (B.rider) {
     const press = I.act && !o.keep && !G.fight || I.ride; /* in a fight the wrench may come a moment too early: that must not throw him off */ if (!o.keep) G.near = { k: 'off' }; B.boost = push(B, dt, !!I.fire) && !H.lock; B.drift = !!(I.low || I.crouch);
     if (H.dead) B.off(); else if (B.t > .5 && !H.lock) { if (G.under && !G.fight && I.grip && !press) B.off(true); else if (press || no) { if (press) G.said.add('t:off'); B.off(B.up); I.act = I.ride = false; } }

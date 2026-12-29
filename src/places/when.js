@@ -12,7 +12,9 @@ const now = (o = {}) => ({ war: 1, wait: 1.5, ...o }), fight = (o = {}) => now({
 const lines = (names, rule) => Object.fromEntries(names.split(' ').map(k => [k, rule]));
 // in every place
 const ALL = {
-  low: { war: 1, wait: 2, ok: G => G.hero.hp < G.hero.hpMax * .4 }, boom: now({ wait: 3 }), solder: { ok: G => G.solder > 0 }, wet: {}, box: now(), phase1: SHOUT, phase2: SHOUT, fell: SHOUT, idle: {}, idle2: {}, idle3: {},
+  low: { war: 1, wait: 2, ok: G => G.hero.hp < G.hero.hpMax * .4 }, boom: now({ wait: 3 }), solder: { ok: G => G.solder > 0 }, wet: {}, box: now(), phase1: SHOUT, phase2: SHOUT, fell: SHOUT, idle: {},
+  // the hidden parts of his guns: whoever calls them has looked (src/gfx/spots.js)
+  ...lines('p_hum p_again p_loud p_tower p_boots', { ok: G => !!G.hum && !G.hum.s.taken && !G.hum.s.got, wait: 6, far: 30 }), ...lines('p_tacker p_horn p_cables p_clam p_paint p_phone', { wait: 12, far: 40 }), idle2: {}, idle3: {},
 };
 export const WHEN = {
   quay: {

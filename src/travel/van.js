@@ -1,10 +1,14 @@
 // The van as the way from place to place: at the van he gets in, the map opens (film.js), he picks a stop on it, and they fly there. What lies between the places is a clip: a video goes on while the page stands still for the seconds the next place needs
-import { OFF, IN, unfold, veil } from './film.js'; import { STOPS, flies, mayFly } from './trip.js'; import { blob } from '../load.js';
+import { OFF, IN, unfold, veil, beside } from './film.js'; import { SPOT, choices, mayFly, vanFrom } from './trip.js'; import { blob } from '../load.js';
 const { sin, cos, hypot, abs, min, max } = Math, $ = i => document.getElementById(i);
 // where the stops stand on the drawing (1240 x 697.5): the place, half of the ring round it, and its name
-export const SPOTS = { quay: { x: 232, y: 455, w: 62, h: 46, n: 'Pell Quay' }, wood: { x: 697, y: 391, w: 100, h: 66, n: 'Tall Acre' } };
+export const SPOTS = { quay: { x: 232, y: 455, w: 62, h: 46, n: 'Pell Quay' }, wood: { x: 697, y: 391, w: 100, h: 66, n: 'Tall Acre' }, snow: { x: 806, y: 283, w: 53, h: 84, n: 'Whistle Mountain', under: 0 }, cloud: { x: 920, y: 258, w: 70, h: 64, n: 'Fairweather' }, city: { x: 1006, y: 345, w: 62, h: 66, n: 'Overmuch' } };
+// a second place at the same spot has a label of its own at the edge of the sheet, where it hides no name: its middle, and the pencil line that leads to the spot
+export const MORE = { hall: { x: 880, y: 34, n: 'Storage Hall', to: 'M868 76L818 205' }, works: { x: 1090, y: 646, n: 'Clockworks', to: 'M1070 604L1022 448' } };
 // the clips: file, and the seconds between which one looks at the van from the side: that shot lasts as long as the next place needs
-export const CLIPS = { 'quay wood': ['van_there.mp4', 8.4, 22.4], 'wood quay': ['van_back.mp4', 4.4, 18.4] };
+const CLIPS = { there: ['van_there.mp4', 8.4, 22.4], back: ['van_back.mp4', 4.4, 18.4], east: ['van_east.mp4', 3, 17], west: ['van_west.mp4', 3, 17] };
+// Pell Quay lies on another planet; on Muchelm they stay in the air. from, to: places
+export const clipOf = (from, to) => { const a = SPOT[from], b = SPOT[to]; return a === b ? null : CLIPS[a === 'quay' ? 'there' : b === 'quay' ? 'back' : SPOTS[b].x > SPOTS[a].x ? 'east' : 'west']; };
 // ---- a pencil: a ring that does not quite close, a line of dashes, a cross where they are
 const P1 = n => n.toFixed(1), ring = s => { let d = ''; for (let i = 0; i <= 44; i++) { const a = -2 + i / 44 * 6.75, k = 1 + .035 * sin(a * 2.3 + s.x) + i * .0022; d += (i ? 'L' : 'M') + P1(s.x + cos(a) * s.w * k) + ' ' + P1(s.y + sin(a) * s.h * k); } return d; };
 const way = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l = hypot(dx, dy), mx = a.x + dx * .5, my = a.y + dy * .5 - min(150, l * .3), out = (x, y, s) => hypot((x - s.x) / (s.w + 12), (y - s.y) / (s.h + 12)) > 1, p = []; for (let i = 0; i <= 80; i++) { const t = i / 80, x = (1 - t) ** 2 * a.x + 2 * t * (1 - t) * mx + t * t * b.x, y = (1 - t) ** 2 * a.y + 2 * t * (1 - t) * my + t * t * b.y; if (out(x, y, a) && out(x, y, b)) p.push([x + 1.6 * sin(i * .9), y + 1.6 * cos(i * 1.3)]); } return p; };
@@ -25,33 +29,40 @@ class Clip {
   gone() { if (!this.v) return; clearInterval(this.tick); removeEventListener('keydown', this.key, true); document.removeEventListener('visibilitychange', this.wake); this.v.pause(); URL.revokeObjectURL(this.v.src); this.v.removeAttribute('src'); this.v.load(); this.v = null; this.el.remove(); }
 }
 
-// X: what the game lends its scenes (KIT). fly(id): goes to another place. been(id): has he been there
-export function vanTrips(X, { fly, been }) {
+// X: what the game lends its scenes (KIT). fly(id): goes to another place
+export function vanTrips(X, { fly }) {
   const made = {}, S = { to: null, pen: null, busy: false, clip: null }; let got = {}, near = null;
-  const fetch_ = from => { const to = STOPS.find(k => flies(from, k)), c = CLIPS[`${from} ${to}`]; if (c) got[c[0]] ??= blob(c[0]).then(b => new Blob([b], { type: 'video/mp4' })).catch(() => null); };
+  const now = G => ({ place: G.place, done: [...G.done], at: G.at, open: G.open_ }), some = L => Object.keys(L).length > 0;
+  const fetch_ = (from, to) => { const c = clipOf(from, to); if (c) got[c[0]] ??= blob(c[0]).then(b => new Blob([b], { type: 'video/mp4' })).catch(() => null); };
   // ---- picking
   const page = () => { let e = $('trip'); if (!e) { e = document.createElement('div'); e.id = 'trip'; e.className = 'ov pg'; e.innerHTML = '<svg></svg><div></div><button class="bt go">Back</button>'; e.lastChild.onclick = () => { if (!S.busy) { X.snd('ui'); X.shut(); } }; document.body.append(e); } return e; };
   const o = X.v(), seat = F => { const C = X.R.cam, W = innerWidth, H = X.R.r.domElement.clientHeight || innerHeight, at = (x, y) => { F.spot(x, y, o).project(C); return [(o.x * .5 + .5) * W, (-o.y * .5 + .5) * H]; }, [x0, y0] = at(0, 0), [x1, y1] = at(1240, 697.5); return { x: x0, y: y0, kx: (x1 - x0) / 1240, ky: (y1 - y0) / 697.5 }; };
   const show = F => {
-    const e = page(), here = X.G.place, [svg, box] = e.children, L = STOPS.filter(k => k !== here && been(k)); if (X.ui.pg !== 'trip') { S.busy = false; S.to = null; X.ui.skip(false); X.ui.film(false); X.ui.page('trip'); const a = SPOTS[here]; svg.innerHTML = `<g><path d="M${a.x - 17} ${a.y - 15}l34 31M${a.x + 16} ${a.y - 17}l-31 34"/></g>`; box.replaceChildren(...L.map(k => { const b = document.createElement('button'); b.className = 'stop'; b.dataset.k = k; b.setAttribute('aria-label', SPOTS[k].n); b.onclick = () => pick(k); return b; })); }
-    const m = seat(F); svg.firstChild.setAttribute('transform', `matrix(${m.kx} 0 0 ${m.ky} ${m.x} ${m.y})`); for (const b of box.children) { const s = SPOTS[b.dataset.k]; const w = s.w * 2 * m.kx, h = (s.h * 2 + 46) * m.ky, W = max(64, w), T = max(64, h); /* never too small for a thumb */ b.style.cssText = `left:${m.x + s.x * m.kx - W / 2}px;top:${m.y + (s.y - s.h) * m.ky - (T - h) / 2}px;width:${W}px;height:${T}px`; }
+    const e = page(), here = SPOT[X.G.place], [svg, box] = e.children; if (X.ui.pg !== 'trip') { S.busy = false; S.to = null; X.ui.skip(false); X.ui.film(false); X.ui.page('trip'); const a = SPOTS[here], C = choices(now(X.G)), D = []; S.on = null;
+      const put = (k, id, q, tag, on) => { const b = document.createElement('button'); b.className = (tag ? on ? 'stop tag on' : 'stop tag' : 'stop') + (on ? ' here' : ''); /* keys and pad begin where the story goes on */ b.dataset.k = id; b.q = q; if (tag) b.textContent = q.n; else b.setAttribute('aria-label', q.n); b.onclick = () => pick(k, id); D.push(b); };
+      for (const k in C) { const c = C[k]; if (c.to) put(k, c.to, SPOTS[k], false, c.on === 'to'); if (c.more) put(k, c.more, MORE[c.more], true, c.on === 'more'); if (c.on === 'to') S.on = SPOTS[k]; }
+      /* where the story goes on he has made a ring before */ svg.innerHTML = `<g><path d="M${a.x - 17} ${a.y - 15}l34 31M${a.x + 16} ${a.y - 17}l-31 34"/>${S.on ? `<path d="${ring(S.on)}"/>` : ''}${Object.values(C).map(c => c.more ? `<path style="stroke-width:4;stroke-dasharray:1 9" d="${MORE[c.more].to}"/>` : '').join('')}</g>`; box.replaceChildren(...D); }
+    const m = seat(F); svg.firstChild.setAttribute('transform', `matrix(${m.kx} 0 0 ${m.ky} ${m.x} ${m.y})`); for (const b of box.children) { const s = b.q; if (!s.w) { const hw = b.offsetWidth / 2 + 6; b.style.cssText = `left:${max(hw, min(innerWidth - hw, m.x + s.x * m.kx))}px;top:${m.y + s.y * m.ky}px;font-size:${max(12, 25 * m.kx)}px`; continue; } const w = s.w * 2 * m.kx, h = (s.h * 2 + (s.under ?? 46)) * m.ky, W = max(64, w), T = max(64, h); /* never too small for a thumb */ b.style.cssText = `left:${m.x + s.x * m.kx - W / 2}px;top:${m.y + (s.y - s.h) * m.ky - (T - h) / 2}px;width:${W}px;height:${T}px`; }
   };
-  const pick = k => {
-    if (S.busy) return; S.busy = true; X.snd('ui'); const g = $('trip').querySelector('svg g'), D = pencil(SPOTS[X.G.place], SPOTS[k]), n = D.length; $('trip').classList.add('busy'); for (const d of D) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); g.append(p); }
-    const L = [...g.children].slice(1); let at = 0; L.forEach((p, i) => { const l = p.getTotalLength() + 1, last = i === n - 1, t = last ? 430 : 520 / n; p.style.strokeDasharray = l; if (!still()) p.animate([{ strokeDashoffset: l }, { strokeDashoffset: 0 }], { duration: t, delay: at, fill: 'backwards' }); at += last ? t : 650 / n; }); X.snd('scribble'); setTimeout(() => { if (X.scene?.id !== 'van_map' || X.mode !== 'scene') { S.busy = false; return; } S.to = k; X.shut(); }, at + 350);
+  const pick = (k, id) => {
+    if (S.busy) return; S.busy = true; X.snd('ui'); const g = $('trip').querySelector('svg g'), a = SPOTS[SPOT[X.G.place]], b = SPOTS[k], D = b === a ? [ring(b)] : pencil(a, b); if (b === S.on && D.length > 1) D.pop(); const n = D.length, old = g.children.length; $('trip').classList.add('busy'); for (const d of D) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); g.append(p); }
+    const L = [...g.children].slice(old); let at = 0; L.forEach((p, i) => { const l = p.getTotalLength() + 1, last = i === n - 1 && !(D.length > 1 && b === S.on), t = last ? 430 : 520 / n; p.style.strokeDasharray = l; if (!still()) p.animate([{ strokeDashoffset: l }, { strokeDashoffset: 0 }], { duration: t, delay: at, fill: 'backwards' }); at += last ? t : 650 / n; }); X.snd('scribble'); setTimeout(() => { if (X.scene?.id !== 'van_map' || X.mode !== 'scene') { S.busy = false; return; } S.to = id; X.shut(); }, at + 350);
   };
   // he leaves the scene for the title page: everything of it goes too
   const whole = F => { if (F) F.tidy = () => { S.to = null; F.end(); veil(0); }; return F; };
   return {
     S, veil,
     // is he beside the van, and may he take it? Told to the rules in every picture. p: where the van stands
-    watch(G, stage) { const p = stage.vanP, d = hypot(G.hero.pos.x - p.x, G.hero.pos.z - p.z); G.trip = d < 9 && mayFly(G.place, G.done, G.at) && STOPS.some(k => k !== G.place && been(k)) ? { p } : null; const n = G.trip ? G.place : null; if (n && n !== near) fetch_(n); /* he may come out of the van beside it and want to go straight back */ near = n; },
-    ahead: fetch_,
+    watch(G, stage) { const p = stage.vanP, d = hypot(G.hero.pos.x - p.x, G.hero.pos.z - p.z); if (!G.stand && G.park()) { const [x, y, z, a] = G.stand; p.set(x, y, z); stage.vanYaw = a * Math.PI / 180; stage.vanFly = false; } let q; G.trip = d < 9 && !G.fight && mayFly(q = now(G)) && some(q = choices(q)) ? { p } : null; const n = G.trip ? G.place : null; if (n && n !== near) for (const k in q) for (const id of [q[k].to, q[k].more]) if (id) fetch_(n, id); /* he may come out of the van beside it and want to go straight back */ near = n; },
+    // may he go back to the van from wherever he is: the place it stands in, or null. Only where nothing is left to do, and in the open city
+    from(G) { return !G.fight && (G.done.has('end') || ['city', 'works'].includes(G.place)) ? vanFrom(now(G)) : null; },
+    // puts him beside it
+    beside(G, stage) { const s = beside(G.ph, stage.vanP, stage.vanYaw); if (s) G.hero.put(...s.slice(0, 4)); },
     film(id, place) { const F = made[place] ??= {}; return id === 'van_map' ? F.map ??= whole(unfold(X, show)) : id === 'van_off' ? OFF[place] && (F.off ??= whole(OFF[place](X))) : id === 'van_in' ? IN[place] && (F.in ??= whole(IN[place](X))) : null; },
     // what comes after each of the scenes
-    over: { van_map() { $('trip')?.classList.remove('busy'); S.busy = false; X.ui.page(); if (S.to) X.play('van_off', true); else X.music('calm'); }, van_off() { const k = S.to; S.to = null; fly(k); }, van_in() { X.begin(); X.store(); } },
+    over: { van_map() { $('trip')?.classList.remove('busy'); S.busy = false; X.ui.page(); if (!S.to) X.music('calm'); else if (SPOT[S.to] === SPOT[X.G.place]) { const k = S.to; S.to = null; fly(k); } else X.play('van_off', true); }, van_off() { const k = S.to; S.to = null; fly(k); }, van_in() { X.begin(); X.store(); } },
     // the clip from one place to the other, if it is here in time
-    async clip(from, to) { const c = CLIPS[`${from} ${to}`]; if (!c) return null; fetch_(from); const b = await Promise.race([got[c[0]], new Promise(r => setTimeout(r, 1500))]); got = {}; if (!b) return null; const q = new Clip(URL.createObjectURL(b), c[1], c[2]); return { async done(ready) { ready.then(() => { q.ready = true; }); await ready; await q.over; }, off() { q.gone(); } }; },
+    async clip(from, to) { const c = clipOf(from, to); if (!c) return null; fetch_(from, to); const b = await Promise.race([got[c[0]], new Promise(r => setTimeout(r, 1500))]); got = {}; if (!b) return null; const q = new Clip(URL.createObjectURL(b), c[1], c[2]); return { async done(ready) { ready.then(() => { q.ready = true; }); await ready; await q.over; }, off() { q.gone(); } }; },
     // Esc on the map: out of the van again
     esc() { if (X.scene?.id !== 'van_map' || X.ui.pg !== 'trip') return false; $('trip').lastChild.click(); return true; },
   };

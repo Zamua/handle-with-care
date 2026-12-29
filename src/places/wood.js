@@ -1,5 +1,5 @@
 // Tall Acre: the last of the evening sun comes sideways through very big trees, mist over dark water
-import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Voice, feelers } from '../gfx/voice.js'; import { WHO, NAMES, TALK, NEAR } from './wood_story.js'; import films from './wood_film.js'; import * as VAST from './wood_vast.js'; import people from './wood_people.js'; import line from './rides/wood.js'; import { posts } from '../sim/rides.js';
+import { mat } from '../gfx/render.js'; import { COMMON } from '../gfx/shaders.js'; import { Voice, feelers } from '../gfx/voice.js'; import { WHO, NAMES, TALK, NEAR } from './wood_story.js'; import films from './wood_film.js'; import * as VAST from './wood_vast.js'; import people from './wood_people.js'; import line from './rides/wood.js'; import { posts } from '../sim/rides.js'; import { carried, worn } from './carry.js'; import { owns } from '../sim/spots.js';
 // crates off the path and small finds that are not in the baked file: x, y, z, the lowest two and the one on top
 const HEAPS = [[-5, 3.2, 6, 'wwm'], [4, 3.2, 14, 'ww'], [-5, 17.5, 14, 'wwa'], [7, 17.5, 9, 'ws'], [22, 17.5, -34, 'wmw'], [29, 17.5, -36, 'wwa'], [31, 17.5, -29, 'ww'], [38, 17.5, -31, 'wws'], [41, 17.5, -40, 'wwm'], [51, 17.5, -18, 'wwa'], [55, 17.49, -24, 'wm'], [142, 38, -111, 'aws'], [145, 25, -84, 'was'], [149, 38, -84, 'aas'], [149, 31, -82, 'wwa'], [152, 9.9, -81, 'wws'], [160, 38, -85, 'aw'], [166, 38, -112, 'sa'], [170, 38, -105, 'aws']];
 const more = HEAPS.flatMap(([x, y, z, t], i) => { const a = i * 1.3, c = Math.cos(a) * .47, d = Math.sin(a) * .47; return [...t].map((t, j) => ({ k: 'crate', t, a: -a * 57.3 + j * 5, p: j === 2 ? [x, y + .92, z] : [x + (j ? c : -c), y, z + (j ? d : -d)] })); });
@@ -39,7 +39,9 @@ export default {
   sells: 'phone',
   guest: { wrench: { lvl: 2 }, suit: ['boots'], money: 3200, solder: 5, lvl: 5, cur: 'tacker', open: ['quay', 'wood'], at: { quay: { check: 'light', done: ['end'], said: [], gone: [] } }, said: ['t:boom', 't:hot', 't:solder'], arms: { tacker: { lvl: 3, ammo: 90 }, paint: { lvl: 2, ammo: 14 }, horn: { lvl: 2, ammo: 10 } } },
   planets: [{ at: [.74, .34, -.50], r: .20, a: [.55, .66, .72], b: [.80, .86, .82], ax: [.2, 1, .4], haze: .62 }, { at: [.42, .52, -.75], r: .045, a: [.95, .62, .42], b: [.98, .86, .66], ax: [.35, 1, .25], ring: 1.1, haze: .42 }],
-  make(X) {
+  // once he has the rocket board he brings it along, down on the ground and on the dark water
+  rules: carried({}, { when: G => owns(G, 'board'), free: G => G.hero.pos.y < 60 }),
+  make: worn(X => {
     const { THREE, R, act, snd, say, v, rnd, sm, damp, eu, wrap, rgb } = X, P = new X.Body(R, 'ambrose'), M4 = THREE.Matrix4, q = new THREE.Quaternion(), UP = v(0, 1, 0), one = v(1, 1, 1), a = v(), S = { logs: new Map(), rise: 0, h: 0, k: -1, at: null, look: 0 };
     const vast = VAST.make(X), away = () => S.h > 2 || !!S.hall || !!S.in; people.away = away;
     const chunks = () => X.world().chunks, lift = h => { for (const m of chunks()) if (!m.userData.tower) { m.position.y = m.userData.y0 - h; m.updateMatrix(); m.updateMatrixWorld(true); } X.water().material.uniforms.uY.value = -h; X.world().scatter?.sink(h); };
@@ -110,5 +112,5 @@ export default {
         if (X.mode === 'play' && NEAR[e.id] && e.d < NEAR[e.id] && !G.said.has(e.id) && X.fits(e.id)) { G.said.add(e.id); say(e.id); }
       },
     };
-  },
+  }),
 };

@@ -1,0 +1,1 @@
+const d=["beat","end"],at={};for(const k of ["quay","wood","hall","snow","cloud","city","works","home","ship"])if(k!==PL)at[k]={done:k==="city"?["met:dot",...d]:d,said:[],gone:[]};game.newGame({place:PL,done:["met:dot",...d],at,arms:{tacker:{lvl:2,ammo:9}},cur:"tacker"})

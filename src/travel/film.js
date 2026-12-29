@@ -78,6 +78,39 @@ export const IN = { wood(K) {
     end() { act.dn = undefined; veil(0); ride.off(); hob.watch(null); hob.on = true; H().put(...STAND); LOUD(K); },
   };
 } };
+// ---- the stops on Muchelm: the same take-off and landing, each on its own ground
+// puts Hob beside the van, on the side where there is room: [x, y, z, yaw]
+export const beside = (ph, p, w) => { const c = cos(w), s = sin(w); for (const k of [2.5, -2.5, 3.2, -3.2]) { const x = p.x + k * c + .8 * s, z = p.z - k * s + .8 * c, h = ph.floor(x, p.y + 1, z, 2); if (!h || abs(h.p.y - p.y) > .4) continue; const o = h.p.clone(); o.y += 1; const m = o.clone(); ph.push(m, .4); if (m.distanceTo(o) < .05) return [o.x, h.p.y + .05, o.z, atan2(p.x - o.x, p.z - o.z) + PI, k]; } return null; };
+// name: for the card. side: where the camera stands before the van, to its left (+) or right. dust: what flies up. far: where it comes from and goes to, seen from the van [x, z], high: how high. over: the point above the van it rises to, if something hangs on the straight way there
+const STOP = { snow: { name: 'Whistle Mountain', side: -1.5, dust: '#eef4fb', far: [-90, 60], high: 95 }, cloud: { name: 'Fairweather', side: 4.2, dust: '#d9c4a0', far: [70, 110], high: 80, over: [-3, 2] }, city: { name: 'Overmuch', side: 1.3, dust: '#c9c4bc', far: [30, 150], high: 150 } };
+const spot = (K, o) => { const { v, stage } = K, E = stage.vanP.clone(), Y = stage.vanYaw, W = (x, y, z) => v(E.x + x * cos(Y) + z * sin(Y), E.y + y, E.z - x * sin(Y) + z * cos(Y)), FAR = v(E.x + o.far[0], E.y + o.high, E.z + o.far[1]), OVER = v(E.x + (o.over ? o.over[0] : o.far[0] * .06), E.y + o.high * .42, E.z + (o.over ? o.over[1] : o.far[1] * .06)); return { E, Y, W, FAR, OVER, OUT: atan2(o.far[0], o.far[1]), lens: { p: W(o.side, 1, 9), r: 6 } /* nobody strolls through the picture right before it */ }; };
+const round = a => atan2(sin(a), cos(a));
+const away = o => K => {
+  const { stage, hob, fx, snd, sm, rnd, v } = K, { ride, rel, drive } = kit(K), { E, Y, W, FAR, OVER, OUT, lens } = spot(K, o), T = round(OUT - Y);
+  return {
+    lines: [], light: [], start() { veil(0); K.G.clear = lens; const b = beside(K.G.ph, stage.vanP, Y); QUIET(K).put(...(b || [E.x, E.y, E.z, 0]).slice(0, 4)); hob.on = false; stage.barge.on = false; K.music('calm'); },
+    shots: [
+      { t: 1.9, each(t) { drive(E, Y, t > .8 ? -.05 * sm(.8, 1.3, t) : 0, 0, t > .8 ? .03 : 0); ride.strap(t > .3 && t < .42 ? .25 : t > .8 ? min(1, (t - .8) * 2.2) : 0); }, light: [{ at: () => rel(0, 1.3, -3.2).toArray(), col: '#ff9a3c', r: 6, k: t => t < .8 ? (t > .3 && t < .42 ? 1.2 : 0) : 1.4 }], do: [[.3, () => { snd('tacker', E); fx.puff(ride.tail(), 3, '#5a5660', .2, 1, .7); }], [.8, () => { snd('boom', E, .7); snd('high', E); K.shake(.6); fx.puff(ride.tail(), 10, o.dust, .6, 6, 1); }]], cam: { at: W(o.side, 1.15, 10.6).toArray(), look: () => rel(0, 1.0, 0), to: { at: W(o.side * .8, 1.05, 10.2).toArray() }, ease: 'lin', mm: 31, hand: .5, f: 8 } },
+      { t: 2.5, go() { K.shake(.4); }, each(t) { const k = (t / 2.5) ** 1.7; drive(E.clone().lerp(OVER, k), Y + T * k + .04 * sin(t * 5), -.30 * sm(0, .5, t) - .25 * k, .12 * sin(t * 2.7) * min(1, t), .02); ride.strap(1.1 + .3 * sin(t * 23)); if (t < .9 && random() < .7) fx.puff(v(E.x + rnd(-1.5, 1.5), E.y + .1, E.z + rnd(-1.5, 1.5)), 1, o.dust, .5, 3, 1); }, cam: { at: W(o.side, 1, 11.4).toArray(), look: () => rel(0, .6, 0), mm: 25, hand: .6, f: 11, lag: 12 } },
+      { t: 3.8, each(t) { const k = t / 3.8; drive(OVER.clone().lerp(FAR, .25 + .75 * k ** 1.25), OUT + .03 * sin(t * 1.4), -.36, .10 * sin(t * 1.5), .015); ride.strap(1.2); veil(sm(2.7, 3.7, t)); }, cam: { at: () => rel(-4.5, 6.4, -10), look: () => rel(1.2, -.2, 3), mm: 21, hand: .5, f: 16, lag: 30 } },
+    ],
+    end() { K.G.clear = null; ride.off(); LOUD(K); },
+  };
+};
+const down = o => K => {
+  const { act, stage, hob, fx, snd, sm, rnd, v } = K, { ride, rel, drive } = kit(K), { E, Y, W, FAR, OVER, OUT, lens } = spot(K, o), H = () => K.G.hero, IN_ = OUT + PI, T = round(IN_ - Y); let S = null; const put = () => { const h = H(); h.put(...S.slice(0, 4)); return h; };
+  return {
+    lines: [], light: [], start() { K.G.clear = lens; S = beside(K.G.ph, stage.vanP, Y) || [E.x, E.y + 2.2, E.z, Y, 1]; QUIET(K); put(); veil(1); hob.on = false; stage.van.on = true; stage.barge.on = false; act.dn = 0; },
+    shots: [
+      { t: 3.8, each(t) { veil(1 - sm(.1, 1.1, t)); const k = t / 3.8, p = FAR.clone().lerp(OVER, k * .8); p.y += 14 * (1 - k) ** 2; drive(p, IN_ + .02 * sin(t * 1.3), .24 - .08 * k, .10 * sin(t * 1.6), .02); ride.strap(.7); }, cam: { at: () => rel(-2.2, 3.4, -11), look: () => rel(.8, 1.7, 8), mm: 23, hand: .5, f: 16, lag: 30 } },
+      { t: 2.6, go() { snd('fall'); }, each(t) { const k = t / 2.6, p = OVER.clone().lerp(E, k ** .85 * .87); drive(p, Y + T * (1 - k) ** 1.3 + .05 * sin(t * 5), -.34 + .06 * sin(t * 4), .14 * sin(t * 2.7), .02); ride.strap(1.1 + .3 * sin(t * 23)); }, cam: { at: W(o.side, 1, 11.4).toArray(), look: () => rel(0, .8, 0), to: { at: W(o.side, 1, 10.8).toArray() }, mm: 24, hand: .5, f: 11, lag: 14 } },
+      { t: 3.0, go() { act.dn = 0; }, each(t) { const N = 1.25, k = min(1, t / N), w = max(0, t - N), p = OVER.clone().lerp(E, .87 + .13 * k); p.y = E.y + (OVER.y - E.y) * .13 * (1 - k) ** 1.5 + (w ? abs(sin(w * 7)) * exp(-w * 3.4) * .45 : 0); drive(p, Y + .04 * sin(t * 5) * (1 - k), (1 - k) * -.30 + (w ? sin(w * 9) * .06 * exp(-w * 3) : 0), (1 - k) * .10 * sin(t * 9), k < 1 ? .02 : 0); ride.strap(k < 1 ? 1.1 - .5 * k : max(0, .5 - w * 1.4)); if (k < 1 && k > .35 && random() < .6) fx.puff(v(p.x + rnd(-1.5, 1.5), E.y + .1, p.z + rnd(-1.5, 1.5)), 1, o.dust, .5, 3, 1); if (!act.dn && k >= 1) { act.dn = 1; snd('slam', p, .6); snd('crate', p, .7); K.shake(.4); fx.puff(p.clone(), 16, o.dust, 1.1, 5, 1.3); } }, cam: { at: W(o.side, 1.1, 10.6).toArray(), look: () => rel(0, .8, 0), to: { at: W(o.side * .8, 1, 10.2).toArray() }, ease: 'lin', mm: 27, hand: .5, f: 8, lag: 11 } },
+      { t: 3.3, card: [o.name, 'Muchelm'], go() { ride.off(); drive(E, Y); const h = put(); h.yaw = Y; h.st = 'ground'; h.lock = true; h.landT = 9; hob.on = true; hob.watch(null); hob.gesture('hips'); }, each() { drive(E, Y); }, cam: { at: () => W(S[4] * .7, 1.3, 8.6).toArray(), look: () => W(S[4] * .6, 1.5, .6).toArray(), to: { at: () => W(S[4] * .6, 2.1, 10.6).toArray(), look: () => W(S[4] * .4, 2.4, .6).toArray() }, ease: 'io', mm: 27, hand: .15, f: 9, focus: 'hob' } },
+    ],
+    end() { act.dn = undefined; K.G.clear = null; veil(0); ride.off(); hob.watch(null); hob.on = true; put().yaw = Y; LOUD(K); },
+  };
+};
+for (const k in STOP) { OFF[k] = away(STOP[k]); IN[k] = down(STOP[k]); } OFF.dawn = OFF.quay; IN.dawn = IN.quay;   // in the morning the yard at Pell Quay is the same one
 // Hob's own eyes, in the driver's seat: his hands come up with a ball of paper and pull it open in front of the wheel. It stays wrinkled. Then it comes close: the map
 // ready(): it is open and stands still, from now on one can pick. from: where Hob stood before he got in
 const OPENED = 4.2;

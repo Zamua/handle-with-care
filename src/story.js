@@ -20,6 +20,8 @@ export const TALK = {
   phase2: [['foreman', 'That\'s it! I\'m going to squash you like a tin can!']],
   hot: [['dennis', 'He\'s overheating! Aim underneath, where it\'s orange!']],
   solder: [['nan', 'Is that solder? Bring it here, love, and I\'ll make your weapons better.']],
+  p_hum: [['dennis', 'Listen, Hob! Something\'s humming.']], p_again: [['dennis', 'There\'s that humming again!']], p_loud: [['dennis', 'It\'s getting louder, Hob! We must be close.']], p_tower: [['dennis', 'It\'s coming from that tower, and it hasn\'t even got a door!']], p_boots: [['dennis', 'Your boots, Hob! We can walk up!']],
+  p_tacker: [['dennis', 'That\'s made for your Tacker!']], p_horn: [['dennis', 'That\'s made for your Good Morning!']], p_cables: [['dennis', 'That\'s made for your Jumper Cables!']], p_clam: [['dennis', 'That\'s made for your Thunderclam!']], p_paint: [['dennis', 'That\'s made for your Emulsion!']], p_phone: [['dennis', 'That\'s made for your Please Hold!']],
   low: [['dennis', 'You\'re badly hurt, we need to find some soup!']],
   boom: [['dennis', 'Careful, the red ones explode. They\'re my cousins.']],
   wet: [['hob', 'My sandwich got all wet!'], ['dennis', 'Now you can call it soup.']],

@@ -77,7 +77,7 @@ export default {
         things.lift = S.roof; const turn = lean.on ? lean.T : null; winds.step(dt, G, K, turn); things.step(dt, G, K, turn); vast.tick(dt, false, turn); for (const m of X.stage.life?.all || []) m.visible = !turn;
         // robots without a balloon
         const M = things.box2 ??= new X.Body(R, 'floater'); M.on = false; if (K.falls[0]) { const f = K.falls[0]; M.on = true; M.b.balloon.s.setScalar(.001); M.root.makeRotationFromEuler(new X.THREE.Euler(f.t * 5, f.yaw, f.t * 3)).setPosition(f.p); M.flush(); if (random() < dt * 40) fx.puff(f.p, 1, '#e8dcd0', .4, .4, .6); }
-        const g = act.boss && X.foes.get(act.boss); if (g?.boss?.house > .02) things.hold = g.boss.held; X.stage.van.on = false;
+        const g = act.boss && X.foes.get(act.boss); if (g?.boss?.house > .02) things.hold = g.boss.held; X.stage.van.on = !!X.G.stand;
         // people
         const pm = npc(plum, 'plum', G), fi = npc(finch, 'finch', G), sc = X.mode === 'scene', at = S.at || {}; plum.step(dt, at.plum ? true : !sc && !!pm && C.distanceTo(pm) < 60 && !G.fight, at.plum); if (fi && !sc) { const l = G.lifts.find(l => l.look === 'finch'); finch.h.pos.y = l && hypot(l.m.pos.x - fi.x, l.m.pos.z - fi.z) < 5 ? l.m.pos.y : fi.y; } if (S.roof !== undefined) finch.h.pos.y = B + S.roof; finch.step(dt, at.finch ? true : !sc && !!fi && C.distanceTo(finch.h.pos) < 60, at.finch); post.step(dt, !!S.post);
         buyers.step(dt, G, C.z < -100 && C.y > 34 && !!(G.doors.curtain?.k > .02 || G.done.has('d:curtain') || G.fight?.boss || sc));

@@ -58,5 +58,7 @@ export class VanCrash {
     this.jolt = max(0, (this.jolt || 0) - dt * 2.2); if (this.done) { this.pose(this.t); if (B.L.some(l => !l.held)) { this.a2 = min(.1, (this.a2 || 0) + dt); while (this.a2 >= S) { this.a2 -= S; B.tick(); } } }
     const van = this.stage.van; this.spin = this.t < HIT || this.t > 90 ? 0 : max(0, this.spin + dt * (this.t < HIT + .6 && !this.done ? 60 : -7.5)); this.spin = min(26, this.spin); this.turned = (this.turned || 0) + this.spin * dt; if (van.wheel) van.wheel.rear = this.turned % (PI * 2); van.flush(); r.add(van.root); r.end(); B.draw();
   }
+  // the van has been pulled out: only the snow with the hole it left
+  left(p, on) { const B = this.bank; if (this.out !== this.fitted) { this.out = this.fitted; this.end(); B.L.length = 0; const r = this.ride.rack; r.begin(); r.end(); } if (p) this.tread(p); B.on = on; if (on) { B.tick(); B.draw(); } }
   dispose() { const eye = this.eye(); if (eye) eye.over = null; this.bank.dispose(); this.ride.rack.dispose?.(); }
 }

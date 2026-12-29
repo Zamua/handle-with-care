@@ -17,7 +17,7 @@ export default function make(X) {
     riding, who: parts.who, go: parts.go, over: parts.over, S, crowd, leave() { riding.leave(); parts.leave(); for (const k in W) W[k].dispose(); crowd.dispose(); cloud.remove(); }, reset() { parts.reset(); S.line = null; cloud.style.opacity = 0; riding.trail[0].length = riding.trail[1].length = 0; },
     on: { ...parts.on, ...riding.on, home({ p }) { snd('tink', p); }, ding({ p }) { snd('tink', p); }, liftgo({ p }) { snd('motor', p); }, flutter({ p }) { snd('show_flap', p, .5); }, honk({ p }) { snd('horn', p, .5); } },
     tick(dt, G) {
-      const C = state(G), L = C.life, B = C.board, H = G.hero, fx = X.fx, far = FAR[R.qn] || .8, T = S.t += dt; C.seen = look; hid = crowd.hid = X.world()?.hides; X.stage.barge.on = false; X.stage.van.on = false; parts.tick(dt, G); for (const k in W) W[k].begin(); crowd.begin();
+      const C = state(G), L = C.life, B = C.board, H = G.hero, fx = X.fx, far = FAR[R.qn] || .8, T = S.t += dt; C.seen = look; hid = crowd.hid = X.world()?.hides; X.stage.barge.on = false; X.stage.van.on = !!G.stand; parts.tick(dt, G); for (const k in W) W[k].begin(); crowd.begin();
       if (L) {
         const Y = L.Y; for (const l of L.loops) { if (!inview(l.x, Y, l.z, l.r, 260 * far + l.r)) continue; /* never ask whether the middle of a block is hidden: it is, by its own house, and all cars round it were gone */ for (const c of l.C) if (long(c.x, Y + SIZE[c.kind][1], c.z, c.yaw, c.half, 6, 260 * far)) put(c.kind, c.x, Y + .10 + sin(T * 2.1 + c.s * .1) * .025, c.z, c.yaw, c.col, 0, 0); }
         // the streets in the air, seen from below and from the roofs

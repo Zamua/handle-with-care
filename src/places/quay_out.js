@@ -1,8 +1,7 @@
 // Pell Quay by day, once Hob has come back to it with the hoverboard: he may ride everywhere, also out on the sea, and far out there lies Big Tilly (dawn/tilly.js). Whoever has no board yet gets the plain place (quay.js) and loads nothing of this. In a save she is met once: by day here or in the morning (dawn), whichever comes first (met in tilly_rules.js)
-import * as THREE from 'three'; import { Hover } from '../sim/hover.js'; import { ride, told } from '../sim/ride.js'; import { Riding } from '../gfx/riding.js'; import { state } from './dawn_rules.js'; import { merge } from './dawn/parts.js'; import tilly from './dawn/tilly.js'; import { STORM } from './dawn_light.js'; import { TALK } from '../story.js'; import { TALK as DAWN } from './dawn_story.js'; import { WHEN } from './when.js';
+import * as THREE from 'three'; import { Hover } from '../sim/hover.js'; import { ride, told } from '../sim/ride.js'; import { Riding } from '../gfx/riding.js'; import { state } from './dawn_rules.js'; import { merge } from './dawn/parts.js'; import tilly from './dawn/tilly.js'; import { STORM } from './dawn_light.js'; import { TALK } from '../story.js'; import { TALK as DAWN } from './dawn_story.js'; import { WHEN } from './when.js'; import { boarded } from '../travel/trip.js';
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0), SAFE = new V3(), { min, max, abs } = Math, ti = o => Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith('ti_')));
-// is the hoverboard his? q: a save. Dot gives it to him in Overmuch, and from then on he always has it with him
-export const boarded = q => (q?.place === 'city' ? q.done : q?.at?.city?.done)?.includes('met:dot') || ['works', 'home', 'ship', 'dawn'].some(p => q?.place === p || q?.at?.[p]);
+export { boarded };
 // and has he done all there is to do here on foot
 const over = q => (q?.place === 'quay' ? q.done : q?.at?.quay?.done)?.includes('end');
 export const outside = q => boarded(q) && over(q);
