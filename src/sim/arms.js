@@ -12,7 +12,9 @@ export const ARMS = {
   cuckoo: { name: 'Cuckoo', top: 'Twelve O\'Clock', model: 'w_cuckoo', worth: 1400, price: 3200, ammo: [10, 12, 14, 16, 18], dmg: [27, 33, 40, 48, 34], rate: [.95, .92, .9, .86, 1.5], xp: [1500, 4900, 11250, 21000], birds: [2, 2, 3, 3, 12], speed: 21, special: 'One more bird', col: '#ffd889', band: '#2b78c4' },
   lamp: { name: 'Night Light', top: 'Broad Daylight', model: 'w_lamp', worth: 1600, price: 3800, ammo: [90, 105, 120, 140, 180], dmg: [6, 7.5, 9, 11, 13], rate: [.1, .1, .1, .1, .1], xp: [1300, 4200, 9750, 18200], reach: 22, special: 'Warms up faster', col: '#ffe2a0', band: '#3a4fc4' },
 };
-export const ORDER = Object.keys(ARMS), PERK = [4, 8, 14]; // solder for more ammo, more damage, and the special
+export const ORDER = Object.keys(ARMS), PERK = [3, 6, 10]; // solder for more ammo, more damage, and the special
+// how fast weapons and the wrench learn, times the damage they do. Turn this, not the `xp` and `need` lists: what a running game has learned is counted in those, so its levels and bars stay as they are
+export const PACE = 1.5;
 // what Nan takes in washers: for one of the three upgrades, and for filling a weapon up. worth: the bigger the weapon, the dearer. band: the colour of the ribbon with its name
 export const fit = (id, i) => Math.round((200 + ARMS[id].worth * .2) * 2 ** i / 10) * 10, refill = (id, w) => Math.ceil((1 - w.ammo / cap(id, w)) * (12 + ARMS[id].worth * .06));
 export const at = (id, k, l) => { const q = ARMS[id][k]; return Array.isArray(q) ? q[l - 1] : q; };

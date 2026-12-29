@@ -7,7 +7,7 @@ export const VIEW_TURN = { soft: 7, fast: 4.4 };
 function seen(H, F, ph, pos, up) { const v = Object.create(H); const d = F.near(facing(H, a), a); v.pos = pos; v.vel = F.near(H.vel); v.yaw = up || hypot(d.x, d.z) < .05 ? H.yaw : atan2(d.x, d.z); v.ph = ph; v.tilt = null; return v; }
 // ---- the camera. set.upright: the picture never turns
 export function camStep(cam, dt, H, I, set) {
-  follow(cam, dt, H, I, set); const w = cam.perch, k = cam.pk = (cam.pk || 0) + ((w && cam.free > .5 ? 1 : 0) - (cam.pk || 0)) * (1 - exp(-dt * (w ? 4 : 7))); if (w) { cam.pw ??= { eye: w.eye.clone(), at: w.at.clone() }; const e = 1 - exp(-dt * 5); cam.pw.eye.lerp(w.eye, e); cam.pw.at.lerp(w.at, e); } if (!cam.pw) return; if (k < .004) { cam.pw = null; cam.pk = 0; return; }
+  follow(cam, dt, H, I, set); if (cam.keep) { /* never into what stands at both ends of the room, however close to it he is */ const p = cam.c.position, z = Math.min(cam.keep[1], Math.max(cam.keep[0], p.z)); if (z !== p.z) { p.z = z; cam.eye.copy(p); } } const w = cam.perch, k = cam.pk = (cam.pk || 0) + ((w && cam.free > .5 ? 1 : 0) - (cam.pk || 0)) * (1 - exp(-dt * (w ? 4 : 7))); if (w) { cam.pw ??= { eye: w.eye.clone(), at: w.at.clone() }; const e = 1 - exp(-dt * 5); cam.pw.eye.lerp(w.eye, e); cam.pw.at.lerp(w.at, e); } if (!cam.pw) return; if (k < .004) { cam.pw = null; cam.pk = 0; return; }
   // perch { eye, at }: somebody up on a wall has a place chosen for the picture, until he looks round himself
   const c = cam.c, q = k * k * (3 - 2 * k); c.position.lerp(cam.pw.eye, q); M.lookAt(c.position, cam.pw.at, UP); c.quaternion.slerp(Q.setFromRotationMatrix(M), q); cam.eye.copy(c.position); c.getWorldDirection(cam.fwd); cam.lookAt.copy(cam.fwd).multiplyScalar(30).add(cam.eye);
 }

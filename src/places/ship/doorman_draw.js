@@ -11,7 +11,7 @@ const POSE = {
 };
 export default X => {
   X.models.doorman ??= { ...X.models.packer, name: 'doorman', tex: X.models.packer.tex || 'packer' };      // the foe behind the rules has a body like all others, which is never shown
-  let K = null, talk = 0; const bulk = [[0, 0, 0, 1.9]], adieu = { p: new V3(), r: 2.4 }; const P = { l: [...POSE.idle.l], r: [...POSE.idle.r], lean: 0, brow: 0, head: 0 }, V = { l: [0, 0, 0, 0], r: [0, 0, 0, 0], lean: 0, brow: 0, head: 0 }, S = { ph: 0, hy: 0, hx: 0, look: new V3(), blink: 2, act: null, actT: 0, face: new V3(60, 43.9, 17), run: 0, tick: 0, dance: 0, slat: 0, jolt: 0, pairs: Array.from({ length: 4 }, (_, i) => ({ x: 0, z: 0, i, away: 0 })) };
+  let K = null, talk = 0; const bulk = [[0, 0, 0, 1.9]], adieu = { p: new V3(), r: 2.4 }, eye = { p: new V3(), r: 2.6, up: 0 }; const P = { l: [...POSE.idle.l], r: [...POSE.idle.r], lean: 0, brow: 0, head: 0 }, V = { l: [0, 0, 0, 0], r: [0, 0, 0, 0], lean: 0, brow: 0, head: 0 }, S = { ph: 0, hy: 0, hx: 0, look: new V3(), blink: 2, act: null, actT: 0, face: new V3(60, 43.9, 17), run: 0, tick: 0, dance: 0, slat: 0, jolt: 0, pairs: Array.from({ length: 4 }, (_, i) => ({ x: 0, z: 0, i, away: 0 })) };
   const begin = () => { K = Object.fromEntries(Object.entries(KINDS).map(([k, n]) => [k, new X.Gear(X.R, 'dm_' + k, n)])); }, snd = (n, p, k) => X.snd(n, p, k), puff = (...o) => X.fx.puff(...o);
   // a spring for every joint: heavy doors swing a little after
   const go = (o, v, k, to, dt, w = 90, d = 13) => { v[k] += ((to - o[k]) * w - v[k] * d) * dt; o[k] += v[k] * dt; };
@@ -80,7 +80,7 @@ export default X => {
       hit({ f, clang }) { if (f.t === 'doorman' && clang) X.fx.sparks(a.copy(f.pos).setY(f.pos.y + 2 + random()), 4, '#ffe0a0', 4); },
     },
     tick(dt, G) {
-      const R = G?.ballroom; if (!R) return; if (!K) begin(); const T = X.T; { const b = bulk[0], p = R.pos; b[0] = p.x; b[1] = p.y + 2; b[2] = p.z; } X.cam.bulk = X.scene ? null : bulk; { const H = G.hero, bye = R.st === 'bow' || R.st === 'go' || R.st === 'post' && R.t < 7; if (bye && !X.scene && hypot(H.vel.x, H.vel.z) < 2 && H.pos.distanceTo(R.pos) < 11) X.cam.prey = adieu; else if (X.cam.prey === adieu) X.cam.prey = null; adieu.p.copy(R.pos).y += 2.6; } /* he says goodbye to whoever stays: the camera comes round to him */ for (const k in K) K[k].begin(); room(R, dt, T, G); if (X.R.cam.position.distanceToSquared(R.pos) < 8100) { host(R, max(1e-4, dt), T, G); things(R, dt, T, G); } for (const k in K) K[k].end();
+      const R = G?.ballroom; if (!R) return; if (!K) begin(); const T = X.T; { const b = bulk[0], p = R.pos; b[0] = p.x; b[1] = p.y + 2; b[2] = p.z; } X.cam.bulk = X.scene ? null : bulk; { const H = G.hero, bye = R.st === 'bow' || R.st === 'go' || R.st === 'post' && R.t < 7; if (bye && !X.scene && hypot(H.vel.x, H.vel.z) < 2 && H.pos.distanceTo(R.pos) < 11) X.cam.prey = adieu; else if (R.f && !R.f.dead && !R.film && !H.dead && X.mode === 'play') { X.cam.prey = eye; eye.p.copy(R.pos).y += 2.2; eye.up = document.body?.classList.contains('touch') ? 1.2 : 0; /* the bar with his name hangs lower on a phone */ } else if (X.cam.prey === adieu || X.cam.prey === eye) X.cam.prey = null; adieu.p.copy(R.pos).y += 2.6; } /* he says goodbye to whoever stays, and all through the fight: the camera comes round to him */ for (const k in K) K[k].begin(); room(R, dt, T, G); if (X.R.cam.position.distanceToSquared(R.pos) < 8100) { host(R, max(1e-4, dt), T, G); things(R, dt, T, G); } for (const k in K) K[k].end();
     },
   };
 };

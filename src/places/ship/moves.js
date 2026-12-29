@@ -46,10 +46,21 @@ function employ(G) {
       if (q.wait > 0) { q.wait -= dt; return [0, 0]; } const u = (this.pos.x - this.home.x) * q.x + (this.pos.z - this.home.z) * q.z; if (u * q.s > 2 || this.blocked > 0) { q.s = u > 0 ? -1 : 1; q.wait = .8 + random(); this.blocked = 0; } const yaw = atan2(q.x * q.s, q.z * q.s), e = atan2(sin(yaw - this.yaw), cos(yaw - this.yaw)); this.yaw += clamp(e, -dt * 5, dt * 5); return abs(e) > .6 ? [0, 0] : [q.x * q.s * 1.5, q.z * q.s * 1.5]; };
     f.to('work'); }
 }
+// ---- the climb over the belts: while the second fan lifts him the view comes softly round to the upper belt, and after a fall round to the fan on the ground that brings him up again. Never while the player turns it. Fans, belt end: bake/ship_parts/moves.py
+export const CLIMB = { fan: [34, 3.4], floor: 14.4, belt: [44, -10], ground: [45.5, -3], far: 34, v: 1.9 };
+const turnTo = (C, x, z, dt) => { const d = atan2(x, z) - C.yaw, w = atan2(sin(d), cos(d)); C.yaw += clamp(w * 2.6, -CLIMB.v, CLIMB.v) * dt; return abs(w) < .2; };
+export function climbView(G, C, dt) {
+  const S = state(G), H = G.hero, p = H.pos, far = ([x, z]) => hypot(p.x - x, p.z - z), g = CLIMB.ground, on = !H.dead && !H.lock && !H.lost && !H.chute && !G.fight && C.free > .35;
+  if (p.y > 8 && far(g) < CLIMB.far) S.high = true; else if (far(g) >= CLIMB.far) S.high = false;
+  if (S.high && H.st === 'ground' && p.y < 1.5) { S.high = false; if (G.done.has('n:belly9')) S.seek = 2.5; }
+  if (S.seek > 0) { S.seek = p.y > 1.5 && H.wind != null || !(C.free > .35) ? 0 : S.seek - dt; if (on && far(g) > 3 && turnTo(C, g[0] - p.x, g[1] - p.z, dt)) S.seek = 0; }
+  if (H.st !== 'air') S.lift = false; else if (H.wind != null && far(CLIMB.fan) < 3.4 && p.y > CLIMB.floor + 1) S.lift = true;
+  if (S.lift && on && p.z > -7) turnTo(C, CLIMB.belt[0] - p.x, CLIMB.belt[1] - p.z, dt);
+}
 export default {
   id: 'moves', more,
   ent(G, e) {
-    const S = state(G);
+    const S = state(G); if (e.k === 'belt' && e.id === 'b3') e.boxes = 8.8; // room to land between two parcels
     if (e.k === 'roomfit') { if (e.lift) S.lifts.push({ id: e.id, p: new V3(...e.p), M: solids(G, e.id, e.L) }); else { const r = G.ship.rooms.find(r => r.id === e.id); r.M.push(...solids(G, e.id, e.L)); r.put(0); } return true; }
     if (e.k === 'grinds') { S.lines = new Lines(e.L); return true; } if (e.k === 'ramps') { S.ramps = ramps(e.L); return true; }
     if (e.k === 'block') { const m = new Mover('block', ...e.size, 3); m.pos.set(e.p[0], e.p[1] + e.size[1], e.p[2]); G.ph.movers.push(m); return true; }
@@ -62,6 +73,7 @@ export default {
     const S = state(G), H = G.hero; if (!S.set) { S.set = true; for (const f of S.lifts) f.l = G.lifts.find(l => l.id === f.id); } if ((S.jobT = (S.jobT || 0) - dt) < 0) { S.jobT = 1; employ(G); }
     for (const { l, M } of S.lifts) for (const m of M) { m.pos.copy(l.m.pos).add(m.at0); m.vel.copy(l.m.vel); }
     const B = G.ship.board; if (B && !B.lines) { B.lines = S.lines; B.ramps = S.ramps; }
+    if (!G.done.has('n:belly9') && G.checks.indexOf(G.check) >= G.checks.findIndex(c => c.id === 'belts')) G.done.add('n:belly9'); // the fan in the belly under the belts
     if (S.eye) S.eye.step(G, dt); const Q = G.snow; if (Q?.hire) { if (S.rode && !H.board && !Q.wipe) { Q.iron = false; S.left = true; } S.rode = !!H.board; if (S.left && H.pos.distanceTo(Q.hire.p) < 40) S.left = false; }
     for (const d of S.doors) { const l = d.p.distanceTo(H.pos), was = d.open; d.open = l < (was ? DOOR.off : DOOR.on); if (d.open && !was && dt > 0 && G.time > .5) G.emit('bang', { p: d.p, v: G.ship.board?.rider ? 1 : .4 }); if (d.open) { d.v += ((1 - d.k) * 420 - d.v * 24) * dt; d.k = min(1.12, d.k + d.v * dt); } else { d.v = 0; d.k = max(0, d.k - dt * 1.6); } }
     const r2 = G.ship.rooms.find(r => r.id === 'room2'); if (r2 && r2.k > .15 && r2.k < .98) tell(G, 'k9_room2'); const r3 = S.lifts[0]?.l; if (r3 && r3.wound > .12 && r3.wound < .95) tell(G, 'k9_room3');
@@ -82,6 +94,9 @@ export default {
       for (let i = dt * w.h * w.s * nr * (.9 + w.r * .5); i > random(); i--) { const A = rnd(0, 6.28), r = w.r * Math.sqrt(random()) * .95, y = w.p.y + random() * w.h * .9, k = 1 - (y - w.p.y) / w.h; fx.p({ x: w.p.x + cos(A) * r, y, z: w.p.z + sin(A) * r, vx: -sin(A) * 1.4, vy: w.v * w.s * rnd(1.3, 2.1), vz: cos(A) * 1.4, life: rnd(.45, .8), s0: .035, s1: .02, a: .5, c: [1, .90, .74], k: .8 + k * .5, kind: 1, long: rnd(14, 26), pow: .7, in: .3 }); }
       if (random() < dt * 5 * nr * w.s) { const A = rnd(0, 6.28), r = w.r * rnd(.3, .9); fx.p({ x: w.p.x + cos(A) * r, y: w.p.y + .3, z: w.p.z + sin(A) * r, vx: -sin(A) * 2, vy: w.v * 1.1, vz: cos(A) * 2, life: w.h / w.v / 1.2, s0: .09, s1: .07, spin: rnd(-7, 7), sway: 9, c: [[1, .95, .85], [.9, .5, .42], [.5, .7, .8]][random() * 3 | 0], kind: 5 }, false); }
       const u = (X.T * .42 + w.p.x * .13) % 1; if (d < 45) { const P = [], y = w.p.y + u * w.h, rr = w.r * (1 + .06 * sin(u * 20)); for (let i = 0; i <= 28; i++) P.push(new V3(w.p.x + cos(i / 28 * 6.2832) * rr, y, w.p.z + sin(i / 28 * 6.2832) * rr)); fx.rib.strip(P, .05, [1.2, 1.0, .7], () => .42 * w.s * sin(u * PI) * nr, R.cam.position); }
+      // the one on the ground that brings him up again is seen from afar: bright lines all round it, and more rings
+      if (w.by === 'belly9') { for (let i = 0; i < 10; i++) { const A = i * .6283 + w.a * .04, x = w.p.x + cos(A) * w.r, z = w.p.z + sin(A) * w.r; fx.rib.strip([0, .25, .5, .75, 1].map(k => new V3(x, w.p.y + k * w.h, z)), .07, [1.5, 1.15, .65], v => .55 * w.s * (1 - v), R.cam.position); }
+        for (let n = 0; n < 4; n++) { const k = (X.T * .3 + n / 4) % 1, P = []; for (let i = 0; i <= 28; i++) P.push(new V3(w.p.x + cos(i / 28 * 6.2832) * w.r, w.p.y + k * w.h, w.p.z + sin(i / 28 * 6.2832) * w.r)); fx.rib.strip(P, .09, [1.5, 1.15, .65], () => .7 * w.s * sin(k * PI), R.cam.position); } }
       if (w.beat && !w.hush && w.s > .2) { w.hush = 1; snd('whoosh', w.p); } } };
     // copper that lets go: shakes while it ticks, then drops back and its line goes out
     let strips = null; const copper = (dt, G) => { for (const c of G.copper || []) { if (c.k !== 'plate' || !c.e.on) continue; c.k0 = (c.k0 ?? 1) + ((c.on ? 1 : 0) - (c.k0 ?? 1)) * min(1, dt * 14); a.set(0, -(1 - c.k0) * .16 + (c.soon ? sin(G.time * 60) * .012 : 0), 0).applyQuaternion(c.m.q); X.own.move(c.id, M.makeTranslation(a.x, a.y, a.z)); X.own.move(c.id + '_l', M, c.on && !(c.soon && sin(G.time * 28) < 0)); } };
@@ -109,7 +124,7 @@ export default {
         slide() { snd('whoosh', X.G.hero.pos); }, pop() { snd('jump', X.G.hero.pos); },
         hoverup() { snd('high', X.G.hero.pos); }, hoverdown({ k }) { snd('land', X.G.hero.pos, k); X.cam.hit(.12 + k * .4); }, bump({ k }) { snd('metal', X.G.hero.pos); X.cam.hit(min(.6, k * .03)); },
       },
-      tick(dt, G) { if (!G?.ship) return; if (G.show) { strips ??= new Strips(R, G.show.filter(e => e.k === 'strip')); strips.step(dt, X.T); } W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); winds(dt, G); copper(dt, G); eye(dt, G); ironing(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
+      tick(dt, G) { if (!G?.ship) return; if (X.mode !== 'scene') climbView(G, X.cam, dt); if (G.show) { strips ??= new Strips(R, G.show.filter(e => e.k === 'strip')); strips.step(dt, X.T); } W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); winds(dt, G); copper(dt, G); eye(dt, G); ironing(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
       reset() { slip = null; iron.free(); S.red = 0; }, leave() { iron.leave(); slides.leave(); strips?.dispose(); strips = null; if (W) for (const k in W) W[k].dispose(); W = null; },
     };
   },

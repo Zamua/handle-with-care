@@ -39,7 +39,7 @@ const kick = (G, p, n, k = 1.6) => G.hurt(n, p.clone(), k);
 
 // ================ the host while he fights. this: the foe, R: the room
 const cast = { doorman: {
-  kind: { hp: 2200, r: 1.55, h: 4.4, mid: 2.1, speed: 2.7, wash: 0, xp: 240, dmg: 12, heavy: 1, solder: 0, near: 60,
+  kind: { hp: 2200, r: 1.55, h: 4.4, mid: 2.1, speed: 2.7, wash: 0, xp: 240, dmg: 12, heavy: 1, solder: 0, near: 60, title: 'The Doorman',
     // his doors keep everything off. Behind them he can be hurt, and only from the front
     soft(f, k, from, o) {
       const R = f.G.ballroom; f.fold = 0; if (!R || f.st === 'enter' || f.st === 'host' || f.st === 'bow') { o.clang = 1; return 0; }
@@ -99,7 +99,8 @@ const run = (G, R, dt) => {
     q.t += dt; q.v = min(9.2, q.v + 6 * dt); q.w = min(2.3, q.w + dt * 2.6); q.s += q.v * dt / .6; q.p.addScaledVector(q.d, q.v * dt); const g = G.ph.ray(a.set(q.p.x, q.p.y + .5, q.p.z), DOWN, 2.6, 2); if (g) { q.p.y += (g.p.y + .6 - q.p.y) * min(1, dt * 14); q.fall = 0; } else { q.fall = (q.fall || 0) + 22 * dt; q.p.y -= q.fall * dt; }
     const on_ = (p, r) => { const x = p.x - q.p.x, z_ = p.z - q.p.z; return abs(x * q.d.x + z_ * q.d.z) < .55 + r && abs(x * q.d.z - z_ * q.d.x) < q.w + r && p.y < q.p.y + .42 && p.y > q.p.y - 1.6; };
     if (!q.hit && on_(H.pos, .28)) { q.hit = 1; kick(G, b.copy(H.pos).addScaledVector(q.d, -1), 11, 2); } for (const o of G.foes) if (o !== f && !o.dead && !o.k.fly && on_(o.pos, .3) && q.t > .25) o.die({ flat: true });
-    G.smash(q.p, 1.1, { hot: true }); if (q.t > 5 || q.p.y < y - 14 || !q.fall && [-1, 0, 1].some(i => G.ph.ray(a.set(q.p.x + q.d.z * i * q.w * .8, q.p.y + .1, q.p.z - q.d.x * i * q.w * .8), q.d, .75, 2))) { q.off = true; if (q.p.y > y - 5) G.emit('logcrash', { q }); }
+    G.smash(q.p, 1.1, { hot: true }); if (!q.fall && q.t < 2) (q.on ??= [new V3(), new V3()]).forEach((p, i) => G.warn(p.set(q.p.x + q.d.x * 4.2 + q.d.z * (i - .5) * 2.2, q.p.y - .58, q.p.z + q.d.z * 4.2 - q.d.x * (i - .5) * 2.2), 1.3, .8)); /* the floor before it lights up, also for whoever has it coming from outside the picture */
+    if (q.t > 5 || q.p.y < y - 14 || !q.fall && [-1, 0, 1].some(i => G.ph.ray(a.set(q.p.x + q.d.z * i * q.w * .8, q.p.y + .1, q.p.z - q.d.x * i * q.w * .8), q.d, .75, 2))) { q.off = true; if (q.p.y > y - 5) G.emit('logcrash', { q }); }
   }
   // the belt: he pushes it out before him as far as there is room, and it brings parcels
   const want = W.includes('belt'); if (want && !R.len) { R.beltYaw = R.yaw; R.out(0, .45, FRONT, a); const g = G.ph.ray(a, b.set(sin(R.yaw), 0, cos(R.yaw)), BELT + 1, 2); let L = min(BELT, (g ? g.d : 99) - .5); for (let i = 1; i <= L; i++) if (!G.ph.ray(R.out(0, .5, FRONT + i, a), DOWN, 1.2, 2)) { L = i - 1; break; } R.beltL = max(0, L); G.emit('beltout', {}); R.boxT = .5; }

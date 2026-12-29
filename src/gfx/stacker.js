@@ -50,7 +50,7 @@ export class Stacker {
   constructor(g, thud) {
     this.g = g; this.thud = thud; this.S = {}; this.off = []; this.L = ['L', 'R'].map((n, i) => ({ n, s: i ? -1 : 1, p: null, t: 1, d: .4, h: .5, w: 1, yw: g.f.yaw, from: v(0, 0, 0), l: v(0, ANKLE, 0), cy: -1, roll: 0 })); this.ph0 = 0; this.vel = v(0, 0, 0); this.om = 0; this.err = null; this.et = 9; this.out = null; this.dip = new Spring(130, 11); this.nod = new Spring(100, 9);
     this.H = { L: { p: v(...HANG.L), v: v(0, 0, 0), k: 0, c: .3 }, R: { p: v(...HANG.R), v: v(0, 0, 0), k: 0, c: .3 } }; this.boxLag = [new Spring(70, 7), new Spring(60, 6), new Spring(60, 6)]; this.blink = 2; this.shake = 0; this.dt = 0; this.bP = v(0, 0, 3.6); this.bQ = new Q4(); this.hop = new Spring(420, 13); this.tip = new Spring(260, 9);
-    this.box = new Prop(g.B.R, 'bigbox'); this.box.mesh.frustumCulled = false; this.parcel = new Prop(g.B.R, 'parcel'); this.box.on = this.parcel.on = false;
+    this.box = new Prop(g.B.R, 'bigbox'); this.box.mat.defines.GIVE = 1; this.box.mesh.frustumCulled = false; this.parcel = new Prop(g.B.R, 'parcel'); this.box.on = this.parcel.on = false;
   }
   dispose() { this.box.dispose(); this.parcel.dispose(); }
   sp(n, to, dt, k = 60, d = 11) { return (this.S[n] ??= new Spring(k, d, to)).step(to, dt); }

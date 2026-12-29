@@ -1,4 +1,4 @@
-// node dev/face-city.mjs: the faces beside the talk box in the city, eight in a row -> public/city_face.webp, and those of the side stories -> public/city_face2.webp. A last entry is a colour laid over it, for bodies that wear one in the game
+// node dev/face-city.mjs: the faces beside the talk box in the city, eight in a row -> public/city_face.webp, and those of the side stories -> public/city_face2.webp. A last entry is a colour laid over it, for bodies that wear one in the game (the waiter on it is drawn by dev/face-waiter.mjs, run that afterwards)
 import { chromium, CHROME, GL } from './chrome.mjs'; import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild';
 const src = fs.readFileSync('dev/icons.js', 'utf8').replace("'snow_models.bin']", "'snow_models.bin', 'wood_models.bin', 'cloud_models.bin', 'works_models.bin', 'city_models.bin']") + '\nwindow.models_ = () => models;';
 await esbuild.build({ stdin: { contents: src, resolveDir: 'dev' }, bundle: true, format: 'esm', outfile: '/tmp/view/faces.js', target: 'es2022', logLevel: 'warning' });

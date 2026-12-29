@@ -1,5 +1,5 @@
 // What Hob carries besides guns: his wrench, which learns with use, and a suit won piece by piece. Numbers and rules only. game.js calls in from where things happen.
-import * as THREE from 'three'; const V3 = THREE.Vector3, { sin, cos, min, max, hypot } = Math, a = new V3(), b = new V3();
+import * as THREE from 'three'; import { PACE } from './arms.js'; const V3 = THREE.Vector3, { sin, cos, min, max, hypot } = Math, a = new V3(), b = new V3();
 // dmg and need by level. need: damage done with it until the next one; a bolt turned counts as much as `bolt`
 export const WRENCH = { id: 'crank', name: 'Wrench', best: 'Torque of the Town', col: '#ff8a2c', dmg: [1, 1.2, 1.4, 1.65, 2], need: [900, 4000, 9000, 15000], bolt: 100 };
 // one piece a place, in a fight that gives no gun
@@ -20,7 +20,7 @@ export function put(G, id) { G.suit.add(id); dress(G); G.emit('worn', { id }); }
 // ---- the wrench
 export const force = G => WRENCH.dmg[G.wrench.lvl - 1] * (1 + G.lvl * .06) * (G.gold > 0 ? 1.5 : 1);
 const own = G => 1 + G.lvl * .06;
-export function teach(G, n) { const w = G.wrench; if (!n || w.lvl >= 5) return; w.xp += n; const need = WRENCH.need[w.lvl - 1]; if (w.xp >= need) { w.xp -= need; G.hero.wlvl = ++w.lvl; G.emit('levelup', { arm: 'crank', lvl: w.lvl }); } }
+export function teach(G, n) { const w = G.wrench; if (!n || w.lvl >= 5) return; w.xp += n * PACE; const need = WRENCH.need[w.lvl - 1]; if (w.xp >= need) { w.xp -= need; G.hero.wlvl = ++w.lvl; G.emit('levelup', { arm: 'crank', lvl: w.lvl }); } }
 // the third blow: from the second level a shock runs out where he lands, at the fifth the ground splits in a lane ahead of him
 export const LANE = { len: 8.4, wide: 2.1 };
 export function third(G, hits) {

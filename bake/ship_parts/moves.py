@@ -103,8 +103,16 @@ with W.set(solid=False): [W.dome((58.9 + i * .22, HY, 74.2 - i * .1), .12, .2, M
 floor(54, 82, 2, 22, HY); bar([(54, 11.6), (54, 22), (62.4, 22)], HY); bar([(67.6, 22), (70.6, 22)], HY); bar([(75.4, 22), (82, 22), (82, 2), (54, 2), (54, 4.4)], HY); crates(80.4, HY, 20, 0, (3, 1), 'wwsw'); drop(73, HY + 14, 12, 7., 13.); drop(57, HY + 14, 18, 7., 13.)
 [fit('bed', x, HY, 4.2, 0, c) for x, c in ((72, '#b5483c'), (75, '#5a6fa8'), (78, '#d6a03e'))]; fit('cup', 80.8, HY, 9, -90, '#b98a5c'); fit('cup', 80.8, HY, 11, -90, '#8fae9f'); fit('stand', 80.6, HY, 14); rug(74, HY, 12, 7, 6, RUGR); fit('trunk', 69, HY, 3.4, 0, '#8a5a86'); foes('coatbelt', [[('sticker', 71, 14), ('sticker', 78, 16), ('packer', 74, 10)]], HY)
 wind(58.6, HY, 8, 3., 8.6); belt('b2', 46.8, 17.5, 8, 270, 14.6, 3.6); [hung(x, 17.5, 8, 2.1, 20) for x in (42.4, 51.2)]; E_('say', 60, HY, 14, id='k9_wind', r=.1) if 0 else None
-wind(34., 14.4, 3.4, 3., 10.4, beat=[6., .72, .1]); hung(34, 14.4, 3.4, 2.3, 18)
-with W.set(solid=False): W.lathe((34, 14.4, 3.4), [(3.3, 0), (3.3, -.7), (1.2, -1.5), (0, -1.6)], RIB, 28)
+# where that belt ends: a piece of attic floor to drop on to, with the second fan in it. It blows all the time, like the first
+floor(29.6, 39., -2., 11., 14.4); bar([(39, -2), (29.6, -2), (29.6, 11), (39, 11)], 14.4); wind(34., 14.4, 3.4, 3., 10.4); E_('check', 36.6, 14.4, 8.6, 160, id='fans', r=5); drop(31, 25.4, 9.6, 6., 10.)
+with W.set(solid=False): [W.pipe([(x, 14.4, z), (x, 60, z)], .06, IRONG, 5, ends=False) for x in (29.6, 39.) for z in (-2., 11.)]
+# from there small lamps lead up to the conveyor above, and along both its sides to where it comes from
+with W.set(solid=False):
+    for s_ in (-1, 1): [W.dome((x, FY1 + .14, -10 + s_ * 2.13), .10, .12, LITW, 8, 3) for x in np.arange(40.2, 59, 1.8)]
+    p_, q_ = V(39, 15.5, -2), V(39.7, FY1 + .1, -7.87); W.cyl((39, 14.4, -2), .07, 1.1, IRONG, 6); o_ = [p_ + (q_ - p_) * t - V(0, 1.6 * t * (1 - t), 0) for t in np.linspace(0, 1, 11)]; W.pipe([tuple(o) for o in o_], .02, IRONG, 4, ends=False); [W.dome(tuple(o - V(0, .06, 0)), .10, -.14, LITW, 8, 3) for o in o_[1:-1]]
+W.light(43, FY1 + 2.4, -10, '#ffcf96', 5., 14.); drop(52, FY1 + 12, -13.4, 6., 10.)
+# whoever falls off all this finds a fan on the ground right below, once he has been at the belts (src/places/ship/moves.js): it carries him back up beside that floor
+wind(45.5, 0, -3., 3., 16.6, by='belly9'); [W.light(45.5 + a, 2.6, -3 + b, '#ffcf96', 4., 13.) for a, b in ((-4, 2), (4, -2))]
 belt('b3', 49.6, FY1 + .06, -10, 270, 20., 4.0, 4.4, boxes=7., spill=1); hung(46, FY1, -10, 2.1); press(61., FY1, -10, 270)
 # ---- the hall where the furniture is sorted: a wall of paper to the south and to the west, so that one comes in with the sofas
 floor(56, 84, -24, -4, FY1); wall(84, -4, 56, -4, FY1, 8, paper(3), paper(0), [(6, 1.4, 3, 3), (15, 1.4, 3, 3)]); wall(56, -4, 56, -24, FY1, 8, paper(3), paper(0), [(6, 0, 4.9, 3.7), (15, 1.4, 3, 3)]); [hard(a, b, FY1 + 1.4, FY1 + 4.4, c, d) for a, b, c, d in ((76.5, 79.5, -4.1, -3.9), (67.5, 70.5, -4.1, -3.9), (55.9, 56.1, -20.5, -17.5))]
