@@ -1,14 +1,16 @@
 // What is seen and heard of the weapons the later bosses give: the cuckoo clock's birds and the beam of the night light. K: the page's tools, as for the places
-import * as THREE from 'three'; import { along, lob, wide } from '../sim/held.js';
+import * as THREE from 'three'; import { along, lob, wide } from '../sim/held.js'; import { clamShow } from './clam.js';
 const { sin, cos, PI, min, max, random } = Math, UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), W = new THREE.Matrix4(), B = new THREE.Matrix4(), S1 = new THREE.Vector3();
 export function gunShow(K) {
-  const { snd, v, rnd, sm } = K, trails = new Map(); let birds = null, wings = null, down = null, hum = 0; const loose = [], beams = [];
+  const { snd, v, rnd, sm } = K, trails = new Map(); let birds = null, wings = null, down = null, hum = 0; const loose = [], beams = [], clam = clamShow(K);
   // feathers: they fly up, stay a moment and rock down. Each is a small wing
   const feathers = (p, n, k = 1) => { for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), q = rnd(.6, 2.4) * k; if (loose.length > 69) loose.shift(); loose.push({ x: p.x, y: p.y, z: p.z, vx: cos(a) * q, vy: rnd(.9, 3) * k, vz: sin(a) * q, a, t: 0, life: rnd(.9, 1.7), s: rnd(1, 1.7), w: rnd(4, 7) }); } };
   // where the beam starts: at the lens in his hand, not where it was when the shot was counted
   const lens = o => K.hob.gun ? K.hob.muzzle(o) : o.copy(K.G.hero.pos).setY(K.G.hero.pos.y + .9);
   return {
+    press: (g, f) => clam.press(g, f), clear: () => clam.clear(),
     on: {
+      ...clam.on,
       bird({ p, d, i, n }) { const q = K.hob.gun ? K.hob.muzzle(v()) : p; if (!i) snd('cuckoo', p); snd('flutter', p); K.hob.kick(n > 4 ? .5 : .9); K.fx.star(q, .4, '#ffe9b0', .1); if (n < 5 || i % 4 === 0) K.fx.puff(q, 1, '#e8dcc4', .11, 1.2, .3); feathers(q, n > 4 ? 2 : 4, .7); K.fx.lamp(q.clone(), '#ffd27a', 3.5, .9, .1); K.shake(.05); },
       birdgone({ p }) { feathers(p, 6); K.fx.puff(p, 3, '#e8dcc4', .2, 1, .4); },
       // the toaster: his arm swings, and a moment later it is out of his hand
@@ -26,6 +28,7 @@ export function gunShow(K) {
     // a bird has arrived: beak first
     peck(o) { const p = o.p; snd('peck', p); K.fx.impact(p, o.n, '#ffd070', { s: 1.5 }); K.fx.star(p, .9, '#fff2c8', .14); feathers(p, 9); K.fx.scrap(p, 3, ['#a4632d', '#6b3a1c', '#e2b87c'], true, 3.5, .35); K.shake(.06); },
     step(dt) {
+      clam.step(dt);
       const G = K.G, C = K.R.cam.position, rib = K.fx.rib;
       // ---- the birds
       const L = G.shots.filter(s => s.k === 'bird'); if (L.length && !birds) { birds = new K.Many(K.R, 'cuckoo', 40, false); wings = new K.Many(K.R, 'cuckoowing', 80, false); down = new K.Many(K.R, 'cuckoowing', 70, false); }

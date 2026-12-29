@@ -158,13 +158,13 @@ def dial():  # the round window of the weapon, brass, with marks for the way to 
     save('dial', rgb, ss(127, 125.4, r), 90)
 
 
-def drum():  # the wheel of weapons, ten places
-    n, M = 1000, 10
+def drum(M=10, PR=95, name="drum"):  # the wheel of weapons, ten places; drum11: one more, for the clam
+    n = 1000
     x, y = grid(n, n); X, Y = x - n / 2, y - n / 2; r = np.hypot(X, Y); th = np.arctan2(Y, X)
     N = noise(n, n, 2.6, 31) * .6 + noise(n, n, 1, 32) * .4; B = noise(n, n, 30, 33)
     H = 11 * ss(498, 486, r) - 8 * ss(470, 462, r) + .10 * N; bare = ss(462, 466, r)
     brass = bare.copy()
-    pk = np.full((n, n), 1e9); PR, RR = 95, 350
+    pk = np.full((n, n), 1e9); RR = 350
     for i in range(M):
         a = i * 2 * np.pi / M - np.pi / 2; pk = np.minimum(pk, np.hypot(X - RR * np.cos(a), Y - RR * np.sin(a)))
     H += 6 * ss(PR + 12, PR + 5, pk) - 14 * ss(PR + 1, PR - 7, pk)
@@ -178,7 +178,7 @@ def drum():  # the wheel of weapons, ten places
     paint = paint * (1 - well[..., None]) + np.array([.035, .075, .11]) * well[..., None]
     p, *_ = lit(H, paint * 1.25, 0, 24, .22); s, *_ = lit(H, np.array(STEEL) * .8, 1, 50, .5); b, *_ = lit(H, np.array(BRASS) * (1 + .1 * N[..., None]), 1, 50, .55)
     ch = np.maximum(chips * (1 - brass) * (1 - well), rv)[..., None]; rgb = p * (1 - ch) + s * ch; rgb = rgb * (1 - brass[..., None]) + b * brass[..., None]
-    save('drum', rgb, ss(499, 497, r), 84)
+    save(name, rgb, ss(499, 497, r), 84)
 
 
 def grunge():  # laid over flat paint, 256, repeats
@@ -306,6 +306,6 @@ def logo():
     rgb, back = rgb[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1], back[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]; save('logo', rgb, back, 88)
 
 
-ALL = dict(plate=plate, slot=slot, cap=cap, dial=dial, drum=drum, grunge=grunge, label=label, tape=tape, stamp=stamp, girder=girder, nut=nut, knob=knob, bracket=bracket, logo=logo)
+ALL = dict(plate=plate, slot=slot, cap=cap, dial=dial, drum=drum, drum11=lambda: drum(11, 86, "drum11"), grunge=grunge, label=label, tape=tape, stamp=stamp, girder=girder, nut=nut, knob=knob, bracket=bracket, logo=logo)
 os.makedirs(OUT, exist_ok=True)
 for k in sys.argv[1:] or ALL: ALL[k]()

@@ -5,7 +5,7 @@ export const PATIENCE = 9, STUCK = 20, LEFT = 8, NEAR_FOE = 16;
 export const danger = G => !!G.fight || G.foes.some(f => !f.dead && !f.gone && f.st !== 'sleep' && abs(f.pos.y - G.hero.pos.y) < 8 && hypot(f.pos.x - G.hero.pos.x, f.pos.z - G.hero.pos.z) < NEAR_FOE);
 // 'now', 'later' (it may still come), 'never' (its thing is done or behind him). p, r: where the talk begins; a queued one is let go when he has left that spot
 export function fits(G, id, p, r = 6) {
-  const W = G.when?.[id]; if (!W) return 'now'; if (W.over?.(G)) return 'never'; if (G.hero.dead || G.hero.lost) return 'later';
+  const W = G.when?.[id]; if (G.only && !id.startsWith(G.only)) return 'later'; if (!W) return 'now'; if (W.over?.(G)) return 'never'; if (G.hero.dead || G.hero.lost) return 'later';
   if (!W.war && danger(G) || W.ok && !W.ok(G) || p && p.distanceTo(G.hero.pos) > (W.far ?? r + LEFT)) return 'later';
   if (W.see) { const q = typeof W.see === 'function' ? W.see(G) : G.hero.pos.clone().fromArray(W.see); if (!q || G.sees && !G.sees(q)) return 'later'; } return 'now';
 }
@@ -31,6 +31,8 @@ export class Chat {
   step(G, T, dt) {
     // help: only the seconds count in which it would be of use to him
     const N = this.help; if (N) { const f = fits(G, N.id, N.p, N.r); if (f === 'never' || N.p.distanceTo(G.hero.pos) > N.r + LEFT) this.help = null; else if (f === 'now' && (N.t += dt) > STUCK && !this.busy) { this.help = null; this.start(N.id, this.o.of(N.id)); } }
+    // somewhere only one kind of talk counts (G.only): whoever still speaks of other things stops
+    if (G.only && this.id && (this.on || this.q.length) && !this.id.startsWith(G.only)) { this.q = []; this.on = false; this.cur = null; this.o.hush(); }
     const typing = this.o.typing(dt); if (this.next.length) this.next = this.next.filter(n => { const gone = T > n.till || fits(G, n.id, n.p, n.r) === 'never'; if (gone) this.drop(G, n); return !gone; });
     // a fight has begun: whoever speaks ends his sentence, the rest is for quieter times
     if (this.q.length && this.cur && G.fight && G.when?.[this.id] && !G.when[this.id].war) this.q = [];

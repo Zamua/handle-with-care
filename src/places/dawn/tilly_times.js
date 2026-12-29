@@ -1,0 +1,2 @@
+// When and how hard each of Big Tilly's moves lands (seconds, metres): read by the rules and by the sea
+export const LEAP = { v: 80, hurt: 14, ring: [56, 340], top: 74 }, SLAM = { lock: 3.05, hit: 4.15, r: 21, hurt: 13 }, SWEEP = { go: 3.1, end: 6.3, hurt: 12, r: 122 }, WALL = { hit: 4.6, w: 95, h: 19, v: 30, hurt: 13, fast: 9 }, GULP = { open: 3.9, end: 10, pull: 29, far: 215, r: 19, hurt: 12 }, GRAB = { lock: 1.5, hit: 2.7, r: 17, hurt: 13, n: 2 };

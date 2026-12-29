@@ -12,7 +12,7 @@ for (const pl of process.argv[2]?.split(' ') || ['quay', 'wood', 'hall', 'snow',
       const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [Math.sin(k * .785) * (k % 2 ? 4 : 1.5), Math.cos(k * .785) * (k % 2 ? 4 : 1.5)]).map(([x, d]) => { const f = G.spawnAt('mover', H.pos.x + x, H.pos.y, H.pos.z + d, null, Math.PI); f.hp = f.max = 4000; f.drop = false; return f; });
       try { for (let i = 0; i < sec * 60; i++) { add = f(i, H); H.hp = H.hpMax; H.yaw = i < 20 ? 0 : H.yaw; g.tick(dt); } } catch (e) { E.push(name + ': ' + e.stack.slice(0, 200)); } add = {}; if (hits && pl === 'quay' && F.every(f => f.hp === 4000)) E.push(name + ' hits nobody');
     };
-    for (const arm of ['tacker', 'paint', 'horn', 'toast', 'phone', 'cables', 'flat', 'piano', 'cuckoo', 'lamp']) for (const l of [1, 5]) use(arm + ' ' + l, arm, l, 1, i => ({ fire: i > 25 && i % 60 < 45 }), 5, arm !== 'phone' && arm !== 'flat');
+    for (const arm of ['tacker', 'paint', 'horn', 'toast', 'phone', 'cables', 'flat', 'piano', 'cuckoo', 'lamp', 'clam']) for (const l of [1, 5]) use(arm + ' ' + l, arm, l, 1, i => ({ fire: i > 25 && i % 60 < 45 }), 5, arm !== 'phone' && arm !== 'flat');
     for (const w of [1, 2, 3, 4, 5]) { use('blows ' + w, 'tacker', 1, w, i => ({ melee: i > 20 && i % 16 === 0 }), 4); use('throw ' + w, 'tacker', 1, w, i => ({ throw: i === 25 }), 4); use('slam ' + w, 'tacker', 1, w, i => ({ jump: i === 25, held: i > 24 && i < 45, melee: i === 45 }), 2.5); }
     return E;
   }, pl)); await p.close();

@@ -1,5 +1,5 @@
 // The sky over the bay: how light it is, the pieces of the town that hang in it. What is baked as own:<name> is moved from here through G.dawn.at[name] = { x, y, z, yaw, tip, on } (from where it was baked; left out: 0, on: true).
-import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { state, light, isRight } from '../dawn_rules.js'; import { env, SUNRISE } from '../dawn_light.js';
+import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; import { state, light, isRight } from '../dawn_rules.js'; import { env, SUNRISE, STORM } from '../dawn_light.js';
 const { sin, cos, min, max, abs, hypot, PI } = Math, V3 = THREE.Vector3, UP = new V3(0, 1, 0);
 // the ship: how it hangs over the bay, broken, and how it lies in the water once it is down. A scene that moves it sets G.dawn.ship to a pose of its own and takes it away again
 export const HUNG = { p: [34, 66, 8], yaw: -.7, tip: .20, roll: .26, s: 1.9 }, WRECK = { p: [26, 2.5, 66], yaw: 1.45, tip: -.10, roll: .30, s: 1.3 };
@@ -22,12 +22,12 @@ export default {
     for (const n in S.body) { const m = S.body[n], q = S.at[n], y = m.y0 + (q.y || 0); m.on = q.on !== false && (q.y || 0) < 40; m.vel.set(0, dt > 0 ? (y - m.pos.y) / dt : 0, 0); m.pos.y = y; }
   },
   make(X) {
-    let own = null, k = -1, L = null; const mk = () => ({ A: new X.Gear(X.R, 'homeA', 30), B: new X.Gear(X.R, 'homeB', 30), C: new X.Gear(X.R, 'homeC', 30), ship: new X.Gear(X.R, 'ship', 1) }), q0 = new THREE.Quaternion(), p0 = new V3(), s0 = new V3(), smoke = { t: 0 }; const A = new THREE.Matrix4(), B = new THREE.Matrix4(), N = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'YXZ');
+    let own = null, k = -1, far = '', L = null; const mk = () => ({ A: new X.Gear(X.R, 'homeA', 30), B: new X.Gear(X.R, 'homeB', 30), C: new X.Gear(X.R, 'homeC', 30), ship: new X.Gear(X.R, 'ship', 1) }), q0 = new THREE.Quaternion(), p0 = new V3(), s0 = new V3(), smoke = { t: 0 }; const A = new THREE.Matrix4(), B = new THREE.Matrix4(), N = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'YXZ');
     const find = () => { own = new Map(); for (const m of X.world().chunks) { const n = m.userData.own; if (!n) continue; m.updateMatrix(); const q = own.get(n) || own.set(n, { L: [], c: new THREE.Box3() }).get(n); q.L.push({ m, base: m.matrix.clone(), box: m.userData.box.clone() }); q.c.union(m.userData.box); } }, c = new V3();
     const mix = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k;
     return {
       // S.sun: a scene may set how light it is by itself (0 to 1, 1.6: the sun has come up)
-      leave() { own = null; k = -1; X.R.env(env); if (L) for (const n in L) L[n].dispose(); L = null; }, reset() { k = -1; },
+      leave() { own = null; k = -1; X.R.env(env); if (L) for (const n in L) L[n].dispose(); L = null; }, reset() { k = -1; far = ''; },
       // S.houses: a function (h, i) => { x, y, z, yaw, tip, roll, on } that takes the houses over (the ending does)
       air(dt, G) {
         const S = state(G), T = G.time, fx = X.fx; L ??= mk(); for (const n in L) L[n].begin(); X.stage.barge.on = false;
@@ -39,7 +39,7 @@ export default {
       },
       tick(dt, G) {
         this.air(dt, G); const S = state(G); if (!own) find(); for (const n in S.at || {}) { const q = S.at[n], o = own.get(n); if (!o) continue; o.c.getCenter(c); A.makeTranslation(c.x + (q.x || 0), c.y + (q.y || 0), c.z + (q.z || 0)).multiply(B.makeRotationFromEuler(E.set(q.tip || 0, q.yaw || 0, q.roll || 0))).multiply(N.makeTranslation(-c.x, -c.y, -c.z)); for (const p of o.L) { p.m.visible = q.on !== false; p.m.matrix.multiplyMatrices(A, p.base); p.m.matrixWorld.copy(p.m.matrix); p.m.userData.box.copy(p.box).applyMatrix4(A); } }
-        const to = S.sun ?? light(G), was = k; k = k < 0 || S.sun !== undefined ? to : k + (to - k) * min(1, dt * .25); if (abs(k - was) > .002) X.R.env(Object.fromEntries(Object.keys(env).map(n => [n, mix(env[n], SUNRISE[n], min(1, k))])));
+        const to = S.sun ?? light(G), was = k; k = k < 0 || S.sun !== undefined ? to : k + (to - k) * min(1, dt * .25); const w = S.storm || 0, sd = S.aside || 0, now = w.toFixed(2) + sd.toFixed(3) + (S.skyKey || ''); if (abs(k - was) > .002 || now !== far) { far = now; const e = Object.fromEntries(Object.keys(env).map(n => [n, mix(env[n], SUNRISE[n], min(1, k))])); if (w > 0 || sd > 0) { e.air = 1; for (const n in STORM) e[n] = mix(e[n], STORM[n], n === 'az' || n === 'el' ? sd : w); } /* the storm on top (tilly_sky.js) */ S.sky?.(e); X.R.env(e); }
       },
     };
   },

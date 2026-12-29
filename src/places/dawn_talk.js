@@ -4,6 +4,7 @@ export const HEARD = [
   { at: 'front', L: [['fisher', 'Why are you wearing a saucepan on your head?'], ['clerk', 'Because there are houses falling out of the sky.'], ['fisher', 'Have you got another saucepan?']] },
   { at: 'front', L: [['child', 'Our house is coming down! Can we live in the sky for a bit longer?'], ['elder', 'No, your breakfast is down here.']] },
   { at: 'front', L: [['baker', 'I\'ve been baking since three o\'clock. How many people are coming home?'], ['local', 'All of them.'], ['baker', 'I\'ll put another tray in.']] },
+  { at: 'front', L: [['fisher', 'Those three little islands never used to be that close.'], ['clerk', 'Islands don\'t move.'], ['fisher', 'They do now. It began the night the lighthouse was taken.']] },
   { at: 'first', L: [['local', 'My street has come back, but the houses are in the wrong order.'], ['singer', 'Do you mind?'], ['local', 'Not at all. I\'ve always wanted to live on the corner.']] },
   { at: 'first', L: [['clerk', 'I left the house for five minutes, and somebody took it.'], ['keeper', 'When was that?'], ['clerk', 'In March.']] },
   { at: 'second', L: [['elder', 'I\'ve swept the whole front garden, so it\'s all ready.'], ['fisher', 'But there isn\'t a house in it.'], ['elder', 'Not yet. It\'ll be here any minute.']] },

@@ -3,6 +3,21 @@
 export const WHO = { night: ['The Night Foreman', 0, 96, 'home_face2.webp'], baker: ['The Baker', 0, 260, 'hall_face.webp', 2], finch: ['Mr Finch', 2, 330, 'home_face.webp', 8], plough: ['The Big Plough', 4, 84, 'snow_face2.webp'], ambrose: ['Mrs Ambrose', 7, 470, 'home_face.webp', 8], stacker: ['The Stacker', 1, 150, 'hall_face.webp', 2], auction: ['The Auctioneer', 0, 150, 'cloud_face.webp', 4], plum: ['Mrs Plum', 1, 410, 'cloud_face.webp', 4], tock: ['Mrs Tock', 6, 330, 'city_face.webp', 8], child: ['A child', 0, 480, 'city_face2.webp', 9], dot: ['Dot', 0, 620, 'city_face.webp', 8], derek: ['Derek', 0, 120, 'ship_face.webp', 8], local: ['A neighbour', 2, 320, 'city_face2.webp', 9], elder: ['An old neighbour', 5, 360, 'city_face2.webp', 9] };
 export const NAMES = { z_quay1: 'Doormat, slightly singed', z_quay2: 'Snow globe with real weather', z_quay3: 'The missing piece of a jigsaw', z_market1: 'Spare key, under a flowerpot', z_market2: 'Teaspoon, one of six', z_market3: 'Slippers for three feet', z_hill1: 'Letter to a next-door neighbour', z_hill2: 'Hot-water bottle, still warm', z_hill3: 'House number seven', z_rock1: 'Foghorn for beginners', z_rock2: 'Bedtime book with a bookmark', z_rock3: 'Biscuit tin full of buttons' };
 export const TALK = {
+  // far out on the water, for whoever rides there
+  ti_pulse: [['hob', 'Do you hear that pulsing sound, Dennis?'], ['dennis', 'Yes! It\'s coming from those three little islands.'], ['hob', 'It goes on and off, just like our lighthouse used to.']],
+  ti_goes: [['dennis', 'Hob! The islands are swimming away!'], ['hob', 'Then we\'d better go after them.']],
+  ti_after: [['dennis', 'Can islands do that?'], ['hob', 'None that I\'ve ever met.']],
+  ti_wall: [['hob', 'Straight at the wave, Dennis! As fast as we can!']],
+  ti_gulp: [['dennis', 'Turn round, Hob! She\'s drinking the sea!']],
+  ti_hurt: [['hob', 'Look at all those harpoons in her, Dennis.'], ['dennis', 'They must really hurt! Maybe she\'ll calm down if we pull them out.'], ['hob', 'Then let\'s grab that rope.']],
+  ti_one: [['hob', 'That\'s one out, old girl.'], ['dennis', 'There\'s another one on her other side!']],
+  ti_chain: [['dennis', 'There\'s a chain round her neck, Hob!']],
+  ti_glow: [['dennis', 'It\'s glowing! Let go of it, Hob!']],
+  ti_cross: [['hob', 'No wonder she\'s cross.']],
+  ti_neck: [['dennis', 'Hob, there\'s an anchor stuck in her head!'], ['hob', 'Then that\'s where we\'re going.']],
+  ti_inside: [['dennis', 'Hob, she swallowed us!'], ['hob', 'And then she changed her mind.']],
+  ti_more: [['dennis', 'She\'s looking at us, Hob! I think it helped.'], ['hob', 'Then let\'s get the rest out.']],
+  ti_far: [['hob', 'We\'re going too far out, Dennis. Let\'s turn back.']],
   d_start: [['dennis', 'The market needs help, Hob, and so do the hill and the lighthouse!'], ['hob', 'Then we\'ll go to all three.']],
   d_market: [['auction', 'Going... going... oh dear, that one really is going!'], ['stacker', 'I can\'t catch them all by myself! They\'ll be crooked!']],
   d_market2: [['stacker', 'Look at them, Hob! Every single one is straight!'], ['auction', 'And every one has gone... home!']],
@@ -68,6 +83,8 @@ export const TALK = {
   idle2: [['dennis', 'What will you do when this is all over?'], ['hob', 'I\'ll mend the roof.'], ['dennis', 'I\'m still sorry about that.']],
 };
 export const LINES = {
+  tilly: [['hob', 'It\'s gone quiet. And where have the islands gone?'], ['dennis', 'Hob, I think we\'re floating right on top of them.'], ['hob', 'Hold tight, Dennis.']],
+  tillyend: [['hob', 'When did you last get some sleep, old girl?'], ['dennis', 'It\'s the lighthouse, Hob! It used to blink at her every night!'], ['hob', 'Can you blink like that, Dennis?'], ['dennis', 'I can try.'], ['dennis', 'It still beats like her heart, Hob.'], ['hob', 'Goodnight, old girl.']],
   arrive: [['oakley', 'Look up there, Hob! The ship\'s breaking apart, and our houses are falling out of it!'], ['derek', 'There were far too many houses on board. It couldn\'t carry them all.'], ['tock', 'And the key is still inside its engine. I can\'t stop Dennis\'s clock without it.'], ['stowe', 'This is all my fault, isn\'t it?'], ['hob', 'Yes. But you can help us put it right.'], ['dennis', 'There isn\'t much time left on my clock, Hob.'], ['hob', 'We can\'t reach the key until the ship comes down. So we\'ll help everybody home first.']],
   // all three places are all right: the ship comes down into the bay, and its engine climbs out
   one: [['derek', 'Everybody stand back! Here it comes!'], ['stowe', 'That\'s my engine! It\'s climbing out all by itself!'], ['tock', 'It\'s still got the key!'], ['dennis', 'Hob, my clock says one now.'], ['hob', 'Hold on tight, Dennis.']],

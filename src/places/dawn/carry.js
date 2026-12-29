@@ -105,8 +105,8 @@ class Carry {
   // the tree: he pulls at whichever end he likes. First it comes loose and turns, then all of it can be dragged off the ramp, down on to the street
   pulling(G, dt, I) {
     const T = this.tree, H = G.hero; if (T.k >= 1) return; const l = hypot(H.pos.x - T.p.x, clamp(H.pos.z - T.p.z, -99, 99) - clamp(H.pos.z - T.p.z, -4.4, 4.4)); if (l > 7.5 || H.st !== 'ground' || H.dead || H.lock || this.busy(G)) return;
-    begin(G, 'hill2'); const thin = H.pull ? H.pull.id === 'thin' : H.pos.z > T.p.z + .4, p = thin ? T.thin : T.thick; G.near = { k: 'part', say: 'Hold to pull', i: 'pull', p };
-    const was = T.turn, loose = was < 1, s = haul(G, dt, I, thin ? 'thin' : 'thick', p, loose ? was : T.k); if (loose) { T.turn = min(1, was + s / 1.3); T.shake = H.pull?.held && !thin ? H.pull.s * .5 : 0; if (T.turn >= 1) G.emit('c:turn', { p: p.clone() }); } else { T.k = min(1, T.k + s / 1.5); T.shake = 0; if (T.k >= 1) G.emit('c:tree', { p: T.p.clone() }); }
+    begin(G, 'hill2'); const thin = H.pull ? H.pull.id === 'thin' : H.pos.z > T.p.z + .4, p = thin ? T.thin : T.thick; G.near = { k: 'part', say: thin ? 'Hold to pull' : 'Hold to push', i: 'pull', p }; /* it goes down the street: towards whoever stands at its thin end, away from whoever stands at the other */
+    const was = T.turn, loose = was < 1, s = haul(G, dt, I, thin ? 'thin' : 'thick', p, loose ? was : T.k, { push: !thin }); if (loose) { T.turn = min(1, was + s / 1.3); T.shake = H.pull?.held && !thin ? H.pull.s * .5 : 0; if (T.turn >= 1) G.emit('c:turn', { p: p.clone() }); } else { T.k = min(1, T.k + s / 1.5); T.shake = 0; if (T.k >= 1) G.emit('c:tree', { p: T.p.clone() }); }
   }
   fell(G, dt) {
     const T = this.tree; if (T.k >= 1) T.t += dt; if (!G.hero.pull) T.shake = 0; const k = T.k * .06, u = clamp(T.t / 1.3, 0, 1), w = u * u, n = T.turn * T.turn * (3 - 2 * T.turn); T.x = k * 5 + n * .5 + 6.6 * w; T.z = k * 4 + 11.4 * w; T.y = -(this.y(T.p.x) - this.y(T.p.x + T.x)); T.roll = -w * 5.4 + (T.shake || 0) * .05 * sin((this.time || 0) * 30); T.yaw = .24 * n * (1 - w) - .5 * w;

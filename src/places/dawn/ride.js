@@ -45,7 +45,7 @@ export default {
     B.look = 1; B.in = false;
     ride(G, B, dt, I, { shut: foot(G, H) || arena && (!B.rider || B.ground > 2), keep: G.near?.k === 'part' }); if (B.rider && !firm) { H.safe.copy(was); H.safeYaw = yaw; }
     // he slipped through a gap between two houses: the hill is hollow
-    if (B.rider && B.water && !B.up && (S.under = (S.under || 0) + dt) > .25) { S.under = 0; const h = G.ph.ray(B.pos, UP, 70, 2); if (h && h.p.y > 7) { B.pos.copy(H.safe); B.yaw = H.safeYaw; B.vel.set(0, 0, 0); } }
+    if (B.rider && B.water && !B.up && !S.tilly?.wild /* she jumps right over him */ && (S.under = (S.under || 0) + dt) > .25) { S.under = 0; const h = G.ph.ray(B.pos, UP, 70, 2); if (h && h.p.y > 7) { B.pos.copy(H.safe); B.yaw = H.safeYaw; B.vel.set(0, 0, 0); } }
   },
   after(G) { const B = state(G).ride; if (B) told(G, B); },
   make(X) {

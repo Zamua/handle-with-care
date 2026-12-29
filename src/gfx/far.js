@@ -25,7 +25,7 @@ export class Far {
   }
   // once a picture, when every piece knows how far off it is and which shape it shows. off: every piece by itself, to compare (dev/far.mjs)
   step() {
-    if (!this.mesh) return; for (const p of this.parts) { const { m, u } = p, ok = !this.off && m.visible && m.matrixWorld.equals(p.at), main = ok && (u.lod ? u.away === 2 : u.off > 14) && !u.close; if (main !== p.main) { p.main = main; if (main) m.layers.disable(0); else m.layers.enable(0); } }
+    if (!this.mesh) return; if (this.R.whole) { this.part(); return; } /* while the loading picture fades nobody asks what is in view: every piece by itself */ for (const p of this.parts) { const { m, u } = p, ok = !this.off && m.visible && m.matrixWorld.equals(p.at), main = ok && (u.lod ? u.away === 2 : u.off > 14) && !u.close; if (main !== p.main) { p.main = main; if (main) m.layers.disable(0); else m.layers.enable(0); } }
   }
   // which stretches of each kind the picture needs, from near to far, so that what is hidden is not painted (as nearFirst in world.js)
   pick(F) {

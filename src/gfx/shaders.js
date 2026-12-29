@@ -11,9 +11,11 @@ export const U = {
   uPre: { value: null }, uPrev: { value: null }, uPrevOn: { value: 0 }, uVP: { value: new THREE.Matrix4() }, uWas: { value: new THREE.Matrix4() }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
   uDusk: { value: Object.assign(new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat), { needsUpdate: true }) }, uDuskBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uNight: v3(0, 0, 0),   // how much of the lamps is on (dusk.js); everywhere else all of it
-  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGive: { value: 0 }, uFoe: { value: new THREE.Vector4(0, 0, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uAirM: { value: new THREE.Matrix4() }, uAirBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
+  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGive: { value: 0 }, uVast: { value: 0 }, uFoe: { value: new THREE.Vector4(0, 0, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uAirM: { value: new THREE.Matrix4() }, uAirBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
   // lamps that go on over a whole city: the middle (x, z), how far they are on, how bright the others still are (1: nothing of the kind)
   uWave: { value: new THREE.Vector4(0, 0, 0, 1) },
+  // a storm (places/dawn/tilly_sky.js). uStorm: how bad, the flash right now, the rain, the gusts. uWind: metres a second. uCeil: how high the clouds hang, how thick. uBolt: where in the sky it flashes, how bright. uBeamP, uBeamD: a lighthouse's light, from where and how wide, which way and how bright
+  uStorm: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: v3(), uCeil: { value: new THREE.Vector4(0, 0, 0, 0) }, uFront: { value: 0 }, uBolt: { value: new THREE.Vector4(0, 1, 0, 0) }, uBeamP: { value: new THREE.Vector4(0, 0, 0, .02) }, uBeamD: { value: new THREE.Vector4(0, 0, 1, 0) },
 };
 export const SOFT = /* glsl */`
 #ifndef VERT
@@ -22,7 +24,7 @@ float softZ(float fade){float w=1./gl_FragCoord.w,z=texture(uDepth,gl_FragCoord.
 `;
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;
-uniform float uTime, uCloud, uStars, uGive; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWave, uFoe; uniform sampler2D uNoise; uniform sampler2D uDusk; uniform vec4 uDuskBox;
+uniform float uTime, uCloud, uStars, uGive, uVast; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWave, uFoe; uniform sampler2D uNoise; uniform sampler2D uDusk; uniform vec4 uDuskBox;
 // against a boss (uFoe: his middle, w how far that counts) what stands between the lens and him makes way too, but only close to the lens, so that he himself never does
 float foeWay(vec3 p){if(uFoe.w<.01)return 0.;vec3 b=uFoe.xyz-uCam,q=p-uCam;float L=length(b),t=dot(q,b)/L,e=min(L-7.,11.);if(t<.2||t>e)return 0.;float r=mix(.9,2.8,t/L);return uFoe.w*smoothstep(e,e-1.5,t)*smoothstep(r,r*.55,length(q-b*(t/L)));}
 // what comes from the night itself in a place whose lamps are out, so that shade is never black
@@ -36,11 +38,15 @@ uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS]; uniform int uLampN; unif
 // for see-through things: 0 behind what is solid, 1 when it is fade metres in front
 ${SOFT}
 float sq(float x){return x*x;} float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+uniform vec4 uStorm,uCeil,uBolt,uBeamP,uBeamD; uniform float uFront; uniform vec3 uWind;
+vec3 beam(vec3 p){if(uBeamD.w<=0.)return vec3(0.);vec3 q=p-uBeamP.xyz;float t=dot(q,uBeamD.xyz);if(t<1.)return vec3(0.);return vec3(1.,.86,.62)*uBeamD.w*smoothstep(1.,.12,length(q-uBeamD.xyz*t)/(t*uBeamP.w+1.2));}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 #define dither() fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))
-vec3 hazeCol(vec3 d){float s=max(dot(d,uSun),0.);return uHaze+uHazeSun*(pow(s,5.)*.35+pow(s,28.)*.5);}
+// in a storm the air has the colour of its clouds, so that what stands far off is swallowed by them
+vec3 stormCol(vec3 d){return mix(mix(uZen*.6,uHor*1.05,.36),uHor*1.15,exp(-max(d.y,0.)*9.));}
+vec3 hazeCol(vec3 d){float s=max(dot(d,uSun),0.);vec3 h=uHaze+uHazeSun*(pow(s,5.)*.35+pow(s,28.)*.5);return uStorm.x>.01?mix(h,stormCol(d),smoothstep(.02,.45,uStorm.x)):h;}
 vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);vec3 c=mix(uHor,uZen,1.-exp(-y*3.2));c=mix(c,hazeCol(d),exp(-y*11.));return c+uHazeSun*(pow(s,8.)*.18+pow(s,60.)*.45)*(1.-.6*exp(-y*5.));}
-vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*max(d-12.,0.)*1.25+low*smoothstep(4.,45.,d)+smoothstep(190.,420.,d)*exp(-max(p.y,0.)*.09)*uFog.w*1600.)));}
+vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);if(uCeil.y>0.){/* what of the way to it lies in the clouds */float h=uCeil.x+(textureLod(uNoise,p.xz*.0023+uTime*.010,0.).r-.5)*70.,a=p.y-h,b=uCam.y-h,k=max(a,b);if(k>0.)col=mix(col,mix(uHor,uZen,.35)*.9+vec3(.70,.80,1.)*uBolt.w*(pow(max(dot(v/max(d,1e-3),uBolt.xyz),0.),5.)*.8+.04),1.-exp(-d*uCeil.y*(min(a,b)>=0.?1.:k/abs(a-b))*smoothstep(0.,40.,k)));}vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*max(d-12.,0.)*1.25+low*smoothstep(4.,45.,d)+smoothstep(190.,420.,d)*exp(-max(p.y,0.)*.09)*uFog.w*1600.)));}
 `;
 export const SHADOW = /* glsl */`
 uniform sampler2DShadow uShadow,uShadow2; uniform mat4 uShadowM,uShadowM2; uniform vec4 uShadowP,uShadowP2;
@@ -67,10 +73,18 @@ vec3 lit(vec3 alb,vec3 n,vec3 p,vec3 v,float rough,float metal,float sh,float sk
  vec2 sc=screenShade();sh*=sc.y;ao*=sc.x;vec3 dn=dFdx(n),dm=dFdy(n);float vr=min((dot(dn,dn)+dot(dm,dm))*.35,.16);
  float nv=max(dot(n,v),.03),a=sqrt(max(rough*rough*rough*rough,.0006)+vr),a2=a*a,kk=sq(rough+1.)/8.;vec3 F0=mix(vec3(.04),alb,metal),dif=alb*(1.-metal);
  float nl=max(dot(n,uSun),0.);vec3 h=normalize(v+uSun);float nh=max(dot(n,h),0.);float D=a2/(3.14159*sq(nh*nh*(a2-1.)+1.));float G=1./((nl*(1.-kk)+kk)*(nv*(1.-kk)+kk)*4.);vec3 F=F0+(1.-F0)*pow(1.-max(dot(v,h),0.),5.);
+#ifdef HUGE
+ F=min(F,F0+.10); // against the light all of her long flat sides would go white at once
+#endif
+
  vec3 c=uSunCol*sh*nl*(dif*.70+min(D*G,24.)*F);
  // a corner of a coloured thing is coloured, not black
  vec3 aoc=max(vec3(ao),((ao*(2.0404*alb-.3324)+(-4.7951*alb+.6417))*ao+(2.7552*alb+.6903))*ao);vec3 amb=ambient(n)*sky+bounce;
- vec3 Fe=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.);float so=clamp(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao,0.,1.);float open=clamp(sky*1.4+luma(bounce)*1.2,.08,1.);
+ vec3 Fe=F0+(max(vec3(1.-rough),F0)-F0)*pow(1.-nv,5.);
+#ifdef HUGE
+ Fe=min(Fe,F0+.07); // the same for the sky: along her flanks it lay like milk
+#endif
+float so=clamp(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao,0.,1.);float open=clamp(sky*1.4+luma(bounce)*1.2,.08,1.);
  c+=dif*amb*aoc+mirror(reflect(-v,n),rough)*Fe*so*open*(1.-rough*.35);
  for(int i=0;i<LAMPS;i++){if(i>=uLampN)break;vec4 L=uLampP[i];vec3 l=L.xyz-p;float d2=dot(l,l),R2=L.w*L.w;if(d2<R2){float d=sqrt(d2);l/=d;float k=sq(1.-d2/R2)/(1.+d2*.35);vec3 hh=normalize(l+v);float hn=max(dot(n,hh),0.),a3=max(a2,.004),dd=a3/(3.14159*sq(hn*hn*(a3-1.)+1.));c+=uLampC[i]*k*(dif*(max(dot(n,l),0.)*.85+.15)*mix(ao,1.,.5)+F0*min(dd,12.)*.25*max(dot(n,l),0.));}}
  return c;}
@@ -87,6 +101,11 @@ void main(){
 #define FLAT .75
 #endif
  if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,g=vN.y<FLAT?uGive:0.,k=smoothstep(mix(1.2,2.,g),mix(.4,.8,g),dist),r=mix(.75,mix(2.,.95,clamp(t/max(L,.1),0.,1.)),g);if(t<L-.7&&L<mix(11.,14.,g)&&vN.y<FLAT)k=max(k,smoothstep(r,r*mix(.4,.55,g),length(q-b*(t/L))));if(vN.y<FLAT)k=max(k,foeWay(vP));if(k>.01&&k>.02+.98*dither())discard;}
+#endif
+#ifdef VAST
+ // uVast: he has been hidden behind the shaft for a moment (tilly_make.js). Then all of its thickness opens, or the cut through it looks torn
+ // on Big Tilly: an anchor as big as a house (1) and the island it sticks in (2, there what one walks on stays)
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/max(L,.1),k=VAST>1?smoothstep(4.,1.5,dist):smoothstep(8.,4.,dist),r=mix(3.6,1.7,clamp(t/max(L,.1),0.,1.));if(t<(VAST>1?L-.9:L+4.)&&L<45.)k=max(k,smoothstep(r,r*.6,length(q-b*(t/max(L,.1))))*(VAST>1?1.:uVast));if(VAST>1)k*=smoothstep(.75,.6,vN.y);if(k>.01&&k>.02+.98*dither())discard;}
 #endif
 #ifdef GIVE
  if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(2.4,1.,dist),r=mix(2.,.95,clamp(t/max(L,.1),0.,1.));if(t<L-.7&&L<14.)k=max(k,smoothstep(r,r*.55,length(q-b*(t/L))));k=max(k,foeWay(vP));if(k>.01&&k>.02+.98*dither())discard;}
@@ -115,6 +134,9 @@ uniform vec4 uBones[${n * 3}]; in vec4 bi; in vec4 bw;
 in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iX;
 #endif
 void main(){vec4 p=vec4(position,1.);
+#ifdef SLIM
+ if(projectionMatrix[3][3]>.5)p.xyz-=normalize(normal)*float(SLIM); // in the sun's map only (seen without perspective)
+#endif
 #if ${n} > 0
  vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int k=0;k<4;k++){int j=int(bi[k]+.5)*3;float w=bw[k];a+=uBones[j]*w;b+=uBones[j+1]*w;c+=uBones[j+2]*w;}p=vec4(dot(a,p),dot(b,p),dot(c,p),1.);
 #endif

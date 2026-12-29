@@ -6,7 +6,7 @@ import json, math, os, struct, io, multiprocessing as mp
 import numpy as np, numba as nb, fast_simplification, xatlas
 from scipy.ndimage import map_coordinates, distance_transform_edt, zoom, gaussian_filter
 from scipy.spatial import cKDTree
-from scipy import sparse
+from scipy import sparse; import scipy.sparse.csgraph
 from skimage.measure import marching_cubes
 from PIL import Image, ImageDraw, ImageFont
 from modelkit import S, V, rgb, smooth, field, euler, ell, cap, box, cyl, torus, turned, plate, half, mirror, bent
@@ -66,13 +66,13 @@ def _grad(f, p, e):
     g = np.stack(g, -1); return c, g, L / (e * e)
 
 class Cast:
-    def __init__(s, name, size=2048): s.name, s.size = name, size; s.bones = []; s.at = {}; s.parts = []; s.extra = {}; s.scale = 1.
+    def __init__(s, name, size=2048): s.name, s.size = name, size; s.bones = []; s.at = {}; s.parts = []; s.extra = {}; s.scale = 1.; s.dirt = 160
     def bone(s, n, p, parent=None): s.at[n] = len(s.bones); s.bones.append((n, s.at[parent] if parent else -1, V(*p))); return s
     def pair(s, n, p, parent=None):
         for q, x in (('L', 1), ('R', -1)): s.bone(n + q, (p[0] * x, p[1], p[2]), parent + q if parent and parent + q in s.at else parent)
-    def part(s, name, parts, res=.004, tris=1200, k=.02, disp=None, mat=None, hgt=None, both=False, soft=.03, uv=1., sss=0., sheen=0., coat=0., glow=0., ao=1., weigh=None, solid=True, micro=.0011, agg=4, thick=None, warp=None):
-        """disp: metres added to the sculpture itself, hgt: fine relief that only the light sees. sss: glows through, sheen: cloth, coat: wet or varnished. uv: more or fewer texels than its size asks for. warp: a place in a pulled-open pose -> the place at rest; the mesh is cut in the open pose, so that lips that touch stay apart"""
-        s.parts.append(dict(name=name, parts=parts, res=res, tris=tris, k=k, disp=disp, mat=mat, hgt=hgt, both=both, soft=soft, uv=uv, sss=sss, sheen=sheen, coat=coat, glow=glow, ao=ao, weigh=weigh, solid=solid, micro=micro, agg=agg, thick=thick, warp=warp))
+    def part(s, name, parts, res=.004, tris=1200, k=.02, disp=None, mat=None, hgt=None, both=False, soft=.03, uv=1., sss=0., sheen=0., coat=0., glow=0., ao=1., weigh=None, solid=True, micro=.0011, agg=4, thick=None, warp=None, dense=None):
+        """disp: metres added to the sculpture itself, hgt: fine relief that only the light sees. sss: glows through, sheen: cloth, coat: wet or varnished. uv: more or fewer texels than its size asks for. warp: a place in a pulled-open pose -> the place at rest; the mesh is cut in the open pose, so that lips that touch stay apart. dense: two functions, there and back, that blow up the places which are seen from near: they get more of the triangles"""
+        s.parts.append(dict(name=name, parts=parts, res=res, tris=tris, k=k, disp=disp, mat=mat, hgt=hgt, both=both, soft=soft, uv=uv, sss=sss, sheen=sheen, coat=coat, glow=glow, ao=ao, weigh=weigh, solid=solid, micro=micro, agg=agg, thick=thick, warp=warp, dense=dense))
     def F(s, q):
         base = lambda P: field(q['parts'], q['k'], P); d = q['disp']; return (lambda P: base(P) - d(P)) if d else base
 
@@ -86,12 +86,17 @@ def _mesh(a):
     v, t, _, _ = marching_cubes(G, 0., spacing=(r,) * 3)
     if np.einsum('ij,ij->i', v[t[:, 0]], np.cross(v[t[:, 1]], v[t[:, 2]])).sum() < 0: t = t[:, ::-1]
     want = max(12, int(q['tris'] * cut))
-    if len(t) > want: v, t = fast_simplification.simplify(v.astype(np.float32), t.astype(np.int32), target_count=want, agg=q['agg'])
+    if len(t) > want:
+        dn = q['dense']; v = dn[0](v.astype(float) + lo) if dn else v; v, t = fast_simplification.simplify(v.astype(np.float32), t.astype(np.int32), target_count=want, agg=q['agg']); v = dn[1](v.astype(float)) - lo if dn else v
+    if q['dense']:      # crumbs that hang loose beside it
+        E = np.r_[t[:, :2], t[:, 1:]]; l = sparse.csgraph.connected_components(sparse.coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (len(v),) * 2), False)[1]; t = t[np.bincount(l)[l[t[:, 0]]] > 60]
     v = v.astype(float) + lo; e = r * .7
     for _ in range(3): c, g, _l = _grad(F, v, e); v -= np.clip(c / np.maximum((g * g).sum(1), .2), -r, r)[:, None] * g
     e1, e2 = v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]; ok = np.linalg.norm(np.cross(e1, e2), axis=1) > 1e-10; t = t[ok]; u, inv = np.unique(t, return_inverse=True); v = v[u]; t = inv.reshape(t.shape)
     if wp: v = wp(v)
     g = _grad(F0, v, r * (.3 if wp else .8))[1]; N = g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
+    if q['dense']:      # a point that happens to sit in a crease must not turn its whole neighbourhood away from the sun: half of the direction comes from the triangles round it
+        fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); a = np.zeros_like(v); [np.add.at(a, t[:, j], fn) for j in range(3)]; a /= np.linalg.norm(a, axis=1, keepdims=True) + 1e-12; N = N + 1.2 * a; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
     # which bones hold it: by distance, then smoothed along the surface
     W = np.zeros((len(v), len(C.bones)))
     if q['weigh']: W = q['weigh'](v, C.at, W)
@@ -135,7 +140,7 @@ def _paint(a):
     M = N
     if q['hgt']:
         h = q['hgt']; t1 = np.cross(N, np.where(np.abs(N[:, :1]) > .8, V(0, 1, 0), V(1, 0, 0))); t1 /= np.linalg.norm(t1, axis=1, keepdims=True); t2 = np.cross(N, t1); e = max(tx * .6, q['micro'] * .5); H0 = h(p, N); a1 = (h(p + t1 * e, N) - h(p - t1 * e, N)) / (2 * e); a2 = (h(p + t2 * e, N) - h(p - t2 * e, N)) / (2 * e); M = N - t1 * np.clip(a1, -1.6, 1.6)[:, None] - t2 * np.clip(a2, -1.6, 1.6)[:, None]; M /= np.linalg.norm(M, axis=1, keepdims=True); c.h = H0
-        c.ao = c.ao * np.clip(1 + H0 * 160, .55, 1.0)
+        c.ao = c.ao * np.clip(1 + H0 * C.dirt, .55, 1.0)
     else: c.h = np.zeros(len(p))
     o = q['mat'](c); al = np.clip(np.broadcast_to(o['alb'], (len(p), 3)), 0, 1); f = lambda k, d: np.clip(np.broadcast_to(np.asarray(o.get(k, d), float), len(p)), 0, 1)
     u = lambda x: np.round(x * 255).astype(np.uint8); return u(al), u(M * .5 + .5), np.stack([u(c.ao * f('ao', 1.)), u(f('rough', .6)), u(f('metal', 0.))], 1)

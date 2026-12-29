@@ -1,0 +1,17 @@
+// node dev/tilly-shore.mjs: asleep, before and after: rides straight at her three islands from all sides and keeps on. Nowhere may he get into her sides: for longer than 9 steps
+process.env.PLACE = 'dawn'; process.env.BIN ||= 'public/dawn.bin'; const { start, PLACES } = await import('./home-kit.mjs'), { player } = await import('./tilly-bot.mjs'), { sin, cos, atan2, PI, max } = Math; let bad = 0;
+for (const done of [['tilly'], []]) {
+  const K = start({ done: ['lit:market', 'lit:hill', 'lit:rock', 'z:market', 'z:hill', 'z:rock', 'one', 'chased', 'beat', 'end', 'z:bay', ...done], arms: { tacker: { lvl: 1, ammo: 99 } }, cur: 'tacker' }, { silent: true, on() {} }), { G, H, tick } = K, S = G.dawn; tick(); const B = S.ride, T = S.tilly, bot = player(K, PLACES.dawn.tillyTests, 'idle');
+  // the long way: straight at her middle from the bay, and on and on. inside: steps under her skin, jump: how far he is lifted in one step, turns: his way goes back on itself from one step to the next, flips: up and down again within three steps
+  for (const [x0, z0] of [[96, -40], [96, 60], [250, 180], [420, 40], [260, -120]]) {
+    H.vel.set(0, 0, 0); B.rider = null; H.seat = null; B.up = false; H.put(x0, .4, z0, PI / 2); B.pos.copy(H.pos); B.vel.set(0, 0, 0); B.mount(H); B.yaw = PI / 2; let inside = 0, run = 0, long = 0, jump = 0, turns = 0, flips = 0, y = B.pos.y, dy = [0, 0, 0], vx = 0, vz = 0, at = [];
+    for (let i = 0; i < 5200; i++) { T.heard = 0; T.st = done[0] ? 'back' : 'sleep'; tick(bot.steer(atan2(T.mid.x - H.pos.x, T.mid.z - H.pos.z), { fire: true })); const h = G.ph.floor(B.pos.x, B.pos.y + 20, B.pos.z, 20), d = h?.mover?.skin_ && B.rider ? h.p.y - B.pos.y : 0; if (d > .35) { inside++; run++; long = max(long, run); if (at.length < 4) at.push(K.at() + ' ' + d.toFixed(1)); } else run = 0; const e = B.pos.y - y; y = B.pos.y; jump = max(jump, e); dy = [dy[1], dy[2], e]; if (dy[0] > .12 && dy[2] < -.12 || dy[0] < -.12 && dy[2] > .12) flips++; const a = Math.hypot(vx, vz), b = Math.hypot(B.vel.x, B.vel.z); if (a > 4 && b > 4 && (vx * B.vel.x + vz * B.vel.z) / a / b < -.3) turns++; vx = B.vel.x; vz = B.vel.z; }
+    const b = inside > 3 || jump > .75; if (b) bad++; console.log(done[0] || 'asleep', 'from', x0, z0, 'inside', inside, 'at most', long, 'jump', jump.toFixed(2), 'turns', turns, 'flips', flips, at.join(' | '), b ? 'BAD' : '');
+  }
+  for (const k of [0, 1, 2]) for (let j = 0; j < 12; j++) {
+    const w = j / 12 * 2 * PI, c = T.spot[k]; T.heard = 0; H.put(c.x + sin(w) * 45, .4, c.z + cos(w) * 45, w + PI); H.vel.set(0, 0, 0); B.rider = null; H.seat = null; B.up = false; B.pos.copy(H.pos); B.vel.set(0, 0, 0); if (!B.rider) B.mount(H); B.yaw = w + PI; G.hero.safe.copy(H.pos); let deep = 0, at = '', n = 0, long = 0;
+    for (let i = 0; i < 60 * 9; i++) { T.heard = 0; const y = atan2(c.x - H.pos.x, c.z - H.pos.z); tick(bot.steer(y, { fire: i % 200 < 100 })); const h = G.ph.floor(H.pos.x, H.pos.y + 2.2, H.pos.z, 2.2), d = h && h.mover && B.rider && !B.up ? h.p.y - B.pos.y : 0; if (d > deep) { deep = d; at = (i / 60).toFixed(1) + ' ' + K.at() + ' ' + h.mover.id; } n = d > .35 ? n + 1 : 0; long = max(long, n); }
+    const b = long > 9; /* a frame or two at full pace nobody sees */ if (b) bad++; if (b || process.env.V) console.log(done[0] || 'asleep', 'island', k, 'from', j * 30, 'deep', deep.toFixed(2), 'for', long, 'steps', at, 'end', K.at(), B.rider ? 'board' : 'foot', 'spin', B.v?.toFixed(1), 'dy', T.rig.S.dy.toFixed(1), T.st);
+  }
+}
+console.log(bad ? bad + ' BAD' : 'all good'); process.exit(bad ? 1 : 0);
