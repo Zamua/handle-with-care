@@ -55,14 +55,14 @@ function waveNet(n) {
   for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; I.push(a, a + 1, a + m, a + 1, a + m + 1, a + m); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setIndex(I); return G;
 }
 // what flies through the air when tons of water are thrown up: fine drops drawn out along their way (kind 0) and mist that hangs (kind 1). Every one is worked out on the card from where and when it began, so there can be many
-const DROPS = 4400, DROP_V = COMMON + bigF + /* glsl */`out float vB; in vec4 aP,aV,aS; uniform float uNow,uOnly; out vec2 u; out vec4 k; out vec3 vP;
-void main(){float t=uNow-aP.w,L=aV.w;u=position.xy;if(t<0.||t>L||abs(aS.z-uOnly)>.5){gl_Position=vec4(2.,2.,2.,1.);k=vec4(0.);vP=vec3(0.);vB=0.;return;}float q=t/L;vec3 p,vel;
+const DROPS = 4400, DROP_V = COMMON + bigF + /* glsl */`out float vB; in vec4 aP,aV,aS; uniform float uNow,uOnly; out vec2 u; out vec4 k; out vec3 vP; flat out vec3 vC;
+void main(){float t=uNow-aP.w,L=aV.w;u=position.xy;if(t<0.||t>L||abs(aS.z-uOnly)>.5){gl_Position=vec4(2.,2.,2.,1.);k=vec4(0.);vP=vC=vec3(0.);vB=0.;return;}float q=t/L;vec3 p,vel;
  if(aS.z<.5){p=aP.xyz+aV.xyz*t-vec3(0.,11.5*t*t,0.);vel=aV.xyz-vec3(0.,23.*t,0.);}else{float e=(1.-exp(-1.7*t))/1.7;p=aP.xyz+aV.xyz*e-vec3(0.,1.6*t*t,0.);vel=vec3(0.);}
- vec3 V=normalize(uCam-p),r,w;float s=aS.x;if(aS.z<.5){w=normalize(vel+vec3(0.,1e-3,0.));r=normalize(cross(w,V)+vec3(1e-4,0.,0.));s*=1.-.45*q;p+=r*u.x*s+w*u.y*(s+length(vel)*aS.y);}
+ vC=p;vec3 V=normalize(uCam-p),r,w;float s=aS.x;if(aS.z<.5){w=normalize(vel+vec3(0.,1e-3,0.));r=normalize(cross(w,V)+vec3(1e-4,0.,0.));s*=1.-.45*q;p+=r*u.x*s+w*u.y*(s+length(vel)*aS.y);}
  else{r=normalize(cross(vec3(0.,1.,0.),V));w=cross(V,r);float a=aS.y+t*.12*sign(aS.y-3.14),c=cos(a),n=sin(a);s*=.45+1.0*sqrt(q);vec2 z=vec2(u.x*c-u.y*n,u.x*n+u.y*c)*s;p+=r*z.x+w*z.y;}
  float lens=distance(uCam,p);k=vec4(aS.z,aS.w*smoothstep(aS.z<.5?5.:1.5,aS.z<.5?24.:12.,lens)/* none of it fills the picture */*(aS.z<.5?smoothstep(1.,.55,q):smoothstep(0.,.10,q)*(1.-q)*(1.-q*.4)),aS.y,q);vP=p;vB=bigH(p.xz,1.);/* under water is settled for each point of the picture, never here: one corner taken away pulls the whole piece into a long thin triangle */gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
-const DROP_F = COMMON + SHADOW + FOAM + /* glsl */`in float vB; in vec2 u; in vec4 k; in vec3 vP; out vec4 o;
-void main(){float d=dot(u,u);if(d>1.||k.y<.004||vP.y<vB-.6)discard;float a;float sh=.35+.65*shadowAt(vP,vec3(0.,1.,0.),1.);vec3 c;if(k.x<.5){a=k.y*(1.-d)*(1.-d*.4);c=white(vec3(0.,1.,0.),sh)*1.12;}
+const DROP_F = COMMON + SHADOW + FOAM + /* glsl */`in float vB; in vec2 u; in vec4 k; in vec3 vP; flat in vec3 vC; out vec4 o;
+void main(){float d=dot(u,u);if(d>1.||k.y<.004||vP.y<vB-.6)discard;float a;/* each piece of mist is light or dark as a whole: a shadow across it had an edge like a ruler */float sh=.35+.65*shadowAt(k.x<.5?vP:vC,vec3(0.,1.,0.),1.);vec3 c;if(k.x<.5){a=k.y*(1.-d)*(1.-d*.4);c=white(vec3(0.,1.,0.),sh)*1.12;}
  else{float n=texture(uNoise,u*.21+k.z*.37+k.w*.05).r*.62+texture(uNoise,u*.62+k.z).g*.38;a=k.y*smoothstep(1.,.05,sqrt(d)+(n-.5)*1.1+k.w*.18)*(.5+.6*n)*smoothstep(1.,.45,d)*smoothstep(-.4,3.5,vP.y-vB+(n-.5)*2.);/* nothing left at its rim, or one sees a line across the sky */c=white(vec3(0.,1.,0.),sh)*(.72+.42*n+.16*u.y);}
  a=min(a,1.);c=air(c,vP);if(!(luma(c)<1e4))c=vec3(0.);o=vec4(c*a,a);}`;
 class Drops {
@@ -80,7 +80,7 @@ class Drift {
     if (!on) { if (this.on) this.clear(); return; } this.on = true; for (const k in this.K) this.K[k].begin(); const e = this.X.R.cam.position, W = U.uWind.value, H = T.G.hero.pos, h = min(dt, .05);
     for (const l of this.L) {
       const x = wrap(l.x, e.x), z = wrap(l.z, e.z), new_ = !l.on || x !== l.x || z !== l.z; l.x = x; l.z = z; l.on = true; if (new_) l.vx = l.vz = 0; const y = swell(x, z), gx = swell(x + 1.5, z) - y, gz = swell(x, z + 1.5) - y; l.vx += (-gx * 5.2 - (l.vx - W.x * .10) * .55) * h; l.vz += (-gz * 5.2 - (l.vz - W.z * .10) * .55) * h; l.x += l.vx * h; l.z += l.vz * h;
-      const d = Math.hypot(l.x - e.x, l.z - e.z); l.y = new_ ? y : l.y + (y - l.y) * min(1, h * 9); l.w += h * .18 * sin(l.s * 9); U1.set(-gx / 1.5 + .16 * sin(T.clock * 1.7 + l.s * 40), 1, -gz / 1.5 + .16 * cos(T.clock * 1.3 + l.s * 70)).normalize(); l.u.lerp(U1, min(1, h * 5)).normalize(); const big = l.s * min(1, max(0, (CELL * .5 - d) / 16)); if (big < .05 || d < 7 || Math.hypot(l.x - H.x, l.z - H.z) < 3.5 || Math.hypot(l.x - T.mid.x, l.z - T.mid.z) < 60 && T.rig.S.dy > -150) continue;
+      const d = Math.hypot(l.x - e.x, l.z - e.z); l.y = new_ ? y : l.y + (y - l.y) * min(1, h * 9); l.w += h * .18 * sin(l.s * 9); U1.set(-gx / 1.5 + .16 * sin(T.clock * 1.7 + l.s * 40), 1, -gz / 1.5 + .16 * cos(T.clock * 1.3 + l.s * 70)).normalize(); l.u.lerp(U1, min(1, h * 5)).normalize(); const big = l.s * min(1, max(0, (CELL * .5 - d) / 16)); if (big < .05 || d < 7 || Math.hypot(l.x - H.x, l.z - H.z) < (T.st === 'intro' ? 16 : 3.5) /* nor right beside him in her scene */ || Math.hypot(l.x - T.mid.x, l.z - T.mid.z) < 60 && T.rig.S.dy > -150) continue;
       U2.set(sin(l.w), 0, cos(l.w)); U2.addScaledVector(l.u, -U2.dot(l.u)).normalize(); U3.crossVectors(l.u, U2); const f = big * (l.k === 'crate_w' ? 2.4 : l.k === 'buoy' ? 2 : 1); Mx.makeBasis(U3.multiplyScalar(f), U1.copy(l.u).multiplyScalar(f), U2.multiplyScalar(f)).setPosition(l.x, l.y - (l.k === 'crate_w' ? .35 : l.k === 'tpole' ? .05 : .2) * f, l.z); this.K[l.k].add(Mx, .75, .72, .7);
     } for (const k in this.K) this.K[k].end();
   }
