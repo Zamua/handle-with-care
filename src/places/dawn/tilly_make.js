@@ -118,7 +118,7 @@ export default X => {
       tillyblow({ p }) { R.fade0 = 0; S.dark = 0; loud('tsurge', p, 1.2); S.blow = { p: p.clone(), t: 0 }; shake(p, .8); },
       tillywake({ p }) { S.W?.spot(p.x, p.z, 16, .85, 4, { r1: 34 }); throwUp(p, .3, 7, 22); },
       tillyup() { const T = T_(); loud('tsurge', T.mid, .7); for (const m of T.rig.isle) { a.setFromMatrixPosition(m).setY(.3); throwUp(a.clone(), .5, 14, 34); S.W?.spot(a.x, a.z, 20, .9, 3.4, { r1: 40 }); } },
-      tillyfling({ p }) { snd('high', p); throwUp(p.clone(), .35, 2.5, 22); }, tillysoak({ p }) { snd('splash', p, 1.4); throwUp(p.clone(), .4, 3, 26); X.cam.hit(.7); }, tillyrode({ p }) { snd('whoosh', p, 1.3); snd('high', p); throwUp(p.clone(), .6, 4, 40); X.hob.clock?.set('happy', 1.4); X.cam.hit(.4); },
+      tillyfling({ p }) { X.ui?.tip?.(); /* no board of the ride while he climbs */ snd('high', p); throwUp(p.clone(), .35, 2.5, 22); }, tillysoak({ p }) { snd('splash', p, 1.4); throwUp(p.clone(), .4, 3, 26); X.cam.hit(.7); }, tillyrode({ p }) { snd('whoosh', p, 1.3); snd('high', p); throwUp(p.clone(), .6, 4, 40); X.hob.clock?.set('happy', 1.4); X.cam.hit(.4); },
       tillytired({ p }) { act.boss = null; S.whirl = null; snd('gong', p); X.fx.star(p, 9, '#ffd0a0', .7); if (X.G.shown) X.play('tillyend'); else { hushed(); X.music('calm'); }; },
       tillysleeps() { reset(); X.store?.(); }, tillylost() { act.boss = null; reset(); X.music('calm'); },
     },
