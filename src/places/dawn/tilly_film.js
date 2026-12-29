@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { duo, angle } from '../../film.js'; import { introduce } from '../../intro.js'; import { Flag } from '../../gfx/flag.js'; import { curve } from '../../gfx/pose.js'; import { state } from '../dawn_rules.js'; import { LINES } from '../dawn_story.js'; import { SEA, get } from './tilly_rules.js'; import { sm, damp } from './tilly_rig.js'; import { swell, burst } from './tilly_swell.js'; import { seaY } from '../../gfx/sea.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, PI, exp, hypot, random } = Math, v = (x = 0, y = 0, z = 0) => new V3(x, y, z), mix = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + random() * (b - a), WARM = '#ffd9a0', LAMP = '#ffe2a8';
 // how far ahead of him her waist stands, how high it is over the sea when she is all the way up, and where her nostrils are (the head's frame): her name hangs across them, 9 m wide, and that covers nothing but them
-export const RISE = { far: 150, dy: 18, asleep: -105, under: -132, nose: [0, 11, 43.9], hole: [4.1, 11, 40.9], size: [6.2, 1.9] };
+export const RISE = { far: 150, dy: 18, asleep: -109, under: -132, nose: [0, 11, 43.9], hole: [4.1, 11, 40.9], size: [6.2, 1.9] };
 // she breathes in and it is pulled into both nostrils (suck: how hard), she breathes out and it is gone (blow: seconds since)
 class Tag extends Flag {
   live(dt) {
@@ -29,7 +29,7 @@ export default K => {
   // the storm (tilly_storm.js, tilly_sky.js): how bad from now on (now: at once), a bolt f metres ahead and s to his left
   const storm = (k, now) => { const t = T(); t.stormTo = k; if (now) t.storm = k; }, bolt = (f, s, k = 1, o = {}) => () => K.tilly.storm.strike(V(f, 0, s), k, { on: T().rig.base, ...o }), /* the lighthouse's light comes in from the left and a little behind the lens: so one sees the whole of it cross the picture, and it shows how rough she is */ aim = (n, x, y, z, k = 1) => ({ k, from: at(-120, 52, 620), wide: .024, at: o => o.copy(bone(n, x, y, z)) }), sound = (n, f, y, s, k) => () => K.tilly.loud(n, V(f, y, s), k);
   // held like this her chin lies on the water. low: how deep her waist is for that, see rest()
-  let low = 0; const tired = (o = {}) => ({ lift: .10, lean: .62, nod: .02, dy: low, lid: .5, low: .18, brow: .8, jaw: .03, throat: .1, hands: ARMS, ...o }), ARMS = [1, -1].map(s => ({ at: 'sea', p: v(s * 66, 1, 74), f: v(-s * .35, 0, 1), n: v(0, -1, 0), curl: .3 }));
+  let low = 0; const tired = (o = {}) => ({ lift: .10, lean: .62, nod: .02, dy: low, lid: .5, low: .18, brow: .8, jaw: .03, throat: .1, hands: ARMS, ...o }), ARMS = [1, -1].map(s => ({ at: 'sea', p: v(s * 90, 1, 80), f: v(-s * .35, 0, 1), n: v(0, -1, 0), curl: .3 }));
   // a mass of water breaks open where something comes up through it
   const breaks = (p, r, k = 1) => { K.tilly.throwUp(p.clone().setY(swell(p.x, p.z) + .3), .75 * k, r, 60 * k); K.tilly.loud('tsurge', p, (1 - .95 * (S().film?.hush || 0)) * k); S().W?.spot(p.x, p.z, r, 1, 5, { r1: r * 2.2 }); };
   // ---- how her name comes. The clock runs through all four pictures; she has shut eyes until it is gone
@@ -63,7 +63,7 @@ export default K => {
   // gulls round her, tiny: f, y, r: the middle of their ring, ahead of him and over the sea, and how wide it is
   const gulls = (t, s, y, r, n = 11) => { const e = K.R.cam.position; for (let i = 0; i < n; i++) { const a = t * (.17 + .05 * (i % 3)) * (i % 2 ? 1 : -1) + i * 2.4, q = r * (.75 + .5 * (i * .618 % 1)), c = at(RISE.far + 15 + sin(a) * q * .5, y + (i * 7) % 34 - 17 + 3 * sin(t * .7 + i), s + cos(a) * q), w = 1.5 * sin(t * 6.5 + i * 3) * (sin(t * .5 + i * 1.7) > -.2 ? .55 : .1), x = cos(W0), z = -sin(W0), d = 1.7; K.fx.ink?.strip?.([-1, -.75, -.5, -.25, 0, .25, .5, .75, 1].map(u => v(c[0] + x * u * d, c[1] + abs(u) * w + .35 * (.5 - Math.abs(abs(u) - .5)), c[2] + z * u * d)), s => .10 + .34 * (1 - abs(2 * s - 1)) ** .7, [.20, .24, .29], .8, e); } };
   // how the flash finds her: the right arm held out, its hand hanging (raised it looks like a wave), so that the old ship hangs clear of her against the light
-  const LOOM = { lift: 1, nod: .06, dy: 34, hands: [{ at: 'sea', p: v(92, 30, 20), f: v(.2, -1, .3), n: v(-1, 0, 0), curl: .5 }, { at: 'sea', p: v(-136, 58, 24), f: v(-.25, -1, .25), n: v(1, 0, 0), curl: .55 }] };
+  const LOOM = { lift: 1, nod: .06, dy: 34, hands: [{ at: 'sea', p: v(116, 30, 20), f: v(.2, -1, .3), n: v(-1, 0, 0), curl: .5 }, { at: 'sea', p: v(-160, 58, 24), f: v(-.25, -1, .25), n: v(1, 0, 0), curl: .55 }] };
   const tilly = {
     lines: LINES.tilly, light: [lamp()],
     start() { K.slow = 1; K.G.quiet = true; K.audio.score?.({}, 1); const c = T().check; sit(c.p, c.yaw); film({ bolts: false, sea: .35, eyes: 0, beam: { k: 0 } }); storm(.30, 1); stand(at(RISE.far, 0), W0 + PI, { lift: 0, nod: -.2, dy: RISE.under }, 3); S().masts = null; },

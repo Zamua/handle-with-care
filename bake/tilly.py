@@ -1,12 +1,12 @@
 """Big Tilly, the old sea giant that sleeps upright off Pell Quay. Sculpted at a fiftieth of her size, then enlarged. Everything here is in metres. She lies straight in the bake: +z her nose, +y her back, +x her left, arms straight out along x; upright, her chest's +z points up and her belly looks ahead. Two models on the same bones: `tilly` (body, arms, tail) and `tillyhead`. Her islands and the pieces to climb on are loose (dawn_gears/tilly.py).
 python3 bake/tilly.py [quick] [tilly|tillyhead] -> out/*.npz; python3 bake/tilly.py pack -> public/tilly.bin"""
-import sys; import bosses; from bosses import *; K = bosses.K = .02
+import os, sys, types; import bosses; from bosses import *; K = bosses.K = .02; THIN = float(os.environ.get('THIN', .86))     # a model holds at most 65535 corners: less when the bake says so
 from scipy.interpolate import PchipInterpolator as PC
 SP = [('tail3', -190), ('tail2', -165), ('tail1', -138), ('tail0', -110), ('hip', -80), ('s1', -52), ('s2', -24), ('chest', 6), ('neck0', 34), ('neck1', 50), ('neck2', 66), ('head', 82)]       # her back bone from the tail forward (tilly_rig.js)
 #        z     half width  up   down
-OUT = np.array([(-205, 1.5, 1, 1), (-190, 5, 4, 4), (-165, 9, 8, 8), (-138, 15, 12, 13), (-110, 23, 17, 19), (-80, 31, 22, 25), (-52, 37, 25, 29), (-24, 42, 27, 31), (6, 45, 27, 30), (24, 38, 25, 26), (34, 27, 21, 21), (50, 21, 18, 18), (66, 20, 17, 17), (82, 20, 15.5, 16.5), (93, 16, 11, 13)], float)
+OUT = np.array([(-205, 1.5, 1, 1), (-190, 5, 4, 4), (-165, 10, 8, 8), (-138, 19, 13, 14), (-110, 33, 20, 22), (-80, 49, 27, 31), (-52, 61, 31, 36), (-24, 68, 34, 39), (6, 72, 34, 38), (24, 62, 31, 33), (34, 50, 26, 28), (50, 37, 21, 24), (66, 28, 18, 21), (82, 21.5, 15.5, 17), (93, 16, 11, 13)], float)
 IW, IU, ID = [PC(OUT[:, 0], OUT[:, i]) for i in (1, 2, 3)]; Z0, Z1 = -205, 93
-NS = 34       # scales round her body. How many rows of them there are up to z, so that each is about as long as it is wide
+NS = 44       # scales round her body. How many rows of them there are up to z, so that each is about as long as it is wide
 _z = np.linspace(Z0, Z1, 900); _q = NS / (2 * np.pi * np.sqrt((IW(_z) ** 2 + (.5 * (IU(_z) + ID(_z))) ** 2) / 2)); ROW = np.r_[0, np.cumsum(.5 * (_q[1:] + _q[:-1]) * np.diff(_z))]
 DEEP, SEA, MOSS, PALE, CREAM = '#17343f', '#3c7a78', '#6f8f3a', '#cdbf97', '#efe2bd'
 def h2(i, j, s=0.): return np.abs(np.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453) % 1
@@ -30,19 +30,19 @@ def near(P, e, far, f):
 def radius(P):
     p = P / K; z = np.clip(p[..., 2], Z0, Z1); w = IW(z); h = np.where(p[..., 1] > 0, IU(z), ID(z)); return p, w, h
 # where the old irons sit (dawn_gears/tilly.py draws them), and the ring the chain has rubbed raw round her neck
-SORE = [((30, -26, -10), 6.5), ((-30, -26, -10), 6.5), ((-20, 6, 53), 5.0), ((0, 18, 70), 5.2), ((27, 2, 42), 3.4), ((0, 23, 42), 3.4)]
+SORE = [((46, -33, -10), 7.5), ((-46, -33, -10), 7.5), ((-31, 9, 47.5), 5.0), ((0, 18.5, 70), 5.2), ((41.5, 2, 42), 3.4), ((0, 26.5, 42), 3.4)]
 def sore(P):
     """1 in the middle of a wound, running out to 0 where the skin is well again; and the rim that has swollen round it"""
     p = P / K; m, sw = np.zeros(P.shape[:-1]), np.zeros(P.shape[:-1]); n = .10 * noise(P, .05, 31.)
     for c, r in SORE: d = np.linalg.norm(p - V(*c), axis=-1) / r + n; m = np.maximum(m, smooth(1.25, .15, d)); sw = sw + bell(d - .48, .20) - 1.3 * bell(d, .24)
-    z = np.abs(p[..., 2] - 42) + 6 * n; k = np.where((p[..., 1] < 26) & (np.abs(p[..., 0]) < 30), 1, 0); return np.maximum(m, .72 * smooth(3.0, .8, z) * k), sw - .55 * bell(z, 1.5) * k
+    z = np.abs(p[..., 2] - 42) + 6 * n; k = np.where((p[..., 1] < 30) & (np.abs(p[..., 0]) < 48), 1, 0); return np.maximum(m, .72 * smooth(3.0, .8, z) * k), sw - .55 * bell(z, 1.5) * k
 def trunkF(P):
     p, w, h = radius(P); q = np.sqrt((np.abs(p[..., 0]) / w) ** 2.3 + (np.abs(p[..., 1]) / h) ** 2.3); e = (q - 1) * np.minimum(w, h) * .86; z = p[..., 2]
     return np.maximum(e, np.maximum(Z0 - z, z - Z1)) * K
 def round_(P): p, w, h = radius(P); return p, np.arctan2(p[..., 0] / w, p[..., 1] / h), w     # 0 on her back, +-pi on her belly
-def lap(p): return smooth(27, 39, np.abs(p[..., 0])) * smooth(-14, 4, p[..., 2])       # 1 on her shoulders: there the scales go all round to the front
+def lap(p): return smooth(43, 60, np.abs(p[..., 0])) * smooth(-14, 4, p[..., 2])       # 1 on her shoulders: there the scales go all round to the front
 def trunkS(P):
-    p, a, w = round_(P); top = smooth(25, 30, p[..., 2]) * smooth(24, 32, np.abs(p[..., 0])); return plates(a / (2 * np.pi) * NS, -np.interp(p[..., 2], _z, ROW), per=NS, rim=.07 + .19 * smooth(-16, 2, p[..., 2])), smooth(2.12, 1.78, np.abs(a) * (1 - .45 * lap(p)) + .10 * noise(P, .3, 4.)) * smooth(-203, -180, p[..., 2]) * (1 - top), 2 * np.pi * w / NS
+    p, a, w = round_(P); top = smooth(25, 30, p[..., 2]) * smooth(42, 52, np.abs(p[..., 0])); return plates(a / (2 * np.pi) * NS, -np.interp(p[..., 2], _z, ROW), per=NS, rim=.07 + .19 * smooth(-16, 2, p[..., 2])), smooth(2.12, 1.78, np.abs(a) * (1 - .45 * lap(p)) + .10 * noise(P, .3, 4.)) * smooth(-203, -180, p[..., 2]) * (1 - top), 2 * np.pi * w / NS
 def pleats(P):      # the deep folds from her chin to her belly
     p, a, w = round_(P); b = np.pi - np.abs(a); b = b * np.sign(a); m = (1 - lap(p)) * smooth(1.12, .92, np.abs(b)) * smooth(-10, 22, p[..., 2]); return np.abs(np.sin(b * 8.5 + .22 * np.sin(p[..., 2] * .045 + b * 2))), m
 def scutes(P):      # broad plates across her belly, from the tail to under her chest, like a crocodile's. How far along its plate a spot is (0 where it comes out from under the last, 1 at its edge), how surely it is belly, which plate
@@ -93,24 +93,32 @@ def along(v, at, W):    # between two bones of the back both hold it
     for j in range(len(z)): W[j, at[SP[i[j]][0]]] += 1 - u[j]; W[j, at[SP[i[j] + 1][0]]] += u[j]
     return W
 def trunkW(v, at, W):    # her shoulders go a little way with the arms
-    W = along(v, at, W); p = v / K; k = smooth(38, 60, np.abs(p[:, 0])) * smooth(-14, 2, p[:, 2]) * .85
+    W = along(v, at, W); p = v / K; k = smooth(62, 84, np.abs(p[:, 0])) * smooth(-14, 2, p[:, 2]) * .85
     W *= (1 - k)[:, None]; W[:, at['shoulderL']] += k * (p[:, 0] > 0); W[:, at['shoulderR']] += k * (p[:, 0] < 0); return W
 def mount(P):       # her flesh has grown up round the islands on her shoulders: wide at the rim, narrow where the arm begins
-    p = P / K; z = p[..., 2]; k = np.clip((z - 8) / 20, 0, 1.2); rx, ry = 17.5 + 5.6 * k, 15.5 + 4.0 * k; u = np.hypot((p[..., 0] - 41) / rx, p[..., 1] / ry); e = (u - 1) * ry * .92; t = z - 30.2 - 1.6 * noise(P, .16, 12.) - .8 * noise(P, .4, 13.); m = np.clip(.5 + .5 * (e - t) / 3.4, 0, 1); return np.maximum(e * m + t * (1 - m) + 3.4 * m * (1 - m), 6 - z) * K * .92
+    p = P / K; z = p[..., 2]; k = np.clip((z - 8) / 20, 0, 1.2); rx, ry = 17.5 + 5.6 * k, 15.5 + 4.0 * k; u = np.hypot((p[..., 0] - 62) / rx, p[..., 1] / ry); e = (u - 1) * ry * .92; t = z - 29.4 - 1.6 * noise(P, .16, 12.) - .8 * noise(P, .4, 13.); m = np.clip(.5 + .5 * (e - t) / 3.4, 0, 1); return np.maximum(e * m + t * (1 - m) + 3.4 * m * (1 - m), 6 - z) * K * .92
 def shoulders():
     s = []
-    for x in (S(el((41, -1, 14), (18.6, 17.4, 16)), None, 'chest', 7 * K), S((mount, m_(14, -24, 4), m_(68, 24, 36)), None, 'chest', 5 * K), S(el((17, -21, 8), (20, 11, 19), (0, 12, 0)), None, 'chest', 7 * K), S(el((23, 17, 14), (17, 9, 17)), None, 'chest', 6 * K)): s += [x, x.flip()]
+    for x in (S(el((64, -1, 12.5), (24, 23, 19)), None, 'chest', 9 * K), S((mount, m_(35, -24, 4), m_(89, 24, 36)), None, 'chest', 6 * K), S(el((28, -27, 7), (32, 14, 22), (0, 10, 0)), None, 'chest', 9 * K), S(el((38, 21, 13), (27, 12, 19)), None, 'chest', 8 * K), S(el((36, 1, 25.5), (20, 15, 10), (0, 28, 0)), None, 'chest', 8 * K)): s += [x, x.flip()]
     return s
 def fan(z, H, L, i):
     """one of the ragged plates that stand along her back, leaning towards the tail"""
     rs = np.random.RandomState(i + 3); n = 5; pts = [(-L * .5, -4)]
     for j in range(n): u = (j + .5) / n; h = H * math.sin(math.pi * (.16 + .66 * u)) * rs.uniform(.82, 1.12); x = L * (-.5 + u) + H * .32 * u; pts += [(x - L * .07, h), (x + L * .10, h * .70)]
     return S(plate(m_(0, float(IU(z)) - .6, z), [(x * K, y * K) for x, y in pts + [(L * .5, -4)]], 1.1 * K, 1.0 * K, (0, 90, 0)), None, 'chest', .4 * K)
+# Her arms are drawn as for narrow shoulders and then moved out by DX, her hands also made bigger from the wrist on by HS
+DX, HS = 24, 1.25
+def moved(kw, s=1.):
+    c0 = V(150, -2, 16) * K; A = lambda P: (P - V(DX * K, 0, 0) - c0) / s + c0; B = lambda p: (p - c0) * s + c0 + V(DX * K, 0, 0); o = dict(kw)
+    o['parts'] = [S(((lambda f: lambda P: f(A(P)) * s)(q.f), B(np.asarray(q.lo, float)), B(np.asarray(q.hi, float))), q.col, q.bone, q.k and q.k * s, q.op, q.soft) for q in kw['parts']]
+    if kw.get('disp'): o['disp'] = lambda P: kw['disp'](A(P)) * s
+    def mat(c): c2 = types.SimpleNamespace(**{**vars(c), 'p': A(c.p)}); r = kw['mat'](c2); c.ao = c2.ao; return r
+    o['mat'] = mat; o['weigh'] = lambda v, at, W: kw['weigh'](A(v), at, W); return o
 # ---- her arms. Along x; the elbow's inner side is +z, the back of the arm -z and up
-AX = np.array([(38, 15.5, 15.5), (52, 15.6, 16), (66, 13.8, 14.8), (82, 11.6, 12.4), (98, 11.2, 12.4), (112, 11.6, 13.4), (128, 9.6, 11.4), (142, 7.6, 9.4), (152, 5.4, 8.2), (162, 5, 8)], float); AY, AZ = [PC(AX[:, 0], AX[:, i]) for i in (1, 2)]; NA = 15
+AX = np.array([(38, 21.5, 16), (52, 21.6, 17.2), (66, 19.4, 19), (82, 16.4, 17), (98, 15.6, 17), (112, 16, 18.2), (128, 13.2, 15.4), (142, 10, 12.2), (152, 6.8, 10.2), (162, 6.2, 10)], float); AY, AZ = [PC(AX[:, 0], AX[:, i]) for i in (1, 2)]; NA = 18
 _x = np.linspace(44, 192, 500); _p = NA / (2 * np.pi * .5 * (AY(np.clip(_x, 38, 150)) + AZ(np.clip(_x, 38, 150)))); ROWA = np.r_[0, np.cumsum(.5 * (_p[1:] + _p[:-1]) * np.diff(_x))]
 def armF(P):
-    p = P / K; x = np.clip(p[..., 0], 44, 162); e_ = np.sqrt(np.clip(1 - np.clip((x - 141) / 11, 0, 1) ** 2, .05, 1)); h, w = AY(x) * e_, AZ(x) * e_; q = np.hypot((p[..., 1] + 2) / h, (p[..., 2] - 16) / w); o = np.maximum((q - 1) * np.minimum(h, w) * .9, np.maximum(44 - p[..., 0], p[..., 0] - 151)); b = np.linalg.norm(p - V(44, -2, 16), axis=-1) - 16.4; k = np.clip(.5 + .5 * (o - b) / 6, 0, 1); return (o * (1 - k) + b * k - 6 * k * (1 - k)) * K      # a round shoulder, so that it stays closed however the arm hangs
+    p = P / K; x = np.clip(p[..., 0], 44, 162); e_ = np.sqrt(np.clip(1 - np.clip((x - 141) / 11, 0, 1) ** 2, .05, 1)); h, w = AY(x) * e_, AZ(x) * e_; q = np.hypot((p[..., 1] + 2) / h, (p[..., 2] - 16) / w); o = np.maximum((q - 1) * np.minimum(h, w) * .9, np.maximum(44 - p[..., 0], p[..., 0] - 151)); b = np.linalg.norm(p - V(44, -2, 13), axis=-1) - 19; k = np.clip(.5 + .5 * (o - b) / 6, 0, 1); return (o * (1 - k) + b * k - 6 * k * (1 - k)) * K      # a round shoulder, so that it stays closed however the arm hangs
 def sail(P):        # the fin along the back of her forearm, with rays
     p = P / K; x = p[..., 0]; u = (x - 103) / 44; ray = np.abs(np.sin(u * 5.5 * np.pi)); d = 23 * np.sin(np.pi * np.clip(u, 0, 1) ** .62) ** .8 * (.80 + .20 * ray); d = np.where((u < 0) | (u > 1), -3, d); z = 16 - AZ(np.clip(x, 38, 150)) * .55 - p[..., 2]; th = 2.1 * (1 - .42 * np.clip(z / 20, 0, 1)) + .35 * ray
     return np.maximum.reduce([np.abs(p[..., 1] + 1) - th, (z - d - 5) * .7, -z, 101 - x, x - 149]) * K
@@ -118,7 +126,7 @@ def armA_(P): p = P / K; return np.arctan2(p[..., 2] - 16, p[..., 1] + 2)       
 def armB_(P): a = armA_(P) + .35; return np.abs(np.where(a > np.pi, a - 2 * np.pi, a))       # how far round from the top of her arm, without a jump on its under side
 def armU(P):         # under her upper arm lie broad plates across it, as on her belly. How far along its plate a spot is, how surely it is there, which plate
     p = P / K; x = p[..., 0]; b = np.pi - armB_(P); s = (x + 2.6 * b * b + 1.3 * noise(P, .30, 51.) + .4 * noise(P, .09, 52.)) / 6.4; s = s + .24 * np.sin(s * 2.3 + 1) + .10 * np.sin(s * 5.1); return s - np.floor(s), smooth(1.45, 1.0, b + .12 * noise(P, .3, 53.)) * smooth(44, 52, x) * smooth(122, 108, x) * smooth(3.2, 1.2, armF(P) / K), np.floor(s)
-def armS(P): p = P / K; a = armA_(P); x = p[..., 0]; b = np.arcsin(np.clip((44 - x) / 18, 0, 1)); return plates(a / (2 * np.pi) * NA, np.interp(x, _x, ROWA) - b * 2.7, 5., NA), np.maximum(smooth(2.35, 1.95, armB_(P) * (1 - .55 * smooth(74, 54, x)) + .1 * noise(P, .3, 6.)), .7) * smooth(3.5, 1.2, armF(P) / K) * smooth(47, 60, x)
+def armS(P): p = P / K; a = armA_(P); x = p[..., 0]; b = np.arcsin(np.clip((44 - x) / 23, 0, 1)); return plates(a / (2 * np.pi) * NA, np.interp(x, _x, ROWA) - b * 2.7, 5., NA), np.maximum(smooth(2.35, 1.95, armB_(P) * (1 - .55 * smooth(74, 54, x)) + .1 * noise(P, .3, 6.)), .7) * smooth(3.5, 1.2, armF(P) / K) * smooth(26, 34, x)
 def armD(P):
     def f(Q): (h, t, e, r), m = armS(Q); p = Q / K; u, k_, _ = armU(Q); m = m * (1 - k_); fold = (1 - k_) * bell(np.sin(p[..., 0] * .42 + .6 * noise(Q, .4, 3.)), .25) * (bell(p[..., 0] - 98, 13) + bell(p[..., 0] - 150, 8)) * (1 - m); skin_ = smooth(2.6, .8, armF(Q) / K); return (((h * 1.75 - .4) * m + (1.7 * u * smooth(1., .92, u) - .6) * k_ - .8 * fold + .55 * fbm(Q, .4, 3, 5.)) * K + barn(Q, .075, 5)[0] * smooth(152, 140, p[..., 0])) * skin_      # none of it on the fin, which is thin: it tore
     return near(P, armF(P), 6 * K, f) if P.ndim > 2 else f(P)
@@ -169,7 +177,7 @@ def flip(root, tip, w0, w1, sweep, th, bones):
     def wgh(v, at, W):
         t = ((v / K - root) @ d) / L; W[:, at[bones[0]]] = 1 - smooth(.24, .46, t); W[:, at[bones[1]]] = smooth(.24, .46, t) * (1 - smooth(.56, .80, t)); W[:, at[bones[2]]] = smooth(.56, .80, t); return W
     pts = [root + d * L * s for s in (0, .36, .68)]; return S((f, m_(*lo), m_(*hi)), None, bones[0]), wgh, pts, (root, d, up, fw, L)
-F2 = flip((26, -10, -88), (64, -21, -112), 11, 7, -11, 5.2, ('fbaL', 'fbbL', 'fbcL')); F3 = flip((2.5, 0, -187), (46, 0, -206), 13, 6.5, -10, 3.2, ('fluL', 'flvL', 'flwL'))
+F2 = flip((42, -14, -88), (88, -27, -116), 13, 8, -13, 6.2, ('fbaL', 'fbbL', 'fbcL')); F3 = flip((2.5, 0, -187), (46, 0, -206), 13, 6.5, -10, 3.2, ('fluL', 'flvL', 'flwL'))
 EYE = V(18., 12., 104.); ER = 4.6; LOOK = V(.42, -.02, .9); LOOK /= np.linalg.norm(LOOK)
 def bones(C):
     b = lambda n, p, par=None: C.bone(n, m_(*p), par); P2 = lambda n, p, par: C.pair(n, tuple(m_(*p)), par); b('root', (0, 0, 0)); Z = dict(SP); b('s2', (0, 0, Z['s2']), 'root')
@@ -177,15 +185,15 @@ def bones(C):
         for a, c in zip(L, L[1:]): b(c, (0, 0, Z[c]), a)
     b('jaw', (0, -2, 90), 'head'); b('throat', (0, -9, 86), 'head'); b('tongue', (0, -9, 98), 'jaw')
     for n in ('eye', 'lidU', 'lidD'): P2(n, EYE, 'head')
-    P2('pup', EYE + LOOK * ER, 'eye'); P2('brow', (18, 19, 104.5), 'head'); P2('shoulder', (38, 2, 16), 'chest')
-    for n, x, par in (('armA', 44, 'shoulder'), ('armB', 98, 'armA'), ('hand', 150, 'armB'), ('finA', 168, 'hand'), ('finB', 180, 'finA')): P2(n, (x, -2, 16), par)
+    P2('pup', EYE + LOOK * ER, 'eye'); P2('brow', (18, 19, 104.5), 'head'); P2('shoulder', (38 + DX, 2, 16), 'chest')
+    for n, x, par in (('armA', 44, 'shoulder'), ('armB', 98, 'armA'), ('hand', 150, 'armB'), ('finA', 150 + 18 * HS, 'hand'), ('finB', 150 + 30 * HS, 'finA')): P2(n, (x + DX, -2, 16), par)
     for n, p, par in (('fba', F2[2][0], 'hip'), ('fbb', F2[2][1], 'fba'), ('fbc', F2[2][2], 'fbb'), ('flu', F3[2][0], 'tail3'), ('flv', F3[2][1], 'flu'), ('flw', F3[2][2], 'flv')): P2(n, p, par)
 # ---- what got caught on her in all those years, and says how big she is: a trawler and a channel buoy. They don't hurt
 def frame(c, yaw, pitch, roll): return V(*c), euler(pitch, yaw, roll)
 def basis(c, z, y): z = V(*z); z /= np.linalg.norm(z); x = np.cross(V(*y), z); x /= np.linalg.norm(x); return V(*c), np.stack([x, np.cross(z, x), z], 1)
 def chest(x, z):      # where the skin of her chest is, seen from the front
-    y = np.linspace(-45, 0, 451); P = np.stack([0 * y + x, y, 0 * y + z], -1); e = [np.linalg.norm((P - V(*c)) / V(*r), axis=1) - 1 for c, r in (((40, 0, 14), (17, 16, 15)), ((17, -21, 8), (20, 11, 19)))]; return float(y[np.argmax(np.minimum.reduce([trunkF(P * K)] + e) < 0)])
-BOAT = basis((23, chest(23, 17) + .5, 17), (.90, .12, .42), (-.20, -.80, .56)); BUOY = basis((-113, 9.8, 12), (.3, .1, 1), (-.45, 1, -.3))
+    y = np.linspace(-45, 0, 451); P = np.stack([0 * y + x, y, 0 * y + z], -1); e = [np.linalg.norm((P - V(*c)) / V(*r), axis=1) - 1 for c, r in (((64, -1, 13), (24, 23, 20)), ((28, -27, 7), (32, 14, 22)))]; return float(y[np.argmax(np.minimum.reduce([trunkF(P * K)] + e) < 0)])
+BOAT = basis((36, chest(36, 17) + .5, 17), (.90, .12, .42), (-.20, -.80, .56)); BUOY = basis((-113 - DX, 13.4, 12), (.3, .1, 1), (-.45, 1, -.3))
 def boatF(P):
     q = (P / K - BOAT[0]) @ BOAT[1]; x, y, z = q[..., 0], q[..., 1], q[..., 2]; t = np.clip(z / 8.5, -1, 1); w = 2.6 * np.sqrt(np.clip(1 - np.abs(np.where(t > 0, t, t * .72)) ** 2.6, 0, 1)) + 1e-3; sheer = 1.9 + 1.1 * t * t; bot = -1.9 + 1.2 * np.clip(t, 0, 1) ** 2; k = np.clip((y - bot) / 3.2, .0, 1) ** .55; hull = np.maximum.reduce([np.abs(x) - w * k, y - sheer, bot - y, np.abs(z) - 8.5]); deck = np.maximum.reduce([np.abs(x) - w * k + .3, .9 - y, np.abs(z) - 7.9]); hull = np.maximum(hull, -deck)
     bx_ = lambda cx, cy_, cz, hx, hy, hz: np.maximum.reduce([np.abs(x - cx) - hx, np.abs(y - cy_) - hy, np.abs(z - cz) - hz]); cab = np.minimum(bx_(0, 2.4, -3.2, 1.45, 1.6, 1.9), bx_(0, 4.1, -3.2, 1.75, .16, 2.3)); win = np.minimum(bx_(0, 3.0, -3.2, 2, .45, 1.3), bx_(0, 3.0, -1.4, 1.0, .45, .5)); cab = np.maximum(cab, -np.where(np.abs(np.abs(x) - 1.45) < .2, win, 9)); mast = np.maximum(np.hypot(x, z - 2.2) - .20, np.abs(y - 4.2) - 3.6); boom = np.maximum(np.hypot(x - .0, (y - 3.0) - (z - 2.2) * .5) - .14, np.abs(z - 4.6) - 2.6); return np.minimum.reduce([hull * .8, cab, mast, boom]) * K
@@ -199,15 +207,15 @@ def junk():
     return L
 def body():
     C = Cast('tilly', 2048); C.scale = 2.4; C.dirt = 50; bones(C)
-    def trunkM(c): (q, m, _), pl = trunkS(c.p), pleats(c.p); so_ = smooth(24, 32, np.abs(c.p[:, 0] / K)) * smooth(-10, -2, c.p[:, 2] / K); c.ao = c.ao * (1 - so_) + np.clip(.45 + .75 * q[0] + .5 * (1 - m), 0, 1) * so_; a = np.abs(round_(c.p)[1]) * (1 - .45 * lap(c.p / K)); so, sw = sore(c.p); al, r, _ = skin(c, 1.32 - .43 * a, (q, m * (1 - .85 * so)), pl=pl, be_=bellyC(c.p), bn=(.085, 9, (1 - .75 * pl[1]) * smooth(20, 12, c.p[:, 2] / K))); g = (smooth(8, -75, c.p[:, 2] / K + 9 * fbm(c.p, .3, 3, 14.)) * .62 * (1 - m))[:, None]; al = al * (1 - g) + al * V(.56, .70, .60) * g; p_ = c.p / K; ro = (smooth(22, 29, p_[:, 2] + 3 * fbm(c.p, .2, 3, 15.)) * smooth(19, 25, np.abs(p_[:, 0])) * .85)[:, None]; al = al * (1 - ro) + (mixc('#8d8a72', '#5f7a3a', np.clip(.5 + .7 * fbm(c.p, .12, 4, 16.), 0, 1))) * ro; k = (.88 * smooth(.02, .55, so))[:, None]; raw = mixc('#d98a86', '#a2333c', np.clip(1.25 * so - .25 + .18 * fbm(c.p, .03, 3), 0, 1)); raw = raw * (1 - .6 * smooth(.88, 1., so))[:, None]; return dict(alb=al * (1 - k) + raw * k, rough=r * (1 - k[:, 0]) + .28 * k[:, 0])
-    C.part('trunk', [S((trunkF, m_(-46, -32, Z0 - 1), m_(46, 28, Z1 + 1)), None, 's2')] + shoulders(), .72 * K, 34000, .02, trunkD, trunkM, skinH, uv=.60, coat=.3, sss=.12, weigh=trunkW, micro=.006, dense=(closer, back))
+    def trunkM(c): (q, m, _), pl = trunkS(c.p), pleats(c.p); so_ = smooth(42, 52, np.abs(c.p[:, 0] / K)) * smooth(-10, -2, c.p[:, 2] / K); c.ao = c.ao * (1 - so_) + np.clip(.45 + .75 * q[0] + .5 * (1 - m), 0, 1) * so_; a = np.abs(round_(c.p)[1]) * (1 - .45 * lap(c.p / K)); so, sw = sore(c.p); al, r, _ = skin(c, 1.32 - .43 * a, (q, m * (1 - .85 * so)), pl=pl, be_=bellyC(c.p), bn=(.085, 9, (1 - .75 * pl[1]) * smooth(20, 12, c.p[:, 2] / K))); g = (smooth(8, -75, c.p[:, 2] / K + 9 * fbm(c.p, .3, 3, 14.)) * .62 * (1 - m))[:, None]; al = al * (1 - g) + al * V(.56, .70, .60) * g; p_ = c.p / K; ro = (smooth(22, 29, p_[:, 2] + 3 * fbm(c.p, .2, 3, 15.)) * smooth(19, 25, np.abs(p_[:, 0])) * .85)[:, None]; al = al * (1 - ro) + (mixc('#8d8a72', '#5f7a3a', np.clip(.5 + .7 * fbm(c.p, .12, 4, 16.), 0, 1))) * ro; k = (.88 * smooth(.02, .55, so))[:, None]; raw = mixc('#d98a86', '#a2333c', np.clip(1.25 * so - .25 + .18 * fbm(c.p, .03, 3), 0, 1)); raw = raw * (1 - .6 * smooth(.88, 1., so))[:, None]; return dict(alb=al * (1 - k) + raw * k, rough=r * (1 - k[:, 0]) + .28 * k[:, 0])
+    C.part('trunk', [S((trunkF, m_(-74, -41, Z0 - 1), m_(74, 36, Z1 + 1)), None, 's2')] + shoulders(), .72 * K, int(34000 * THIN), .02, trunkD, trunkM, skinH, uv=.60, coat=.3, sss=.12, weigh=trunkW, micro=.006, dense=(closer, back))
     fz = [12, -1, -16, -32, -48, -64, -80, -96, -111, -125, -139, -152, -164, -175]; fh = [1.45 * q for q in (7.5, 10.5, 12, 13, 13, 12.4, 11.5, 10.5, 9.4, 8.2, 7, 5.8, 4.6, 3.4)]; L = [fan(z, h, 7 + h * .62, i) for i, (z, h) in enumerate(zip(fz, fh))]
     def fanM(c): p = c.p / K; u = np.clip((p[:, 1] - IU(np.clip(p[:, 2], Z0, Z1))) / 11, 0, 1); a, r, _ = skin(c, 1., None, 11., b0=.3); t = (.75 * smooth(.25, .95, u + .1 * fbm(c.p, .1, 3)))[:, None]; return dict(alb=a * (1 - t) + mixc('#b56a4a', '#e0a876', u) * t, rough=r)
     C.part('fans', L, .42 * K, 3200, .4 * K, lambda P: (.30 * np.sin(P[..., 2] / K * 1.7 - P[..., 1] / K * .5) + .3 * fbm(P, .12, 3, 3.)) * K, fanM, skinH, uv=.6, coat=.2, sss=.35, weigh=along, micro=.004)
     def armM(c): q = armS(c.p); u, k_, j_ = armU(c.p); q = (q[0], q[1] * (1 - k_)); c.ao = np.clip(.34 + .85 * q[0][0], 0, 1) * q[1] + .92 * (1 - q[1]); a = armB_(c.p) * (1 - .55 * smooth(74, 54, c.p[:, 0] / K)); s = smooth(1.5, 3.5, armF(c.p) / K)[:, None]; al, r, _ = skin(c, 1.30 - .40 * a, q, 5., gap=.65, be_=stained(c.p, .82), bn=(.075, 5, smooth(152, 140, c.p[:, 0] / K) * smooth(2.6, .8, armF(c.p) / K))); g_ = 1 - k_ * (.58 * smooth(.10, .0, np.minimum(u, 1 - u)) + .22 * smooth(.45, .05, u) + .20 * (h2(j_, 0 * j_, 9.) - .5)); st_ = (k_ * (.16 + .42 * smooth(-.1, .9, fbm(c.p, .20, 4, 54.))))[:, None]; al = (al * (1 - st_) + rgb('#5c6a58') * st_) * g_[:, None]; w = mixc('#24525a', '#b0644c', smooth(-2, -14, c.p[:, 2] / K + 0 * a)); return dict(alb=al * (1 - .7 * s) + w * .7 * s * (.8 + .4 * np.abs(np.sin((c.p[:, 0] / K - 103) / 44 * 5.5 * np.pi)))[:, None], rough=r)
-    C.part('arm', [S((armF, m_(25, -21, -3), m_(161, 17, 36)), None, 'armAL'), S((sail, m_(102, -4, -24), m_(148, 2, 12)), None, 'armBL', 1.6 * K)], .62 * K, 7000, .02, armD, armM, skinH, both=True, uv=.72, coat=.3, sss=.12, weigh=armW, micro=.005)
-    C.part('hand', hand(), .40 * K, 6200, .02, handD, handM, skinH, both=True, uv=.95, coat=.3, sss=.18, weigh=armW, micro=.004)
-    C.part('claws', claws(), .20 * K, 800, .01, clawD, clawM, lambda p, n: .0016 * fbm(p, [.10, .012, .012], 3, 1.), both=True, uv=1.1, coat=.5, sss=0, weigh=armW, micro=.003)
+    C.part('arm', [S((armF, m_(20, -27, -9), m_(161, 24, 42)), None, 'armAL'), S((sail, m_(102, -4, -24), m_(148, 2, 12)), None, 'armBL', 1.6 * K)], .62 * K, int(7000 * THIN), .02, armD, armM, skinH, both=True, uv=.72, coat=.3, sss=.12, weigh=armW, micro=.005); C.parts[-1] = moved(C.parts[-1])
+    C.part('hand', hand(), .40 * K, 6200, .02, handD, handM, skinH, both=True, uv=.95, coat=.3, sss=.18, weigh=armW, micro=.004); C.parts[-1] = moved(C.parts[-1], HS)
+    C.part('claws', claws(), .20 * K, 800, .01, clawD, clawM, lambda p, n: .0016 * fbm(p, [.10, .012, .012], 3, 1.), both=True, uv=1.1, coat=.5, sss=0, weigh=armW, micro=.003); C.parts[-1] = moved(C.parts[-1], HS)
     def paddle(g, w0, w1, sweep, amp):
         root, d, up, fw, L = g
         # scales on the thick half, long finger bones that spread under the skin towards its edge
@@ -217,7 +225,7 @@ def body():
             t, q, m, ray = look(c.p); c.ao = np.clip(.34 + .85 * q[0], 0, 1) * m + (.62 + .38 * ray) * (1 - m); a, r, _ = skin(c, .5 + .9 * np.clip(c.n @ up, -.6, .6), (q, m), 7., gap=.6, be_=stained(c.p, .70)); u_ = smooth(.1, -.5, c.n @ up)
             st = (u_ * (.42 + .44 * smooth(-.1, .9, fbm(c.p, .18, 4, 63.))))[:, None]; a = a * (1 - .16 * u_ - .42 * u_ * m * smooth(.30, .05, q[0]))[:, None]; a = a * (1 - st) + rgb('#4a6152') * st; e = (smooth(.52, 1., t + .06 * fbm(c.p, .2, 3, 64.)) * (.80 - .30 * ray))[:, None]; return dict(alb=a * (1 - e) + mixc('#24525a', '#8a5548', .7 * smooth(.8, 1.02, t)) * e, rough=r)
         return D, M_
-    for n, F_, tr in (('fb', F2, 1400), ('flu', F3, 1100)): D, M_ = paddle(F_[3], *((11, 7, -11, 1.) if n == 'fb' else (13, 6.5, -10, .55))); C.part(n, [F_[0]], .8 * K, tr, .01, D, M_, skinH, both=True, uv=.60, coat=.25, sss=.25, weigh=F_[1], micro=.005)
+    for n, F_, tr in (('fb', F2, 1400), ('flu', F3, 1100)): D, M_ = paddle(F_[3], *((13, 8, -13, 1.) if n == 'fb' else (13, 6.5, -10, .55))); C.part(n, [F_[0]], .8 * K, tr, .01, D, M_, skinH, both=True, uv=.60, coat=.25, sss=.25, weigh=F_[1], micro=.005)
     for n, q, tr in zip(('boat', 'buoy'), junk(), (1900, 1100)): C.part(n, [q], .17 * K, tr, .02 * K, None, junkM, lambda p, n: .0012 * fbm(p, .02, 3), uv=1.3, micro=.002)
     # weed that hangs from her neck and shoulders like a mane
     L = []; rm = np.random.RandomState(7)

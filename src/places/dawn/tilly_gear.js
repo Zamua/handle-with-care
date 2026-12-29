@@ -3,15 +3,15 @@ import * as THREE from 'three'; import { skin } from './tilly_climb.js'; import 
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, { sin, cos, min, max, abs, hypot, PI, random, floor } = Math, v = (x = 0, y = 0, z = 0) => new V3(x, y, z), clamp = (x, l = 0, h = 1) => min(h, max(l, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const a = v(), b = v(), c = v(), d = v(), x_ = v(), y_ = v(), q = new Q4(), q2 = new Q4(), M = new M4(), N = new M4(), ONE = v(1, 1, 1), Z1 = v(0, 0, 1), X1 = v(1, 0, 0), UP = v(0, 1, 0);
 // how many of each at once
-export const THINGS = { tisle0: 1, tisle1: 1, tisle2: 1, tscale0: 26, tscale1: 14, tscale2: 8, tbarn: 14, tpole: 2, tharpoon: 4, tbuoy: 2, tlink: 60, tshackle: 2, tanchor: 1, tpearl: 1, twreck0: 1, twreck1: 1, twreck2: 1, twreck3: 1, tnet: 2, tweed: WRECKS.filter(w => w.k === 'tweed').length };
+export const THINGS = { tisle0: 1, tisle1: 1, tisle2: 1, tscale0: 26, tscale1: 14, tscale2: 8, tbarn: 14, tpole: 2, tharpoon: 4, tbuoy: 2, tlink: 82, tshackle: 2, tanchor: 1, tpearl: 1, twreck0: 1, twreck1: 1, twreck2: 1, twreck3: 1, tnet: 2, tweed: WRECKS.filter(w => w.k === 'tweed').length };
 // the ring round her neck: that many links, each a little askew, at this place along her
-const LINKS = 52, RING = 43, ZS = Object.fromEntries(SP), NECK = ZS.neck0, ROPE = [.34, .27, .19];
+const LINKS = 74, RING = 43, ZS = Object.fromEntries(SP), NECK = ZS.neck0, ROPE = [.34, .27, .19];
 // where the bones begin that wrecks hang on and that do not lie on her middle line (tilly_rig.js has them in its own way)
-const ROOTS = { jaw: [0, -2, 90], armAL: [44, -2, 16], armAR: [-44, -2, 16], armBL: [98, -2, 16], armBR: [-98, -2, 16] };
+const ROOTS = { jaw: [0, -2, 90], armAL: [68, -2, 16], armAR: [-68, -2, 16], armBL: [122, -2, 16], armBR: [-122, -2, 16] };
 // a frame with its z along `to`
 const along = (m, p, to, up = UP) => { y_.copy(up); if (abs(y_.dot(to)) > .97) y_.copy(X1); x_.crossVectors(y_, to).normalize(); y_.crossVectors(to, x_); return m.makeBasis(x_, y_, to).setPosition(p); };
 export class Stuck {
-  constructor(X) { this.X = X; this.t = 0; this.K = {}; for (const k in THINGS) try { this.K[k] = new X.Gear(X.R, k, THINGS[k], /* what may stand before him up there makes way */ { tanchor: 'VAST', tisle1: 'EARTH' }[k]); } catch (e) { if (!/^t(wreck|net|weed)/.test(k)) throw e; } this.C = Array.from({ length: LINKS }, (_, i) => { const t = (i + .5) / LINKS * 360 - 180; return { t, p: v(), v: v(), q: new Q4(), s: random() * 6, at: skin(RING, t).sub(a.set(0, 0, NECK)), off: 0, wet: 0 }; }); this.pts = Array.from({ length: 14 }, () => v()); }
+  constructor(X) { this.X = X; this.t = 0; this.K = {}; for (const k in THINGS) try { this.K[k] = new X.Gear(X.R, k, THINGS[k], /* what may stand before him up there makes way */ { tanchor: 'VAST', tisle0: 'EARTH', tisle1: 'EARTH', tisle2: 'EARTH' }[k]); } catch (e) { if (!/^t(wreck|net|weed)/.test(k)) throw e; } this.C = Array.from({ length: LINKS }, (_, i) => { const t = (i + .5) / LINKS * 360 - 180; return { t, p: v(), v: v(), q: new Q4(), s: random() * 6, at: skin(RING, t).sub(a.set(0, 0, NECK)), off: 0, wet: 0 }; }); this.pts = Array.from({ length: 14 }, () => v()); }
   begin() { for (const k in this.K) this.K[k].begin(); } end() { for (const k in this.K) this.K[k].end(); } clear() { this.begin(); this.end(); } dispose() { for (const k in this.K) this.K[k].dispose(); }
   // what lies wholly deeper than anybody can see (low, tilly_make.js) is not drawn
   sunk(K, m) { if (!(this.low > -1e8)) return false; const l = K.L[0], s = l.at[0], c = l.ball.center, e = m.elements; return e[1] * (l.at[1] + s * c.x) + e[5] * (l.at[2] + s * c.y) + e[9] * (l.at[3] + s * c.z) + e[13] + l.r * s * 1.05 * max(hypot(e[0], e[1], e[2]), hypot(e[4], e[5], e[6]), hypot(e[8], e[9], e[10])) < this.low; }

@@ -6,11 +6,11 @@ export const damp = (a, b, k, dt) => b + (a - b) * exp(-k * dt), sm = (a, b, x) 
 // from the tail to the nose: where each bone of the back rests (z). NOSE: how far her nose is ahead of the head's bone
 export const SP = [['tail3', -190], ['tail2', -165], ['tail1', -138], ['tail0', -110], ['hip', -80], ['s1', -52], ['s2', -24], ['chest', 6], ['neck0', 34], ['neck1', 50], ['neck2', 66], ['head', 82]], NOSE = 44, HEAD = 82, N = SP.length, CH = 7, TA = 4, WAIST = 5;
 // her arms: upper arm, forearm, from the wrist to the first and the second joint of the fingers
-export const ARM = { a: 54, b: 52, fa: 18, fb: 12, tip: 10 };
+export const ARM = { a: 54, b: 52, fa: 22.5, fb: 15, tip: 13 }, SHOULDER = 62;       // SHOULDER: how far out they begin (the bone; the arm itself 6 further)
 // the islands: 0 on her left shoulder, 1 on her head, 2 on her right shoulder. At: chest frame standing, chest frame swimming; the head's frame for the crown
-export const ISLES3 = [{ up: [41, 0, 35], flat: [38, 21, 16] }, { head: [0, 18, 12] }, { up: [-41, 0, 35], flat: [-38, 21, 16] }];
+export const ISLES3 = [{ up: [62, 0, 35], flat: [62, 27, 16] }, { head: [0, 18, 12] }, { up: [-62, 0, 35], flat: [-62, 27, 16] }];
 // her body along her back bone: z, half width, up, down, and the z and the name of the bone that carries the piece from here to the next line
-export const BODY = [[-52, 37, 25, 29, -52, 's1'], [-24, 42, 27, 31, -24, 's2'], [6, 45, 27, 30, 6, 'chest'], [24, 38, 25, 26, 6, 'chest'], [34, 27, 21, 21, 34, 'neck0'], [50, 21, 18, 18, 50, 'neck1'], [66, 20, 17, 17, 66, 'neck2'], [82, 21, 17, 17, 82, 'head'], [106, 24, 17, 15, 82, 'head'], [126, 14, 7, 8, 82, 'head']];
+export const BODY = [[-52, 61, 31, 36, -52, 's1'], [-24, 68, 34, 39, -24, 's2'], [6, 72, 34, 38, 6, 'chest'], [24, 62, 31, 33, 6, 'chest'], [34, 50, 26, 28, 34, 'neck0'], [50, 37, 21, 24, 50, 'neck1'], [66, 28, 18, 21, 66, 'neck2'], [82, 22, 17, 17, 82, 'head'], [106, 24, 17, 15, 82, 'head'], [126, 14, 7, 8, 82, 'head']];
 const EYE = [18, 12, 104], LOOK = [.4229, -.0201, .9060], RAD = PI / 180;
 // how steep each piece of her back stands when she is upright (from the waist up), and when her head hangs forward between her shoulders
 const TALL = [84, 86, 80, 62, 48, 26].map(x => x * RAD), HANG = [84, 86, 80, 2, -10, -16].map(x => x * RAD), LEG = [70, 34, 6, -8, 0].map(x => x * RAD);
@@ -76,17 +76,17 @@ export class Rig {
     const { M, S, isle } = this, c = M.chest, z = Rig.lz ??= v(), y = Rig.ly ??= v(), P = Rig.lp ??= v(), F = Rig.lf ??= v(); this.mat(isle[1], P.set(...ISLES3[1].head).applyMatrix4(M.head), z.setFromMatrixColumn(M.head, 2), y.setFromMatrixColumn(M.head, 1));
     for (const i of [0, 2]) { const { up, flat } = ISLES3[i], k = S.stand; P.set(...flat.map((f, j) => f + (up[j] - f) * k)).applyMatrix4(c); z.setFromMatrixColumn(c, 2); y.setFromMatrixColumn(c, 1); F.copy(y).negate(); /* standing, her chest's z points up and her front is -y */ b_.copy(z).multiplyScalar(.35).addScaledVector(UP, .65); y.lerp(b_, k).normalize(); z.lerp(F, k); z.addScaledVector(y, -z.dot(y)).normalize(); this.mat(isle[i], P, z, y); }
     // deep in the water the islands ride higher on her than they do on land: asleep only they look out, not her neck
-    const up = S.stand * clamp((-82 - S.dy) * .61, 0, 14); if (up > 0) isle.forEach((m, i) => { m.elements[13] += i === 1 ? up * .8 : up; });
+    const up = S.stand * clamp((-82 - S.dy) * .667, 0, 18); if (up > 0) isle.forEach((m, i) => { m.elements[13] += i === 1 ? up * .84 : up; });
   }
   // two bones and a hand: the wrist goes where it is wanted, as far as the arm reaches. The elbow points out and back
   arms(dt, q) {
     const { M, S } = this, C = M.chest, inv = Rig.ci ??= new M4(), r0 = Rig.r0 ??= v(), g = Rig.g ??= v(), f = Rig.f ??= v(), n = Rig.n ??= v(), t = Rig.at ??= v(), x = Rig.ax2 ??= v(), z = Rig.az ??= v(), h = Rig.ah ??= v(), Rm = Rig.rm ??= new M4(); inv.copy(C).invert();
     for (const [i, H] of this.hand.entries()) {
-      const s = H.s, nm = 'LR'[i], G = this.goal?.[i], at = G?.at || 'chest'; if (G) { g.copy(G.p); f.copy(G.f || Z1); n.copy(G.n || DOWN); } else if (S.stand > .5) { g.set(s * 74, -34 + 3 * sin(this.t * .7 + i), 34); f.set(s * -.25, -.55, 1).normalize(); n.set(-s * .5, 0, -1); } else { g.set(s * 58, -12, -76 + 8 * sin(this.ph * 1.4 + i * .3)); f.set(s * .18, -.1, -1); n.set(-s * .6, -.8, 0); }
+      const s = H.s, nm = 'LR'[i], G = this.goal?.[i], at = G?.at || 'chest'; if (G) { g.copy(G.p); f.copy(G.f || Z1); n.copy(G.n || DOWN); } else if (S.stand > .5) { g.set(s * 98, -34 + 3 * sin(this.t * .7 + i), 34); f.set(s * -.25, -.55, 1).normalize(); n.set(-s * .5, 0, -1); } else { g.set(s * 86, -14, -72 + 8 * sin(this.ph * 1.4 + i * .3)); f.set(s * .18, -.1, -1); n.set(-s * .6, -.8, 0); }
       if (at === 'sea' || G === undefined && S.stand > .5) { const cy = cos(this.yaw), sy = sin(this.yaw), w = o => o.set(o.x * cy + o.z * sy, o.y, -o.x * sy + o.z * cy); w(g).add(t.set(this.base.x, G ? 0 : S.dy, this.base.z)); w(f); w(n); } if (at !== 'chest' || !G && S.stand > .5) { g.applyMatrix4(inv); f.transformDirection(inv); n.transformDirection(inv); }
       const e = this.snap || dt <= 0 && !H.set ? 1 : 1 - exp(-(G?.k ?? this.hk ?? 2.2) * dt); H.set = 1; H.p.lerp(g, e); H.f.lerp(f, e).normalize(); H.n.lerp(n, e).normalize(); H.curl += ((G?.curl ?? .25) - H.curl) * e;
       // the shoulder gives a little towards the hand
-      const sh = M['shoulder' + nm]; r0.set(s * 38, 2, 16); t.copy(H.p).sub(r0).normalize().multiplyScalar(5); r0.add(t).sub(x.set(s * 3.5, 0, 0)); sh.copy(C).multiply(Rm.makeTranslation(r0.x, r0.y, r0.z)); r0.set(s * 6, -4, 0).applyMatrix4(sh);
+      const sh = M['shoulder' + nm]; r0.set(s * SHOULDER, 2, 16); t.copy(H.p).sub(r0).normalize().multiplyScalar(5); r0.add(t).sub(x.set(s * 3.5, 0, 0)); sh.copy(C).multiply(Rm.makeTranslation(r0.x, r0.y, r0.z)); r0.set(s * 6, -4, 0).applyMatrix4(sh);
       g.copy(H.p).applyMatrix4(C); f.copy(H.f).transformDirection(C); n.copy(H.n).transformDirection(C); t.subVectors(g, r0); let l = t.length(); const L = ARM.a + ARM.b - .6; if (l > L) { t.multiplyScalar(L / l); g.copy(r0).add(t); l = L; } l = max(l, 14); t.normalize();
       h.set(s * .75, .35, -.75).transformDirection(C); h.addScaledVector(t, -h.dot(t)).normalize(); const ca = clamp((ARM.a ** 2 + l * l - ARM.b ** 2) / (2 * ARM.a * l), -1, 1), sa = Math.sqrt(1 - ca * ca); H.el.copy(r0).addScaledVector(t, ARM.a * ca).addScaledVector(h, ARM.a * sa); H.w.copy(g);
       const bone = (m, from, to) => { x.subVectors(to, from).normalize(); z.copy(h).negate().addScaledVector(x, h.dot(x)).normalize(); x.multiplyScalar(s); const y = Rig.ay ??= v(); y.crossVectors(z, x); m.makeBasis(x, y, z).setPosition(from); }; bone(M['armA' + nm], r0, H.el); bone(M['armB' + nm], H.el, H.w);
@@ -106,7 +106,7 @@ export class Rig {
       // lids turn about a line through both corners of the eye. 1 is wide open. She blinks now and then, slowly
       const bl = sm(.06, 0, abs((t * .19 + .0) % 1 - .5) - .012) * (S.lid < .95 ? 1 : 0), o = clamp(S.lid + g.x * -.35 * S.lid, 0, 1) * (1 - bl); ax.set(cos(.43), 0, -s * sin(.43)); this.on('lidU' + n, 'head', at, HEAD, q.setFromAxisAngle(ax, -o * 1.9 + .06)); this.on('lidD' + n, 'head', at, HEAD, q.setFromAxisAngle(ax, .55 - S.low * .62 - bl * .25)); this.on('brow' + n, 'head', [EYE[0] * s, EYE[1] + 7 + S.brow * (S.brow < 0 ? .9 : 1.7) + o * .5, EYE[2] + .5], HEAD, eu(0, 0, s * -S.brow * (S.brow < 0 ? .34 : .28)));
       // back flippers: the stroke runs out to the tip
-      const w = k => sin(this.ph * 1.5 - k * .75) * S.flap, r = Rig.fb ??= along([26, -10, -88], [64, -21, -112]); for (const [k, nm] of [[0, 'fba'], [1, 'fbb'], [2, 'fbc']]) this.on(nm + n, k ? ['fba', 'fbb'][k - 1] + n : 'hip', k ? [(r[k][0] - r[k - 1][0]) * s, r[k][1] - r[k - 1][1], r[k][2] - r[k - 1][2]] : [r[0][0] * s, r[0][1], r[0][2]], k ? 0 : -80, eu(w(k + 1) * .16, -s * S.spread * (k ? .12 : .5), s * (w(k) * (.42 - k * .05) + S.spread * (k ? .2 : .35))));
+      const w = k => sin(this.ph * 1.5 - k * .75) * S.flap, r = Rig.fb ??= along([42, -14, -88], [88, -27, -116]); for (const [k, nm] of [[0, 'fba'], [1, 'fbb'], [2, 'fbc']]) this.on(nm + n, k ? ['fba', 'fbb'][k - 1] + n : 'hip', k ? [(r[k][0] - r[k - 1][0]) * s, r[k][1] - r[k - 1][1], r[k][2] - r[k - 1][2]] : [r[0][0] * s, r[0][1], r[0][2]], k ? 0 : -80, eu(w(k + 1) * .16, -s * S.spread * (k ? .12 : .5), s * (w(k) * (.42 - k * .05) + S.spread * (k ? .2 : .35))));
       const wag = -cos(this.ph * 2.2 - 190 * .015) * S.swim * .35; for (const [k, nm] of [[0, 'flu'], [1, 'flv'], [2, 'flw']]) { const r = Rig.fl ??= along([2.5, 0, -187], [46, 0, -206]); this.on(nm + n, k ? ['flu', 'flv'][k - 1] + n : 'tail3', k ? [(r[k][0] - r[k - 1][0]) * s, 0, r[k][2] - r[k - 1][2]] : [r[0][0] * s, 0, r[0][2]], k ? 0 : -190, eu(k ? 0 : wag, 0, s * wag * -.22)); }
     }
   }

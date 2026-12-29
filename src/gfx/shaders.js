@@ -104,8 +104,8 @@ void main(){
 #endif
 #ifdef VAST
  // uVast: he has been hidden behind the shaft for a moment (tilly_make.js). Then all of its thickness opens, or the cut through it looks torn
- // on Big Tilly: an anchor as big as a house (1) and the island it sticks in (2, there what one walks on stays)
- if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/max(L,.1),k=VAST>1?smoothstep(4.,1.5,dist):smoothstep(8.,4.,dist),r=mix(3.6,1.7,clamp(t/max(L,.1),0.,1.));if(t<(VAST>1?L-.9:L+4.)&&L<45.)k=max(k,smoothstep(r,r*.6,length(q-b*(t/max(L,.1))))*(VAST>1?1.:uVast));if(VAST>1)k*=smoothstep(.75,.6,vN.y);if(k>.01&&k>.02+.98*dither())discard;}
+ // on Big Tilly: an anchor as big as a house (1) and the island it sticks in (2, there what one walks on stays: what faces up and lies no higher than he does)
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/max(L,.1),k=VAST>1?smoothstep(4.,1.5,dist):smoothstep(8.,4.,dist),r=mix(3.6,1.7,clamp(t/max(L,.1),0.,1.));if(t<(VAST>1?L-.9:L+4.)&&L<45.)k=max(k,smoothstep(r,r*.6,length(q-b*(t/max(L,.1))))*(VAST>1?1.:uVast));if(VAST>1)k*=max(smoothstep(.75,.6,vN.y),smoothstep(.2,.9,vP.y-uHero.y));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
 #ifdef GIVE
  if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(2.4,1.,dist),r=mix(2.,.95,clamp(t/max(L,.1),0.,1.));if(t<L-.7&&L<14.)k=max(k,smoothstep(r,r*.55,length(q-b*(t/L))));k=max(k,foeWay(vP));if(k>.01&&k>.02+.98*dither())discard;}
