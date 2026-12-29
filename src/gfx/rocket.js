@@ -3,7 +3,7 @@ import * as THREE from 'three'; import { sm, damp } from './pose.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, { sin, max, min, PI } = Math, v = (x, y, z) => new V3(x, y, z);
 // size: how big the board is on his back, off: how much further out Dennis hangs there, roll: how far the nose leans to his left shoulder, lean: how far it leans away from his head
 // at: Dennis's middle seen from the deck (y: over it, z: to the nose), in metres; tip: his nose a little down, so that his fins clear the tail
-export const HANG = { size: .56, off: .17, roll: .9, up: .5, lean: -.4, leanup: -.5, at: v(0, .185, -.27), tip: 0 }, RIDE = { size: 1, at: v(0, .215, -.565), tip: .10 }, TIME = { feet: .24, back: .32 }, RING = [.44, -.045];
+export const HANG = { size: .56, off: .17, roll: .9, up: .5, flat: 1.35, lean: -.4, leanup: -.5, at: v(0, .185, -.27), tip: 0 }, RIDE = { size: 1, at: v(0, .215, -.565), tip: .10 }, TIME = { feet: .24, back: .32 }, RING = [.44, -.045];
 // the deck as a row of balls, for his gills to keep off
 export const FLAT = []; for (let z = -.15; z < .80; z += .10) for (const x of [-.13, 0, .13]) FLAT.push({ c: v(x, -.03 + (z > .46 ? .13 * ((z - .46) / .32) ** 1.8 : 0), z), r: .085 });
 // Dennis and his flame as he lies on the board under Hob's feet, for Hob's tail to keep off
