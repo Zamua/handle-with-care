@@ -1,11 +1,12 @@
 // Keys and gamepad on every page of buttons: arrows, d-pad or left stick go to the nearest button that way, Enter or the pad's lower button presses it, Esc on the title's pages or the pad's right button goes back.
 const { abs, max, min, hypot } = Math, $ = i => document.getElementById(i);
 const WAY = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }, PAD = { 12: [0, -1], 13: [0, 1], 14: [-1, 0], 15: [1, 0] };
-// the box to go to from box `a`, as its place in L, or -1. Up and down go round at the ends, but not while held; where all stand in one row they go along it
-export function nearest(a, L, [x, y], held = false) {
+// the box to go to from box `a`, as its place in L, or -1. Up and down go round at the ends, but not while held; where all stand in one row they go along it. free: a map, where nothing stands in rows, so left and right may lead anywhere on that side
+export function nearest(a, L, [x, y], held = false, free = false) {
   const v = !!y, s = x + y, m = r => v ? (r.top + r.bottom) / 2 : (r.left + r.right) / 2, w = r => v ? (r.left + r.right) / 2 : (r.top + r.bottom) / 2, gap = r => v ? max(0, r.left - a.right, a.left - r.right) : max(0, r.top - a.bottom, a.top - r.bottom); let best = -1, bd = Infinity;
   const look = f => L.forEach((r, i) => { if (r === a) return; const d = f(r); if (d < bd) { bd = d; best = i; } });
   look(r => { const d = (m(r) - m(a)) * s; return d < 6 || !v && gap(r) > 0 ? Infinity : d + gap(r) * 3 + abs(w(r) - w(a)) * .3; });
+  if (best < 0 && free) look(r => { const d = (m(r) - m(a)) * s; return d < 6 ? Infinity : d + gap(r) * 2; });
   if (best < 0 && v && !held) look(r => { const d = (m(a) - m(r)) * s; return d < 6 ? Infinity : gap(r) * 3 + abs(w(r) - w(a)) * .3 - d; }); if (best < 0 && v && L.every(r => abs(m(r) - m(a)) < 6)) { const i = L.indexOf(a) + s, n = L.length; best = n < 2 || held && (i < 0 || i >= n) ? -1 : (i + n) % n; } return best;
 }
 export class Menu {
@@ -30,7 +31,7 @@ export class Menu {
   move(d, held) {
     const L = this.list, b = this.now(L); if (!L.length) return; if (!b || !this.by) { this.light(b || this.first(L)); return; }
     if (d[0] && b.type === 'range') { b.value = +b.value + d[0] * b.step; b.dispatchEvent(new Event('input')); b.dispatchEvent(new Event('change')); return; }
-    const R = L.map(x => x.getBoundingClientRect()), i = nearest(R[L.indexOf(b)], R, d, held); if (i >= 0) { this.light(L[i]); this.ui.snd('ui'); }
+    const R = L.map(x => x.getBoundingClientRect()), i = nearest(R[L.indexOf(b)], R, d, held, this.ui.pg === 'trip'); if (i >= 0) { this.light(L[i]); this.ui.snd('ui'); }
   }
   // a page that has only just come up in the middle of the game is not pressed by accident
   press() { if (performance.now() - this.since < 400) return; const L = this.list, b = this.now(L); if (!b || !this.by && !b.matches(':focus-visible')) { if (L.length) this.light(b || this.first(L)); return; } if (b.id === 'cin') $('cgo').click(); else if (b.tagName === 'BUTTON') { this.keep(b); b.click(); } }

@@ -13,7 +13,7 @@ export const ISLES3 = [{ up: [62, 0, 35], flat: [62, 27, 16] }, { head: [0, 18, 
 export const BODY = [[-52, 61, 31, 36, -52, 's1'], [-24, 68, 34, 39, -24, 's2'], [6, 72, 34, 38, 6, 'chest'], [24, 62, 31, 33, 6, 'chest'], [34, 50, 26, 28, 34, 'neck0'], [50, 37, 21, 24, 50, 'neck1'], [66, 28, 18, 21, 66, 'neck2'], [82, 22, 17, 17, 82, 'head'], [106, 24, 17, 15, 82, 'head'], [126, 14, 7, 8, 82, 'head']];
 const EYE = [18, 12, 104], LOOK = [.4229, -.0201, .9060], RAD = PI / 180;
 // how steep each piece of her back stands when she is upright (from the waist up), and when her head hangs forward between her shoulders
-const TALL = [84, 86, 80, 62, 48, 26].map(x => x * RAD), HANG = [84, 86, 80, 2, -10, -16].map(x => x * RAD), LEG = [70, 34, 6, -8, 0].map(x => x * RAD);
+const TALL = [84, 86, 83, 86, 82, 72].map(x => x * RAD), HANG = [84, 86, 80, 2, -10, -16].map(x => x * RAD), LEG = [70, 34, 6, -8, 0].map(x => x * RAD);
 // where she has been and where she is about to go, by metres. at(s) beyond either end goes straight on
 export class Way {
   constructor() { this.P = []; this.S = []; }
@@ -64,9 +64,9 @@ export class Rig {
   }
   // from the waist up like a tower, from the waist down a tail that runs off under the water. lift 1: head high, 0: it hangs between her shoulders. lean: forward, side: to her left, wring: her shoulders turn against her waist
   upright() {
-    const { p, d, u, S } = this, o = Rig.o ??= SP.map(() => v()), D = Rig.od ??= SP.map(() => v()), Y = Rig.oy ??= SP.map(() => 0), E = Rig.oe ??= SP.map(() => 0), br = sin(this.t * .7) * .012, W = WAIST;
+    const { p, d, u, S } = this, o = Rig.o ??= SP.map(() => v()), D = Rig.od ??= SP.map(() => v()), Y = Rig.oy ??= SP.map(() => 0), E = Rig.oe ??= SP.map(() => 0), br = sin(this.t * .7) * .012, W = WAIST, nl = .2 + .8 * sm(.26, .5, S.lean); // her neck stays upright, only when she lunges far forward does it go along
     o[W].set(this.base.x, S.dy, this.base.z); let y = this.yaw; const dir = (i, y, e) => { Y[i] = y; E[i] = e; return D[i].set(sin(y) * cos(e), sin(e), cos(y) * cos(e)); };
-    for (let j = 0; j < 6; j++) { const i = W + j, low = j < 3, e = HANG[j] + (TALL[j] - HANG[j]) * S.lift + br * (j + 1) - S.lean * (low ? [.3, .7, 1][j] : 1 - .12 * (j - 2)); y += low ? S.wring / 3 : S.nyaw / 3; dir(i, y, e); o[i + 1].copy(o[i]).addScaledVector(D[i], SP[i + 1][1] - SP[i][1]); if (low && S.side) { a_.set(cos(this.yaw), 0, -sin(this.yaw)); o[i + 1].addScaledVector(a_, S.side * (SP[i + 1][1] - SP[i][1]) * [.2, .5, .8][j]); } else if (S.side) o[i + 1].addScaledVector(a_, S.side * (SP[i + 1][1] - SP[i][1]) * .5); }
+    for (let j = 0; j < 6; j++) { const i = W + j, low = j < 3, e = HANG[j] + (TALL[j] - HANG[j]) * S.lift + br * (j + 1) - S.lean * (low ? [.3, .7, 1][j] : (1 - .12 * (j - 2)) * nl); y += low ? S.wring / 3 : S.nyaw / 3; dir(i, y, e); o[i + 1].copy(o[i]).addScaledVector(D[i], SP[i + 1][1] - SP[i][1]); if (low && S.side) { a_.set(cos(this.yaw), 0, -sin(this.yaw)); o[i + 1].addScaledVector(a_, S.side * (SP[i + 1][1] - SP[i][1]) * [.2, .5, .8][j]); } else if (S.side) o[i + 1].addScaledVector(a_, S.side * (SP[i + 1][1] - SP[i][1]) * .5); }
     dir(N - 1, y + S.turn, S.nod + br); for (let j = 0, z = this.yaw; j < W; j++) { const i = W - 1 - j, sw = sin(this.t * .5 - j * .7) * .10 * j; dir(i, z + sw, LEG[j]); o[i].copy(o[i + 1]).addScaledVector(D[i], SP[i][1] - SP[i + 1][1]); }
     for (let i = 0; i < N; i++) { const k = i > 0 && i < N - 1 ? .5 : 0, e = E[i] * (1 - k) + (k ? E[i - 1] * k : 0), w = Y[i] * (1 - k) + (k ? Y[i - 1] * k : 0); a_.set(sin(w) * cos(e), sin(e), cos(w) * cos(e)); b_.set(-sin(w) * sin(e), cos(e), -cos(w) * sin(e)); if (S.stand >= 1) { p[i].copy(o[i]); d[i].copy(a_); u[i].copy(b_); } else { p[i].lerp(o[i], S.stand); d[i].lerp(a_, S.stand).normalize(); u[i].lerp(b_, S.stand).addScaledVector(d[i], -u[i].dot(d[i])).normalize(); } }
     if (S.side) for (let i = W; i < N - 1; i++) { a_.set(cos(this.yaw), 0, -sin(this.yaw)); d[i].addScaledVector(a_, S.side * .6).normalize(); u[i].addScaledVector(d[i], -u[i].dot(d[i])).normalize(); }

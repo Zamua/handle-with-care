@@ -3,6 +3,7 @@
 //   name, col: what is printed on it. foe(): the boss (src/sim/foes.js). go(): what has to be so before it begins. act: one of the ways below, or a way of its own
 // A way: at: when the canvas comes, pace(t): how fast time runs then, z, y: how far in front of him it hangs and how high its middle is, tall: half its height by half the picture's, wide: its width by the picture's (or size: half its width and half its height in metres), room: how much of the picture the name takes, hole: see Flag, sheet(R): another stuff than canvas (src/gfx/sign.js), shots: [{ t, at, look, mm, ... }], come(c, t): how it arrives (else a canvas is pulled taut), start(c), step(c, t, dt), cloth(c): after that, once everybody stands where he is drawn
 // keep(flag, K): what is broken stays lying through the last shot, and is handed over then
+// A shot with flow: seconds comes without a cut (film.js)
 // The clock t runs through all its shots. Places are his own: x to his left (which is right in the picture), y above the ground, z in front of him. c: { K, f, g, flag, bone(name, x, y, z), loc(x, y, z), once(second, fn) }
 import * as THREE from 'three'; import { angle } from './film.js'; import { Flag } from './gfx/flag.js'; import { Sign } from './gfx/sign.js'; import { curve } from './gfx/pose.js';
 const V3 = THREE.Vector3, { sin, cos, tan, PI, min, max, exp, random } = Math, UP = new V3(0, 1, 0), sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + random() * (b - a);
@@ -250,7 +251,7 @@ export function introduce(K, film, { name, col, foe, go, act, light = [] }) {
   };
   const after = dt => { if (!flag || dt <= 0) return; flag.drift(dt); if (!flag.on || !c && !(left && A.keep)) return; if (c) A.cloth(c); flag.step(dt); };
   // a press on the button leaves all of it
-  let t0 = 0; const shots = A.shots.map((s, i) => { const q = { t: s.t, light, on: i ? 1 : undefined, each, cam: cam(s, t0) }; if (!i) q.go = begin; t0 += s.t; return q; });
+  let t0 = 0; const shots = A.shots.map((s, i) => { const q = { t: s.t, light, on: i ? 1 : undefined, flow: s.flow, each, cam: cam(s, t0) }; if (!i) q.go = begin; t0 += s.t; return q; });
   const tidy = () => { K.slow = 1; const f = foe(); if (f && c) { f.show = null; f.yaw = c.yaw; f.pos.copy(c.home); } K.hob.on = true; c = null; }, off = () => { tidy(); if (left && A.keep && flag?.on) A.keep(flag, K); else flag?.end(); left = false; flag = null; wide = 0; }, { card, ...rest } = last;
   // tidy: for whoever leaves the scene without ending it
   return { ...film, tidy: off, after, shots: [...film.shots.slice(0, -1), ...shots, { ...rest, go() { tidy(); left = true; if (!A.keep) flag?.gone(); last.go?.(); } }], start() { if (ready !== flag || !flag) make(); ready = null; print(); start0?.(); }, end() { off(); end0?.(); } };
