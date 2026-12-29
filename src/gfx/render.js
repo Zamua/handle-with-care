@@ -99,7 +99,7 @@ void main(){vec2 u=v;float sw=0.;vec4 q=iVP*vec4(v*2.-1.,1.,1.);vec3 rd=normaliz
   // the near map always, the wide one every third time or when the hero has gone some way. The mirror rests in that picture, so that none has both to draw
   shadows(focus) {
     if (this.inside) { if (this.inside !== this.sun) { this.inside = this.sun; for (const q of this.sun) { U[q.m].value.makeTranslation(1e4, 0, 0); q.at = null; this.r.setRenderTarget(q.rt); this.r.clear(); } this.r.setRenderTarget(null); } return; }   // under one roof nobody throws a shadow in the moonlight: the light of such a place is baked
-    this.swap(true); const [a, b] = this.sun; this.sunMap(a, focus); if (!b.at || this.tick % 3 === 0 || b.at.distanceTo(focus) > 4 || !b.sun.equals(U.uSun.value)) { this.wide = this.tick; this.sunMap(b, focus); (b.at ??= new V3()).copy(focus); (b.sun ??= new V3()).copy(U.uSun.value); }
+    this.swap(true); const [a, b] = this.sun; this.sunMap(a, focus); if (!b.at || this.brisk /* something huge is on the move far off: in an old map it would shade itself */ || this.tick % 3 === 0 || b.at.distanceTo(focus) > 4 || !b.sun.equals(U.uSun.value)) { this.wide = this.tick; this.sunMap(b, focus); (b.at ??= new V3()).copy(focus); (b.sun ??= new V3()).copy(U.uSun.value); }
   }
   mirror(focus) {
     const e = this.eye, r = this.r; if (e.ready && this.wide === this.tick) return; if (!e.at) { if (e.last && e.last.distanceTo(focus) < 3 && e.sun.equals(U.uSun.value)) return; e.at = focus.clone(); e.at.y += .9; e.side = 0; }

@@ -1,6 +1,6 @@
-// Big Tilly's two scenes. The first: the islands are gone, the pulse has stopped, and then they come up again, and go on coming up, because there is a face under the middle one. Slowly, with whole rivers running off her, until she stands over him. The last: nothing hurts any more, and Dennis knows what has kept her awake.
+// Big Tilly's three scenes. Before the chase (tillyoff): three islands beat like a heart, wake up and swim away. The first with her in it: the islands are gone, the pulse has stopped, and then they come up again, and go on coming up, because there is a face under the middle one. Slowly, with whole rivers running off her, until she stands over him. The last: nothing hurts any more, and Dennis knows what has kept her awake.
 // She is moved from here through X.tilly.S.film (tilly_make.js): { move(dt, T), pulse, wet }. T.pose and T.k say how she holds herself (tilly_rig.js), wet how much water runs off her (tilly_falls.js)
-import * as THREE from 'three'; import { duo, angle } from '../../film.js'; import { introduce } from '../../intro.js'; import { Flag } from '../../gfx/flag.js'; import { curve } from '../../gfx/pose.js'; import { state } from '../dawn_rules.js'; import { LINES } from '../dawn_story.js'; import { SEA, get } from './tilly_rules.js'; import { sm, damp } from './tilly_rig.js'; import { swell, burst } from './tilly_swell.js'; import { seaY } from '../../gfx/sea.js';
+import * as THREE from 'three'; import { duo, angle } from '../../film.js'; import { introduce } from '../../intro.js'; import { Flag } from '../../gfx/flag.js'; import { curve } from '../../gfx/pose.js'; import { state } from '../dawn_rules.js'; import { LINES } from '../dawn_story.js'; import { SEA, get, asleep, setOff, glide } from './tilly_rules.js'; import { rockAt } from './far_rocks.js'; import { sm, damp } from './tilly_rig.js'; import { swell, burst } from './tilly_swell.js'; import { seaY } from '../../gfx/sea.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, PI, exp, hypot, random } = Math, v = (x = 0, y = 0, z = 0) => new V3(x, y, z), mix = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + random() * (b - a), WARM = '#ffd9a0', LAMP = '#ffe2a8';
 // how far ahead of him her waist stands, how high it is over the sea when she is all the way up, and where her nostrils are (the head's frame): her name hangs across them, 9 m wide, and that covers nothing but them
 export const RISE = { far: 150, dy: 18, asleep: -109, under: -132, nose: [0, 11, 43.9], hole: [4.1, 11, 40.9], size: [6.2, 1.9] };
@@ -126,7 +126,27 @@ export default K => {
   const SINK = (dy, k = 0) => ({ dy, lift: .55 * (1 - k), nod: -.2, lid: 0, brow: .3 });
   // for a lens close to the water: it goes up and down with him, and never under
   function by(f, y, s = 0) { const p = at(f, y + LV, s); p[1] = max(p[1], swell(p[0], p[2]) + 1.1); return p; }
+  // ---- before the chase. He has come fast: he lets the board run out, they listen, and the islands set off. D0: how far they lie from him
+  let D0 = 130; const isles = (f = 1, y = 5, s = 0) => () => { const p = T().rig.base; return [P0.x + (p.x - P0.x) * f + cos(W0) * s, y, P0.z + (p.z - P0.z) * f - sin(W0) * s]; }, back = (x, y, s) => by_(x, y, s);
+  const stir = [
+    { say: 0, pre: .35, post: .15, ...face(-.5, 1.9), do: [[.2, () => hob.gesture?.('look')]] },
+    { say: 1, pre: .1, post: .3, light: [lamp(2.7, .8)], cam: { at: back(-7.2, 2.9, 3.3), look: isles(.16, 1.2), to: { at: back(-6.4, 2.8, 3.1) }, ease: 'lin', mm: 34, hand: .2, f: 14 } },
+    { say: 2, pre: .1, post: .35, ...face(.64, 1.9) },
+  ], off = [
+    // close to them: they tremble, all three at once, and the sea breaks round them
+    { t: 2.5, go() { const F = S().film; F.pulse = 1.6; F.t = 0; F.each = dt => { const t = T(), r = t.rig; F.t += dt; if (F.t > .7 && !F.gone) { F.gone = 1; setOff(t); /* and breathes, all of a sudden */ t.beat = 1; S().blew = 0; K.tilly.loud('tbreath', r.base.clone(), 1.1); } if (F.gone) { t.lv = damp(t.lv, F.t < 2.5 ? 8 : 10, 1.5, dt); glide(t, dt); } t.pose = { ...asleep, dy: RISE.asleep /* her neck lies just under the surface: any higher, and one sees her skin */ - .9 * sm(.9, 2.0, F.t) + .35 * sin(F.t * 31) * sm(.1, .9, F.t) * (1 - sm(1.2, 2.2, F.t)) }; t.k = { all: 2, dy: 5 }; F.wet = .8 * sm(.6, 1.4, F.t) * (1 - sm(3, 6, F.t)); }; K.shake(.35); }, light: [], cam: { at: isles(.66, 3, -14), look: isles(1, 11), to: { at: isles(.62, 3.8, -18) }, ease: 'io', mm: 27, hand: .4, f: 16 } },
+    // and from behind him, higher up: they slide away and leave three wakes
+    { say: 3, pre: .45, post: .6, light: [lamp(2.7, .8)], cam: { at: back(-7.4, 3.2, 2.6), look: isles(.13, .2), to: { at: back(-8.4, 3.9, 2.9) }, ease: 'io', mm: 30, hand: .25, f: 14 }, do: [[.5, () => hob.gesture?.('startle')]] },
+    { say: 4, pre: .15, post: .1, ...face(-.45, 1.8), go() { hob.gesture?.('look'); } },
+    { t: .8, light: [lamp(2.7, .8)], cam: { at: back(-6.5, 2.8, 0), look: isles(1, 8), mm: 28, f: 14, play: 1 } },
+  ];
+  const tillyoff = {
+    lines: LINES.tillyoff, light: [lamp()], shots: [...stir, ...off],
+    start() { K.slow = 1; K.G.quiet = true; const t = T(), b = t.rig.base, h = H().pos; let x = h.x - b.x, z = h.z - b.z, l = hypot(x, z) || 1; D0 = max(l, 128); x /= l; z /= l; const p = v(b.x + x * D0, 0, b.z + z * D0); for (let i = 0; i < 12; i++) { const r = rockAt(p.x, p.z); if (r.d > 14) break; p.x += r.x * 4; p.z += r.z * 4; } sit(p, Math.atan2(b.x - p.x, b.z - p.z)); /* in the cut the islands turn with him: seen from any side they lie side by side, and none is in the way of the lens */ t.rig.yaw = W0; film({ bolts: false, sea: 0, pulse: 1, loud: .9 }); t.pose = { ...asleep, dy: RISE.asleep }; t.k = { all: 1, dy: 1 }; },
+    // he is on the way already when the player takes over
+    end() { const h = H(), b = B(); clear(); K.G.quiet = false; h.lock = false; b.yaw = b.way = W0; b.vel.set(sin(W0) * 20, 0, cos(W0) * 20); b.v = 20; },
+  };
   function by_(...a) { return () => by(...a); }
   function at_(...a) { return () => at(...a); }
-  return { tilly: introduce(K, tilly, { name: 'Big Tilly', col: '#1f8f9c', foe: () => D, act, go() { D.pos.set(...(p => [p.x, 0, p.z])(bone('head', 0, 0, 0))); D.yaw = W0 + PI; } }), tillyend };
+  return { tilly: introduce(K, tilly, { name: 'Big Tilly', col: '#1f8f9c', foe: () => D, act, go() { D.pos.set(...(p => [p.x, 0, p.z])(bone('head', 0, 0, 0))); D.yaw = W0 + PI; } }), tillyend, tillyoff };
 };
