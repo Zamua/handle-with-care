@@ -14,8 +14,8 @@ export const U = {
   uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGive: { value: 0 }, uVast: { value: 0 }, uFoe: { value: new THREE.Vector4(0, 0, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uAirM: { value: new THREE.Matrix4() }, uAirBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
   // lamps that go on over a whole city: the middle (x, z), how far they are on, how bright the others still are (1: nothing of the kind)
   uWave: { value: new THREE.Vector4(0, 0, 0, 1) },
-  // a storm (places/dawn/tilly_sky.js). uStorm: how bad, the flash right now, the rain, the gusts. uWind: metres a second. uCeil: how high the clouds hang, how thick. uBolt: where in the sky it flashes, how bright. uBeamP, uBeamD: a lighthouse's light, from where and how wide, which way and how bright
-  uStorm: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: v3(), uCeil: { value: new THREE.Vector4(0, 0, 0, 0) }, uFront: { value: 0 }, uBolt: { value: new THREE.Vector4(0, 1, 0, 0) }, uBeamP: { value: new THREE.Vector4(0, 0, 0, .02) }, uBeamD: { value: new THREE.Vector4(0, 0, 1, 0) },
+  // a storm (places/dawn/tilly_sky.js). uStorm: how bad, the flash right now, the rain, the gusts. uWind: metres a second. uDrift: how far the clouds have gone by now. uCeil: how high the clouds hang, how thick. uBolt: where in the sky it flashes, how bright. uBeamP, uBeamD: a lighthouse's light, from where and how wide, which way and how bright
+  uStorm: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: v3(), uDrift: { value: new THREE.Vector2() }, uCeil: { value: new THREE.Vector4(0, 0, 0, 0) }, uFront: { value: 0 }, uBolt: { value: new THREE.Vector4(0, 1, 0, 0) }, uBeamP: { value: new THREE.Vector4(0, 0, 0, .02) }, uBeamD: { value: new THREE.Vector4(0, 0, 1, 0) },
 };
 export const SOFT = /* glsl */`
 #ifndef VERT
@@ -38,7 +38,7 @@ uniform vec4 uLampP[LAMPS]; uniform vec3 uLampC[LAMPS]; uniform int uLampN; unif
 // for see-through things: 0 behind what is solid, 1 when it is fade metres in front
 ${SOFT}
 float sq(float x){return x*x;} float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
-uniform vec4 uStorm,uCeil,uBolt,uBeamP,uBeamD; uniform float uFront; uniform vec3 uWind;
+uniform vec4 uStorm,uCeil,uBolt,uBeamP,uBeamD; uniform float uFront; uniform vec3 uWind; uniform vec2 uDrift;
 vec3 beam(vec3 p){if(uBeamD.w<=0.)return vec3(0.);vec3 q=p-uBeamP.xyz;float t=dot(q,uBeamD.xyz);if(t<1.)return vec3(0.);return vec3(1.,.86,.62)*uBeamD.w*smoothstep(1.,.12,length(q-uBeamD.xyz*t)/(t*uBeamP.w+1.2));}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 #define dither() fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))
@@ -46,7 +46,7 @@ float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return 
 vec3 stormCol(vec3 d){return mix(mix(uZen*.6,uHor*1.05,.36),uHor*1.15,exp(-max(d.y,0.)*9.));}
 vec3 hazeCol(vec3 d){float s=max(dot(d,uSun),0.);vec3 h=uHaze+uHazeSun*(pow(s,5.)*.35+pow(s,28.)*.5);return uStorm.x>.01?mix(h,stormCol(d),smoothstep(.02,.45,uStorm.x)):h;}
 vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);vec3 c=mix(uHor,uZen,1.-exp(-y*3.2));c=mix(c,hazeCol(d),exp(-y*11.));return c+uHazeSun*(pow(s,8.)*.18+pow(s,60.)*.45)*(1.-.6*exp(-y*5.));}
-vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);if(uCeil.y>0.){/* what of the way to it lies in the clouds */float h=uCeil.x+(textureLod(uNoise,p.xz*.0023+uTime*.010,0.).r-.5)*70.,a=p.y-h,b=uCam.y-h,k=max(a,b);if(k>0.)col=mix(col,mix(uHor,uZen,.35)*.9+vec3(.70,.80,1.)*uBolt.w*(pow(max(dot(v/max(d,1e-3),uBolt.xyz),0.),5.)*.8+.04),1.-exp(-d*uCeil.y*(min(a,b)>=0.?1.:k/abs(a-b))*smoothstep(0.,40.,k)));}vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*max(d-12.,0.)*1.25+low*smoothstep(4.,45.,d)+smoothstep(190.,420.,d)*exp(-max(p.y,0.)*.09)*uFog.w*1600.)));}
+vec3 air(vec3 col,vec3 p){vec3 v=p-uCam;float d=length(v);if(uCeil.y>0.){/* what of the way to it lies in the clouds */float h=uCeil.x+(textureLod(uNoise,p.xz*.0023+uTime*.003,0.).r-.5)*70.,a=p.y-h,b=uCam.y-h,k=max(a,b);if(k>0.)col=mix(col,mix(uHor,uZen,.35)*.9+vec3(.70,.80,1.)*uBolt.w*(pow(max(dot(v/max(d,1e-3),uBolt.xyz),0.),5.)*.8+.04),1.-exp(-d*uCeil.y*(min(a,b)>=0.?1.:k/abs(a-b))*smoothstep(0.,40.,k)));}vec3 n=v/max(d,1e-3);float k=uFog.y*v.y;float f=abs(k)>1e-4?(1.-exp(-k))/k:1.;float low=min(exp(-uFog.y*max(uCam.y-uFog.z,-40.))*f,6.)*d*uFog.w;return mix(col,hazeCol(n),1.-exp(-(uFog.x*max(d-12.,0.)*1.25+low*smoothstep(4.,45.,d)+smoothstep(190.,420.,d)*exp(-max(p.y,0.)*.09)*uFog.w*1600.)));}
 `;
 export const SHADOW = /* glsl */`
 uniform sampler2DShadow uShadow,uShadow2; uniform mat4 uShadowM,uShadowM2; uniform vec4 uShadowP,uShadowP2;

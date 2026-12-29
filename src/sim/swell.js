@@ -16,7 +16,7 @@ export function waves(x, z) {
 export function events(x, z) {
   let y = 0; const E = SW.e; for (let i = 0; i < SW.n; i++) {
     const o = i * 8, k = E[o], a = x - E[o + 1], b = z - E[o + 2], r = E[o + 3], h = E[o + 4], p = E[o + 5], q = E[o + 6], w = E[o + 7];
-    if (k < 1.5) { let d = sqrt(a * a + b * b) - r; d /= d > 0 ? p : q; if (abs(d) < 3) y += h * exp(-d * d) * (.86 + .14 * sin(x * .11 + z * .07)); }
+    if (k < 1.5) { let d = sqrt(a * a + b * b) - r; d /= d > 0 ? p : q; if (abs(d) < 3) { const g = min(1, 14 / p), m = .14 * g + (p > 22 ? .05 : 0) /* a mountain of water has no level top */; y += h * exp(-d * d) * (1 - m + m * sin((x * .11 + z * .07) * g)); } }
     else if (k < 2.5) { let d = a * p + b * q - r; const s = abs(a * q - b * p) / w; d /= d > 0 ? 4 : 34; if (s < 1 && abs(d) < 3) y += h * exp(-d * d) * (1 - soft(.62, 1, s)); }
     else if (k < 3.5) { const u = sqrt(a * a + b * b) / r; if (u < 7) { const v = (u - 1.6) / .5; y += p * exp(-v * v) - (h < 0 ? h * (1 + .34 * sin(a * min(.37, 14 / r) + h) * sin(b * min(.31, 11.8 / r) + 1)) : h) * exp(-u * u * u) - w * exp(-u * u / 6.8); } }
     else if (k < 4.5) { const f = a * p + b * q, s = abs(a * q - b * p), l = sqrt(a * a + b * b) + .01; if (l < r * 1.6 + w * 6) { const u = (l - r * 1.12) / (r * .34), c = (s - r * .92 + f * .40) / (r * .24 + max(-f, 0) * .07), m = s / r; y += h * (exp(-u * u) * soft(-.35, .55, f / l) + (.62 * exp(-c * c) * soft(r * .5, -r * .3, f) - .42 * exp(-m * m) * soft(0, -r, f)) * exp(min(0, f) / w)); } }
@@ -37,7 +37,7 @@ float swWaves(float x,float z,float far){float k=uSw.x*soft(260.,640.,sqrt(x*x+z
 ${L.map((l, i) => `y+=${F(l[2])}*(exp(${F(HEAD)}*(sin(x*${F(l[0])}+z*${F(l[1])}-t*${F(l[3])})-1.))-${F(MEAN)})*${i === 1 || i === 3 ? 'h' : 'g'}${i > 2 ? '*far' : ''};`).join('\n')}
 return y*k;}
 float swEvents(float x,float z){float y=0.;for(int i=0;i<int(uSw.z);i++){vec4 A=uSwE[i*2];vec4 B=uSwE[i*2+1];float k=A.x;float a=x-A.y;float b=z-A.z;float r=A.w;float h=B.x;float p=B.y;float q=B.z;float w=B.w;
-if(k<1.5){float d=sqrt(a*a+b*b)-r;d/=d>0.?p:q;y+=h*exp(-min(d*d,40.))*(.86+.14*sin(x*.11+z*.07));}
+if(k<1.5){float d=sqrt(a*a+b*b)-r;d/=d>0.?p:q;float g=min(1.,14./p);float m=.14*g+(p>22.?.05:0.);y+=h*exp(-min(d*d,40.))*(1.-m+m*sin((x*.11+z*.07)*g));}
 else if(k<2.5){float d=a*p+b*q-r;float s=abs(a*q-b*p)/w;d/=d>0.?4.:34.;y+=h*exp(-min(d*d,40.))*(1.-soft(.62,1.,s));}
 else if(k<3.5){float u=sqrt(a*a+b*b)/r;float v=(u-1.6)/.5;float l=h;if(h<0.)l=h*(1.+.34*sin(a*min(.37,14./r)+h)*sin(b*min(.31,11.8/r)+1.));y+=p*exp(-min(v*v,40.))-l*exp(-min(u*u*u,40.))-w*exp(-min(u*u/6.8,40.));}
 else if(k<4.5){float f=a*p+b*q;float s=abs(a*q-b*p);float l=sqrt(a*a+b*b)+.01;float u=(l-r*1.12)/(r*.34);float c=(s-r*.92+f*.40)/(r*.24+max(-f,0.)*.07);float m=s/r;y+=h*(exp(-min(u*u,40.))*soft(-.35,.55,f/l)+(.62*exp(-min(c*c,40.))*soft(r*.5,-r*.3,f)-.42*exp(-min(m*m,40.))*soft(0.,-r,f))*exp(min(0.,f)/w));}

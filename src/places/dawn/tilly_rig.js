@@ -76,7 +76,7 @@ export class Rig {
     const { M, S, isle } = this, c = M.chest, z = Rig.lz ??= v(), y = Rig.ly ??= v(), P = Rig.lp ??= v(), F = Rig.lf ??= v(); this.mat(isle[1], P.set(...ISLES3[1].head).applyMatrix4(M.head), z.setFromMatrixColumn(M.head, 2), y.setFromMatrixColumn(M.head, 1));
     for (const i of [0, 2]) { const { up, flat } = ISLES3[i], k = S.stand; P.set(...flat.map((f, j) => f + (up[j] - f) * k)).applyMatrix4(c); z.setFromMatrixColumn(c, 2); y.setFromMatrixColumn(c, 1); F.copy(y).negate(); /* standing, her chest's z points up and her front is -y */ b_.copy(z).multiplyScalar(.35).addScaledVector(UP, .65); y.lerp(b_, k).normalize(); z.lerp(F, k); z.addScaledVector(y, -z.dot(y)).normalize(); this.mat(isle[i], P, z, y); }
     // deep in the water the islands ride higher on her than they do on land: asleep only they look out, not her neck
-    const up = S.stand * clamp((-82 - S.dy) * .667, 0, 18); if (up > 0) isle.forEach((m, i) => { m.elements[13] += i === 1 ? up * .84 : up; });
+    const up = this.tight ? 0 : S.stand * clamp((-82 - S.dy) * .667, 0, 18); if (up > 0) isle.forEach((m, i) => { m.elements[13] += i === 1 ? up * .84 : up; });
   }
   // two bones and a hand: the wrist goes where it is wanted, as far as the arm reaches. The elbow points out and back
   arms(dt, q) {

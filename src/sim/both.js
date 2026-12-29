@@ -1,7 +1,8 @@
 // Every line can be ridden both ways. Which way he goes: the one he comes in, at either end away from it.
 // Back up a line that begins on top of a tower or behind a fight he goes only once he has been up there: it takes him back, but never ahead. FREE: lines between two places he may be in at any time.
 import { Vector3 as V3 } from 'three'; const { hypot, sin, cos, abs } = Math, d = new V3(), NEAR = 12, FREE = ['cable', 'cable2', 'parkwire', 'goods'];
-export const BACK = { out: 5.5, up: 5.5, end: 6 };
+// how he leaves it at the top; how long the end of a line is, and how far he reaches for it there: some hang high
+export const BACK = { out: 5.5, up: 5.5, end: 6, catch: 1.5 };
 const word = r => 'up:' + (r.ride ? r.ride.id : r.id), top = r => r.ride ? r.ride.sides[0] : r;
 export const mayBack = (G, r) => r.id !== 'line' && G.place !== 'snow' /* the train is caught at its end */ && (FREE.includes(r.id) || G.done.has('end') || G.said.has(word(r)) || !!r.ride && G.done.has('ride:' + r.ride.id));
 // he has been where the line begins
