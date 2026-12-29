@@ -3,7 +3,7 @@ import { gone } from '../load.js'; import { adopt } from './squeeze.js'; import 
 import { U, worldF } from './shaders.js';
 import { WORLD_V, SURFACE, DEPTH_WORLD_V, DEPTH_WORLD_F, NAMES, SLOTS } from './surface.js';
 import { Scatter } from './scatter.js'; import { Sway } from './sway.js';
-import { mat } from './render.js'; import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier';
+import { mat } from './render.js'; import { Far } from './far.js'; import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier';
 const img = (b, o) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...o });
 // once the card has it, the page need not keep it as well: for shapes (what is read later must not come through here) and for pictures of plain numbers
 const whole = a => { if (a && a.byteLength === a.buffer.byteLength) gone(a.buffer); }, let_go = function () { whole(this.array); this.array = null; }; export const free = G => { for (const a of [G.index, ...Object.values(G.attributes)]) (a.data || a).onUpload(let_go); return G; };
@@ -57,6 +57,7 @@ export function sortKinds(G) {
   return used;
 }
 // the same chunk with far fewer triangles, never more than 7 cm off, for when it is far away. Light and tint count too, so that nothing changes color; the edges stay, so that no gap opens to its neighbor
+let dim;
 export const farReady = MS.ready;
 // (big: only those of the chunk at hand are kept)
 let corners = [], pool = []; function cornersOf(G, c) {
@@ -101,11 +102,12 @@ export class WorldGfx {
     const K = [{}, { ROCK: 1, ...(J.snow && { SNOW: 1 }) }, { GLASS: 1 }], by = [this.mats[0], ...K.slice(1).map(d => mat(WORLD_V, F, { defines: d }))], fade = K.map(d => mat(WORLD_V, F, { defines: { ...d, FADE: 1 } })); this.mats.push(...by.slice(1), ...fade); this.by = by; this.fade = fade; for (const m of [...by, ...fade]) m.userData.rank = 1; this.mats[1].userData.rank = 3; R.r.setOpaqueSort(nearFirst);
     const mid = R.qn === 'high' || R.qn === 'mid';
     this.sway = W.sway ? new Sway(W.sway) : null; const all = J.chunks.flatMap(c => { const G = shape(arr, c), up = W.lift?.[c.own]; if (up) { /* baked too dark: more of the light that came off other things, never more than `most` */ const [k, most] = up, g = G.attributes.gi.array; for (let i = 0; i < g.length; i++) if (i % 4 < 3) g[i] = Math.max(g[i], Math.min(most, g[i] * k)); } const loose = this.sway?.loosen(G, c); return [...quarter(G, c).map(q => [c, ...q]), ...loose ? [[loose[1], loose[0], loose[2], loose[3]]] : []]; });
-    for (const [c, G, lo, hi] of all) {
-      const kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]), u = m.userData; u.kinds = kinds; const live = c.own === 'bridge' || !!c.own && (c.own.endsWith('_l') || J.chunks.some(q => q.own === c.own + '_l')) /* light arrows and the dark ones 3 cm below: a simpler shape leaves some out or lifts them */ || W.live && !!c.own, N = kinds && !live && mid && !c.far && farther(G, c, MID), Z = kinds && !live && farther(N || G, c, FAR); if (N || Z) { u.lod = [G, N || G, Z || N]; m.L = [G, G]; } u.bulk = kinds && !live ? bulk(Z || N || G, c) : null; u.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); u.small = !!c.small; u.big = hi[1] - lo[1] > 22; u.tower = c.tower; u.own = c.own; u.back = !!c.far; u.still = true; this.chunks.push(m); if (c.own !== 'bridge') for (const g of new Set([G, ...u.lod || [], u.bulk])) if (g) free(g);
+    const fresh = []; for (const [c, G, lo, hi] of all) {
+      const kinds = c.leaf ? null : sortKinds(G), m = new THREE.Mesh(G, kinds ? kinds.map(k => by[k]) : this.mats[c.leaf]), u = m.userData; u.kinds = kinds; const live = c.own === 'bridge' || !!c.own && (c.own.endsWith('_l') || J.chunks.some(q => q.own === c.own + '_l')) /* light arrows and the dark ones 3 cm below: a simpler shape leaves some out or lifts them */ || W.live && !!c.own, N = kinds && !live && mid && !c.far && farther(G, c, MID), Z = kinds && !live && farther(N || G, c, FAR); if (N || Z) { u.lod = [G, N || G, Z || N]; m.L = [G, G]; } u.bulk = kinds && !live ? bulk(Z || N || G, c) : null; u.box = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); m.scale.setScalar(c.e); m.position.set(...c.lo); m.updateMatrixWorld(); m.matrixAutoUpdate = false; R.scene.add(m); if (c.leaf === 2) m.renderOrder = 2; else if (!c.far && !c.small) R.addCaster(m, D[c.leaf]); if (c.small) this.small.push(m); u.small = !!c.small; u.big = hi[1] - lo[1] > 22; u.tower = c.tower; u.own = c.own; u.back = !!c.far; u.still = true; this.chunks.push(m); if (c.own !== 'bridge') fresh.push(G, ...u.lod || [], u.bulk);
     }
+    R.far = this.far = W.far ? new Far(R, this.chunks, by) : null; for (const g of new Set(fresh)) if (g) free(g);
     // the box of a piece is closer to it than the ball round it. What has moved from where it was built has no box
-    for (const m of this.chunks) { const u = m.userData, at = m.matrixWorld.clone(), wide = u.box.clone().expandByScalar(.4); if (u.own !== 'bridge') m.within = F => !m.matrixWorld.equals(at) || F.intersectsBox(wide); } R.pieces = this.chunks.filter(m => !m.layers.isEnabled(1)).map(m => [m]);
+    for (const m of this.chunks) { const u = m.userData, at = m.matrixWorld.clone(), wide = u.box.clone().expandByScalar(.4); if (u.own !== 'bridge') m.within = F => !m.matrixWorld.equals(at) || F.intersectsBox(wide); } R.pieces = this.chunks.filter(m => !m.layers.isEnabled(1)).map(m => [m]); if (this.far?.mesh) R.pieces.push([this.far.mesh]);
     corners = []; if (pool.buffer) gone(pool.buffer); pool = []; gone(wide.buffer); wide = new Uint32Array(0);
     { const h = J.ents?.find(e => e.k === 'hides'); this.eye = new THREE.Vector3(1e9, 0, 0); this.hides = h ? new Hides(h.L) : null; this.loose = !!h?.own;   // own: pieces that move about are never taken for hidden
     if (h) for (const m of this.chunks) if (!m.L) m.L = [m.geometry, m.geometry]; } this.scatter = J.kinds ? new Scatter(R, W, this) : null; this.scatter?.mats.forEach((m, i) => { m.userData.rank = 2 + i * 2; });
@@ -123,10 +125,10 @@ export class WorldGfx {
       if (u.lod) { const w = u.away || 0, f = u.back || e > edge * (w > 1 ? .92 : 1) ? 2 : e > full * (w > 0 ? .85 : 1) ? 1 : 0; if (f !== u.away) { u.away = f; m.geometry = m.L[0] = u.lod[f]; } m.L[1] = u.lod[u.back || e > 9 ? 2 : 1]; if (O) m.geometry = m.L[0] = u.hid ? NONE : u.lod[f]; }
       if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); }
     }
-    U.uFine.value = qn === 'high' || qn === 'mid' ? 1 : 0; for (const m of this.small) m.visible = m.userData.box.distanceToPoint(p) < far && !m.userData.hid; this.scatter?.step(this.R.cam, focus, O);
+    this.far?.step(); U.uFine.value = qn === 'high' || qn === 'mid' ? 1 : 0; for (const m of this.small) m.visible = m.userData.box.distanceToPoint(p) < far && !m.userData.hid; this.scatter?.step(this.R.cam, focus, O);
   }
   // the mirror of the surroundings is a small picture: far shapes for everything, no small things, and beyond 40 m only what is big
   rough(on) { for (const m of this.chunks) { const u = m.userData; if (u.bulk) { if (on) { u.shown = m.geometry; m.geometry = u.bulk; } else m.geometry = u.shown; } } if (on) { this.lit = this.chunks.filter(m => { const u = m.userData; return m.visible && (u.small || u.off > 40 && !u.back && !u.tower && !u.big); }); for (const m of this.lit) m.visible = false; } else for (const m of this.lit) m.visible = true; }
-  dispose() { for (const m of this.chunks) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); m.userData.lod?.forEach(g => g.dispose()); m.userData.bulk?.dispose(); } this.scatter?.dispose(); this.mats.forEach(m => m.dispose()); this.probe.dispose(); }
+  dispose() { for (const m of this.chunks) { this.R.scene.remove(m); this.R.dropCaster(m); m.geometry.dispose(); m.userData.lod?.forEach(g => g.dispose()); m.userData.bulk?.dispose(); } this.far?.dispose(); this.scatter?.dispose(); this.mats.forEach(m => m.dispose()); this.probe.dispose(); /* its numbers are gone already: a picture drawn before the next place is there must not ask for them again */ if (U.uProbe.value === this.probe) U.uProbe.value = dim ??= (() => { const t = new THREE.Data3DTexture(new Uint8Array(4).fill(90), 1, 1, 1); t.needsUpdate = true; return t; })(); }
 }
 export { makeSea, seaY, HULLS } from './sea.js';

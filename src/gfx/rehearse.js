@@ -3,7 +3,7 @@ import { U } from './shaders.js';
 export function rehearse(R, world) {
   const r = R.r, S = R.scene, cam = R.cam, undo = [], thinned = new Set(), put = (o, k, v) => { const w = o[k]; if (w === v) return; undo.push(() => { o[k] = w; }); o[k] = v; };
   const thin = G => { if (!G || thinned.has(G)) return; thinned.add(G); put(G, 'drawRange', { start: 0, count: 3 }); if (G.groups.length) put(G, 'groups', G.groups.map(g => ({ start: 0, count: 3, materialIndex: g.materialIndex }))); if (G.isInstancedBufferGeometry) put(G, 'instanceCount', 1); };
-  S.updateMatrixWorld(); put(R, 'whole', true); S.traverse(o => {
+  world.far?.part(); S.updateMatrixWorld(); put(R, 'whole', true); S.traverse(o => {
     put(o, 'visible', true); if (!o.geometry) return; put(o, 'frustumCulled', false); if (o.isInstancedMesh) put(o, 'count', 1); thin(o.geometry); o.L?.forEach(thin);
     const t = o.material?.transparent, l = o.layers; if (t !== undefined && t !== l.isEnabled(2)) { l.toggle(0); l.toggle(2); } if (o.userData.still) l.enable(3);
   });

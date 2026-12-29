@@ -91,7 +91,7 @@ export class Body {
   // a root made tiny hides the body around one loose part: that part is still full size
   far(raw) { const e = this.root.elements, c = U.uCam.value, k = Math.hypot(e[4], e[5], e[6]), z = 1.4 / (this.M.e * (k > .001 ? k : 1)), d = Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * (z < 1 ? z ** .6 : z), small = this.R.qn === 'low' || this.R.qn === 'least'; if (raw) return d; return Math.min(d < (small ? 1.6 : 3.4) ? 0 : d < (small ? 7 : 16) ? 1 : d < (small ? 14 : 34) ? 2 : 3, this.M.L.length - 1); }
   // is any of him in the picture? In pieces he always counts as seen
-  seen(F = this.R.fr) { if (this.L || this.R.whole || !F) return true; const e = this.root.elements, s = Math.hypot(e[4], e[5], e[6]), b = Body.ball ??= new THREE.Sphere(); if (s < .001) return true; b.center.set(e[12] + e[4] * this.M.e * .5, e[13] + e[5] * this.M.e * .5, e[14] + e[6] * this.M.e * .5); b.radius = this.M.e * s * 1.6 + (this.wide || .6); return F.intersectsSphere(b); }
+  seen(F = this.R.fr) { if (this.L || this.R.whole || !F) return true; const e = this.root.elements, s = Math.hypot(e[4], e[5], e[6]), b = Body.ball ??= new THREE.Sphere(); if (s < .001) return true; { const d = Math.hypot(e[12] - U.uCam.value.x, e[13] - U.uCam.value.y, e[14] - U.uCam.value.z), z = this.R.sight; if (d > this.M.e * s * (this.R.deep ? 100 : 450) || z && d > z) return false; /* a point and a half, or lost in the storm */ } b.center.set(e[12] + e[4] * this.M.e * .5, e[13] + e[5] * this.M.e * .5, e[14] + e[6] * this.M.e * .5); b.radius = this.M.e * s * 1.6 + (this.wide || .6); return F.intersectsSphere(b); }
   at(n, out = new V3(), off) { const b = this.b[n]; if (off) return out.copy(off).applyMatrix4(b.w); return out.setFromMatrixPosition(b.w); }
   dispose() { this.R.scene.remove(this.mesh); this.R.dropCaster(this.mesh); this.mat.dispose(); this.dmat.dispose(); }
 }
@@ -128,7 +128,7 @@ export class Many {
   // does one of them reach in there?
   any(l, F) {
     const b = Body.ball ??= new THREE.Sphere(), s = this.M.G.boundingSphere || (this.M.G.computeBoundingSphere(), this.M.G.boundingSphere), r = s.radius + s.center.length(), [A, B, C] = l.A.map(a => a.array);
-    for (let i = 0; i < l.n * 4; i += 4) { b.center.set(A[i + 3], B[i + 3], C[i + 3]); b.radius = r * Math.sqrt(Math.max(A[i] ** 2 + B[i] ** 2 + C[i] ** 2, A[i + 1] ** 2 + B[i + 1] ** 2 + C[i + 1] ** 2, A[i + 2] ** 2 + B[i + 2] ** 2 + C[i + 2] ** 2)) + .1; if (F.intersectsSphere(b)) return true; } return false;
+    for (let i = 0; i < l.n * 4; i += 4) { b.center.set(A[i + 3], B[i + 3], C[i + 3]); b.radius = r * Math.sqrt(Math.max(A[i] ** 2 + B[i] ** 2 + C[i] ** 2, A[i + 1] ** 2 + B[i + 1] ** 2 + C[i + 1] ** 2, A[i + 2] ** 2 + B[i + 2] ** 2 + C[i + 2] ** 2)) + .1; const d = b.center.distanceTo(this.R.cam.position), z = this.R.sight; if (d > b.radius * (this.R.deep ? 200 : 900) || z && d > z) continue; if (F.intersectsSphere(b)) return true; } return false;
   }
   dispose() { for (const l of this.L) { this.R.scene.remove(l.m); this.R.dropCaster(l.m); l.G.dispose(); } this.mat.dispose(); this.dmat?.dispose(); }
 }
