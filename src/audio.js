@@ -33,18 +33,29 @@ export class Audio {
   bossVoice() { for (const f of [yell, tank]) this.track(f); }
   track(f) { let b = (this.tracks ??= new Map()).get(f); if (!b) { const sr = this.c.sampleRate, X = f(sr); b = this.c.createBuffer(1, X.length, sr); b.getChannelData(0).set(X); this.tracks.set(f, b); } return b; }
   made(to, f, rate = 1) { const s = this.c.createBufferSource(); s.buffer = this.track(f); s.playbackRate.value = rate; s.connect(to); s.start(); }
-  // the beam of the night light: one warm chord that holds as long as it is fed, brighter and a whole tone higher the warmer it is (k, 0 to 1), and over it a soft
-  // hiss while it lies on somebody (n: how many). It lets go by itself, so nothing hums on in a pause
+  // the lighthouse's beam in level 10's last fight: one warm chord that holds as long as it is fed, brighter and higher the warmer it is (k, 0 to 1). It lets go by itself
   glow(k, n) {
     const c = this.c, t = c.currentTime, hold = (g, v, a) => { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, a); g.gain.setTargetAtTime(0, t + .22, .07); };
-    if (!this.sun) {
+    if (!this.beam) {
       const out = this.bus(1, null, .25), g = c.createGain(), l = c.createBiquadFilter(), h = c.createGain(), f = c.createBiquadFilter(), s = c.createBufferSource(), all = [s]; g.gain.value = h.gain.value = 0; l.type = 'lowpass'; l.frequency.value = 700; f.type = 'bandpass'; f.frequency.value = 4600; f.Q.value = .6;
       const os = [[50, .26], [57, .20], [62, .20], [66, .13], [69, .10], [74, .07]].flatMap(([m, v]) => [-4, 4].map(d => { const o = c.createOscillator(), a = c.createGain(); o.type = 'triangle'; o.frequency.value = midi(m); o.detune.value = d; a.gain.value = v / 2; o.connect(a).connect(l); o.start(); all.push(o); return [o, d]; }));
-      l.connect(g).connect(out); s.buffer = this.nb; s.loop = true; s.connect(f).connect(h).connect(out); s.start(); this.sun = { g, l, h, os, end() { for (const x of all) x.stop(); g.disconnect(); h.disconnect(); out.disconnect(); } };
+      l.connect(g).connect(out); s.buffer = this.nb; s.loop = true; s.connect(f).connect(h).connect(out); s.start(); this.beam = { g, l, h, os, end() { for (const x of all) x.stop(); g.disconnect(); h.disconnect(); out.disconnect(); } };
     }
-    const S = this.sun; clearTimeout(S.off); S.off = setTimeout(() => { S.end(); this.sun = null; }, 1500);
+    const S = this.beam; clearTimeout(S.off); S.off = setTimeout(() => { S.end(); this.beam = null; }, 1500);
     if (n) { hold(S.h, .035 + .012 * min(n, 4), .05); return; }
     hold(S.g, .30 + .14 * k, .04); S.l.frequency.setTargetAtTime(700 + 3300 * k, t, .08); for (const [o, d] of S.os) o.detune.setTargetAtTime(d + 200 * k, t, .08);
+  }
+  // the night light while it charges (k, 0 to 1): a hum that climbs an octave and a half, opens up and begins to flutter, faster and faster. It holds as long as it is fed
+  // and lets go by itself, so nothing hums on in a pause
+  charge(k) {
+    const c = this.c, t = c.currentTime;
+    if (!this.sun) {
+      const out = this.bus(1, null, .25), g = c.createGain(), l = c.createBiquadFilter(), w = c.createGain(), lfo = c.createOscillator(), d = c.createGain(), all = [lfo]; g.gain.value = 0; l.type = 'lowpass'; l.Q.value = 5; l.frequency.value = 300; w.gain.value = 1; d.gain.value = 0; lfo.connect(d).connect(w.gain); lfo.start();
+      const os = [[40, .30, 'sawtooth'], [40.09, .30, 'sawtooth'], [52, .16, 'triangle'], [59, .10, 'triangle'], [76, .035, 'sine']].map(([m, v, type]) => { const o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.value = midi(m); a.gain.value = v; o.connect(a).connect(l); o.start(); all.push(o); return o; });
+      l.connect(w).connect(g).connect(out); this.sun = { g, l, lfo, d, os, end() { for (const x of all) x.stop(); g.disconnect(); out.disconnect(); } };
+    }
+    const S = this.sun; clearTimeout(S.off); S.off = setTimeout(() => { S.end(); this.sun = null; }, 1500); S.g.gain.cancelScheduledValues(t); S.g.gain.setTargetAtTime(.16 + .20 * k, t, .04); S.g.gain.setTargetAtTime(0, t + .12, .025);
+    S.l.frequency.setTargetAtTime(280 + 3200 * k * k, t, .04); S.lfo.frequency.setTargetAtTime(5 + 17 * k, t, .04); S.d.gain.setTargetAtTime(.10 + .28 * k, t, .04); for (const o of S.os) o.detune.setTargetAtTime(1800 * k, t, .03);
   }
   // too many of the same at once is noise, not sound
   rare(n, gap) { const t = this.c.currentTime; if (t - (this.last[n] ?? -9) < gap) return true; this.last[n] = t; return false; }
@@ -97,9 +108,14 @@ export class Audio {
       case 'cuckoo': { const b = S.bus(.6, p, .3); for (const [f, t] of [[740, 0], [587, .17]]) { S.tone(b, f, .20, .55, { at: t, a: .012, type: 'triangle' }); S.tone(b, f * 2, .14, .10, { at: t, a: .01 }); S.hiss(b, f * 1.6, .16, .22, { at: t, a: .012 }); } S.tone(b, 190, .05, .5, { f1: 90, type: 'square' }); break; }
       case 'flutter': { const b = S.bus(.3, p, .06); for (let i = 0; i < 4; i++) S.hiss(b, 900 + i * 160, .035, .5, { at: i * .05, a: .008 }); break; }
       case 'peck': { const b = S.bus(.6, p, .08); for (let i = 0; i < 3; i++) S.ping(b, rnd(1500, 1900) * r, .05, .35, { at: i * .035 }); S.tone(b, 260, .06, .7, { f1: 110 }); S.hiss(b, 2600, .10, .5); break; }
-      case 'lampon': { const b = S.bus(.5, p, .1); S.ping(b, 2100, .05, .3); S.tone(b, 150, .08, .6, { f1: 90 }); S.tone(b, 220, .5, .2, { type: 'triangle', f1: 440, a: .05 }); break; }
+      case 'lampcharge': S.charge(k); break;
       case 'sunray': S.glow(k); break;
-      case 'sizzle': S.glow(null, k); break;
+      case 'lampfull': { const b = S.bus(.5, p, .35); S.ping(b, midi(88), .22, .5); S.ping(b, midi(95), .16, .6, { at: .05 }); S.tone(b, 190, .07, .5, { f1: 90 }); break; }
+      // let go. A tap: a short bright chirp. Full: a crack, a tone that falls from high up, weight below it and a long tail
+      case 'laser': { const b = S.bus(.40 + .30 * k, p, .2 + .25 * k), T = .16 + .55 * k; S.hiss(b, 5200, .04 + .05 * k, .7); S.tone(b, 2300 - 500 * k, T, .30, { type: 'sawtooth', f1: 260 - 170 * k }); S.tone(b, 3400 - 900 * k, T * .7, .16, { type: 'square', f1: 420 - 200 * k }); S.hiss(b, 3800, T * 1.3, .30 + .3 * k, { f1: 380, q: .9 }); if (k > .3) { S.tone(b, 150, .22 + .5 * k, 1.1 * k, { f1: 34 }); S.tone(b, 74, .5 * k, .5 * k, { type: 'sawtooth', f1: 40 }); S.hiss(b, 900, .9 * k, .22 * k, { at: .08, f1: 200, a: .05 }); } break; }
+      case 'sear': { const b = S.bus(.3 + .4 * k, p, .2); S.hiss(b, 6200 * r, .16 + .22 * k, .5, { f1: 2400, q: .7 }); S.tone(b, 520 * r, .09, .4, { type: 'square', f1: 160 }); break; }
+      // the toaster goes: his swing, and the springs in it
+      case 'fling': { const b = S.bus(.65, p, .1); S.hiss(b, 520 * r, .24, .75, { f1: 2100, a: .07, q: 1.2 }); S.ping(b, 940 * r, .07, .3, { at: .12 }); S.ping(b, 1240 * r, .05, .25, { at: .17 }); break; }
       case 'glint': { const b = S.bus(.22, p, .3); S.ping(b, 1760 * r, .3, .35, { a: .02 }); break; }
       case 'piano': { const b = S.bus(1.1, p, .6); for (const m of [28, 35, 41, 44, 50, 53, 57, 60, 63, 66]) S.ping(b, midi(m) * rnd(.99, 1.01), .16, 1.8, { at: rnd(0, .03) }); S.tone(b, 90, .5, 1, { f1: 30 }); S.hiss(b, 900, .35, .9, { f1: 200 }); break; }
       case 'boom': { const b = S.bus(1.05 * k, p, .4); S.tone(b, 150, .55, 1, { f1: 32 }); S.hiss(b, 1400, .5, 1, { f1: 110, type: 'lowpass' }); S.hiss(b, 3000, .07, .6); break; }

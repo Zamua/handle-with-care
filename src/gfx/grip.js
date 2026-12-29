@@ -40,9 +40,9 @@ export class Hold {
     if (c.floor !== null) for (let i = 0; i < n; i++) { const k = c.balls[i].r * z + c.floor + .01 - L[i].y; if (k > 0) s += k * k; }
     const b = this.b, u = (i, k) => { let e = 0; for (let n = i; n < i + 3; n++) e += (o[n] - b[n]) ** 2 + .15 * o[n] * o[n]; return e * k; }; this.deep = s; return s * 900 + u(0, 2.5) + ((o[3] - b[3]) ** 2 + .15 * o[3] ** 2) * .015 + u(4, .10 + 2.5 * c.aim);
   }
-  // leaves the arm where it ends up. It gives way quickly and comes back slowly, so that in a stride, where legs and arms come by again and again, it stays out of their way instead of shaking. now: he takes up this pose from one picture to the next
+  // leaves the arm where it ends up. It gives way quickly and comes back slowly, so that in a stride, where legs and arms come by again and again, it stays out of their way instead of shaking. swing: he throws it, his arm has to follow at once. now: he takes up this pose from one picture to the next
   run(c, dt, now) {
-    const o = this.o, p = this.p, b = this.b, out = this.out; if (now) o.fill(0); else { const k = Math.exp(-dt * (1.1 + 6 * c.aim)); for (let i = 0; i < 7; i++) o[i] *= k; } b.set(o); let best = this.cost(c, o);
+    const o = this.o, p = this.p, b = this.b, out = this.out; if (now) o.fill(0); else { const k = Math.exp(-dt * (this.swing ? 34 : 1.1 + 6 * c.aim)); for (let i = 0; i < 7; i++) o[i] *= k; } b.set(o); let best = this.cost(c, o);
     const down = (o, e0, f, N) => { for (let n = 0; n < N; n++) { let got = false; for (let i = 0; i < 7; i++) for (const s of [1, -1]) { p.set(o); p[i] += STEP[i] * f * s; const e = this.cost(c, p); if (e < e0 - 1e-7) { e0 = e; o.set(p); got = true; break; } } if (!got) f *= .4; if (f < .02) break; } return e0; };
     if (this.deep > 2e-7) best = down(o, best, now ? 1 : max(.06, min(1, Math.sqrt(this.deep) * 16)), now ? 24 : 5);
     // stuck: the way out may lie on another side

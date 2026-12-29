@@ -6,6 +6,8 @@ const under = p => p[1] < 5 && p[0] > -44.5 && p[0] < -30.5 && p[2] > 17.5 && p[
 for (const t of HEARD) { const i = n[t.at] = (n[t.at] ?? -1) + 1, e = PAIRS[t.at]?.[i]; if (e) stay.push({ ...e, ...under(e.p) && { p: [-26, 3.2, 34] }, at: t.at, group: 2, who: [...new Set(t.L.map(l => l[0]))], a: i * 77 }); }
 // the way up through the town passes Hob's lane, and that is shut in: only what lies above it is left
 const ways = day.ways.map(w => w.P.some(p => p[1] === 8) ? { ...w, P: w.P.slice(w.P.findIndex(p => p[0] === -101)) } : w.P.every(p => p[2] === 18) ? { ...w, P: w.P.map(p => [p[0], p[1], 15.4]) } : w);
+// two pairs that would lean into a wall or stand over a dip in the paving here
+for (const e of stay) for (const [x, z, X, Z] of [[-145.8, -5.1, -141.6, -5.1], [-40.2, 9.4, -42, 7.6]]) if (Math.hypot(e.p[0] - x, e.p[2] - z) < 1.2) e.p = [X, e.p[1], Z];
 // on the two piers, where nobody is by day
 const at = (x, z, a, o) => ({ p: [x, 3, z], a, ...o });
 stay.push(at(64, 1.4, 150, { group: 3 }), at(77.6, -14, 20, { group: 2 }), at(80.4, -8, -90, { do: 'point', who: 'child' }), at(60.4, -13.4, 60, { do: 'sweep', who: 'keeper' }), at(67.4, -16.8, 180, { do: 'lookout' }), at(72, -16.8, 170, { do: 'lookout' }));

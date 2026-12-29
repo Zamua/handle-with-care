@@ -1,8 +1,8 @@
 // What is seen and heard of the weapons the later bosses give: the cuckoo clock's birds and the beam of the night light. K: the page's tools, as for the places
-import * as THREE from 'three';
+import * as THREE from 'three'; import { along, lob, wide } from '../sim/held.js';
 const { sin, cos, PI, min, max, random } = Math, UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), W = new THREE.Matrix4(), B = new THREE.Matrix4(), S1 = new THREE.Vector3();
 export function gunShow(K) {
-  const { snd, v, rnd, sm } = K, trails = new Map(); let birds = null, wings = null, down = null, ray = null, on = 0; const loose = [];
+  const { snd, v, rnd, sm } = K, trails = new Map(); let birds = null, wings = null, down = null, hum = 0; const loose = [], beams = [];
   // feathers: they fly up, stay a moment and rock down. Each is a small wing
   const feathers = (p, n, k = 1) => { for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), q = rnd(.6, 2.4) * k; if (loose.length > 69) loose.shift(); loose.push({ x: p.x, y: p.y, z: p.z, vx: cos(a) * q, vy: rnd(.9, 3) * k, vz: sin(a) * q, a, t: 0, life: rnd(.9, 1.7), s: rnd(1, 1.7), w: rnd(4, 7) }); } };
   // where the beam starts: at the lens in his hand, not where it was when the shot was counted
@@ -11,9 +11,16 @@ export function gunShow(K) {
     on: {
       bird({ p, d, i, n }) { const q = K.hob.gun ? K.hob.muzzle(v()) : p; if (!i) snd('cuckoo', p); snd('flutter', p); K.hob.kick(n > 4 ? .5 : .9); K.fx.star(q, .4, '#ffe9b0', .1); if (n < 5 || i % 4 === 0) K.fx.puff(q, 1, '#e8dcc4', .11, 1.2, .3); feathers(q, n > 4 ? 2 : 4, .7); K.fx.lamp(q.clone(), '#ffd27a', 3.5, .9, .1); K.shake(.05); },
       birdgone({ p }) { feathers(p, 6); K.fx.puff(p, 3, '#e8dcc4', .2, 1, .4); },
-      sunray({ rays, k, met, lvl }) {
-        if (!ray || ray.t > .22) { snd('lampon', K.G.hero.pos); on = 0; } snd('sunray', K.G.hero.pos, k); if (met.length) snd('sizzle', K.G.hero.pos, met.length); const big = lvl > 4 && k > .95; if (big && !ray?.big) { snd('reveal', K.G.hero.pos); K.fx.star(lens(v()), 1.1, '#fff4d0', .2); K.shake(.3); K.R.shock(lens(v()), 5, .7); }
-        ray = { rays, k, t: 0, big }; for (const f of met) { const m = f.mid, r = f.k.r; K.fx.p({ x: m.x, y: m.y, z: m.z, life: .16, s0: r * 1.9 + .2, s1: r * 1.6, c: [1, .72, .30], k: .4 + .7 * k, kind: 9 }); if (random() < .35 + .4 * k) K.fx.sparks(m.clone().setY(m.y + rnd(-.3, .3)), 2, '#ffce6a', 5); if (k > .5 && random() < .5) K.fx.puff(m.clone().setY(f.pos.y + f.k.h), 1, '#d9d2c6', .16, .5, .5, 1.6); }
+      // the toaster: his arm swings, and a moment later it is out of his hand
+      tossed() { K.hob.toss(); snd('fling', K.G.hero.pos); },
+      // the night light is full: a click, a glint, a breath of light
+      lampfull() { const p = lens(v()); snd('lampfull', K.G.hero.pos); K.fx.star(p, .9, '#fff4d0', .22); K.fx.ringUp(p, 1.1, '#ffe2a0', .28); K.buzz(18); },
+      laser({ rays, k, met, lvl }) {
+        const m = lens(v()), big = k === 1; snd('laser', K.G.hero.pos, k); hum = 0; K.hob.brace = 0; K.shake(.08 + .34 * k); K.buzz(big ? 45 : 12 + 20 * k);  beams.push({ m, rays, k, t: 0, life: .24 + .56 * k, seed: random() * 9 });
+        K.fx.star(m, .35 + .45 * k, '#fff4d0', .12); K.fx.lamp(m, '#ffd890', 5 + 3 * k, 1 + 1.6 * k, .2); if (big && lvl > 4) snd('reveal', K.G.hero.pos);
+        for (const q of rays) { const e = m.clone().addScaledVector(q.d, q.len); if (!q.n) continue; const n = q.n; K.fx.impact(e, n, '#ffd070', { s: 1 + 2 * k }); K.fx.star(e, .6 + 1.6 * k, '#fff2c8', .2); K.fx.marks.add(e, n, .22 + .75 * k, '#000', 1, 14); K.fx.lamp(e.clone().addScaledVector(n, .4), '#ffb85a', 4 + 6 * k, 1.5 + 4 * k, .3); if (k > .5) { K.fx.puff(e.clone().addScaledVector(n, .2), 4, '#cfc4b0', .3 + .3 * k, 1.6, .7); K.R.shock(e, 2.5 * k, .6); } }
+        for (const { f, p } of met) { K.fx.impact(p, rays[0].d.clone().negate(), '#ffce6a', { s: 1 + 2 * k }); K.fx.star(p, f.k.r + 1.1 * k, '#fff6dc', .16); K.fx.sparks(p, 5 + 14 * k, '#ffce6a', 5 + 6 * k, rays[0].d); }
+        if (met.length) snd('sear', met[0].p, k);
       },
     },
     // a bird has arrived: beak first
@@ -34,22 +41,38 @@ export function gunShow(K) {
         birds.end(); wings.end();
         down.begin(); let n = 0; for (const f of loose) { if ((f.t += dt) > f.life) continue; loose[n++] = f; const q = Math.exp(-2.6 * dt), r = sin(f.t * f.w + f.a); f.vx *= q; f.vz *= q; f.vy = max(-.75, f.vy * q - 3.2 * dt); f.x += (f.vx + cos(f.a) * r * .5) * dt; f.y += f.vy * dt; f.z += (f.vz + sin(f.a) * r * .5) * dt; const s = f.s * min(1, (f.life - f.t) * 4); M.makeRotationY(f.a).multiply(W.makeRotationZ(r * .9)).multiply(W.makeRotationX(.4 + f.t * 1.5)).scale(S1.set(s, s, s * .55)).setPosition(f.x, f.y, f.z); down.add(M); } loose.length = n; down.end();
       }
-      // ---- the beam: it opens in a moment, breathes, and dies away behind the glass
-      const live = ray && (ray.t += dt) < .15; on = live ? min(1, on + dt * 9) : max(0, on - dt * 7); if (!ray || on <= 0) return;
-      const m = lens(v()), k = ray.k, puls = 1 + .05 * sin(G.time * 31) + .03 * sin(G.time * 53), cold = [1.5, .86, .30], warm = [2.3, 1.75, .95], col = cold.map((x, i) => x + (warm[i] - x) * k);
-      ray.rays.forEach((q, j) => {
-        const a = q.d, e = m.clone().addScaledVector(a, q.len), n = 9, P = Array.from({ length: n }, (_, i) => m.clone().lerp(e, i / (n - 1))), w0 = .14, w1 = (.24 + .44 * k) * (j ? .7 : 1), wide = f => x => (w0 + (w1 - w0) * x ** .7) * f * puls * on, fade = f => x => f * on * (1 - .55 * x);
-        // in full sun light alone cannot be seen, so a thin veil lies under it
-        K.fx.ink.strip(P, wide(1.05), [1, .90, .62], fade(.20 + .16 * k), C); rib.strip(P, wide(1.5), col, fade(.10 + .06 * k), C); rib.strip(P, wide(.85), col, fade(.22 + .14 * k), C); rib.strip(P, wide(.24), [4.2, 3.3, 2], fade(.45 + .35 * k), C);
-        // the rings of the glass run along it, and dust drifts in it
-        for (let i = 0; i < 2; i++) { const u = (G.time * 1.6 + i * .5 + j * .3) % 1, c = m.clone().lerp(e, u); K.fx.p({ x: c.x, y: c.y, z: c.z, now: 1, life: 1, pow: .01, s0: (w0 + (w1 - w0) * u) * 1.5, s1: 1, c: col, k: .32 * on * (1 - u), kind: 4 }); }
-        for (let i = 0; i < 3; i++) if (random() < dt * 34) { const u = random(), c = m.clone().lerp(e, u), r = (w0 + (w1 - w0) * u) * .9; K.fx.p({ x: c.x + rnd(-r, r), y: c.y + rnd(-r, r), z: c.z + rnd(-r, r), vx: a.x * 1.2 + rnd(-.3, .3), vy: rnd(-.1, .5), vz: a.z * 1.2 + rnd(-.3, .3), life: rnd(.35, .8), s0: rnd(.018, .045), s1: 0, c: [1, .85, .5], k: 5, kind: i ? 0 : 3 }); }
-        // where it ends it lies as a warm disc
-        if (q.len < 21.5) { K.fx.p({ x: e.x - a.x * .12, y: e.y - a.y * .12, z: e.z - a.z * .12, now: 1, life: 1, pow: .01, s0: w1 * 2, s1: 1, c: col, k: .5 * on, kind: 9 }); if (random() < dt * (10 + 30 * k)) K.fx.sparks(e.clone().addScaledVector(a, -.1), 2, '#ffd27a', 4, q.n); }
-        for (const u of j ? [.7] : [.28, .62, .97]) { const c = m.clone().lerp(e, u); K.fx.lamp(c.setY(c.y + .25), '#ffc873', 5 + 3 * k, (.55 + .9 * k) * on, .05); }
-      });
-      // the glass itself
-      const g = (.55 + .75 * k) * on * puls; K.fx.p({ x: m.x, y: m.y, z: m.z, now: 1, life: 1, pow: .01, s0: g * .62, s1: 1, c: warm, k: .8, kind: 9 }); K.fx.p({ x: m.x, y: m.y, z: m.z, now: 1, life: 1, pow: .01, s0: g * .55, s1: 1, c: col, k: .7, kind: 10, rot: G.time * .5, seed: 2 }); if (ray.t > .3 && on <= 0) ray = null;
+      // ---- the toaster, held: its way through the air and the place where it will stand
+      const q = G.hold; K.hob.cock = q?.arm === 'toast' ? 1 : 0; const white = K.place.id === 'snow', near = q ? min(1, (q.t + .02) * 9) : 0; if (q?.arm === 'toast' && q.spot && K.mode === 'play') {
+        const { p, n } = q.spot, m = lens(v()), { T, v: V } = lob(m, p), u0 = (G.time * .9) % 1 / 7, at = u => along(m, V, T * u, v()), foot = p.clone().addScaledVector(n, .04);
+        // drawn over everything, also over him. Dashes that run towards the place, and there a ring with four teeth that close in on it
+        const top = K.fx.top, small = innerHeight < 500 ? 1.3 : 1 /* a phone */, z = small * max(1, C.distanceTo(foot) / 8), hot = [2.3, .50, .02], dark = [.05, .02, .01], line = (P, w) => { top.strip(P, w * 1.75, dark, .55 * near, C); top.strip(P, w, hot, .98 * near, C); };
+        for (let i = 0; i < 7; i++) { const x0 = .10 + i / 7 + u0, x1 = min(1, x0 + .085); if (x0 >= .97) continue; line([0, 1, 2, 3].map(j => at(x0 + (x1 - x0) * j / 3)), .05 * (1 + (z - 1) * x0)); }
+        const t = S1.set(n.y, -n.x, 0).normalize().clone(), b = t.clone().cross(n), on = (r, w) => foot.clone().addScaledVector(t, cos(w) * r).addScaledVector(b, sin(w) * r), r = .72 + .16 * small + .05 * sin(G.time * 7), P = []; for (let i = 0; i <= 40; i++) P.push(on(r, i * PI / 20)); line(P, .075 * z);
+        for (let i = 0; i < 4; i++) { const w = i * PI / 2 + G.time * 1.2, k = .40 + .06 * sin(G.time * 7); line([on(r - .10, w), on(k + .12, w), on(k, w)], .075 * z); } K.fx.marks.now.push({ p: foot, n, r: r * 1.1, c: K.rgb('#ff6a10'), kind: 0, prog: 0, a: .30 * near, rot: 0, seed: 0 });
+      }
+      // what is thrown leaves a track in the air
+      for (const s of G.shots) if (s.k === 'toaster' && s.mid) { const T = s.track ??= []; T.push(s.mid.clone()); if (T.length > 14) T.shift(); if (T.length > 2) { K.fx.ink.strip(T, x => .20 * x, [1, .62, .30], x => .34 * x * x, C); rib.strip(T, x => .07 * x, '#ffd9a0', x => .7 * x * x, C); } }
+      // ---- the night light, held: light runs together in the glass, and a thin line shows where it would hit
+      const glass = q?.arm === 'lamp' && K.hob.gun ? q : null, k0 = glass ? glass.k : 0; hum += ((glass ? 1 : 0) - hum) * min(1, dt * 14); K.hob.brace = glass ? .25 + .75 * k0 : 0; K.ui.charge(glass ? k0 : -1);
+      if (glass) {
+        const m = lens(v()), e = glass.to?.p, full = k0 === 1, beat = full ? 1 + .16 * sin(G.time * 38) : 1 + .05 * sin(G.time * 21), s = (.16 + .55 * k0 ** 1.3) * beat * hum; if (dt) snd('lampcharge', G.hero.pos, k0); const col = [1 + 1.2 * k0, .78 + .9 * k0, .34 + .6 * k0];
+        K.fx.p({ x: m.x, y: m.y, z: m.z, now: 1, life: 1, pow: .01, s0: s, s1: 1, c: col, k: 1.0 + 1.2 * k0, kind: 9 }); K.fx.p({ x: m.x, y: m.y, z: m.z, now: 1, life: 1, pow: .01, s0: s * .8, s1: 1, c: col, k: .6 + 2 * k0, kind: 10, rot: G.time * (.6 + 2 * k0), seed: 2 }); K.fx.p({ x: m.x, y: m.y, z: m.z, now: 1, life: 1, pow: .01, s0: .06 + .13 * k0 * beat, s1: 1, c: [1, .97, .88], k: 6 + 8 * k0, kind: 0 }); K.fx.lamp(m, '#ffd890', 3 + 4 * k0, (.5 + 2 * k0) * hum, .05);
+        for (let i = 0; i < 3; i++) if (random() < dt * (14 + 40 * k0)) { const w = rnd(0, 6.28), y = rnd(-.9, .9), r = rnd(.5, .75 + .5 * k0), h = Math.sqrt(1 - y * y), x = cos(w) * h, z = sin(w) * h, t = rnd(.18, .30); K.fx.p({ x: m.x + x * r, y: m.y + y * r, z: m.z + z * r, vx: -x * r / t, vy: -y * r / t, vz: -z * r / t, life: t, s0: .020 + .015 * k0, s1: .01, c: [1, .82, .45], k: 9, kind: 1, long: 4, pow: .1 }); }
+        if (full && random() < dt * 22) K.fx.sparks(m, 1, '#ffe6a0', 3);
+        if (e) { const L = [m, e], tight = .010 + .016 * k0; K.fx.ink.strip(L, tight * 2.2, [.16, .09, .03], (.18 + .25 * k0) * hum, C); rib.strip(L, tight, [2.4, 1.7, .7], (.30 + .6 * k0) * hum, C); const away = C.distanceTo(e), z = max(.10, away * .018); K.fx.p({ x: e.x + (C.x - e.x) / away * .08, y: e.y + (C.y - e.y) / away * .08, z: e.z + (C.z - e.z) / away * .08, now: 1, life: 1, pow: .01, s0: z * (2.6 - 1.4 * k0) * beat, s1: 1, c: glass.to.f ? [1, .45, .2] : [1, .8, .4], k: 2 + 2 * k0, kind: 4 }); }
+      }
+      // ---- and let go: white in the middle, it stands for a moment, tears and is gone
+      let n = 0; for (const o of beams) {
+        if ((o.t += dt) > o.life) continue; beams[n++] = o; const x = o.t / o.life, k = o.k, on = (1 - x) ** 1.6, line = 1 - sm(.55, 1, x), w = wide(k) * (.18 + .97 * (1 - x) ** 2.2) * (1 + .10 * sin(o.t * 90) * (1 - x)), hot = [2.6 + 2 * k, 1.9 + 1.6 * k, 1 + 1.2 * k], out = [1.7, .85, .26];
+        o.rays.forEach((r, j) => {
+          const e = o.m.clone().addScaledVector(r.d, r.len), N = 24, P = Array.from({ length: N }, (_, i) => o.m.clone().lerp(e, i / (N - 1))), f = j ? .75 : 1, W = q => y => w * f * q * min(1, .35 + y * 14), torn = s => y => on * (1 - x * (.5 + .5 * sin(y * r.len * 1.7 + o.seed + s)));
+          K.fx.ink.strip(P, W(1.5), [1, .80, .42], .6 * on, C); K.fx.ink.strip(P, W(.6), [1.6, 1.45, 1.1], .8 * line, C); rib.strip(P, W(2.3), out, torn(0) , C); rib.strip(P, W(1.15), out.map(c => c * 1.8), torn(2), C); rib.strip(P, W(.52), hot, line, C); /* the bright line is the last to go */
+          // rings that ran ahead of it, and sparks that fall out of it
+          if (k > .35 && x < .5) for (let i = 1; i < 5; i++) { const y = (i + .6) / 5 * min(1, r.len / 16) + x * .06, c = o.m.clone().lerp(e, min(1, y)); K.fx.p({ x: c.x, y: c.y, z: c.z, now: 1, life: 1, pow: .01, s0: w * (2.2 + 5 * x), s1: 1, c: out, k: .9 * on * k * (1 - 2 * x), kind: 4 }); }
+          for (let i = 0; i < 4; i++) if (random() < dt * 60 * k) { const c = o.m.clone().lerp(e, random()); K.fx.p({ x: c.x + rnd(-w, w), y: c.y + rnd(-w, w), z: c.z + rnd(-w, w), vx: rnd(-.8, .8), vy: rnd(-.2, 1.2), vz: rnd(-.8, .8), g: 2, life: rnd(.3, .8), s0: rnd(.02, .05), s1: 0, c: [1, .8, .42], k: 7, kind: i ? 0 : 3 }); }
+          for (const u of j ? [.4] : [.1, .35, .7]) { const c = o.m.clone().lerp(e, u); K.fx.lamp(c, '#ffc873', 5 + 4 * k, (1 + 3 * k) * on, .05); }
+        });
+      } beams.length = n;
     },
   };
 }

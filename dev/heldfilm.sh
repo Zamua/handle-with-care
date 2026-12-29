@@ -1,0 +1,8 @@
+# the two weapons that are held and let go, before (folder old/: src, pwa of the release before) and after, laptop and phone, with their sound; NEW=1 leaves out the old ones, and the page tests: sh dev/heldfilm.sh (on the Mac)
+mkdir -p out/held; [ ! -d old ] || [ -e old/public ] || ln -s ../public old/public; [ ! -d old ] || [ -e old/vendor ] || ln -s ../vendor old/vendor
+for a in toast lamp; do echo "window.HELDF=['$a',1]" > out/held/$a-old.js; echo "window.HELDF=['$a',0]" > out/held/$a-new.js; done
+one() { d=$1; k=$2; n=$3; z=$4; case $k in lamp*) q='?place=hall';; *) q='';; esac; PAGE=1 QUAL=high Q="$q" LOG=out/held/$n.json node dev/film.mjs $d out/held/$n.mp4 $z 30 out/held/$k.js dev/film/held.js > out/held/$n.txt 2>&1; node dev/sound.mjs out/held/$n.json out/held/$n.wav >> out/held/$n.txt 2>&1; }
+[ -n "$NEW" ] || one old toast-old toast-old 1280x720 & sleep 4; one . toast-new toast-new 1280x720 & sleep 4; [ -n "$NEW" ] || one old lamp-old lamp-old 1280x720 & sleep 4; one . lamp-new lamp-new 1280x720 & wait
+(export TOUCH=1; one . toast-new toast-phone 844x390) & sleep 4; (export TOUCH=1; one . lamp-new lamp-phone 844x390) & sleep 4; node dev/held-page.mjs out/held > out/held/page.txt 2>&1 & sleep 4; node dev/fire.mjs 'quay hall snow' > out/held/fire.txt 2>&1 & sleep 4; node dev/film.mjs . out/held/wall.mp4 640x360 30 dev/film/wallaim.js > out/held/wall.txt 2>&1 & wait
+for f in out/held/*.wav; do echo $f; ffmpeg -i $f -af volumedetect -f null - 2>&1 | grep max_volume; ffmpeg -y -v error -i ${f%.wav}.mp4 -i $f -c:v copy -c:a aac -shortest ${f%.wav}-sound.mp4; done > out/held/loud.txt
+tail -n 24 out/held/*.txt

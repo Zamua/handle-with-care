@@ -32,11 +32,13 @@ Washers (currency: health, ammo, upgrades at Nan's), solder (each upgrade also c
 |1|Tacker|Brass Section|fast tacks; V5 three at a time, bounce once|
 |2|Emulsion|Full Redecoration|thrown paint tin, bursts, paints everything; V5 the lid throws four small tins|
 |3|Good Morning|Very Good Morning|air horn, close cone (10 m, a wall stops it past 7.5), throws them off their feet; V5 a second blast|
-|4|Toast Rack|Full Breakfast|toaster on legs that shoots toast; V5 also throws frying eggs that burn|
+|4|Toast Rack|Full Breakfast|toaster on legs that shoots toast; hold to see where it will stand, let go to toss it there; V5 also throws frying eggs that burn|
 |5|Please Hold|Please Hold Forever|a phone that plays hold music. They wait. Double damage while waiting; V5 the line goes dead, with a bang|
 |6|Jumper Cables|The Mains|lightning that jumps on; V5 more jumps, stuns|
 |7|Flatpacker|Some Assembly|folds an enemy into a small box; smash it for double washers; V5 the box fights for you|
 |8|The Upright|Concert Grand|drops a piano. V5 a grand|
+|9|Cuckoo|Twelve O'Clock|wooden birds that find robots by themselves; V5 twelve at once|
+|10|Night Light|Broad Daylight|a laser: hold to charge, let go to fire, straight at the middle of the picture and through everybody in line. A tap does a seventh of a full charge; V5 full: three beams|
 
 Weapons are bought (the user, 2026-12-28; before that every boss dropped one). Two come free in the first place and from no boss: the Tacker lies in the lane, Emulsion is fired out of Nan's machine in the market (`gifts` in `quay.js`). All others are behind a lock in Nan's shop until a boss is beaten: `sells` in each place file says which one its boss opens (1 Good Morning, 2 Please Hold, 3 Jumper Cables, 4 Flatpacker, 5 The Upright, 6 Toast Rack, 7 Cuckoo, 8 Night Light; 9 and 10 open none, their bosses pay five solder). What is for sale is read from the places behind him (`stock` in `src/main.js`), so nothing about it is in the save. A bought weapon rattles in the machine, is shot out and caught (`vend` in `src/award.js`); the washers go in the moment he has it. In a last fight a box of ammo falls beside Hob whenever every weapon is nearly empty (`supply` in `src/sim/game.js`).
 

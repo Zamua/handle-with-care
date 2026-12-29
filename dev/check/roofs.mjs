@@ -1,6 +1,6 @@
 // Roofs and other slopes whose body doesn't lie where they are drawn: Hob sinks into the shingles or stands above them. Looks at everything drawn that leans and that he could stand on or slide down, and at the solid ground under it. Gives back one entry for each piece of more than two square metres
 // node dev/check/roofs.mjs <places>: all of them by themselves, with how much and how far
-import fs from 'fs'; import { Vector3 } from 'three'; import { pathToFileURL } from 'url'; import resets from './resets.mjs'; const C = .4, OFF = .137, DOWN = new Vector3(0, -1, 0), UP = new Vector3(0, 1, 0), SLACK = .22, DEEP = 2.6, FIT = 1.5, ROOFS = /^(stall|solar)/, WIDE = 2, SOFT = /^(pine|cafe|shop|parasol|s_coat|bay)\w*$/, LEAN = .35, FLAT = .985;
+import fs from 'fs'; import { Vector3 } from 'three'; import { pathToFileURL } from 'url'; import reach from './reach.mjs'; const C = .4, OFF = .137, DOWN = new Vector3(0, -1, 0), UP = new Vector3(0, 1, 0), SLACK = .22, DEEP = 2.6, FIT = 1.5, ROOFS = /^(stall|solar)/, WIDE = 2, SOFT = /^(pine|cafe|shop|parasol|s_coat|bay)\w*$/, LEAN = .35, FLAT = .985;
 export async function find(CC, { slack = SLACK, wide = WIDE } = {}) {
   const { seen } = CC, G = CC.game, S = seen(), { V, X } = S, SEA = G.floorY ?? .25, cells = new Map(), key = (x, z) => (x + 8192) * 16384 + z + 8192, p = new Vector3(), name = i => S.own[X[i]] ? S.name({ own: S.own[X[i]] }) : 'place';
   for (let i = 0; i < X.length; i += 3) {
@@ -18,13 +18,13 @@ export async function find(CC, { slack = SLACK, wide = WIDE } = {}) {
     q.off = off; q.lean = Math.sqrt(sx); bad.push(q); (at.get(key(q.x, q.z)) || at.set(key(q.x, q.z), []).get(key(q.x, q.z))).push(q);
   }); }
   // only where he gets to: a spot he can stand on beside it, not much lower than he can jump
-  const { L: spots } = await resets({ ...CC, game: G, reach: true }), B = 6, bin = new Map(), bk = (x, z) => Math.floor(x / B) * 4096 + Math.floor(z / B); for (const c of spots) { const k = bk(c.x, c.z); (bin.get(k) || bin.set(k, []).get(k)).push(c); }
+  const spots = await reach({ ...CC, game: G }), B = 6, bin = new Map(), bk = (x, z) => Math.floor(x / B) * 4096 + Math.floor(z / B); for (const c of spots) { const k = bk(c.x, c.z); (bin.get(k) || bin.set(k, []).get(k)).push(c); }
   const near = q => { const x = q.x * C + OFF, z = q.z * C + OFF; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const c of bin.get(bk(x + a * B, z + b * B)) || []) if (Math.hypot(c.x - x, c.z - z) < 4.5 && c.y > q.y - 4.6 && c.y < q.y + 12) return true; return false; };
   const out = []; for (const q of bad) { if (q.done) continue; q.done = true; const T = [q], H = [q], sg = Math.sign(q.off); while (T.length) { const e = T.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const w of at.get(key(e.x + a, e.z + b)) || []) if (!w.done && Math.sign(w.off) === sg && Math.abs(w.y - e.y) < 1) { w.done = true; T.push(w); H.push(w); } }
     const m2 = H.length * C * C; if (m2 < wide || !H.some((q, i) => i % 3 === 0 && near(q))) continue; H.sort((a, b) => Math.abs(b.off) - Math.abs(a.off)); const m = H[H.length >> 1], w = H[0]; out.push({ H, cells, key, at: [m.x * C + OFF, m.y, m.z * C + OFF], m2, mid: m.off, most: w.off, open: H.filter(e => e.off >= DEEP).length / H.length, lean: m.lean, name: name(m.tri), tint: [0, 1, 2].map(i => S.tint[X[m.tri] * 3 + i]) }); }
   return out.sort((a, b) => b.m2 - a.m2);
 }
-export default async C => (await find(C)).map(q => ({ at: q.at, what: `${q.m2.toFixed(0)} m2 of a slope (${q.name}) lie ${Math.abs(q.mid).toFixed(1)} m ${q.mid > 0 ? 'over' : 'under'} their body${q.open > .5 ? ', or have none' : ''}` }));
+export default async C => (await find(C)).filter(fits).map(q => ({ at: q.at, what: `${q.m2.toFixed(0)} m2 of a slope (${q.name}) lie ${Math.abs(q.mid).toFixed(1)} m ${q.mid > 0 ? 'over' : 'under'} their body${q.open > .5 ? ', or have none' : ''}` }));
 // what the skins of src/places/roofs.js are made of: each piece with the good cells round it, so that the skin meets the old body. [first x, first z, how wide, heights in centimetres, each as the step from the one before it]
 export const fits = q => q.mid > 0 && (q.mid < FIT && q.open < .35 || ROOFS.test(q.name));
 export function fit(q) {
