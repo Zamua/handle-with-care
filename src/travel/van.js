@@ -50,17 +50,19 @@ export function vanTrips(X, { fly }) {
   };
   // he leaves the scene for the title page: everything of it goes too
   const whole = F => { if (F) F.tidy = () => { S.to = null; F.end(); veil(0); }; return F; };
+  // in a place he has finished he looks at Nan when he gets out, so that he need not search for her
+  const greet = G => { const n = G.done.has('end') && G.vendors.find(v => v.id === 'van'), p = G.hero.pos; if (n) G.hero.yaw = Math.atan2(n.p.x - p.x, n.p.z - p.z); };
   return {
     S, veil,
     // is he beside the van, and may he take it? Told to the rules in every picture. p: where the van stands
-    watch(G, stage) { const p = stage.vanP, d = hypot(G.hero.pos.x - p.x, G.hero.pos.z - p.z); if (!G.stand && G.park()) { const [x, y, z, a] = G.stand; p.set(x, y, z); stage.vanYaw = a * Math.PI / 180; stage.vanFly = false; } let q; G.trip = d < 9 && !G.fight && mayFly(q = now(G)) && some(q = choices(q)) ? { p } : null; const n = G.trip ? G.place : null; if (n && n !== near) for (const k in q) for (const id of [q[k].to, q[k].more]) if (id) fetch_(n, id); /* he may come out of the van beside it and want to go straight back */ near = n; },
+    watch(G, stage) { const p = stage.vanP, d = hypot(G.hero.pos.x - p.x, G.hero.pos.z - p.z); if (!G.stand && G.park()) { const [x, y, z, a] = G.stand; p.set(x, y, z); stage.vanYaw = a * Math.PI / 180; stage.vanFly = false; } if (d > 25 && !G.fight && (S.look = (S.look || 0) + 1) % 60 === 0 && G.nan()) stage.vends(G); let q; G.trip = d < 9 && !G.fight && mayFly(q = now(G)) && some(q = choices(q)) ? { p } : null; const n = G.trip ? G.place : null; if (n && n !== near) for (const k in q) for (const id of [q[k].to, q[k].more]) if (id) fetch_(n, id); /* he may come out of the van beside it and want to go straight back */ near = n; },
     // may he go back to the van from wherever he is: the place it stands in, or null. Only where nothing is left to do, and in the open city
     from(G) { return !G.fight && (G.done.has('end') || ['city', 'works'].includes(G.place)) ? vanFrom(now(G)) : null; },
     // puts him beside it
-    beside(G, stage) { const s = beside(G.ph, stage.vanP, stage.vanYaw); if (s) G.hero.put(...s.slice(0, 4)); },
+    beside(G, stage) { const s = beside(G.ph, stage.vanP, stage.vanYaw); if (s) G.hero.put(...s.slice(0, 4)); greet(G); },
     film(id, place) { const F = made[place] ??= {}; return id === 'van_map' ? F.map ??= whole(unfold(X, show)) : id === 'van_off' ? OFF[place] && (F.off ??= whole(OFF[place](X))) : id === 'van_in' ? IN[place] && (F.in ??= whole(IN[place](X))) : null; },
     // what comes after each of the scenes
-    over: { van_map() { $('trip')?.classList.remove('busy'); S.busy = false; X.ui.page(); if (!S.to) X.music('calm'); else if (SPOT[S.to] === SPOT[X.G.place]) { const k = S.to; S.to = null; fly(k); } else X.play('van_off', true); }, van_off() { const k = S.to; S.to = null; fly(k); }, van_in() { X.begin(); X.store(); } },
+    over: { van_map() { $('trip')?.classList.remove('busy'); S.busy = false; X.ui.page(); if (!S.to) X.music('calm'); else if (SPOT[S.to] === SPOT[X.G.place]) { const k = S.to; S.to = null; fly(k); } else X.play('van_off', true); }, van_off() { const k = S.to; S.to = null; fly(k); }, van_in() { greet(X.G); X.begin(); X.store(); } },
     // the clip from one place to the other, if it is here in time
     async clip(from, to) { const c = clipOf(from, to); if (!c) return null; fetch_(from, to); const b = await Promise.race([got[c[0]], new Promise(r => setTimeout(r, 1500))]); got = {}; if (!b) return null; const q = new Clip(URL.createObjectURL(b), c[1], c[2]); return { async done(ready) { ready.then(() => { q.ready = true; }); await ready; await q.over; }, off() { q.gone(); } }; },
     // Esc on the map: out of the van again

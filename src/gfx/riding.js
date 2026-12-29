@@ -1,4 +1,5 @@
 // The rocket board as it is seen and heard, in every place that has one: on his back, under his feet, Dennis' flame while he boosts, sparks while he drifts, its light and its two lines (rules: sim/ride.js, sim/hover.js)
+import { edges } from './dye.js';
 import { Rocket } from './rocket.js'; import { pose } from './hover.js'; const { sin, cos, min, max, abs, random } = Math;
 export class Riding {
   constructor(X) { this.X = X; this.make(); this.trail = [[], []]; this.lies = this.his = false; this.a = X.v(); this.b = X.v(); this.fire = 0; this.on = this.told(); }
@@ -24,7 +25,7 @@ export class Riding {
       if (scene ? cut : (hob.pk || 0) < .02) K.side = scene && !this.his && hob.pside === 1 ? -1 : 1; hob.load = scene ? 0 : K.side;
     }
     const near = P.distanceTo(C) < 60; if (near && (r || !has)) { fx.lamp(a.set(P.x, P.y + .35, P.z), '#2fd8ff', 3.4, .55 + .3 * min(1, B.v / 20), .06); if (B.v > 9 && !B.up && random() < dt * (B.water ? 70 : 16) * min(1, B.v / 20)) { const k = 1 - .75 * min(1, abs(B.glance || 0) / .7); /* somebody turns the camera round him: his own spray must not hide him then */ fx.puff(b.set(P.x - s * (2.2 - k), B.ground + .05, P.z - c * (2.2 - k)), 1, B.water ? '#eaf6ff' : '#b9c4d0', B.water ? .55 * k : .28, B.water ? 2.6 * k : 1.4, .7, .4 * k); } }
-    trail.forEach((L, i) => { const d = i ? 1 : -1; if (on && B.v > 6) { const n = X.v(P.x - s * .62 + c * d * .15, P.y + .22, P.z - c * .62 - s * d * .15), l = L.at(-1); if (!l || l.distanceToSquared(n) > .16) L.push(n); while (L.length > 46) L.shift(); } else if (L.length) L.splice(0, 2); if (L.length > 2) fx.rib.strip(L, u => .012 + .05 * u, i ? '#ff4f9a' : '#38dcff', u => u * u * .85 * min(1, B.v / 16), C); });
+    trail.forEach((L, i) => { const d = i ? 1 : -1; if (on && B.v > 6) { const n = X.v(P.x - s * .62 + c * d * .15, P.y + .22, P.z - c * .62 - s * d * .15), l = L.at(-1); if (!l || l.distanceToSquared(n) > .16) L.push(n); while (L.length > 46) L.shift(); } else if (L.length) L.splice(0, 2); if (L.length > 2) fx.rib.strip(L, u => .012 + .05 * u, edges()[i], u => u * u * .85 * min(1, B.v / 16), C); });
     // the flame: a slim one that points a little down, thin near him and with long streaks behind it, because the camera looks right through it at the two of them
     { const vy = B.vel.y - 23 * (B.left || 0), late = on && has && B.up && B.left < .30 && vy < -19; if (late && !this.late) X.snd('spin', P, .8); this.late = late; const braking = !!r && !!B.fall; if (braking && !this.down) { X.snd('catch', P, 1); X.cam.jolt(0, -1, 0, .45); X.hob.clock.set('panic', .5); } this.down = braking;
       if (braking && near) { // the flame turned to the ground, and the smoke it beats out of it

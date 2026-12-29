@@ -10,3 +10,4 @@ export { LOOKS } from '../src/places/looks.js';
 export { goals as cityGoals } from '../src/places/city/start.js';
 export { covers } from '../src/places/stacker_moves.js';
 export { SIZE, Round, FLY } from '../src/places/city_life.js';
+export * as bouts from '../src/sim/bouts.js';

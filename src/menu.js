@@ -35,7 +35,7 @@ export class Menu {
   }
   // a page that has only just come up in the middle of the game is not pressed by accident
   press() { if (performance.now() - this.since < 400) return; const L = this.list, b = this.now(L); if (!b || !this.by && !b.matches(':focus-visible')) { if (L.length) this.light(b || this.first(L)); return; } if (b.id === 'cin') $('cgo').click(); else if (b.tagName === 'BUTTON') { this.keep(b); b.click(); } }
-  back() { const P = $(this.ui.pg), p = this.ui.pg, b = p === 'shop' ? $('sX') : p === 'title' ? P.querySelector('.list button:last-child') : p === 'pause' || p === 'end' ? null : P.querySelector('.bt.go'); if (b) b.click(); else if (p === 'pause') this.leave(); }
+  back() { const P = $(this.ui.pg), p = this.ui.pg, b = p === 'shop' ? $('sX') : p === 'bouts' ? P.querySelector('.bX') : p === 'title' ? P.querySelector('.list button:last-child') : p === 'pause' || p === 'end' ? null : P.querySelector('.bt.go'); if (b) b.click(); else if (p === 'pause') this.leave(); }
   // true: the key was for the page
   key(e) {
     if (!this.on || e.ctrlKey || e.metaKey || e.altKey) return false; const d = WAY[e.code], type = e.target.type === 'text';

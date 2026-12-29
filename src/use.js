@@ -29,7 +29,7 @@ export function use(G, { touch = false, pad = false, news = false } = {}) {
   if (H.hook) return to(H.hook.reel ? 'reel' : 'hook', '', H.pos, 2);
   // a round button that a throw would hit now: how one throws, until he has done it a few times
   if (!n) { const o = G.aimKnock, b = dozing(G); if (b) return to('', why(G, b), b.p, 1.5, ''); return o && o.seen > .3 && (G.stats.knocks || 0) < KNOCK.words ? to('wrench', touch || pad ? 'Hold to throw' : 'Throw', o.p, 1.0, 'thr') : null; } const p = n.p || n.v?.p || H.pos;
-  if (n.k === 'shop') return to('cart', news ? 'New gun' : touch ? '' /* her own sign and the cart say it */ : 'Nan\'s', p, 3.1);
+  if (n.k === 'shop') return to('cart', news ? 'New gun' : n.v?.id === 'van' ? 'Rematch' : touch ? '' /* her own sign and the cart say it */ : 'Nan\'s', p, 3.1);
   if (n.k === 'van') return to('map', 'Map', p, 2.9);
   if (n.k === 'valve') return to('bolt', 'Hold to turn', p, 1.6);
   if (n.k === 'hook') return n.v.reel ? to('reel', 'Grapple', p, 1.2) : to('hook', 'Hold to swing', p, 1.1);

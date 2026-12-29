@@ -1,6 +1,6 @@
 // Sculpted models (bake/modelkit.py) and their bones.
 import { gone } from '../load.js'; import { adopt } from './squeeze.js'; import * as THREE from 'three';
-import { U, DEPTH_SKIN_V, DEPTH_F } from './shaders.js'; import { SKIN_V, SKIN_F } from './charshade.js';
+import { U, DEPTH_SKIN_V, DEPTH_F } from './shaders.js'; import { SKIN_V, SKIN_F } from './charshade.js'; import { dye } from './dye.js';
 import { mat } from './render.js'; import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'; import { MeshoptSimplifier as MS } from 'meshoptimizer/simplifier';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
 export const models = {}, unpack = MeshoptDecoder.ready;      // wait for unpack before readModels: the bodies in people.bin are packed
@@ -76,7 +76,7 @@ const none = M => M.none ??= (() => { const G = new THREE.BufferGeometry(), L = 
 export class Body {
   constructor(R, name, way) {
     const M = this.M = models[name], n = M.bones.length; this.R = R; this.u = { ...own(), uBones: { value: Array.from({ length: n * 3 }, () => new THREE.Vector4()) } };
-    this.way = way || GIVES[name] || ''; this.mat = mat(SKIN_V(n), SKIN_F, look(R, M, this.u)); if (this.way) this.mat.defines = { ...this.mat.defines, GIVE: this.way }; this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
+    this.way = way || GIVES[name] || ''; this.mat = mat(SKIN_V(n), SKIN_F, dye(name, look(R, M, this.u))); if (this.way) this.mat.defines = { ...this.mat.defines, GIVE: this.way }; this.dmat = mat(DEPTH_SKIN_V(n), DEPTH_F, { uniforms: this.u, side: THREE.DoubleSide }); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; R.scene.add(this.mesh); R.addCaster(this.mesh, this.dmat);
     this.B = M.bones.map((b, i) => ({ n: b.n, p: b.p, r: b.r, l: b.p < 0 ? b.r.clone() : b.r.clone().sub(M.bones[b.p].r), q: new Q4(), o: new V3(), s: new V3(1, 1, 1), w: new M4(), loose: null })); this.b = Object.fromEntries(this.B.map(b => [b.n, b])); this.root = new M4(); this.flush(); this.mesh.near = () => this.far(true) * lens(R) < SMALL; this.mesh.within = F => this.seen(F);
     if (M.L.length > 1) { this.mesh.updateMatrixWorld = () => { const i = this.far(), L = this.L ?? M.L; this.mesh.L = [this.seen() ? L[i] : none(M), L[this.fine?.() ? i : Math.max(i, 1)]]; }; this.mesh.updateMatrixWorld(); }   // called once a frame when the camera stands where it will be for the picture
   }
@@ -97,7 +97,7 @@ export class Body {
 }
 // a stiff thing: a weapon in a hand, a machine
 export class Prop {
-  constructor(R, name, shadow = true) { /* a gun without a picture must not stop a scene (an old guns.bin): then it looks like the first one */ const M = this.M = models[name] || (console.warn('no model', name), models[/^w5_/.test(name) ? 'w5_tacker' : 'w_tacker']); this.R = R; this.u = own(); this.mat = mat(SKIN_V(0), SKIN_F, look(R, M, this.u)); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.near = () => { const e = this.mesh.matrixWorld.elements, c = R.cam.position, r = (M.G.boundingSphere || (M.G.computeBoundingSphere(), M.G.boundingSphere)).radius * Math.hypot(e[0], e[1], e[2]); return Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * lens(R) < SMALL * Math.max(.7, r / .7); }; R.scene.add(this.mesh); if (shadow) { this.dmat = mat(DEPTH_SKIN_V(0), DEPTH_F, { side: THREE.DoubleSide }); R.addCaster(this.mesh, this.dmat); } }
+  constructor(R, name, shadow = true) { /* a gun without a picture must not stop a scene (an old guns.bin): then it looks like the first one */ const M = this.M = models[name] || (console.warn('no model', name), models[/^w5_/.test(name) ? 'w5_tacker' : 'w_tacker']); this.R = R; this.u = own(); this.mat = mat(SKIN_V(0), SKIN_F, dye(name, look(R, M, this.u))); this.mesh = new THREE.Mesh(M.G, this.mat); this.mesh.near = () => { const e = this.mesh.matrixWorld.elements, c = R.cam.position, r = (M.G.boundingSphere || (M.G.computeBoundingSphere(), M.G.boundingSphere)).radius * Math.hypot(e[0], e[1], e[2]); return Math.hypot(e[12] - c.x, e[13] - c.y, e[14] - c.z) * lens(R) < SMALL * Math.max(.7, r / .7); }; R.scene.add(this.mesh); if (shadow) { this.dmat = mat(DEPTH_SKIN_V(0), DEPTH_F, { side: THREE.DoubleSide }); R.addCaster(this.mesh, this.dmat); } }
   get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = !!v; }
   dispose() { this.R.scene.remove(this.mesh); this.R.dropCaster(this.mesh); this.mat.dispose(); this.dmat?.dispose(); }
 }

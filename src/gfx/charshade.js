@@ -2,7 +2,7 @@
 //  plain    colour and polish in the corners (attributes col, mr)
 //  TEX 1    pictures C (colour), N (rg relief in tangent space, green up, b roughness), M (r metal, g occlusion, b kind: 0 plain, .25 cloth, .5 skin, .75 lacquer, 1 eye)
 //  TEX 2    pictures from bake/surfkit.py: C, N (relief in the space of the resting model), M (r occlusion, g roughness, b metal); kind in the corners (mr: skin, cloth, wet, glow)
-import { COMMON, SHADOW, LIGHT } from './shaders.js';
+import { COMMON, SHADOW, LIGHT } from './shaders.js'; import { DYE } from './dye.js';
 export const SKIN_V = n => /* glsl */`#ifndef TEX
 #define TEX 0
 #endif
@@ -20,8 +20,14 @@ out vec2 vU;
 #if TEX == 2
 in float side; out mat3 vR;
 #endif
+#ifdef DYE
+out vec3 vRn;
+#endif
 out vec3 vP; out vec3 vN; out vec4 vC; out vec4 vM; out vec4 vPr; out vec3 vO;
 void main(){vec4 p=vec4(position,1.);vec3 n=normal;vO=position;mat3 R=mat3(1.);
+#ifdef DYE
+ vRn=normal;
+#endif
 #if ${n} > 0
  vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int k=0;k<4;k++){int j=int(bi[k]+.5)*3;float w=bw[k];a+=uBones[j]*w;b+=uBones[j+1]*w;c+=uBones[j+2]*w;}
  p=vec4(dot(a,p),dot(b,p),dot(c,p),1.);R=transpose(mat3(a.xyz,b.xyz,c.xyz));
@@ -44,6 +50,9 @@ export const SKIN_F = /* glsl */`#ifndef TEX
 #endif
 ${COMMON}${SHADOW}${LIGHT}
 uniform vec4 uTint; uniform float uFlash,uFade,uGilt; uniform vec4 uSplat; uniform vec3 uGlowCol; in vec3 vP; in vec3 vN; in vec4 vC; in vec4 vM; in vec4 vPr; in vec3 vO; out vec4 o;
+#ifdef DYE
+${DYE}
+#endif
 #ifdef INST
 in vec4 vX;
 #endif
@@ -90,6 +99,16 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
  {float k=tm.b*4.;cloth=max(0.,1.-abs(k-1.));skin=max(0.,1.-abs(k-2.));wet=smoothstep(2.5,3.,k);}
 #elif TEX == 2
  vec4 tm=texture(uM,vU);alb=texture(uC,vU).rgb;ao=tm.r;rough=tm.g;metal=tm.b;N=normalize(vR*(relief().rgb*2.-1.));N0=N;skin=vM.x;cloth=vM.y;wet=vM.z;glow=vM.w;
+#ifdef DYE
+ // a look won in a rematch (dye.js)
+ float ember=0.;{float w=max(length(dFdx(vO)),length(dFdy(vO)));
+#if DYE == 1
+ bool den=skin<.15&&cloth<.08&&vO.z<-.165&&vO.y>.45&&abs(vO.x)<.21;if(den){if(uHow.x>.5)alb=painted(alb,metal,across(vRn,vO),vO.x,w,true,ember);ember*=uHow.y;}else if(uCut.x>.5&&skin<.15){alb=clothes(alb,cloth,metal,w,ember);ember*=uCut.y;}
+#else
+ if(uHow.x>.5){bool up=abs(vRn.y)>.7;alb=painted(alb,metal,vec2(up?vO.x:vO.y,vO.z)*1.4,vO.x,w*1.4,false,ember);ember*=uHow.y;}
+#endif
+ }
+#endif
 #else
  alb=vC.rgb*vC.rgb;rough=vC.a;metal=vM.x;ao=vM.z;glow=vM.y;
 #endif
@@ -180,6 +199,9 @@ vec3 c=lit(alb,N,vP,V,max(rough,.05),metal,sl,sky,bnc,ao);
  if(uBeamD.w>0.){vec3 b=beam(vP);if(b.r>.001){float h=max(dot(N,-uBeamD.xyz),0.);c+=alb*b*h*1.5/(1.+1.4*luma(alb))*ao+b*pow(max(dot(normalize(mix(N,N0,.5)),normalize(V-uBeamD.xyz)),0.),170.)*.22*ao*(1.-pit)*smoothstep(.0,.25,h);/* water: small and sharp. Wide and strong it painted whole scales cream */}}
  if(wet>.97)c+=alb*alb*uEyes*vec3(1.,.72,.30);
  #endif
+#if defined(DYE) && TEX == 2
+ c+=alb*ember*2.;
+#endif
  // hit: the edge goes hot, the body warms a little
  if(uFlash>.001){float e=pow(1.-max(dot(N,V),0.),2.6);c+=uFlash*(vec3(6.5,3.,1.)*e+alb*vec3(.8,.4,.16));}
  c=air(c,vP);o=vec4(clamp(c,0.,60.),0.);}`;

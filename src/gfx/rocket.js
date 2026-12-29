@@ -1,4 +1,5 @@
 // The rocket board: the hoverboard with Dennis bolted to its tail. It hangs on Hob's back as one thing with him, and jumps under his feet when he wants to ride. Dennis stays the bone of Hob's body he always was, so his face, his voice and his motor need nothing new: only where he is comes from here
+import { deck } from './dye.js';
 import * as THREE from 'three'; import { sm, damp } from './pose.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, { sin, max, min, PI } = Math, v = (x, y, z) => new V3(x, y, z);
 // size: how big the board is on his back, off: how much further out Dennis hangs there, roll: how far the nose leans to his left shoulder, lean: how far it leans away from his head
@@ -36,7 +37,7 @@ export class Rocket {
   moved(M, Q) { if (!this.mode || !this.drew) return; this.P.applyMatrix4(M); this.Q.premultiply(Q); this.draw(...this.drew); }
   // once the bones are where they are. show: is he drawn at all
   draw(show, size = 1) {
-    const { W } = this; this.drew = [show, size]; for (const n in W) W[n].begin(); if (this.mode && show && this.on) {
+    const { W } = this; this.drew = [show, size]; for (const n in W) W[n].begin(); deck(W.deck); if (this.mode && show && this.on) {
       if (this.back && this.k >= 1) { const C = this.hob.b.chest.w; q.setFromRotationMatrix(M.extractRotation(C)); a.copy(this.hob.b.dennis.l).add(this.o1).applyMatrix4(C); qa.copy(q).multiply(this.q1); this.from(a, qa, HANG, size); } this.seen = true;
       M.compose(this.P, this.Q, s.setScalar(this.size)); W.deck.add(M, 1, 1, 1, 2); const f = 1 - .80 * this.fold; for (const z of [RING[0], -RING[0]]) W.ring.add(N.compose(a.set(0, RING[1], z), q.identity(), b.set(1, f, 1)).premultiply(M), 1, 1, 1, 2);
       qa.copy(this.Q).multiply(LAY(this.tip, q)); a.copy(this.at).multiplyScalar(size).applyQuaternion(this.Q).add(this.P); W.dock.add(M.compose(a, qa, s.setScalar(size))); s.set(1, 1, 1);

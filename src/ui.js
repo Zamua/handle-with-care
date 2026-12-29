@@ -6,7 +6,7 @@ const $ = i => document.getElementById(i), { sin, cos, PI, min, max, round, abs,
 // the shorter way round
 const turn = (from, to) => from + atan2(sin(to - from), cos(to - from)); // the same direction as `to`, the short way round
 export class UI {
-  constructor(snd) { this.snd = snd; this.shown = {}; this.money = 0; this.q = []; this.mv = 0; this.pockets(); $('sX').addEventListener('click', () => this.onLeave?.()); let out = false; const S = $('shop'); S.addEventListener('pointerdown', e => { out = e.target === S; }); S.addEventListener('click', e => { if (out && e.target === S) this.onLeave?.(); out = false; }); }
+  constructor(snd) { this.snd = snd; this.shown = {}; this.money = 0; this.q = []; this.mv = 0; this.pockets(); $('sX').addEventListener('click', () => this.onLeave?.()); $('sR').addEventListener('click', () => { this.snd('ui'); this.onBouts?.(); }); let out = false; const S = $('shop'); S.addEventListener('pointerdown', e => { out = e.target === S; }); S.addEventListener('click', e => { if (out && e.target === S) this.onLeave?.(); out = false; }); }
   // a pocket for every weapon he may know of; the drum is another one when there is one more
   pockets(G) {
     const L = known(G), R = $('ring'); if (this.L?.length === L.length) return; this.L = L; R.classList.toggle('more', L.length > 10); const ptr = el('i'); ptr.id = 'ptr';
@@ -84,7 +84,7 @@ export class UI {
   // every picture: a few hundredths of a second behind the hand, which takes the steps out of mouse and touch
   swing(dt) { const to = turn(this.ta, this.aim); if (abs(to - this.ta) < 1e-4) return; this.ta += (to - this.ta) * (1 - exp(-dt / .03)); $('ptr').style.setProperty('--a', this.ta + 'rad'); }
   unwheel() { $('wheel').classList.remove('on'); return this.at; }
-  page(id) { for (const p of document.querySelectorAll('.pg')) p.classList.toggle('on', p.id === id); this.pg = id || null; }
+  page(id) { for (const p of document.querySelectorAll('.pg')) p.classList.toggle('on', p.id === id); this.pg = id || null; document.body.classList.toggle('bouts', id === 'bouts'); }
   // on the pause page: the goal and its steps, then everything that grows. Health and the wrench, then the weapons, each with its level, its three upgrades from the shop and how far the next level is; below, what is found of this place's lost property
   board(G) {
     const cell = (pic, name, n, k, up) => `<div class="${name ? '' : 'none'}">${pic}${name ? `<em>${name}</em><b class="nut">${n}</b>${up ? `<u>${up.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</u>` : ''}<s><i style="width:${round(min(1, k) * 100)}%"></i></s>` : '<b>?</b>'}</div>`, can = `<i class="ic" style="${icon(9)}"></i>`, gun = id => `<i class="ic" style="${pic(id)}"></i>`, L = known(G), W = G.wrench, H = G.hero, n = G.lostAll - G.lost.length;
@@ -102,10 +102,11 @@ export class UI {
   }
   // ---- the shop
   shop(G) { this.G = G; const S = this.sale(); this.sel = S.find(k => G.money >= ARMS[k].price) || (G.arms[this.sel] ? this.sel : G.cur); this.page('shop'); this.fillShop(); }
+  // ('sR': rematches, only when there is a boss he has beaten)
   // on top what is for Hob himself, health and ammo; below, in one box, the weapons with the upgrades of the chosen one. A weapon stays a shadow behind a lock until its boss is beaten; then it has a price. A press beside it all leaves
   sale() { const S = this.G.stock?.(); return S ? ORDER.filter(k => S.has(k) && !this.G.arms[k]) : []; }
   fillShop() {
-    const G = this.G, H = G.hero, T = $('sT').querySelectorAll('b'), sel = this.sel, w = G.arms[sel], S = this.sale(), buy = !w && S.includes(sel), num = n => n.toLocaleString('en'), pay = n => { G.money -= n; this.money = G.money; }; T[0].textContent = G.money.toLocaleString('en'); T[1].textContent = G.solder;
+    const G = this.G, H = G.hero, T = $('sT').querySelectorAll('b'), sel = this.sel, w = G.arms[sel], S = this.sale(), buy = !w && S.includes(sel), num = n => n.toLocaleString('en'), pay = n => { G.money -= n; this.money = G.money; }; T[0].textContent = G.money.toLocaleString('en'); T[1].textContent = G.solder; $('sR').hidden = !this.onBouts;
     const top = $('sG').scrollTop; const L = known(G); $('sG').classList.toggle('more', L.length > 10); $('sG').replaceChildren(...L.map(id => { const o = G.arms[id], b = el('button', `<i class="ic" style="${pic(id)}"></i>${S.includes(id) ? `<em>${num(ARMS[id].price)}<i class="ic wa"></i></em>` : `<span>${o ? title(id, o) : ''}</span>`}${o ? `<i>V${o.lvl}</i>` : S.includes(id) ? '' : LOCK}`), sale = !o && S.includes(id); b.className = o || sale ? (sale ? 'sale ' : '') + (id === sel ? 'on' : '') : 'none'; b.disabled = !o && !sale; b.setAttribute('aria-label', o || sale ? ARMS[id].name : 'Locked'); b.addEventListener('click', () => { this.sel = id; this.snd('ui'); this.fillShop(); }); return b; })); $('sG').scrollTop = top;
     // the longest words of all weapons lie unseen under the ones he reads, so the page never changes its size
     if (!$('sS').children[1]) $('sS').append(...Object.values(SAYS).map(t => { const e = el('i', t); e.setAttribute('aria-hidden', 'true'); return e; }));
