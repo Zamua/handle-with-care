@@ -19,7 +19,7 @@ const checksOf = id => start(id).G.checks.map(k => k.id);
 // ---- the table: every talk has a rule, every rule a talk, every call its words
 for (const [id, P] of Object.entries(PLACES)) {
   const ids = new Set([...Object.keys(P.talk || TALK), ...SHARED.filter(k => TALK[k])]); for (const k of ids) if (!['fell'].includes(k)) is(`${id}: no rule for ${k} in when.js`, WHEN[id][k]); for (const k in WHEN[id]) if (!SHARED.includes(k)) is(`${id}: a rule for ${k}, which nobody says`, ids.has(k));
-  const H = (P.people?.hail || []).map(h => h.filter(Array.isArray)[0][1]); for (const k in CALLS[id] || {}) is(`${id}: nobody calls "${k}"`, H.some(t => t.startsWith(k)));
+  const H = [...(P.people?.hail || []).map(h => h.filter(Array.isArray)[0][1]), ...(P.people?.heard || []).map(t => t.L[0][1])]; for (const k in CALLS[id] || {}) is(`${id}: nobody calls "${k}"`, H.some(t => t.startsWith(k)));
 }
 // ---- at the start nothing is over yet, at the end all of it is
 const SOFT = { quay: [], hall: ['h_two', 'h_one'], snow: ['s_blower'], city: ['c6_n1', 'c6_n2', 'c6_n3'] };

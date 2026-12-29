@@ -83,4 +83,5 @@ export const linesOf = (P, TALK, id) => P.talk?.[id] || (!P.talk || SHARED.inclu
 export const CALLS = {
   quay: { 'Go and get Mrs Oakley': beat, 'Good luck, Hob!': beat, 'You\'re going the right way': past('market') }, wood: { 'If you\'re going up there': any(beat, past('top')) },
   hall: { 'Follow the lights in the floor': left(0), 'Hob! Have you come to take us': beat }, snow: { 'If you want the ski lift': past('yard') }, cloud: { 'If you want to see the theatre': past('vane') }, home: { 'Give those robots a good shake': beat },
+  dawn: Object.fromEntries(['Those three little islands never', 'I rowed past those three', 'My grandad waved to Big Tilly', 'Did you hear that deep rumbling', 'Hob! Something out by those three'].map(k => [k, done('tilly')])),
 };

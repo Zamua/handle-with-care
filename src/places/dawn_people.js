@@ -7,4 +7,7 @@ const ways = day.ways.map(w => ({ ...w, P: w.P.filter(free) })).filter(w => w.P.
 const at = (x, y, z, a, o) => ({ p: [x, y, z], a, ...o }); for (let i = 0; i < 7; i++) stay.push(at(-20.8, 3.2, 54 + i * 2.6, 90 + i % 3 * 12 - 12, { do: i % 3 ? 'gaze' : 'point' })); stay.push(at(64, 3, 1.4, 150, { group: 3 }), at(77.6, 3, -14, 20, { group: 2 }), at(67.4, 3, -16.8, 180, { do: 'lookout' }),
   // on the bare side of the lighthouse rock
   at(90.2, 6.2, 55.6, -120, { group: 2 }), at(87.4, 6.2, 38.6, 140, { do: 'gaze' }));
+// on the piers, looking out at the three islands (east): the fishermen
+const PIER = [at(-1.4, 2.77, 29.9, 180), at(-9.4, 2.77, 61.9, 200), at(-2, 2.77, 7.2, 160)]; HEARD.filter(t => t.at === 'pier').forEach((t, i) => stay.push({ ...PIER[i], at: 'pier', group: 2, wide: .78, who: [...new Set(t.L.map(l => l[0]))] })); // and one at the near end, who calls out to Hob from there
+stay.push(at(-15.8, 2.77, 34.6, 0, { do: 'fish', who: 'fisher', hail: 'line' }));
 export default { ...day, seed: 10, stay, heard: HEARD, hail: HAIL, hooray: HOORAY, ways };

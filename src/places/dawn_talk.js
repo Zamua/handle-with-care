@@ -5,6 +5,10 @@ export const HEARD = [
   { at: 'front', L: [['child', 'Our house is coming down! Can we live in the sky for a bit longer?'], ['elder', 'No, your breakfast is down here.']] },
   { at: 'front', L: [['baker', 'I\'ve been baking since three o\'clock. How many people are coming home?'], ['local', 'All of them.'], ['baker', 'I\'ll put another tray in.']] },
   { at: 'front', L: [['fisher', 'Those three little islands never used to be that close.'], ['clerk', 'Islands don\'t move.'], ['fisher', 'They do now. It began the night the lighthouse was taken.']] },
+  // on the piers: whoever listens hears that something is out there (CALLS in when.js: never again once he has met her)
+  { at: 'pier', L: [['child', 'I rowed past those three little islands, and one of them sneezed!'], ['fisher', 'Islands can\'t sneeze.'], ['child', 'Then why am I all wet?']] },
+  { at: 'pier', L: [['fisher', 'My grandad waved to Big Tilly every single night.'], ['sailor', 'Who\'s Big Tilly?'], ['fisher', 'He never told me. He just waved at those three little islands.']] },
+  { at: 'pier', L: [['sailor', 'Did you hear that deep rumbling last night?'], ['fisher', 'Yes, I thought it was your tummy.'], ['sailor', 'No, it came from the three little islands.']] },
   { at: 'first', L: [['local', 'My street has come back, but the houses are in the wrong order.'], ['singer', 'Do you mind?'], ['local', 'Not at all. I\'ve always wanted to live on the corner.']] },
   { at: 'first', L: [['clerk', 'I left the house for five minutes, and somebody took it.'], ['keeper', 'When was that?'], ['clerk', 'In March.']] },
   { at: 'second', L: [['elder', 'I\'ve swept the whole front garden, so it\'s all ready.'], ['fisher', 'But there isn\'t a house in it.'], ['elder', 'Not yet. It\'ll be here any minute.']] },
@@ -14,5 +18,5 @@ export const HEARD = [
   { at: 'third', L: [['elder', 'From up here I can count them all. Forty-one, forty-two...'], ['child', 'Forty-seven!'], ['elder', 'Now I\'ll have to start again.']] },
   { at: 'market', L: [['keeper', 'That\'s the best stack of houses I\'ve ever seen.'], ['fisher', 'How will I get into mine? It\'s right at the top.'], ['keeper', 'Have you tried the neighbour\'s stairs?']] },
 ];
-export const HAIL = [[['local', 'Hello, Hob! Over here!']], [['child', 'Hob! I can see our house!']], [['elder', 'Careful, dear, there\'s one coming down behind you!']], [['baker', 'There\'ll be rolls for everybody!']], [['sailor', 'Up there, Hob! It\'s the lighthouse!']], [['clerk', 'Is it nearly over?'], ['keeper', 'Very nearly.']]];
+export const HAIL = [[['local', 'Hello, Hob! Over here!']], [['child', 'Hob! I can see our house!']], [['elder', 'Careful, dear, there\'s one coming down behind you!']], [['baker', 'There\'ll be rolls for everybody!']], [['sailor', 'Up there, Hob! It\'s the lighthouse!']], [['clerk', 'Is it nearly over?'], ['keeper', 'Very nearly.']], [['fisher', 'Hob! Something out by those three little islands keeps pulling on my line!'], { by: 'line', far: 11 }]];
 export const HOORAY = [['child', 'Hooray for Hob!'], ['local', 'That\'s my front door! It\'s home!'], ['singer', 'Welcome home, everybody!']];
