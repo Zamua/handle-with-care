@@ -2,26 +2,25 @@
 // Only the picture itself. Depth and shadows stay with the single pieces: joined they took the card a quarter longer in narrow streets (measured on the mini, dawn:lane).
 // A piece leaves the list and is drawn by itself as soon as it shows a finer shape or has been moved.
 import * as THREE from 'three'; import { gone } from '../load.js'; import { free } from './world.js';
-const { max, min, round, hypot } = Math;
 export class Far {
   // L: the pieces. Has to come before their numbers go to the card. by: the materials of the three kinds
   constructor(R, L, by) {
     this.R = R; const t0 = performance.now(), parts = this.parts = [], box = new THREE.Box3(), P = L.filter(m => { const u = m.userData; return u.kinds && !u.own && !u.tower && !u.small && m.layers.isEnabled(1); }); if (P.length < 8) { this.mesh = null; return; }
-    for (const m of P) box.union(m.userData.box); const s = box.getSize(new THREE.Vector3()), E = max(s.x, s.y, s.z), O = box.min; let nv = 0, ni = 0;
+    for (const m of P) box.union(m.userData.box); const s = box.getSize(new THREE.Vector3()), O = box.min; let nv = 0, ni = 0;
     for (const m of P) { const u = m.userData, G = u.lod?.[2] || m.geometry, I = G.index.array, to = new Int32Array(G.attributes.position.count).fill(-1); for (let i = 0; i < I.length; i++) if (to[I[i]] < 0) to[I[i]] = nv++; parts.push({ m, u, G, to, at: m.matrixWorld.clone(), k: [0, 0, 0, 0, 0, 0], main: false }); ni += I.length; }
-    const Q = new Uint16Array(nv * 4), N = new Int8Array(nv * 4), uv = new Int16Array(nv * 2), T = new Uint8Array(nv * 4), B = new Uint8Array(nv * 4), X = new Uint32Array(ni), F = this.G = new THREE.BufferGeometry(); let o = 0;
+    const /* whole numbers over so wide a place would be steps of 5 to 25 mm, and a thin strip on a wall would sink into it */ Q = new Float32Array(nv * 4), N = new Int8Array(nv * 4), uv = new Int16Array(nv * 2), T = new Uint8Array(nv * 4), B = new Uint8Array(nv * 4), X = new Uint32Array(ni), F = this.G = new THREE.BufferGeometry(); let o = 0;
     for (const p of parts) {
       const { m, G, to } = p, A = G.attributes, q = A.position.data.array, n = A.normal.data.array, w = A.uv.array, t = A.tint.array, g = A.gi.array, e = m.scale.x / 65535, c = m.position, at = [c.x - O.x, c.y - O.y, c.z - O.z];
-      for (let v = 0; v < to.length; v++) { const j = to[v]; if (j < 0) continue; for (let k = 0; k < 3; k++) Q[j * 4 + k] = min(65535, max(0, round((q[v * 4 + k] * e + at[k]) / E * 65535))); Q[j * 4 + 3] = q[v * 4 + 3]; for (let k = 0; k < 4; k++) { N[j * 4 + k] = n[v * 4 + k]; T[j * 4 + k] = t[v * 4 + k]; B[j * 4 + k] = g[v * 4 + k]; } uv[j * 2] = w[v * 2]; uv[j * 2 + 1] = w[v * 2 + 1]; }
+      for (let v = 0; v < to.length; v++) { const j = to[v]; if (j < 0) continue; for (let k = 0; k < 3; k++) Q[j * 4 + k] = q[v * 4 + k] * e + at[k]; Q[j * 4 + 3] = q[v * 4 + 3]; for (let k = 0; k < 4; k++) { N[j * 4 + k] = n[v * 4 + k]; T[j * 4 + k] = t[v * 4 + k]; B[j * 4 + k] = g[v * 4 + k]; } uv[j * 2] = w[v * 2]; uv[j * 2 + 1] = w[v * 2 + 1]; }
       // k: where each kind begins and how long it is
       const I = G.index.array; for (const g of G.groups) { const k = m.userData.kinds[g.materialIndex]; p.k[k * 2] = o; p.k[k * 2 + 1] = g.count; for (let i = g.start; i < g.start + g.count; i++) X[o++] = to[I[i]]; } gone(to.buffer); p.to = p.G = null;
     }
-    const a = new THREE.InterleavedBuffer(Q, 4), b = new THREE.InterleavedBuffer(N, 4), I_ = THREE.InterleavedBufferAttribute, put = (n, x) => F.setAttribute(n, x); put('position', new I_(a, 3, 0, true)); put('layer', new I_(a, 1, 3, false)); put('normal', new I_(b, 3, 0, true)); put('glow', new I_(b, 1, 3, true)); put('uv', new THREE.BufferAttribute(uv, 2, true)); put('tint', new THREE.BufferAttribute(T, 4, true)); put('gi', new THREE.BufferAttribute(B, 4, true)); F.setIndex(new THREE.BufferAttribute(X, 1)); F.boundingSphere = new THREE.Sphere(new THREE.Vector3(.5, .5, .5), 1);
+    const a = new THREE.InterleavedBuffer(Q, 4), b = new THREE.InterleavedBuffer(N, 4), I_ = THREE.InterleavedBufferAttribute, put = (n, x) => F.setAttribute(n, x); put('position', new I_(a, 3, 0)); put('layer', new I_(a, 1, 3)); put('normal', new I_(b, 3, 0, true)); put('glow', new I_(b, 1, 3, true)); put('uv', new THREE.BufferAttribute(uv, 2, true)); put('tint', new THREE.BufferAttribute(T, 4, true)); put('gi', new THREE.BufferAttribute(B, 4, true)); F.setIndex(new THREE.BufferAttribute(X, 1)); F.boundingSphere = new THREE.Sphere(s.clone().multiplyScalar(.5), s.length() / 2);
     this.sets = [0, 1, 2].map(k => ({ g: { start: 0, count: 3, materialIndex: k }, S: new Int32Array(P.length), C: new Int32Array(P.length), n: 0, all: 0 })); F.groups = this.sets.map(s => s.g); this.order = [...parts];
-    const m = this.mesh = new THREE.Mesh(F, Object.assign([...by], { transparent: false })); m.name = 'far'; m.scale.setScalar(E); m.position.copy(O); m.updateMatrixWorld(); m.matrixAutoUpdate = false; m.frustumCulled = false; m.userData.off = 60; m.userData.box = box; R.scene.add(m); m.within = F => this.pick(F);
+    const m = this.mesh = new THREE.Mesh(F, Object.assign([...by], { transparent: false })); m.name = 'far'; m.position.copy(O); m.updateMatrixWorld(); m.matrixAutoUpdate = false; m.frustumCulled = false; m.userData.off = 60; m.userData.box = box; R.scene.add(m); m.within = F => this.pick(F);
     // three.js draws the first stretch of each kind and has everything in place then; the others follow in one call
     const gl = R.r.getContext?.(), ext = gl?.getExtension?.('WEBGL_multi_draw'); let calls = 0; m.onBeforeRender = r => { calls = r.info.render.calls; }; m.onAfterRender = (r, s, cam, G, mat, group) => { if (R.whole || r.info.render.calls === calls) return; /* somebody left the first one out (gauge.js) */ const q = this.sets[group.materialIndex], n = q.n - 1; if (n < 1) return; if (ext) ext.multiDrawElementsWEBGL(gl.TRIANGLES, q.C, 1, gl.UNSIGNED_INT, q.S, 1, n); else for (let i = 1; i <= n; i++) gl.drawElements(gl.TRIANGLES, q.C[i], gl.UNSIGNED_INT, q.S[i]); const f = r.info.render; f.calls++; f.triangles += (q.all - q.C[0]) / 3; };
-    free(F); this.made = `${(performance.now() - t0).toFixed(0)} ms, ${((nv * 24 + ni * 4) / 1e6).toFixed(1)} MB`;
+    free(F); this.made = `${(performance.now() - t0).toFixed(0)} ms, ${((nv * 32 + ni * 4) / 1e6).toFixed(1)} MB`;
   }
   // once a picture, when every piece knows how far off it is and which shape it shows. off: every piece by itself, to compare (dev/far.mjs)
   step() {
