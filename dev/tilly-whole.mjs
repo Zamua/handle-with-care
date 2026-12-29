@@ -28,6 +28,13 @@ if (NEAR) {
     for (const [m, t] of [[110, 'nearing'], [100, 'there'], [240, 'pushing on']]) { await p.evaluate(m => { for (let i = 0; i < m; i += 20) go_(20); }, m); await p.waitForTimeout(250); await shot(`${k < 0 ? 'between' : 'island ' + k} ${w} ${t}`); }
   } console.log(bad ? bad + ' BAD' : 'all good'); await b.close(); process.exit(bad ? 1 : 0);
 }
+// CHASE=1: only the ride at her, at full pace, from three sides: how she goes under and comes up ahead of him
+if (process.env.CHASE) {
+  for (const [x, z] of [[96, -40], [262, 170], [420, -90]]) { await reload('dawn'); await drive();
+    await p.evaluate(([x, z]) => { const G = game.G, T = G.dawn.tilly, B = G.dawn.ride, H = G.hero, w = Math.atan2(262 - x, -z); TO = [262, 0]; H.vel.set(0, 0, 0); if (B.rider) { B.rider = null; H.seat = null; } H.put(x, .4, z, w); B.pos.copy(H.pos); B.vel.set(0, 0, 0); B.mount(H); B.yaw = B.way = w; }, [x, z]);
+    for (let i = 0; i < 24; i++) { await p.evaluate(() => { for (let j = 0; j < 36; j += 6) { const T = game.G.dawn.tilly; if (T.st === 'lure' && T.t > 1) TO = [T.rig.base.x, T.rig.base.z]; go_(6); } }); await shot(`${x} ${z} ${i}`); } }
+  console.log(bad ? bad + ' BAD' : 'all good'); await b.close(); process.exit(bad ? 1 : 0);
+}
 await drive(); { let t = 0, quiet = 0, k = '', hurt = 0; const seen = []; for (let i = 0; i < 9000; i++) { k = await p.evaluate(() => go_(10)); if (k === 'not a number') { no(k); break; } if (k) { seen.push(k); await p.evaluate(() => go_(40)); await shot('A ' + k); } const S = await state(); if (S.mode === 'dead') no('he died'); if (S.done && S.mode === 'play') { if (++quiet > 30) break; } else quiet = 0; if (await p.evaluate(() => TT) > 900) { no('not over after 15 minutes of play'); break; } }
   console.log((await p.evaluate(() => TT)).toFixed(0) + ' s played', await p.evaluate(() => SEEN.join(' | '))); await shot('with the gift'); const S = await state(); if (!S.done) no('she is not done'); if (!S.clam) no('no gift'); if (S.tilly !== 'back') no('she is', S.tilly); if (S.zone) no('the zone is still there', S.zone); for (const w of ['lure', 'intro', 'round 0', 'round 1', 'round 2', 'end']) if (!seen.some(k => k.includes(w))) no('never seen:', w); if (S.money < 4321) no('money', S.money); if (S.check === 'tilly') no('the check is still out there'); }
 const still = async t => { const S = await state(); if (!S.done || !S.clam || !['back'].includes(S.tilly) || S.place !== 'dawn') no(t, JSON.stringify(S)); };

@@ -111,6 +111,7 @@ export default X => {
       tillygulp({ on, p }) { if (on) { loud('thole', p, 1); loud('tgulp', p, 1); S.gulpT = .9; S.whirl = S.W?.spot(p.x, p.z, 62, .95, 60, { kind: 2, keep: 1, r1: 62, at: p }); } else { if (S.whirl) { S.whirl.keep = 0; S.whirl.t = S.whirl.life - .4; S.whirl = null; } loud('tshut', p, .9); } },
       tillyswallow() { R.fade0 = R.fade = 1; S.dark = 1; loud('tgulp', hero(), 1.3, 3); X.hob.clock?.set('panic', 1.5); },
       tillyblow({ p }) { R.fade0 = 0; S.dark = 0; loud('tsurge', p, 1.2); S.blow = { p: p.clone(), t: 0 }; shake(p, .8); },
+      tillywake({ p }) { S.W?.spot(p.x, p.z, 16, .85, 4, { r1: 34 }); throwUp(p, .3, 7, 22); },
       tillyup() { const T = T_(); loud('tsurge', T.mid, .7); for (const m of T.rig.isle) { a.setFromMatrixPosition(m).setY(.3); throwUp(a.clone(), .5, 14, 34); S.W?.spot(a.x, a.z, 20, .9, 3.4, { r1: 40 }); } },
       tillyfling({ p }) { snd('high', p); throwUp(p.clone(), .35, 2.5, 22); }, tillysoak({ p }) { snd('splash', p, 1.4); throwUp(p.clone(), .4, 3, 26); X.cam.hit(.7); }, tillyrode({ p }) { snd('whoosh', p, 1.3); snd('high', p); throwUp(p.clone(), .6, 4, 40); X.hob.clock?.set('happy', 1.4); X.cam.hit(.4); },
       tillytired({ p }) { act.boss = null; S.whirl = null; snd('gong', p); X.fx.star(p, 9, '#ffd0a0', .7); if (X.G.shown) X.play('tillyend'); else { hushed(); X.music('calm'); }; },

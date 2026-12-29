@@ -83,7 +83,7 @@ export const TALK = {
   idle2: [['dennis', 'What will you do when this is all over?'], ['hob', 'I\'ll mend the roof.'], ['dennis', 'I\'m still sorry about that.']],
 };
 export const LINES = {
-  tilly: [['hob', 'It\'s gone quiet. And where have the islands gone?'], ['dennis', 'Hob, I think we\'re floating right on top of them.'], ['hob', 'Hold tight, Dennis.']],
+  tilly: [['hob', 'It\'s gone quiet. And where have the islands gone?'], ['dennis', 'Hob, they just swam right underneath us!'], ['hob', 'Hold tight, Dennis.']],
   tillyend: [['hob', 'When did you last get some sleep, old girl?'], ['dennis', 'It\'s the lighthouse, Hob! It used to blink at her every night!'], ['hob', 'Can you blink like that, Dennis?'], ['dennis', 'I can try.'], ['dennis', 'It still beats like her heart, Hob.'], ['hob', 'Goodnight, old girl.']],
   arrive: [['oakley', 'Look up there, Hob! The ship\'s breaking apart, and our houses are falling out of it!'], ['derek', 'There were far too many houses on board. It couldn\'t carry them all.'], ['tock', 'And the key is still inside its engine. I can\'t stop Dennis\'s clock without it.'], ['stowe', 'This is all my fault, isn\'t it?'], ['hob', 'Yes. But you can help us put it right.'], ['dennis', 'There isn\'t much time left on my clock, Hob.'], ['hob', 'We can\'t reach the key until the ship comes down. So we\'ll help everybody home first.']],
   // all three places are all right: the ship comes down into the bay, and its engine climbs out

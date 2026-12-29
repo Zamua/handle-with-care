@@ -7,7 +7,8 @@ export const HP = 5200, HOME = { p: [262, 0], yaw: PI / 2 }, BACKHOME = { p: [25
 // how high her waist is over the sea: asleep (only the islands look out), upright, at her tallest, out of sight
 const SUNK = -86; export const DEEP = { sleep: -105, up: 4, tall: 20, hid: -190, dip: -148 };
 // the way she leads him, between the old rocks and out to the open sea
-const LEAD = [[285, -120], [385, -190], [500, -262], [680, -335], [860, -390], [980, -420]];
+const LEAD = [[330, -170], [400, -188], [470, -207], [570, -236], [680, -300], [860, -390], [980, -420]];
+import { rockAt, alongRocks } from './far_rocks.js'; const O_ = {};
 import { LEAP, SLAM, SWEEP, WALL, GULP, GRAB } from './tilly_times.js'; export { LEAP, SLAM, SWEEP, WALL, GULP, GRAB };
 // round 0: the ropes. Round 1: up on her left shoulder. Round 2: up on her right one, and to the top of her head. What she does in each, over and over until everything of that round is out. pant: she is out of breath and holds still for a while. A new move with every round
 const SIDE = 42, CROUCH = -78, FAR = 144, HANG = 43; export const UP = [null, 0, 2], PLAN = [['slam', 'pant', 'sweep', 'pant'], ['leap', 'wall', 'slam', 'sweep', 'wall'], ['gulp', 'wall', 'grab', 'wall', 'slam', 'leap', 'wall']];
@@ -44,7 +45,7 @@ export const beach = (T, k, o = v(), out = 4) => { const m = T.rig.isle[k]; b.co
 export function before(G, dt, I) {
   const S = state(G), T = S.tilly ?? fresh(G), H = G.hero, B = S.ride; if (!B) return; T.t += dt; pulse(T, dt); storm(T, dt); G.edge = T.st === 'sleep' || T.st === 'lure' ? clamp(1 - (dist(T) - 60) / (HEAR - 60)) : 0;
   if (T.st === 'fight' && !G.foes.includes(T.f)) { quit(T); return; }
-  flying(T, dt); if ((T.st === 'sleep' || T.st === 'back') && !T.off && !H.dead && !H.lock) afloat(T, dt, B); const on = !!T.zone && G.fight === T.zone, wild = T.wild = T.st === 'lure' || T.st === 'intro' || on || T.st === 'end';
+  if (B.rider && !B.on && !T.zone) alongRocks(B); flying(T, dt); if ((T.st === 'sleep' || T.st === 'back') && !T.off && !H.dead && !H.lock) afloat(T, dt, B); const on = !!T.zone && G.fight === T.zone, wild = T.wild = T.st === 'lure' || T.st === 'intro' || on || T.st === 'end';
   // out here the sea never costs him anything: before his feet get wet the board is under them
   if (wild && !B.rider && !H.dead && !H.lock && H.pos.y < 1.1 + swell(H.pos.x, H.pos.z) && H.st !== 'ground' && !H.seat) { B.spent = false; B.out(H); B.up = true; B.spent = false; G.emit('mount', {}); }
   G.only = wild || T.st === 'sleep' && T.heard > 0 && T.heard < 14 && dist(T) < HEAR ? 'ti_' : undefined; STEP[T.st]?.(T, dt, H, B, I);
@@ -57,8 +58,13 @@ const mark_ = (G, p, r, k) => { p.quiet = true; G.warn(p, r, k); };
 const awake = T => { const d = T.G.done; return d.has('beat') || !T.G.fight && !(state(T.G).course?.on) && !T.G.quiet; };
 // how fast he comes at her, m/s
 const closing = (T, H, B) => { const x = T.mid.x - H.pos.x, z = T.mid.z - H.pos.z, l = hypot(x, z) || 1; return B.rider ? (B.vel.x * x + B.vel.z * z) / l : 0; };
-// her way out: first the way he is going, so that he never has to turn round for her, then in a wide bow to the open sea
-function leadOff(T, H, B) { const o = T.rig.base, p = v(o.x, 0, o.z), L = []; let h = hypot(B.vel.x, B.vel.z) > 8 ? atan2(B.vel.x, B.vel.z) : atan2(p.x - H.pos.x, p.z - H.pos.z); const far = abs(wrap(atan2(SEA.p[0] - p.x, SEA.p[1] - p.z) - h)) > 1.9; /* toward the town there is no room for her */ for (let i = 0; i < 6; i++) { const d = wrap(atan2(SEA.p[0] - p.x, SEA.p[1] - p.z) - h); if (i > 1 && abs(d) < .3) break; const m = far ? .85 : i ? .6 : .25; h += clamp(d, -m, m); L.push(p.set(p.x + sin(h) * 100, 0, p.z + cos(h) * 100).clone()); } T.dip = 0; T.nearWas = NaN; T.lead = new T.rig.way.constructor(); T.lead.add(v(o.x, 0, o.z)).through(L.concat(LEAD.filter(([x]) => x > p.x + 90).map(([x, z]) => v(x, 0, z)), [v(SEA.p[0] + 130, 0, SEA.p[1] - 40)])); }
+// her way out: first the way he is going, so that he never has to turn round for her, then through one of the two gaps between the old rocks and out to the open sea
+const GAPS = [LEAD, [[395, 45], [470, 52], [560, 66], [660, 82], [760, 40], [850, -90], [925, -260], [980, -420]]];
+function leadOff(T, H, B) {
+  const o = T.rig.base, p = v(o.x, 0, o.z), L = []; let h = hypot(B.vel.x, B.vel.z) > 8 ? atan2(B.vel.x, B.vel.z) : atan2(p.x - H.pos.x, p.z - H.pos.z); const W = GAPS[cos(h) < -.35 ? 0 : 1], off = () => wrap(atan2(W[0][0] - p.x, W[0][1] - p.z) - h), far = abs(off()) > 1.9; /* toward the town there is no room for her */
+  for (let i = 0; i < 6; i++) { const d = off(); if (i && abs(d) < .5 || hypot(W[0][0] - p.x, W[0][1] - p.z) < 110) break; const m = far ? .85 : i ? .6 : .25; h += clamp(d, -m, m); p.x += sin(h) * 80; p.z += cos(h) * 80; for (let k = 0; k < 8; k++) { const r = rockAt(p.x, p.z); if (r.d > 60) break; p.x += r.x * 12; p.z += r.z * 12; } L.push(p.clone()); }
+  T.dip = 0; T.wakeAt = 0; T.nearWas = NaN; T.lead = new T.rig.way.constructor(); T.lead.add(v(o.x, 0, o.z)).through(L.concat(W.map(([x, z]) => v(x, 0, z)), [v(SEA.p[0] + 130, 0, SEA.p[1] - 40)]));
+}
 const STEP = {
   sleep(T, dt, H, B) {
     const G = T.G, d = dist(T); if (!awake(T) || H.dead || H.lock) return; if (d < HEAR && H.pos.x > 90) { say(G, 'ti_pulse', .3); T.heard = (T.heard || 0) + dt; }
@@ -66,7 +72,7 @@ const STEP = {
   },
   // three islands swim ahead of him, never out of his sight, and wait when he falls back. The way is long enough for one talk
   lure(T, dt, H, B) { /* nothing ever holds him off out here. Where he would run into her islands they go under before him, she swims on beneath the water and comes up again farther ahead, the way he is going */
-    const G = T.G, R = T.rig, d = dist(T) - 40; const near = dist(T); T.nearing = damp(T.t < dt * 1.5 ? closing(T, H, B) : T.nearing, (T.nearWas - near) / dt || 0, 6, dt); T.nearWas = near; if (!T.dip && !T.gone && near - max(0, T.nearing) * (T.t < 1 ? 1.6 : 1) < 80) T.dip = T.t || .01; else if (T.dip && T.t - T.dip > 1.2 && near > 140 && T.nearing < 9 && R.base.x > 210) { T.dip = 0; G.emit('tillyup', {}); } T.pose = { ...asleep, dy: T.gone ? DEEP.hid : T.dip ? DEEP.dip : DEEP.sleep }; T.k = { all: 1, dy: T.dip ? 1.3 : T.gone ? .5 : 1 }; const left = T.lead.end - 130 - T.ls, want = d > 420 ? 0 : clamp(50 - (d - 26) * .42, 9, 54); T.lv = damp(T.lv, T.dip ? clamp(80 - (near - 130) * .6, 40, 80) : want, T.dip ? 2.4 : .8, dt);
+    const G = T.G, R = T.rig, d = dist(T) - 40; const near = dist(T), tight = min(rockAt(R.base.x, R.base.z, O_).d, rockAt(T.lead.at(T.ls + 45, a).x, a.z, O_).d); /* too narrow for her: she goes under the water there */ T.nearing = damp(T.t < dt * 1.5 ? closing(T, H, B) : T.nearing, (T.nearWas - near) / dt || 0, 6, dt); T.nearWas = near; if (!T.dip && !T.gone && (near - max(0, T.nearing) * (T.t < 1 ? 1.6 : 1) < 80 || tight < 40)) { T.dip = T.t || .01; T.slim = tight < 40 && near > 82; } else if (T.dip && T.t - T.dip > 1.2 && near > (T.slim ? 90 : 112) && near - T.nearing > (T.slim ? 86 : 104) && tight > 46 && R.base.x > 210) { T.dip = 0; G.emit('tillyup', {}); } if (T.dip && T.t > (T.wakeAt || 0)) { T.wakeAt = T.t + .45; G.emit('tillywake', { p: v(R.base.x, .3, R.base.z) }); } /* the sea boils over her, so that he sees where she is */ T.pose = { ...asleep, dy: T.gone ? DEEP.hid : T.dip ? DEEP.dip : DEEP.sleep }; T.k = { all: 1, dy: T.dip ? 1.3 : T.gone ? .5 : 1 }; const left = T.lead.end - 130 - T.ls, want = d > 420 ? 0 : clamp(50 - (d - 26) * .42, 9, 54); T.lv = damp(T.lv, T.dip ? max(want, near < 125 && !T.slim ? 80 : 0) : want, T.dip ? 2.4 : .8, dt);
     if (T.t > 9) say(G, 'ti_after'); if (d > 520 || G.fight || state(G).course?.on) { home(T); return; }
     const off = hypot(H.pos.x - SEA.p[0], H.pos.z - SEA.p[1]); if (left < 90 && off > 300 && !T.gone) /* she lets him come nearer first */ T.lv = damp(T.lv, left < 40 ? 0 : 7, 2, dt); else if (left < 60) T.gone = true;
     T.ls += T.lv * dt; T.lead.at(T.ls, R.base); T.lead.at(T.ls + 14, a); if (a.distanceTo(R.base) > 2) R.yaw = wrap(R.yaw + clamp(wrap(atan2(a.x - R.base.x, a.z - R.base.z) - R.yaw), -.7 * dt, .7 * dt)); if (T.gone && R.S.dy < DEEP.sleep - 34 && off < 330 && G.stands()) { T.gone = false; arrive(T); }

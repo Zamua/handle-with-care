@@ -3,7 +3,7 @@ const KEY = 'hob.wait', { min, max } = Math, round = x => Math.round(x * 100) / 
 export class LoadBar {
   constructor(slot) { this.el = slot.querySelector('b'); try { this.was = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { this.was = {}; } this.k = 0; }
   // all: bytes to come, kind: the first load of the page or the way to another place, which take differently long
-  start(all, kind) { const w = this.was[kind]; this.kind = kind; this.all = all; this.got = 0; this.t = performance.now(); this.busy = false; this.steps = []; this.share = w ? min(.7, max(.15, w[0] / (w[0] + w[1]))) : .5; this.move(0, 0); }
+  start(all, kind) { const w = this.was[kind]; this.kind = kind; this.all = all; this.got = 0; this.t = performance.now(); this.busy = false; this.steps = []; this.share = w ? min(.85, max(.15, w[0] / (w[0] + w[1]))) : kind === 'start' ? .8 : .5; /* the very first time everything has to come over the network */ this.move(0, 0); }
   move(k, secs) { this.run?.cancel(); this.run = null; this.k = k; this.el.style.transition = secs ? `transform ${secs}s` : 'none'; this.el.style.transform = pos(k); }
   on(n) { if (this.busy) return; this.got += n; const k = min(1, this.got / this.all) * this.share; if (k - this.k > .004) this.move(k, .25); }
   // the files are here. Two pictures' time, so that the movement has begun before the page stops
