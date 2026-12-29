@@ -1,0 +1,1 @@
+window.FIGHT = { place: 'city', check: 'tower-boss', zone: 'tower', done: ['met:dot', 'part:wheel', 'part:pendulum', 'part:hand', 'd:clock-wheel', 'd:clock-pendulum', 'd:clock-hand', 'struck', 'towed'], lvl: 4, parts: [.62, .30], at: [17, 40], sec: 62, r: 34, in: 23, c: [0, 0], go(g, G) { this.c = [G.tower.o.x, G.tower.o.z]; g.own.go.twboss(); g.own.over.boss(); } };

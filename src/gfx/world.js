@@ -112,14 +112,14 @@ export class WorldGfx {
     const p = J.probe, t = new THREE.Data3DTexture(arr(Uint8Array, p.d), ...p.n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uProbe.value = sent(t); U.uProbeLo.value.set(...p.lo); U.uProbeSz.value.set(...p.n.map(x => x * p.cell)); this.probe = t;
   }
   // does a piece reach into the way from the camera to him? Only there points drop out, and a shader that drops points keeps the card from passing over what is hidden
-  between(box, p) { const h = U.uHero.value; if (h.w < -.5) return false; b1.copy(box).expandByScalar(.8); dir.set(h.x, h.y, h.z).sub(p); const l = dir.length(); if (l > 11.2) return false; if (b1.containsPoint(p)) return true; way.set(p, dir.divideScalar(l)); return !!way.intersectBox(b1, hit) && hit.distanceTo(p) < l; }
+  between(box, p) { const h = U.uHero.value; if (h.w < -.5) return false; const o = U.uFoe.value; if (o.w > .01) { b1.copy(box).expandByScalar(2); dir.set(o.x, o.y, o.z).sub(p); const l = dir.length(); if (l > 7) { way.set(p, dir.divideScalar(l)); if (way.intersectBox(b1, hit) && hit.distanceTo(p) < Math.min(l - 7, 11)) return true; } } b1.copy(box).expandByScalar(.8 + 1.2 * U.uGive.value); dir.set(h.x, h.y, h.z).sub(p); const l = dir.length(); if (l > 11.2 + 3 * U.uGive.value) return false; if (b1.containsPoint(p)) return true; way.set(p, dir.divideScalar(l)); return !!way.intersectBox(b1, hit) && hit.distanceTo(p) < l; }
   // once a picture, before it is drawn
   step(focus) {
     const qn = this.R.qn, p = this.R.cam.position, edge = { high: 60, mid: 34, low: 24, least: 18 }[qn] || 42, full = { high: 11, mid: 9 }[qn] || 12, far = { high: 48, mid: 32, low: 24, least: 18 }[qn] || 38;
     const O = this.hides; O?.see(p); let turn = 0; const cut = this.eye.distanceToSquared(p) > 16; this.eye.copy(p);   // after a cut everything is looked at anew at once, or walls are missing for a few pictures
     for (const m of this.chunks) {
       if (O) { const u = m.userData, b = u.box; u.own_ ??= m.L[0]; if (cut) u.off = b.distanceToPoint(p); if ((turn++ + O.n) % (u.hid ? 2 : 5) === 0 || cut || O.off) u.hid = u.off > 6 && !u.back && !(this.loose && u.own) && O.box(b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z); }
-      const u = m.userData, k = u.kinds, e = u.off = u.box.distanceToPoint(p), n = e < 1.3 || e < 9 && this.between(u.box, p); if (O && !u.lod) m.geometry = m.L[0] = u.hid ? NONE : u.own_; if (!k) continue;
+      const u = m.userData, k = u.kinds, e = u.off = u.box.distanceToPoint(p), n = e < 1.3 + .8 * U.uGive.value || e < (U.uFoe.value.w > .01 ? 11 : 9) && this.between(u.box, p); if (O && !u.lod) m.geometry = m.L[0] = u.hid ? NONE : u.own_; if (!k) continue;
       if (u.lod) { const w = u.away || 0, f = u.back || e > edge * (w > 1 ? .92 : 1) ? 2 : e > full * (w > 0 ? .85 : 1) ? 1 : 0; if (f !== u.away) { u.away = f; m.geometry = m.L[0] = u.lod[f]; } m.L[1] = u.lod[u.back || e > 9 ? 2 : 1]; if (O) m.geometry = m.L[0] = u.hid ? NONE : u.lod[f]; }
       if (n !== !!u.close) { u.close = n; k.forEach((q, i) => { m.material[i] = (n ? this.fade : this.by)[q]; }); }
     }

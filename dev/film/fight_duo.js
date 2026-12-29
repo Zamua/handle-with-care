@@ -1,0 +1,1 @@
+window.FIGHT = { place: 'home', check: 'lane', zone: 'yard', done: ['lit:harbour', 'lit:market', 'lit:front', 'lit:hill', 'net'], c: [-80.4, 27.3], r: 10, lvl: 4, parts: [.64, .30], at: [18, 42], sec: 66, go(g) { g.own.go.boss(); g.own.over.boss(); } };

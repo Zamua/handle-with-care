@@ -1,5 +1,5 @@
 // The scenes at the clock tower as films. What the words mean: src/film.js. The words themselves: tower_story.js
-import { duo } from '../../film.js'; import { introduce } from '../../intro.js'; import { tow } from './tow_banner.js'; import { env } from '../city_make.js'; import { LINES } from './tower_story.js'; import { onlookers } from './onlookers.js';
+import { duo } from '../../film.js'; import { introduce } from '../../intro.js'; import { tow } from './tow_banner.js'; import { env } from '../city_make.js'; import { LINES } from './tower_story.js'; import { onlookers } from './onlookers.js'; import { own } from './tower_boss.js'; import { DUSK } from './dusk.js'; import { CHANGE, LOCKS } from './tow_robot.js';
 export default K => {
   const { act, snd, v, sm, R } = K, { sin, cos, PI, min, max } = Math, H = () => K.G.hero, hob = K.hob, go = () => K.own.go, O = () => K.G.tower.o, w = (x, y, z) => { const o = O(); return [o.x + x, o.y + y, o.z + z]; }, at = (x, y, z) => () => w(x, y, z);
   const put = (x, y, z, yaw) => { const h = H(); h.put(...w(x, y, z), yaw); h.vel.set(0, 0, 0); h.st = 'ground'; h.gliding = false; h.lock = true; h.landT = 9; }, stay = () => { act.walk = null; H().vel.set(0, 0, 0); }, turn = (yaw, sec = .6) => { act.turn = { from: H().yaw, to: yaw, t: 0, d: sec }; };
@@ -41,8 +41,31 @@ export default K => {
     ],
     end() { hob.watch(null); const f = f_(); if (f) f.look = null; },
   };
+  // ---- he gets up. Places are his own: x to his left, z ahead, y from the ground. run: his clock goes (the seconds are in tow_robot.js)
+  let run = 0; const his = (x, y, z) => () => { const p = own(f_(), x, y, z); return [p.x, p.y, p.z]; }, key = (x, y, z, k = 1.5, col = '#ffe0b4') => ({ at: his(x, y, z), col, r: 12, k }), SND = { stamp: p => { snd('slam', p, 1.2); snd('boom', p, .6); K.shake(.7); }, lock: p => { snd('metal', p, 1.1); snd('clonk', p, 1.2); K.shake(.2); }, fist: p => { snd('clang', p, 1.1); K.shake(.3); }, roar: p => { snd('roar', p, 1.3); snd('horn', p, 1.2); K.shake(1); } };
+  const change = {
+    lines: LINES.change, light: [],
+    start() {
+      const f = f_(), o = O(), h = H(), r = 24.2; run = 0; f.to('change'); f.look = h.pos; if (h.seat) K.G.city.board?.off(); K.G.quiet = true; stay(); const w0 = Math.atan2(f.pos.x - o.x, f.pos.z - o.z), s = Math.sign(sin(Math.atan2(h.pos.x - o.x, h.pos.z - o.z) - w0)) || 1, w1 = w0 + s * .56;
+      put(sin(w1) * r, 0, cos(w1) * r, 0); h.yaw = Math.atan2(f.pos.x - h.pos.x, f.pos.z - h.pos.z); f.yaw = h.yaw + PI; f.toH = f.yaw; hob.watch(v(f.pos.x, f.pos.y + 3, f.pos.z)); snd('motor', f.pos);
+    },
+    step(dt) { const f = f_(); if (!f || f.st !== 'change') return; const t0 = f.s; f.s = run ? min(CHANGE - .02, f.s + dt) : 0; f.talk = K.ui.sp && K.ui.who === 'tow' ? .10 + .34 * Math.abs(sin(K.T * 8.5)) * (.6 + .4 * sin(K.T * 3.1)) : .04; for (const [t, n] of LOCKS) if (t0 < t && f.s >= t) SND[n](own(f, 0, 3, 0)); if (t0 < .55 && f.s >= .55) { snd('motor', f.pos, 1.5); snd('high', f.pos, .7); } if (t0 < 1.4 && f.s >= 1.4) { snd('slam', f.pos, .8); K.shake(.5); snd('squeak', f.pos, 1); } hob.watch(own(f, 0, f.s < 1 ? 3 : 7, 0)); },
+    shots: [
+      { say: 0, pre: .35, post: .15, light: [key(-3, 4, 7)], cam: { at: his(-2.6, 1.3, 9.6), look: his(.1, 2.5, 3), to: { at: his(-2.0, 1.2, 8.4) }, ease: 'lin', mm: 34, hand: .4, f: 5 } },
+      // up on his tail
+      { t: 1.80, light: [key(5, 3, 8, 3), key(-5, 6, 5, 2.4, '#9fc4ff')], go() { run = 1; }, cam: { at: his(6.6, .6, 11.6), look: his(0, 2.4, 0), to: { at: his(5.6, .5, 11.2), look: his(0, 5.0, -.5) }, d: 1.5, ease: 'io', mm: 25, roll: t => -.10 + .10 * sm(.6, 1.4, t), hand: .7, f: 9, blur: .5 } },
+      // one boot, the other
+      { t: 1.25, light: [key(3, 3, 6), key(-5, 5, -4, 1.4, '#9fc4ff')], cam: { at: his(-3.6, .45, 8.4), look: his(0, 2.2, 0), to: { at: his(-3.0, .5, 10.2), look: his(0, 4.8, 0) }, ease: 'io', mm: 21, roll: .06, hand: .8, f: 7 } },
+      // wheels, a fist, the crane over his shoulder
+      { t: 1.25, light: [key(4, 8, 7), key(-5, 9, -4, 1.4, '#9fc4ff')], cam: { at: his(6.4, 4.6, 9.2), look: his(.7, 6.4, .3), to: { at: his(2.4, 4.4, 10.2), look: his(-.2, 6.4, .3) }, ease: 'io', mm: 28, roll: -.05, hand: .5, f: 5, blur: .5 } },
+      // and there he is
+      { t: 1.75, light: [key(-4, 3, 8, 1.7), key(5, 9, -4, 1.6, '#9fc4ff')], cam: { at: his(-3.4, .7, 11.0), look: his(0, 4.4, 0), to: { at: his(-2.4, .6, 9.6), look: his(0, 5.6, 0) }, ease: 'out', mm: 21, roll: t => .07 * (1 - sm(.4, .8, t)), hand: .9, f: 9 } },
+      { t: 1.5, light: [key(-4, 3, 8, 1.4)], cam: { at: his(-1.6, 1.3, 20), look: his(0, 4.4, 0), wait: .3, mm: 24, to: {}, hand: .5, f: 9, play: 1 } },
+    ],
+    end() { hob.watch(null); K.G.quiet = false; const f = f_(); if (f) { f.look = null; f.talk = 0; } },
+  };
   // ---- quiet
-  const dusk = { ...env, sun: [1, .46, .30], sunI: 2.6, zen: [.035, .06, .24], hor: [.52, .26, .42], haze: [.26, .17, .34], hazeSun: [1.0, .40, .28], gi: [1.75, 1.6, 2.5], gnd: [.20, .13, .24], cloud: .36, stars: .6, exposure: 1.08, bloom: 1.35 }, late = { ...dusk, sunI: .8, sun: [1, .38, .30], zen: [.02, .035, .15], hor: [.30, .15, .32], haze: [.12, .09, .22], hazeSun: [.5, .2, .2], gi: [1.05, 1.0, 1.9], stars: .9, exposure: 1.05, bloom: 1.5 }, night = { ...dusk, gi: [2.2, 1.95, 2.6], sunI: 1.6, exposure: 1.12 };
+  const dusk = DUSK, late = { ...dusk, sunI: .8, sun: [1, .38, .30], zen: [.02, .035, .15], hor: [.30, .15, .32], haze: [.12, .09, .22], hazeSun: [.5, .2, .2], gi: [1.05, 1.0, 1.9], stars: .9, exposure: 1.05, bloom: 1.5 }, night = { ...dusk, gi: [2.2, 1.95, 2.6], sunI: 1.6, exposure: 1.12 };
   // Mrs Tock walks: from here to there in so many seconds
   let T0 = 0, tk = null; const P = () => K.own.go, tock = (x, z, yaw, y = 0) => { tk = [...w(x, y, z), yaw]; P().twtock(tk); }, step = (x0, z0, x1, z1, sec, yaw, wait = 0) => (t, dt) => { const u = min(1, max(0, (t - wait) / sec)), on = u > 0 && u < 1, h = tockG().h; const q = w(x0 + (x1 - x0) * u, 0, z0 + (z1 - z0) * u); h.pos.set(...q); h.vel.set(on ? (x1 - x0) / sec : 0, 0, on ? (z1 - z0) / sec : 0); h.yaw = yaw; }, tockG = () => K.own.go.twwho();
   const SX = 179, SY = 116.3, SZ = -78, warm = (x, y, z, k = 1.2, r = 5) => ({ at: at(x, y, z), col: '#ffca86', r, k }), tl = (dx = 1.2, dz = 1.6) => ({ at: ['tock', dx, .5, dz], col: '#ffd8a0', r: 4.5, k: 1.15 });
@@ -55,7 +78,7 @@ export default K => {
     lines: LINES.ending, light: [lamp(-.7)],
     start() { act.boss = null; K.beaten(false); K.G.quiet = true; K.music('calm'); stay(); R.env(dusk); P().twwave(0, .10); P().twcable(false); P().twhang(true); P().twdoor(0, true); put(1.2, 0, 21.5, PI); hob.watch(v(...w(-7.2, 5, 13.5))); K.G.city.board && (K.G.city.board.pos.set(...w(9, .1, 27))); },
     shots: [
-      { say: 0, pre: 2.2, post: 1.2, light: [warm(-4.5, 1.6, 19, 1.5, 9)], cam: { at: at(-4.4, .7, 22.2), look: at(-7.1, 5.6, 14.0), to: { at: at(-4.9, .55, 20.8), look: at(-7.1, 4.4, 14.2) }, ease: 'io', mm: 23, hand: .2, f: 9 }, do: [[.4, () => snd('squeak', v(...w(-7, 8, 14)))], [1.9, () => snd('steam', v(...w(-7, 8, 14)), .5)]] },
+      { say: 0, pre: 2.2, post: 1.2, light: [warm(-4.5, 1.6, 19, 1.5, 9)], cam: { at: at(-3.6, .7, 25.6), look: at(-7.1, 9.6, 14.0), to: { at: at(-4.4, .55, 23.4), look: at(-7.1, 7.6, 14.2) }, ease: 'io', mm: 23, hand: .2, f: 9 }, do: [[.4, () => snd('squeak', v(...w(-7, 8, 14)))], [1.9, () => snd('steam', v(...w(-7, 8, 14)), .5)]] },
       // the great door
       { t: 4.6, light: [warm(0, 2.6, 15.5, 1.6, 9)], go() { P().twdoor(1); tock(0, 13.6, 0); hob.watch(v(...w(0, 1.4, 14))); }, each: step(0, 13.4, 0, 17.8, 2.6, 0, 1.7), cam: { at: at(3.4, 1.9, 26.2), look: at(.3, 1.7, 14), to: { at: at(2.9, 1.7, 24.6), look: at(.2, 1.4, 15.4) }, ease: 'io', mm: 28, hand: .15, f: 7 } },
       seen(1, -.9, 2.0, { go() { tock(0, 17.8, 0); } }), hobs(2, { do: [[.4, () => hob.gesture('open')]] }), seen(3, .95, 1.9, { post: .8 }),
@@ -86,5 +109,5 @@ export default K => {
   };
   // it comes down on him on its rope, too big by a head: over his eyes, then to his chin
   function dome(t, wob = 0) { const B = act.stowe?.B; if (!B) return; if (t < .2) dome.did = 0; const p = B.at('head', v()), u = sm(.3, 1.7, t), s = t > 1.7 ? Math.exp(-(t - 1.7) * 5) * sin((t - 1.7) * 26) * .05 : 0; p.y += 2.4 * (1 - u) - .20 + s + wob * .4; p.k = .62; p.roll = .05 + wob; p.tilt = wob * .6; if (t > 1.7 && !dome.did) { dome.did = 1; snd('clang', p, .8); } P().twdome(p); }
-  return { strike, boss: introduce(K, boss, { name: 'The Tow Truck', col: '#e8542a', foe: f_, act: tow, light: big(1.5) }), ending };
+  return { strike, change, boss: introduce(K, boss, { name: 'The Tow Truck', col: '#e8542a', foe: f_, act: tow, light: big(1.5) }), ending };
 };

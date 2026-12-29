@@ -1,5 +1,5 @@
 // What only happens on Whistle Mountain: slides, icicles, wind, a train that never stands still, a floor that turns. G.snow holds all of it, snow.js draws it
-import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { walkIn } from './snow_engine.js'; import * as Catch from './snow_catch.js'; import { Mover } from '../sim/phys.js';
+import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { walkIn } from './snow_engine.js'; import { walls } from './snow_walls.js'; import * as Catch from './snow_catch.js'; import { Mover } from '../sim/phys.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI } = Math, a = new V3(), b = new V3(), c = new V3(), DOWN = new V3(0, -1, 0), wrap = d => atan2(sin(d), cos(d)), clamp = (x, l, h) => min(h, max(l, x));
 // the train runs above this height. The long run is higher still, but far in the west
 export const aboard = p => p.y > TRAIN && p.x > -300;
@@ -127,7 +127,7 @@ export default {
     const D = S.disc; if (D.w) { D.a = wrap(D.a + D.w * dt); const go = q => { const x = q.x, z = q.z; if (hypot(x, z) < 13) { const s = sin(D.w * dt), k = cos(D.w * dt); q.x = x * k + z * s; q.z = z * k - x * s; } }; if (p.y > 145 && p.y < TRAIN) { if (H.st === 'ground' && !H.lock) go(p); for (const f of G.foes) if (!f.k.boss && f.gnd && !f.k.fly) go(f.pos); } }
   },
   after(G, dt, I) {
-    const S = state(G), H = G.hero; rideAfter(G, S, dt); walkIn(G, S, dt);
+    const S = state(G), H = G.hero; rideAfter(G, S, dt); walkIn(G, S, dt); walls(G, S, dt);
     // the cable goes into the cloud, and comes out of it beside the track (snow_catch.js)
     if (H.rail?.r.id === 'cable' && H.rail.s > H.rail.r.len - 5) { H.rail.r.off = G.time + 1; Catch.start(G, S, true); } else Catch.after(G, S, dt);
     const z = G.zones.flat; if (z?.fin && G.doors.bar3 && !G.doors.bar3.open) G.open('bar3');

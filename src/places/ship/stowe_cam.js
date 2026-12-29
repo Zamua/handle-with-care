@@ -12,5 +12,5 @@ export function view(C, G, f, dt, play, touch) {
   if (bare && play && W.bare?.down) C.yaw += wrap(way + .62 - C.yaw) * min(1, dt * 2.2);
   // up at the rim of the copper: from beside him and a little above, so that he does not hide the one who looks out
   const D = play && !H.dead ? W.dome : null; if (D && D.k >= 1 && !D.open && H.tilt && H.pos.y > FLOOR + 1.8) { const m = D.m.pos, w = atan2(H.pos.x - m.x, H.pos.z - m.z) + .75, y = FLOOR + DOME.h; perch.eye.set(m.x + sin(w) * 6.4, y + 2.3, m.z + cos(w) * 6.4); const l = hypot(perch.eye.x, perch.eye.z); if (l > 25) { perch.eye.x *= 25 / l; perch.eye.z *= 25 / l; } perch.at.set(m.x * .6 + H.pos.x * .4, y + .35, m.z * .6 + H.pos.z * .4); C.perch = perch; }
-  C.zoom = !play ? 0 : bare ? 20 * max(0, 1 - max(0, far - 4) / 8) : !hid && !trio ? [0, 0, touch ? 3 : 9, 15][lay] * min(1, max(0, (far - 5) / 6)) : 0; G.thin = [.2, .4, .8, .9][lay];
+  C.zoom = !play ? 0 : bare ? 20 * max(0, 1 - max(0, far - 4) / 8) : !hid && !trio ? [0, 0, touch ? 3 : 9, f.st === 'pounce' ? 8 : 15][lay] * min(1, max(0, (far - 5) / 6)) : 0; G.thin = [.2, .4, .8, .9][lay];
 }

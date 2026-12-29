@@ -1,0 +1,1 @@
+window.FIGHT = { place: 'ship', check: 'door', zone: 'boss', done: ['d:out', 'house', 'ball'], c: [0, 0], r: 15, lvl: 5, parts: [.70, .40], at: [30, 60], sec: 90, go(g, G) { g.own.go.greatstowe(); g.own.over.ship_boss(); } };

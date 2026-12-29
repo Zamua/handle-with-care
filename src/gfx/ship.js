@@ -22,7 +22,7 @@ const BEAM_F = COMMON + `uniform vec4 uA,uB; uniform float uK; in vec3 vW,vN; in
  float a=body*(.30+.75*smoothstep(.35,.75,st)+ring)*smoothstep(0.,.05,u.y)*(.55+.45*u.y);vec3 c=mix(vec3(.10,.62,1.),vec3(.70,1.,1.),st*st);o=vec4(c*2.2,a*uK);}`;
 export class Fleet {
   constructor(R) {
-    this.R = R; this.gear = new Gear(R, 'ship', SHIPS); for (const l of this.gear.L) l.m.renderOrder = -3; this.n = this.b = 0; this.warm = true;
+    this.R = R; this.gear = new Gear(R, 'ship', SHIPS, 'GIVE'); for (const l of this.gear.L) l.m.renderOrder = -3; this.n = this.b = 0; this.warm = true;
     const { w, l } = HATCH, plane = new THREE.PlaneGeometry(w, l).rotateX(PI / 2), bar = (x, z, a, b) => new THREE.BoxGeometry(a, .34, b).translate(x, 0, z), rim = join([bar(-w / 2 - .16, 0, .32, l + .64), bar(w / 2 + .16, 0, .32, l + .64), bar(0, -l / 2 - .16, w, .32), bar(0, l / 2 + .16, w, .32)]);
     // hull, hole, hold, in this order: the hole takes away what the hull has written into the depth, so that one really looks in
     const cut = mat(HOLD_V, 'precision highp float; out vec4 o; void main(){gl_FragDepth=1.;o=vec4(0.);}', { extra: { colorWrite: false, depthFunc: THREE.AlwaysDepth } });

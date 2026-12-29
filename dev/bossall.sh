@@ -1,0 +1,4 @@
+# every boss once, on the real page as on a phone lying down, through all his signature moves: sh dev/bossall.sh foreman night ... out/all-<boss>.mp4, -sheet.jpg and .txt (ends with ALL MOVES or MISSING ...)
+export CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"; mkdir -p out
+for b in "$@"; do P=$(sed -n "s/.*place: '\([a-z]*\)'.*/\1/p" dev/film/fight_$b.js); n=all-$b; echo "window.ALL = '$b';" > out/$n-page.js
+  Q="?place=$P" TOUCH=1 PAGE=1 QUAL=mid node dev/film.mjs . out/$n.mp4 844x390 30 dev/film/fight_$b.js dev/film/bossfight.js dev/film/clips.js out/$n-page.js dev/film/allmoves.js > out/$n.txt 2>&1; rm out/$n-page.js; ffmpeg -nostdin -y -v error -i out/$n.mp4 -vf "fps=1/2,scale=400:-2,tile=6x15" -frames:v 1 -q:v 3 out/$n-sheet.jpg; done; grep -hE "ALL MOVES|MISSING|rror" out/all-*.txt

@@ -1,0 +1,1 @@
+window.END = 1;

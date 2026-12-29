@@ -1,5 +1,5 @@
 // How a last fight ends. A boss who still has something to say afterwards is not blown to pieces: the last blow stops him, he staggers to the place where the scene after the fight finds him, and there he goes down in one piece.
-// A place names that spot: beaten: { zone, t: the boss, at: [x, y, z, yaw], fall: seconds he takes to go down, sink: how far his middle goes into the floor, who: his name in the lines, rails: the middle [x, z] of a turntable he stands on, turn(G, angle) turns it }. The same body is in the scene, also when a saved game begins with it (then he is down already).
+// A place names that spot: beaten: { zone, t: the boss, at: [x, y, z, yaw], fall: seconds he takes to go down, sink: how far his middle goes into the floor, up: how high he hangs in the end, who: his name in the lines, rails: the middle [x, z] of a turntable he stands on, turn(G, angle) turns it }. The same body is in the scene, also when a saved game begins with it (then he is down already).
 // f.down: 0 on his feet, 1 down. foreman.js, cloud_boss.js and snow_cast.js show what that looks like
 import { sm, clamp, wrap } from './pose.js';
 const { sin, cos, min, max, hypot, atan2, PI } = Math, STOP = .85;
@@ -19,7 +19,7 @@ export class Beaten {
     if (!H.lock) { const x = H.pos.x - f.pos.x, z = H.pos.z - f.pos.z, l = hypot(x, z) || 1, r = f.k.r + .9; if (l < r && H.pos.y < f.pos.y + 3) { const k = min(r - l, 9 * dt); H.pos.x += x / l * k; H.pos.z += z / l * k; } }
     if (was === 0) { snd('metal', f.pos, 1.3); snd('steam', f.pos); K.shake(.7); K.slow = .35; } if (at(.4)) K.slow = 1;
     if (t < T1 && Math.random() < dt * 9) fx.sparks(f.mid, 4, '#ffd27a', 5); if (Math.random() < dt * (t < T2 ? 16 : 5)) fx.puff(f.mid.clone().add({ x: K.rnd(-1, 1), y: K.rnd(0, 1.5), z: K.rnd(-1, 1) }), 1, '#dfe3e8', .7, 1.2, 1.3, 2.2);
-    if (at(T2)) { snd('slam', f.pos); snd('metal', f.pos, .8); K.shake(.9); for (let i = 0; i < 22; i++) { const w = i / 22 * 2 * PI, q = f.pos.clone(); q.x += cos(w) * f.k.r; q.z += sin(w) * f.k.r; q.y += .15; fx.puff(q, 1, '#cfc4b0', 1, 3.5, .9); } }
+    if (at(T2)) { snd('slam', f.pos); snd('metal', f.pos, .8); K.shake(.9); if (!spot.up) for (let i = 0; i < 22; i++) { const w = i / 22 * 2 * PI, q = f.pos.clone(); q.x += cos(w) * f.k.r; q.z += sin(w) * f.k.r; q.y += .15; fx.puff(q, 1, '#cfc4b0', 1, 3.5, .9); } }
     if (at(T2 + .5)) K.audio.sting('won'); if (at(T2 + this.wait)) { const go = this.done; this.done = null; this.t = 1e3; go(); }
   }
 }

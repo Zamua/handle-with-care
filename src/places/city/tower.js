@@ -27,7 +27,7 @@ export class Tower {
 const LEAD = { wheel: [-1.92, [-6.6, -9.6], [-6.6, -7.6]], pendulum: [-2.02, [-6.4, 5.6]] }, lead = (T, id, v) => { const q = LEAD[id]; if (v && q) { const L = q.slice(1).map(([x, z]) => [T.o.x + x, T.o.z + z]); v.view = q[0]; v.to = L.pop(); v.via = L; } return v; };
 const near = (T, p, r = 60) => hypot(p.x - T.o.x, p.z - T.o.z) < r;
 export default {
-  id: 'tower', who: WHO, talk: TALK, near: {}, films, cast, place: { boss: 'city_boss', bossName: 'The Tow Truck', sells: 'toast', staged: [], plan: [['hook', 'cars', 'hook', 'drive'], ['drive', 'hook', 'cars', 'hook'], ['cars', 'drive', 'hook', 'drive', 'hook']], beaten: { zone: 'tower', t: 'tow', who: 'tow', at: [98.5, 5, -39.4, PI], fall: 1.1 } },
+  id: 'tower', who: WHO, talk: TALK, near: {}, films, cast, place: { boss: 'city_boss', bossName: 'The Tow Truck', sells: 'toast', staged: [], beaten: { zone: 'tower', t: 'tow', who: 'tow', at: [98.5, 5, -39.4, 0], fall: 3.4, up: 3 } },
   ent(G, e) {
     if (e.k === 'tower') { G.tower = Object.assign(new Tower(G, e), { lifts: G.tower?.lifts || [] }); return true; }
     if (e.k === 'elevator' && e.need) { const l = new Elevator(G, e); l.need = e.need; l.through = e.need === 'wheel'; ((G.tower ??= {}).lifts ??= []).push(l); return true; }

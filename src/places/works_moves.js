@@ -1,0 +1,5 @@
+// The Sergeant's moves in numbers: the rules (works_cast.js) and what one sees of them (works_foes.js) read the same ones
+export const BELL = { n: [3, 4, 5], every: .34, lay: .30, gap: 1.6, roll: 1.6, ring: .85, r: 3.1 }, PEND = { long: 9, swing: 3.4, wide: 1.7, shove: .62 }, EMPTY = [8, 7.5, 7], MAXLOW = 13, SALUTE = .95;
+// the alarm clocks: when the first one comes out, when the row goes off, when he takes his fists from his ears. The pendulum: when he has hold of it, how long he drags it back, when it goes. The march: his back to Hob, about turn, the first step, how long, how fast the copper goes (parts of a turn), how near his boots hurt
+export const bellTime = ph => { const n = BELL.n[ph], first = .42, push = first + n * BELL.every + .52; return { n, first, every: BELL.every, lay: BELL.lay, push, bang: push + BELL.roll + BELL.ring, end: push + BELL.roll + BELL.ring + .35 }; };
+export const SWING = { grab: .95, back: 1.75, go: 2.12, end: 3.3 }, MARCH = { snap: .55, first: .95, turn: 1.74, end: 4.43, rest: 1.55, beat: .58, v: [.27, .29, .31], r: 2.9 };

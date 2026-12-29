@@ -23,7 +23,7 @@ export class SnowBank {
     [this.LG, this.LA] = shell(dress(B, p.count), lumps); this.lmesh = add(this.LG); this.most = lumps; this.L = []; this.seed = 7; this.acc = 0; this.taken = 0; this.fresh = true; this.draw();
   }
   rnd(a = 0, b = 1) { this.seed = this.seed * 16807 % 2147483647; return a + (b - a) * this.seed / 2147483647; }
-  reset() { this.h.set(this.h0); this.L.length = 0; this.seed = 7; this.fresh = true; }
+  reset() { this.h.set(this.h0); this.L.length = 0; this.seed = 7; this.fresh = true; const T = this.G.attributes.tint; T.array.fill(168); T.needsUpdate = true; }
   get on() { return this.mesh.visible; } set on(v) { this.mesh.visible = this.lmesh.visible = !!v; }
   // the height of the snow there
   at(x, z) { const u = min(this.nx - 1.001, max(0, (x - this.x0) / this.c)), w = min(this.nz - 1.001, max(0, (z - this.z0) / this.c)), i = floor(u), j = floor(w), a = u - i, b = w - j, k = j * this.nx + i, h = this.h; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + this.nx] * (1 - a) + h[k + this.nx + 1] * a) * b; }
@@ -47,6 +47,10 @@ export class SnowBank {
   slide(i0, i1, j0, j1, times) { const { h, g, nx, rough } = this, a = this.c * 1.05; for (let t = 0; t < times; t++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * nx + i; if (this.in[k]) continue; for (const o of [1, nx, -1, -nx]) { const q = k + o, d = h[k] - h[q] - a * rough[k]; if (d > 0 && !this.in[q]) { const w = min(d * .24, max(0, h[k] - g[k])); h[k] -= w; h[q] += w; } } } }
   // a round heap, or a hollow: k metres high in the middle
   heap(x, z, r, k) { const { nx, nz, c } = this, n = Math.ceil(r / c * 1.6), a = Math.round((x - this.x0) / c), b = Math.round((z - this.z0) / c); for (let j = max(1, b - n); j <= min(nz - 2, b + n); j++) for (let i = max(1, a - n); i <= min(nx - 2, a + n); i++) { const d = hypot(this.x0 + i * c - x, this.z0 + j * c - z) / r, q = j * nx + i; if (d < 1.6 && !this.in[q]) this.h[q] = max(this.g[q], this.h[q] + k * exp(-d * d * 2.6) * (.6 + .4 * this.rough[q])); } this.mark(a - n, a + n, b - n, b + n); }
+  // its color there, 0 to 255: loose snow piled up on snow would not be seen
+  shade(x, z, r, C) { const { nx, nz, c } = this, T = this.G.attributes.tint, n = Math.ceil(r / c), a = Math.round((x - this.x0) / c), b = Math.round((z - this.z0) / c); for (let j = max(0, b - n); j <= min(nz - 1, b + n); j++) for (let i = max(0, a - n); i <= min(nx - 1, a + n); i++) if (hypot(this.x0 + i * c - x, this.z0 + j * c - z) < r) { const k = (j * nx + i) * 4; for (let o = 0; o < 3; o++) T.array[k + o] = C[o]; } T.needsUpdate = true; }
+  // only a crust is left there
+  flat(x, z, r) { const { nx, nz, c } = this, n = Math.ceil(r / c), a = Math.round((x - this.x0) / c), b = Math.round((z - this.z0) / c); for (let j = max(1, b - n); j <= min(nz - 2, b + n); j++) for (let i = max(1, a - n); i <= min(nx - 2, a + n); i++) { const d = hypot(this.x0 + i * c - x, this.z0 + j * c - z) / r, q = j * nx + i; if (d < 1) { const y = this.h0[q] + .10 * this.rough[q] * (1 - d); if (this.h[q] > y) this.h[q] += (y - this.h[q]) * min(1, (1 - d) * 2.2); } } this.mark(a - n, a + n, b - n, b + n); }
   // a lump of snow in the air. on(p) when it comes down, else it makes a small heap
   toss(x, y, z, vx, vy, vz, s, on) { if (this.L.length >= this.most) this.L.shift(); this.L.push({ p: new V3(x, y, z), v: new V3(vx, vy, vz), s, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(this.rnd(0, 6), this.rnd(0, 6), 0)), w: new V3(this.rnd(-1, 1), this.rnd(-1, 1), this.rnd(-1, 1)).normalize(), r: this.rnd(1, 6), f: [this.rnd(.8, 1.2), this.rnd(.65, 1), this.rnd(.8, 1.2)], on }); return this.L.at(-1); }
   tick() {

@@ -120,7 +120,7 @@ export default {
         if (n === 'stacker') {      // a house over his head, a clap, hands behind his back again
           const t = S.t - GROW.first, k = Math.floor(t / GROW.each), u = t - k * GROW.each, box = f.box ??= { p: v(), yaw: 0, st: 'held', m: new M4() }; box.p.set(f.pos.x + sin(f.yaw) * 3.6, f.pos.y, f.pos.z + cos(f.yaw) * 3.6); box.yaw = f.yaw; box.st = 'held'; f.mark = null;
           if (S.t >= WHOLE - GROW.slide) { f.box = null; turnTo(f, f.st === 'enter' || (S.top = (S.top || 0) + dt) > 2.4 ? 'enter' : 'roar'); } else if (t < 0) turnTo(f, 'aim'); else if (u < GROW.slam) turnTo(f, 'aim'); else if (u < GROW.over + .2) { turnTo(f, 'slam'); if (f.s > .5) box.st = 'down'; } else turnTo(f, k < 2 ? 'lift' : 'enter');
-          if (f.st === 'lift') f.box = null; f.phase = 0; g.step(dt, X.fx, { ...mild(G), emit(k, e) { if (k === 'thud') X.cam.hit(.08 * max(0, 1 - e.p.distanceTo(cam) / 30)); } }); g.boss.box.on = false; g.boss.parcel.on = false;
+          if (f.st === 'lift') f.box = null; f.phase = 0; g.step(dt, X.fx, { ...mild(G), emit(k, e) { if (k === 'thud') X.cam.hit(.08 * max(0, 1 - e.p.distanceTo(cam) / 30)); } }); g.boss.box.on = false;
         } else { if (f.st === 'gavel' && f.s > 2.2) turnTo(f, 'enter'); g.step(dt, X.fx, mild(G)); }
       }
     }

@@ -5,6 +5,7 @@ const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, { sin, cos,
 const OUT = [0, .2153, -.9766], ROPE = [.16, .15, .17];
 export class Truck {
   constructor(g) { this.g = g; this.S = {}; this.roll = 0; this.v = v(); this.turn = 0; this.up = 0; this.ext = 0; this.hk = v(); this.hv = v(); this.m = new M4(); this.jaw = 0; this.steer = 0; this.spin = 0; this.tip = v(); }
+  dispose() { this.robot?.dispose(); }
   sp(n, to, dt, k = 60, d = 9) { return (this.S[n] ??= new Spring(k, d, to)).step(to, dt); }
   step(dt, t, fx, G, LX, LZ, TW) {
     const g = this.g, f = g.f, b = g.b, B = g.B, st = f.st, s = f.s, ph = f.phase || 0, W = G.tower?.war, H = G.hero, cam = fx.R.cam.position; dt = max(dt, 1e-3); f.stag = 0;
@@ -22,8 +23,9 @@ export class Truck {
     eu(b.beacon.q, 0, t * 6, 0); for (const [n, k] of [['L', 1], ['R', -1]]) eu(b['stack' + n].q, this.sp('st' + n, -acc * .002, dt, 220, 7) + sin(t * 39 + k) * .004 * shake, 0, 0);
     // ---- the crane: which way, how high, how far out
     let yaw = f.yaw + PI, up = .04, ext = 0, quick = 5; const l = W?.lash, q = W?.hook, q0 = this.sway = this.sp('sw', clamp(-om * .10, -.25, .25), dt, 40, 4);
-    const show = f.show?.n === 'tow' ? f.show : null; if (show) { yaw = f.yaw + PI + show.yaw; up = show.up; quick = show.quick; ext = show.ext || 0; } else if (hang) { up = .02; quick = 20; } else if (down) { up = mix(.3, -.06, down); yaw = f.yaw + PI - .5 * down; } else if (l && W.mode === 'chase') { yaw = atan2(l.to.x - f.pos.x, l.to.z - f.pos.z); const u = l.t / l.T; up = u < .8 ? .95 : .30; ext = u < .8 ? .2 : 1.2; quick = u < .8 ? 8 : 22; } else if (q) { yaw = q.dir; up = q.st === 'aim' ? .62 + sin(s * 9) * .05 : .46; ext = q.st === 'aim' ? 0 : .5; quick = q.st === 'aim' ? 9 : 16; } else if (hot && f.crane !== undefined) { yaw = f.crane; up = .42; }
-    else if (st === 'cars') { yaw = f.crane ?? yaw; const n = f.n || 0, u = clamp((s - .5 - n * .2) / .2); up = 1.0 - sin(u * PI) * .55; quick = 16; ext = .4; } else if (st === 'roar') { up = .9 * sm(0, .4, s) * (1 - sm(1.3, 1.9, s)) + .04; } else if (st === 'move') up = .30;
+    const show = f.show?.n === 'tow' ? f.show : null; if (show) { yaw = f.yaw + PI + show.yaw; up = show.up; quick = show.quick; ext = show.ext || 0; } else if (hang) { up = .02; quick = 20; } else if (down) { up = mix(.3, -.06, down); yaw = f.yaw + PI - .5 * down; } else if (l && W.mode === 'chase') { yaw = atan2(l.to.x - f.pos.x, l.to.z - f.pos.z); const u = l.t / l.T; up = u < .8 ? .95 : .30; ext = u < .8 ? .2 : 1.2; quick = u < .8 ? 8 : 22; } else if (q) { yaw = q.dir; up = q.st === 'aim' ? .62 + sin(s * 9) * .05 : .46; ext = q.st === 'aim' ? 0 : .5; quick = q.st === 'aim' ? 9 : 16; } else if (st === 'ball' && W?.ball) { yaw = f.crane ?? yaw; up = .95; ext = .6; quick = 14; }
+    else if (hot && f.crane !== undefined) { yaw = f.crane; up = .42; }
+    else if (st === 'roar') { up = .9 * sm(0, .4, s) * (1 - sm(1.3, 1.9, s)) + .04; } else if (st === 'move') up = .30;
     const aim = wrap(yaw - f.yaw - PI + q0); this.turn += wrap(aim - this.turn) * (1 - exp(-dt * quick)); this.turn = wrap(this.turn); if (abs(this.turn) > .9 && !down) up = max(up, .46); this.up = this.sp('up', up, dt, quick > 10 ? 190 : 90, quick > 10 ? 15 : 10); this.ext = this.sp('ext', ext, dt, 150, 16);
     eu(b.turn.q, 0, this.turn, 0); eu(b.boom.q, this.up + (hot ? tug * .04 : 0), 0, 0); b.arm.o.set(OUT[0] * this.ext, OUT[1] * this.ext, OUT[2] * this.ext);
     // ---- the hook on its rope
@@ -31,6 +33,7 @@ export class Truck {
     if (f.hang) { hk.copy(f.hang); qb.setFromAxisAngle(a.set(0, 1, 0), f.yaw + PI / 2); qb.multiply(eu(qa, 0, 0, PI)); out_ = 1; }
     else if (show?.hook) { hk.copy(show.hook); qb.setFromUnitVectors(DN, show.dir || a.copy(hk).sub(tip).normalize()); out_ = 1; this.hv.set(0, 0, 0); }
     else if (q && q.st !== 'aim') { a.set(sin(q.dir), q.st === 'stuck' ? -.12 : 0, cos(q.dir)).normalize(); hk.copy(q.p).addScaledVector(a, -1.15); qb.setFromUnitVectors(DN, a); out_ = 1; this.hv.set(0, 0, 0); }
+    else if (W?.ball && st === 'ball') { hk.copy(W.ball.p); hk.y += 1.75; qb.setFromUnitVectors(DN, a.copy(hk).sub(tip).normalize()); out_ = 1; this.hv.set(0, 0, 0); }
     else if (l && W.mode === 'chase' && l.t > l.T * .55) { const u = clamp((l.t - l.T * .55) / (l.T * .45)), e = l.t > l.T ? 1 - sm(l.T + .12, l.T + .5, l.t) : u * u; hk.copy(tip).lerp(a.copy(l.to).setY(l.to.y + 1.2), e); hk.y += sin(e * PI) * 2; qb.setFromUnitVectors(DN, a.copy(l.to).sub(tip).normalize().lerp(DN, .5).normalize()); out_ = 1; this.hv.set(0, 0, 0); }
     else { // it hangs, and swings after him; before a throw it is whirled round
       const len = q ? 1.5 : .28, w = q ? s * 11 : 0; b0.copy(tip); b0.y -= len * (q ? .35 : 1); if (q) { b0.x += sin(w) * 1.5; b0.z += cos(w) * 1.5; } if (hk.distanceTo(b0) > 14 || !this.hung) { hk.copy(b0); this.hv.set(0, 0, 0); this.hung = true; } const k = q ? 260 : 90, d = q ? 16 : 7; for (let i = 0; i < 2; i++) { c0.copy(b0).sub(hk).multiplyScalar(k).addScaledVector(this.hv, -d); this.hv.addScaledVector(c0, dt / 2); if (this.hv.length() > 60) this.hv.setLength(60); hk.addScaledVector(this.hv, dt / 2); } a.copy(hk).sub(tip); if (a.length() > len + 1.2) hk.copy(tip).addScaledVector(a.normalize(), len + 1.2); qb.setFromUnitVectors(DN, a.copy(hk).sub(tip).addScaledVector(DN, .4).normalize()); qb.multiply(eu(qa, 0, f.yaw + this.turn, 0));

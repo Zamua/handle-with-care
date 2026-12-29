@@ -1,0 +1,1 @@
+window.FIGHT = { place: 'cloud', check: 'stage', zone: 'stage', done: ['z:deck', 'z:back'], c: [0, -120], r: 12, lvl: 4, parts: [.62, .30], at: [15, 38], sec: 64, go(g) { g.own.go.boss(); g.own.over.boss(); } };

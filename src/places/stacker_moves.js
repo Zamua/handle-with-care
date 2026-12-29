@@ -1,5 +1,10 @@
 // How long each move of the Stacker takes and when it lands, for his rules (hall_cast.js) and for how he is drawn: one value for each third of the fight, or one for all
-export const MOVE = { roar: 2.4, move: [1.9, 1.7, 3.4], lift: 1.1, grip: .35, aim: [1.25, 1.05, .85], slam: 1.0, contact: .5, again: .55, caught: 1.9, hot: [5.4, 5.0, 4.6], free: .8, parcel: { first: .8, every: [.7, .62, .5], n: [2, 3, 4], rest: .7 }, broom: { wind: .8, turn: [3.3, 2.9, 2.3] } };
+export const MOVE = { roar: 2.4, move: [2.3, 2.0, 1.8], taunt: 1.15, peek: 1.8, lift: 1.1, grip: .35, aim: [1.25, 1.05, .85], slam: 1.0, contact: .5, again: .55, caught: 1.9, hot: [5.4, 5.0, 4.6], free: .8, parcel: { every: [.90, .80, .70], n: [3, 4, 5], high: 4.6, fly: 1.05, rest: 2.0 }, stack: { first: .75, every: [.58, .54, .50], n: [5, 5, 5], sight: [1.35, 1.15, 1.0], lean: .62, fall: 1.0, rest: 1.6 }, broom: { wind: 1.55, twist: 1.15, turn: [3.3, 2.9, 2.4], rest: 1.35 } };
+// Special delivery: when which parcel is thrown, caught and kicked. tau: from one throw to the next, first: the first kick, drop: how long a parcel falls from its highest point to his boot
+export function post(ph) { const P = MOVE.parcel, E = P.every[ph], tau = E / 2, g = 2 * P.high / tau ** 2, drop = Math.sqrt(2 * (P.high + 2.55) / g), first = .55 + drop + 3 * tau, n = P.n[ph]; return { E, tau, g, drop, first, n, last: first + (n - 1) * E, end: first + (n - 1) * E + P.rest }; }
+// House of boxes: when the last box is up, when he has found his line and nothing moves any more, when his hands hit the tower, when it lies
+export function tower(ph) { const P = MOVE.stack, up = P.first + (P.n[ph] - 1) * P.every[ph] + .30, lock = up + P.sight[ph], push = lock + P.lean, down = push + P.fall; return { n: P.n[ph], every: P.every[ph], first: P.first, up, lock, push, down, end: down + P.rest }; }
+export const SPOT = 3.05;   // from him to his tower
 export const BIG = { w: 3.4, h: 2.6, r: 2.2 };   // the box: open below
 export const RING = 22.8, REACH = 19.6;   // how far Hob gets from the middle of the square during the fight (a fence of tape stands just outside it, hall_tape.js), and how far out the box can come down. The crates lie up to 21.7 out
 // does the van [x, z, yaw] with its wheels at y stand between the lens e and Hob p, with some room round it? Then it is drawn see-through

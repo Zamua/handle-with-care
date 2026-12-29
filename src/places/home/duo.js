@@ -1,16 +1,17 @@
 // The two brothers together. They share what they can take: whoever is hit, it goes off the same bar, so nobody has to choose. One holds, one hits, and at the end both at once. What they run into is each other.
-// Every move is a small script (function*) that waits for the two; what the body does in each is the Foreman's own (src/sim/foes.js): hook, load, stamp, charge, hot
-import * as THREE from 'three'; import { Foe } from '../../sim/foes.js'; import { wrap } from '../../sim/hero.js'; import { DO } from './calls.js'; import { state } from '../home_rules.js';
+// Every move is a small script (function*) that waits for the two; what the body does in each is the Foreman's own (src/sim/foes.js): pounce, charge, hot; or theirs alone (pairs.js)
+import * as THREE from 'three'; import { Foe } from '../../sim/foes.js'; import { wrap } from '../../sim/hero.js'; import { tidy, smash } from '../../sim/hurl.js'; import { DO } from './calls.js'; import { state } from '../home_rules.js'; import { fetch, bat, rope, direct2, turnRope } from './pairs.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), wall = new V3(), clamp = (x, l, h) => min(h, max(l, x)), base = Foe.prototype.foreman, hit0 = Foe.prototype.hit;
-export const C = [-80.4, 8, 27.3], HP = .74, APART = 5.3, BUMP = 5.0, EDGE = 10.6;
-const PLAN = [['hook', 'wall', 'load', 'open'], ['wall', 'rings', 'hook', 'open', 'wall', 'load', 'open'], ['both', 'rings', 'wall', 'open', 'both', 'load', 'open']];
+export const C = [-80.4, 8, 27.3], HP = .74, APART = 5.3, BUMP = 7.4, EDGE = 10.6;
+// four moves that only two can do. The first in the first two parts is new in it
+const PLAN = [['pass', 'headon', 'open'], ['rope', 'headon', 'toss', 'open', 'pass', 'headon'], ['toss', 'headon', 'pass', 'open', 'rope', 'headon']];
 // where the engine drives: up the street from the harbor front, once round Hob's lane and out again
 export const TRACK = [[-67.6, 68], [-67.6, 58], [-68.2, 48], [-72, 38.5], [-79.6, 29], [-86.2, 21.6], [-90.4, 23], [-90, 31], [-84.6, 36.6], [-76.4, 37.4], [-70, 43], [-67.8, 52], [-67.6, 60], [-67.6, 68]], SPEED = 15;
 export const duo = G => state(G).duo, home = () => new V3(...C);
 export function spawn(G) {
-  const z = G.zones.yard; G.fight = z; G.clearBoss?.(); const D = state(G).duo = { G, ph: 0, turn: 0, i: 0, crashed: false, run: null, train: null, over: false }; for (const [n, x, s] of [['a', 6, -1], ['b', -6, 1]]) { const f = D[n] = G.spawnAt('foreman', C[0] + x, C[1], C[2] - 6, z, s * .5); f.home = home(); f.drop = false; f.max = f.hp = Math.round(f.max * HP); f.phase = 0; f.duo = D; f.night = n === 'a'; f.foreman = step; f.next = function () { this.to('guard'); }; f.to('enter'); }
-  D.a.bro = D.b; D.b.bro = D.a; const share = k => { D.b.hp = D.a.hp = max(0, k); };
-  D.a.hit = function (n, from, o) { const k = hit0.call(this, n, from, o); share(this.hp); return k; }; D.b.hit = function (n, from, o) { const k = hit0.call(this, n, from, o); if (this.hp <= .01) { D.a.hp = 0; D.a.lastHit = this.lastHit; this.hp = 1; D.a.die(o); } else share(this.hp); return k; }; D.b.die = () => { D.b.hp = 1; D.a.hp = 0; D.a.die({}); };
+  const z = G.zones.yard; G.fight = z; G.clearBoss?.(); const D = state(G).duo = { G, ph: 0, turn: 0, i: 0, crashed: false, run: null, train: null, over: false }; for (const [n, x, s] of [['a', 6, -1], ['b', -6, 1]]) { const f = D[n] = G.spawnAt('foreman', C[0] + x, C[1], C[2] - 6, z, s * .5); f.home = home(); f.drop = false; f.max = f.hp = Math.round(f.max * HP); f.phase = 0; f.long = 150; f.duo = D; f.night = n === 'a'; f.foreman = step; f.next = function () { this.to('guard'); }; f.to('enter'); }
+  D.a.bro = D.b; D.b.bro = D.a; /* one limit for both of them, see pace in foes.js */ const both = (f, n, from, o) => { f.room = D.room; f.roomT = D.roomT; const k = hit0.call(f, n, from, o); D.room = f.room; D.roomT = f.roomT; return k; }, share = k => { D.b.hp = D.a.hp = max(0, k); };
+  D.a.hit = function (n, from, o) { const k = both(this, n, from, o); share(this.hp); return k; }; D.b.hit = function (n, from, o) { const k = both(this, n, from, o); if (this.hp <= .01) { D.a.hp = 0; D.a.lastHit = this.lastHit; this.hp = 1; D.a.die(o); } else share(this.hp); return k; }; D.b.die = () => { D.b.hp = 1; D.a.hp = 0; D.a.die({}); };
   z.left = 1; z.wave = 0; z.waves = [[]]; return D;
 }
 // the talking is over
@@ -24,10 +25,12 @@ function step(dt, d, to, H) {
   const D = this.duo, G = this.G; if (this.dough > 0) this.dough -= dt; if (this.st === 'enter') return; if (this.st === 'guard') return guard(this, dt, to);
   if (this.st === 'lift') { const t = this.s, y0 = C[1]; this.pos.y = y0 + (t < 1.5 ? 2.6 * sin(min(1, t / 1.4) * PI / 2) : max(0, 2.6 - 24 * (t - 1.5) ** 2)); if (t > 1.5 && this.pos.y <= y0 + .01) { this.pos.y = y0; G.emit('pound', { p: this.pos.clone(), k: 1.2 }); open(this); } return; }
   if (this.st === 'drag') { const k = this.drag, x = k.x - this.pos.x, z = k.z - this.pos.z, l = hypot(x, z) || 1; if (hypot(this.pos.x - C[0], this.pos.z - C[2]) < EDGE + .6 || x * (this.pos.x - C[0]) + z * (this.pos.z - C[2]) < 0) { this.pos.x += x / l * 2.6 * dt; this.pos.z += z / l * 2.6 * dt; } this.moveV = 2.6; if (this.s > 1.5) open(this); return; }
+  if (this.st === 'fetch') return fetch(this, dt); if (this.st === 'bat') return bat(this, dt); if (this.st === 'rope') return;
+  if (this.st === 'heft') { this.yaw = wrap(this.yaw + clamp(wrap(atan2(this.bro.pos.x - this.pos.x, this.bro.pos.z - this.pos.z) - this.yaw) * 5, -3, 3) * dt * (this.s < .6 ? 1 : 0)); this.moveV = 0; if (this.s > 1.5) this.to('guard'); return; }
   if (this.phase !== D.ph) this.phase = D.ph; const hp = this.hp; this.hp = this.max * [.9, .5, .2][D.ph]; base.call(this, dt, d, to, H); this.hp = hp;
 }
 // his vents stand open: now he can be hurt
-export const open = (f, quiet) => { f.skid = f.run = 0; f.to('hot'); if (!quiet) f.G.emit('hot', { f }); };
+export const open = (f, quiet) => { f.skid = f.run = 0; f.dazed = 0; f.to('hot'); if (!quiet) f.G.emit('hot', { f }); };
 // ---- the scripts. yield: one step, gives back dt
 const wait = function* (s) { while (s > 0) s -= yield; }, until = function* (ok, most = 9) { while (!ok() && most > 0) most -= yield; };
 const free = f => f.st === 'guard', idle = function* (...L) { yield* until(() => L.every(free), 12); for (const f of L) if (!free(f)) f.to('guard'); };
@@ -37,25 +40,27 @@ const beside = (G, f, w, r) => { const g = f.at_ ??= new V3(); return () => { co
 // on the far side of Hob, seen from the brother
 const behind = (G, f, from, r) => { const g = f.at_ ??= new V3(); return () => { const H = G.hero.pos, x = H.x - from.pos.x, z = H.z - from.pos.z, l = hypot(x, z) || 1; return inside(g.set(H.x + x / l * r, 0, H.z + z / l * r)); }; };
 const back = (G, f) => { f.goal = beside(G, f, f.night ? 2.3 : -2.3, 7.5); f.fast = 3.8; };
+// a glance at each other and a nod, then it begins
+const cue = function* (D) { D.nod = D.G.time; D.cue = true; yield* wait(.62); D.cue = false; };
 const MOVES = {
-  *hook(D, L, O) { back(D.G, O); L.n = 0; L.to('hook'); L.n = 1 + D.ph > 1 ? 1 : 0; yield* idle(L); back(D.G, L); O.n = 0; O.to('hook'); yield* idle(O); },
-  *load(D, L, O) { back(D.G, O); L.to('load'); L.n = 0; if (D.ph) { yield* wait(1.4); O.to('hook'); O.n = D.ph; } yield* idle(L, O); },
-  // one on each side of him, and both stamp at once: two rings that meet where he stands
-  *rings(D, L, O) { for (const [f, s] of [[L, 1], [O, -1]]) { f.goal = beside(D.G, f, s * 1.75, 7.6); f.fast = 6; } yield* until(() => L.near < 1 && O.near < 1, 2.6); for (const f of [L, O]) { f.to('stamp'); f.n = D.ph; } yield* idle(L, O); },
-  // one goes round behind him, the other comes: the brother is the wall. Whoever steps aside in time lets them run into each other
-  *wall(D, L, O) { L.goal = null; O.goal = behind(D.G, O, L, 6); O.fast = 6.6; const H = D.G.hero; if (hypot(H.pos.x - L.pos.x, H.pos.z - L.pos.z) < 6) { L.goal = beside(D.G, L, PI, 6); L.fast = 5; } yield* until(() => O.near < 1.3, 2.8); L.goal = null; L.to('charge'); L.n = 0; yield* until(() => L.s > .62 || !(L.st === 'charge'), 2); O.goal = null; D.wall = true; yield* idle(L); D.wall = false; },
-  // both of them at him, from two sides
-  *both(D, L, O) { const G = D.G; L.goal = beside(G, L, 2.1, 8.5); O.goal = behind(G, O, L, 8); L.fast = O.fast = 7; yield* until(() => L.near < 1.2 && O.near < 1.6, 3.2); L.goal = O.goal = null; for (const f of [L, O]) { f.to('charge'); f.n = 0; } D.wall = true; yield* idle(L, O); D.wall = false; },
+  // one fetches a container and throws it to the other, who punches it on
+  *pass(D, L, O) { L.goal = null; O.goal = behind(D.G, O, L, 7); O.fast = 6.5; O.near = 9; yield* until(() => O.near < 1.6 && hypot(L.pos.x - O.pos.x, L.pos.z - O.pos.z) > 9, 2.2); O.goal = null; O.ready = 1; yield* cue(D); L.to('fetch'); yield* until(() => D.ball || L.st !== 'fetch', 3); O.ready = 0; yield* until(() => !D.ball, 6); yield* idle(L, O); },
+  // a chain between them, and Hob in the middle
+  *rope(D, L, O) { const w = atan2(L.pos.x - C[0], L.pos.z - C[2]), at = (f, k) => { const g = f.at_ ??= new V3(); f.goal = () => g.set(C[0] + sin(w) * 8.6 * k, C[1], C[2] + cos(w) * 8.6 * k); f.fast = 6.5; }; at(L, 1); at(O, -1); L.near = O.near = 9; yield* until(() => L.near < .8 && O.near < .8, 3.4); if (!free(L) || !free(O)) return; yield* cue(D); if (!free(L) || !free(O)) return; rope(D, L, O); yield* until(() => !D.rope, 14); yield* idle(L, O); },
+  // one takes the other by the belt and throws him
+  *toss(D, L, O) { L.goal = null; const g = O.at_ ??= new V3(); O.goal = () => { const H = D.G.hero.pos, x = H.x - L.pos.x, z = H.z - L.pos.z, l = hypot(x, z) || 1; return inside(g.set(L.pos.x + x / l * 4.6 + z / l * 2, 0, L.pos.z + z / l * 4.6 - x / l * 2)); }; O.fast = 7; yield* until(() => O.near < 1, 2.4); O.goal = null; if (!free(O) || !free(L)) return; yield* cue(D); if (!free(O) || !free(L)) return; L.to('heft'); O.n = 0; O.did = 0; O.high = 1; O.to('pounce'); yield* idle(L, O); },
+  // both of them at him, from two sides, chests first. If he slips out they have each other
+  *headon(D, L, O) { const G = D.G; L.goal = beside(G, L, 2.1, 8.5); O.goal = behind(G, O, L, 8); L.fast = O.fast = 7; yield* until(() => L.near < 1.2 && O.near < 1.6, 3.2); L.goal = O.goal = null; yield* cue(D); for (const f of [L, O]) { f.to('charge'); f.n = 0; } yield* idle(L, O); },
   // out of breath, and the other steps in front of him
-  *open(D, L, O) { if (D.crashed) { D.crashed = false; return; } back(D.G, O); open(L); yield* wait(2.1); if (L.st === 'hot') { const g = O.at_ ??= new V3(); O.goal = () => { const H = D.G.hero.pos, x = H.x - L.pos.x, z = H.z - L.pos.z, l = hypot(x, z) || 1; return inside(g.set(L.pos.x + x / l * 5.6 + z / l * 1.6, 0, L.pos.z + z / l * 5.6 - x / l * 1.6)); }; O.fast = 5; yield* until(() => O.near < 1 || L.st !== 'hot', 1.8); O.to('hook'); O.n = D.ph; } yield* idle(L, O); },
+  *open(D, L, O) { if (D.crashed) { D.crashed = false; return; } back(D.G, O); open(L); yield* wait(2.1); if (L.st === 'hot') { const g = O.at_ ??= new V3(); O.goal = () => { const H = D.G.hero.pos, x = H.x - L.pos.x, z = H.z - L.pos.z, l = hypot(x, z) || 1; return inside(g.set(L.pos.x + x / l * 5.6 + z / l * 1.6, 0, L.pos.z + z / l * 5.6 - x / l * 1.6)); }; O.fast = 5; yield* until(() => O.near < 1 || L.st !== 'hot', 1.8); } yield* until(() => L.st !== 'hot', 6); yield* idle(L, O); },
   // the late train. Both stand in the way and look at it
-  *train(D, L, O) { const G = D.G, T = D.train = track(G); T.on = true; G.emit('latetrain', { T }); const P = T.at(T.hit, new V3()); L.goal = () => a.set(P.x + 2.2, C[1], P.z - 2.4); O.goal = () => wall.set(P.x - 3.4, C[1], P.z + 3.1); L.fast = O.fast = 4.6; yield* until(() => T.done, 16); yield* idle(L, O); },
+  *train(D, L, O) { const G = D.G, T = D.train = track(G); const P = T.at(T.hit, new V3()); L.goal = () => a.set(P.x + 2.2, C[1], P.z - 2.4); O.goal = () => wall.set(P.x - 2.9, C[1], P.z + 2.7); L.fast = O.fast = 6.4; L.near = O.near = 9; yield* until(() => L.near < 1.2 && O.near < 1.2, 2.6); T.on = true; G.emit('latetrain', { T }); L.fast = O.fast = 4.6; yield* until(() => T.done, 16); yield* idle(L, O); },
 };
 function* script(D) {
   const G = D.G; yield* idle(D.a, D.b); for (;;) {
     if (D.next > D.ph) { D.ph = D.next; D.i = 0; D.crashed = false; for (const f of [D.a, D.b]) { f.phase = D.ph; f.goal = null; f.to('roar'); } G.emit('roar', { f: D.a, ph: D.ph }); const n = D.ph === 1 ? 4 : 3; for (let i = 0; i < n; i++) { const w = i * 2 * PI / n + .8; G.spawnAt(D.ph === 1 ? 'packer' : 'drone', C[0] + sin(w) * 10, C[1], C[2] + cos(w) * 10); } yield* idle(D.a, D.b); }
     if (D.ph && !D.ran && D.a.hp < D.a.max * .46) { D.ran = true; yield* MOVES.train(D, D.a, D.b); D.crashed = false; continue; }
-    const P = PLAN[D.ph], m = P[D.i++ % P.length], L = D.turn ? D.b : D.a, O = L.bro; if (m !== 'open') D.turn = 1 - D.turn; yield* MOVES[m](D, L, O); yield* wait(.5);
+    const P = PLAN[D.ph], m = D.G.force || P[D.i++ % P.length], L = D.turn ? D.b : D.a, O = L.bro; D.mv = m; if (m !== 'open') D.turn = 1 - D.turn; yield* MOVES[m](D, L, O); yield* wait(.5);
   }
 }
 // ---- the engine's way as a table: places every quarter of a metre
@@ -73,17 +78,19 @@ function train(G, D, dt) {
 }
 // ---- once a step, before everybody moves
 export function direct(G, dt) {
-  const D = duo(G); if (!D) return; if (D.a.gone || !G.foes.includes(D.a) && !D.over) { state(G).duo = null; return; } if (D.a.dead) { if (!D.over) { D.over = true; D.b.to('enter'); D.b.goal = null; if (D.train) D.train.on = false; for (const f of [...G.foes]) if (!f.k.boss && !f.dead) f.die({ quiet: true }); } return; }
-  if (!D.run) return; const ph = D.a.hp > D.a.max * .64 ? 0 : D.a.hp > D.a.max * .30 ? 1 : 2; if (ph > D.ph) D.next = ph; D.run.next(dt); train(G, D, dt);
-  const { a: A, b: B } = D; for (const f of [A, B]) if (f.shove) { const q = f.shove; f.pos.x += q.x * q.v * dt; f.pos.z += q.z * q.v * dt; q.v -= 34 * dt; if (q.v <= 0) f.shove = null; }
+  const D = duo(G); if (!D) return; tidy(D.a); tidy(D.b); if (D.a.gone || !G.foes.includes(D.a) && !D.over) { state(G).duo = null; return; } if (D.a.dead) { if (!D.over) { D.over = true; if (D.ball) smash(G, D.ball.q); D.ball = D.rope = null; D.b.to('enter'); tidy(D.b); D.b.goal = null; if (D.train) D.train.on = false; for (const f of [...G.foes]) if (!f.k.boss && !f.dead) f.die({ quiet: true }); } return; }
+  if (!D.run) return; const ph = D.a.hp > D.a.max * .64 ? 0 : D.a.hp > D.a.max * .30 ? 1 : 2; if (ph > D.ph) D.next = ph; D.run.next(dt); direct2(G, D, dt); turnRope(G, D, dt); train(G, D, dt);
+  const { a: A, b: B } = D; for (const f of [A, B]) if (f.shove) { const q = f.shove; if ((q.hold = (q.hold ?? 0) - dt) > 0) continue; f.pos.x += q.x * q.v * dt; f.pos.z += q.z * q.v * dt; q.v -= 34 * dt; if (q.v <= 0) f.shove = null; }
   const x = A.pos.x - B.pos.x, z = A.pos.z - B.pos.z, l = hypot(x, z) || 1, run = f => f.st === 'charge' && f.run > 2 && !f.skid;
+  // where one is going to come down the other makes room
+  for (const [f, w] of [[A, B], [B, A]]) if (f.up && f.mark && !w.up) { const X = w.pos.x - f.mark.x, Z = w.pos.z - f.mark.z, L = hypot(X, Z) || 1; if (L < 5.4) { const k = min(5.4 - L, 14 * dt); w.pos.x += X / L * k; w.pos.z += Z / L * k; } }
   // into each other: both see stars
-  if (l < BUMP + .5 && (run(A) || run(B)) && !A.shove && !B.shove) { const q = [A, B].find(run), w = q.bro; if (cos(q.yaw) * (w.pos.z - q.pos.z) + sin(q.yaw) * (w.pos.x - q.pos.x) > l * .5) { D.crashed = true; const p = A.pos.clone().add(B.pos).multiplyScalar(.5).setY(C[1] + 3.6); open(q); open(w, true); q.shove = { x: -sin(q.yaw), z: -cos(q.yaw), v: 5 }; w.shove = { x: sin(q.yaw), z: cos(q.yaw), v: 5 }; G.emit('brothers', { p }); } }
-  if (l < APART) { const k = max(4.4 - l, min((APART - l), (run(A) || run(B) || A.shove || B.shove ? 18 : 6) * dt)), still = f => f.st !== 'guard' || !f.goal, wa = still(A) && !still(B) ? 0 : still(B) && !still(A) ? 1 : .5; A.pos.x += x / l * k * wa; A.pos.z += z / l * k * wa; B.pos.x -= x / l * k * (1 - wa); B.pos.z -= z / l * k * (1 - wa); }
+  if (l < BUMP + .5 && (run(A) || run(B)) && !A.shove && !B.shove) { const q = [A, B].find(run), w = q.bro; const beside = run(A) && run(B) && l < APART - .3 /* side by side after him: their shoulders meet */; if (beside || cos(q.yaw) * (w.pos.z - q.pos.z) + sin(q.yaw) * (w.pos.x - q.pos.x) > l * .5) { const e = beside ? [(w.pos.x - q.pos.x) / l, (w.pos.z - q.pos.z) / l] : [sin(q.yaw), cos(q.yaw)]; D.crashed = true; const p = A.pos.clone().add(B.pos).multiplyScalar(.5).setY(C[1] + 3.6); open(q); open(w, true); q.dazed = w.dazed = 1; q.shove = { x: -e[0], z: -e[1], v: 13, hold: .13 }; w.shove = { x: e[0], z: e[1], v: 13, hold: .13 }; G.emit('brothers', { p }); } }
+  if (l < APART && !A.up && !B.up) { const k = max(min(4.4 - l, .35), min((APART - l), (run(A) || run(B) || A.shove || B.shove ? 18 : 6) * dt)), still = f => f.st !== 'guard' || !f.goal, wa = still(A) && !still(B) ? 0 : still(B) && !still(A) ? 1 : .5; A.pos.x += x / l * k * wa; A.pos.z += z / l * k * wa; B.pos.x -= x / l * k * (1 - wa); B.pos.z -= z / l * k * (1 - wa); }
   for (const f of [A, B]) { const x = f.pos.x - C[0], z = f.pos.z - C[2], l = hypot(x, z), R = EDGE + 1; if (l > R) { f.pos.x = C[0] + x / l * R; f.pos.z = C[2] + z / l * R; } if ((f.shove || f.st === 'guard') && f.inWall(f.pos.x, f.pos.z, wall)) f.pos.add(wall); }
 }
 // ---- the neighbors can do something about the big ones, too: they open the moment
-const big = (G, n) => { const D = duo(G); return !D?.run || D.a.dead ? [] : [D.a, D.b].filter(f => !/roar|hot|lift|drag|enter/.test(f.st)).sort((x, y) => x.pos.distanceToSquared(n.p) - y.pos.distanceToSquared(n.p)).slice(0, 1); };
+const big = (G, n) => { const D = duo(G); return !D?.run || D.a.dead ? [] : [D.a, D.b].filter(f => !/roar|hot|lift|drag|enter|pounce|heft|fetch|bat|rope/.test(f.st)).sort((x, y) => x.pos.distanceToSquared(n.p) - y.pos.distanceToSquared(n.p)).slice(0, 1); };
 for (const [who, at, st] of [['oakley', .6, 'drag'], ['finch', .9, 'lift'], ['baker', .7, 'stuck']]) {
   const was = { ...DO[who] }; DO[who].pick = (G, n) => { const L = who === 'baker' ? [] : was.pick(G, n); return L.length ? L : duo(G)?.run && G.fight ? big(G, n) : was.pick(G, n); };
   DO[who].step = (G, n, dt) => { const f = n.L[0]; if (!f?.duo) return was.step(G, n, dt); if (n.hit || n.t < at || f.dead) return; n.hit = 1; f.skid = f.run = 0; if (st === 'stuck') { f.stuck = 3.2; f.dough = 3.2; G.emit('dough', { n, f }); open(f); } else { f.drag = n.p; f.to(st); G.emit(st === 'lift' ? 'lifted' : 'dragged', { n, f }); } };

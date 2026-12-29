@@ -1,0 +1,3 @@
+process.env.PLACE='ship'; const { start } = await import('./home-kit.mjs'); const K = start({ done: ['r:room1','r:room2','r:room3','z:belts','z:stairs'] }, { at: 'clocks', silent: true }), G=K.G; G.ballroom.settled?.(G); for (let i=0;i<30;i++) K.tick(); const ph = G.ph || G.phys; console.log(Object.keys(G).filter(k=>/ph/.test(k)));
+for (let z=8; z<=50; z+=2) { let l=''; for (let x=26;x<=48;x+=1) { const f=ph.floor(x,41,z,60); const y=typeof f==='number'?f:f?.y??f?.p?.y; l+=(y===undefined||y===null?'   .':String(Math.round(y)).padStart(4)); } console.log(String(z).padStart(3),l); }
+process.exit(0)
