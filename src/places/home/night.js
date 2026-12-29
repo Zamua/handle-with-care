@@ -12,7 +12,7 @@ export default {
   id: 'night',
   ent(G, e) { if (e.k !== 'tugs') return false; G.tugs = e.L.map(([x, y, z, w]) => ({ p: new V3(x, y, z), yaw: w * DEG })); return true; },
   place: { gear: 'home_gear.bin' },
-  who: { pip: ['Small bomb', 1, 620] },
+  
   make(X) {
     let G_ = null, row = null, net = null, torn = 9; const hole = new V3(); const begin = () => { G_ = { trolley: new X.Gear(X.R, 'trolley', 1), pot0: new X.Gear(X.R, 'pot0', 1), tug: new X.Gear(X.R, 'tug', 8), balloon: new X.Gear(X.R, 'balloon', 6) }; row = new Bombs(X.R, 7); }, bomb = (x, y, z, yaw, s = 1.3, tip = 0) => { q.setFromEuler(eu.set(tip, yaw + PI, 0, 'YXZ')); row.bomb(M.compose(a.set(x, y + .245 * s, z), q, b.setScalar(s))); };
     return {

@@ -1,5 +1,5 @@
 // Everything anybody says in the town by night, but for the people in the streets (home_talk.js). The rules for the lines are in DESIGN.md
-export const WHO = { night: ['The Night Foreman', 0, 96, 'home_face2.webp'], baker: ['The Baker', 1, 260, 'home_face.webp', 8], finch: ['Mr Finch', 2, 330, 'home_face.webp', 8], master: ['The station master', 3, 150, 'home_face.webp', 8], plough: ['The Big Plough', 4, 80, 'snow_face2.webp'], ambrose: ['Mrs Ambrose', 7, 470, 'home_face.webp', 8], pip: ['Small bomb', 1, 620] };
+export const WHO = { night: ['The Night Foreman', 0, 96, 'home_face2.webp'], baker: ['The Baker', 1, 260, 'home_face.webp', 8], finch: ['Mr Finch', 2, 330, 'home_face.webp', 8], master: ['The station master', 0, 150, 'snow_face.webp'], plough: ['The Big Plough', 4, 80, 'snow_face2.webp'], ambrose: ['Mrs Ambrose', 7, 470, 'home_face.webp', 8] };
 export const NAMES = { n_base1: 'Rubber duck, well shaken', n_base2: 'Alarm clock, fast asleep', n_base3: 'Left slipper', n_base4: 'Jigsaw, one piece missing', n_front1: 'One piece of a jigsaw', n_front2: 'Tin of odd buttons', n_front3: 'Right slipper', n_front4: 'Ship in a bottle', n_hill1: 'Birdcage, door open', n_hill2: 'Photo of somebody\'s cat', n_hill3: 'Trumpet full of socks', n_hill4: 'Night light, shaped like a moon' };
 export const TALK = {
   // rock, harbour

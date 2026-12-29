@@ -1,5 +1,5 @@
 // Everything anybody says. Rules for the lines are in DESIGN.md. Every line has a name of its own, so a voice can be put to it later: scene.number
-export const WHO = { hob: ['Hob', 0, 300], dennis: ['Dennis', 1, 520], nan: ['Nan', 2, 430], stowe: ['Gordon Stowe', 3, 210], foreman: ['The Foreman', 4, 110], tannoy: ['Loudspeaker', 3, 230], oakley: ['Mrs Oakley', 2, 460], sergeant: ['The Sergeant', 4, 150], bombs: ['The bombs', 1, 520] };
+export const WHO = { hob: ['Hob', 0, 300], dennis: ['Dennis', 1, 520], nan: ['Nan', 2, 430], stowe: ['Gordon Stowe', 3, 210], foreman: ['The Foreman', 4, 110], tannoy: ['Loudspeaker', 3, 230], oakley: ['Mrs Oakley', 0, 460, 'home_face.webp', 8], sergeant: ['The Sergeant', 0, 150, 'works_face2.webp', 3], bombs: ['The bombs', 1, 520, 'works_face2.webp', 3], pip: ['Small bomb', 2, 620, 'works_face2.webp', 3] };
 // while you play: [who, what]
 export const TALK = {
   // shouted when they go over the edge, one after the other. Never on the screen

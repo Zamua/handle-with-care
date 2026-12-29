@@ -1,5 +1,5 @@
 // Everything anybody says on Whistle Mountain. The rules for the lines are in DESIGN.md
-export const WHO = { master: ['The station master', 2, 150, 'snow_face.webp'], ambrose: ['Mrs Ambrose', 5, 470, 'wood_face.webp'], plough: ['The Big Plough', 4, 84, 'snow_face2.webp'], baker: ['The baker', 5, 210] };
+export const WHO = { master: ['The station master', 2, 150, 'snow_face.webp'], ambrose: ['Mrs Ambrose', 5, 470, 'wood_face.webp'], plough: ['The Big Plough', 4, 84, 'snow_face2.webp'], baker: ['The baker', 0, 210, 'hall_face.webp', 2] };
 export const NAMES = { s_mitten: 'One mitten, left', s_globe: 'Snow globe, cracked', s_sledge: 'Sledge, very fast', s_carrot: 'Carrot. A snowman wants it back', s_skate: 'Ice skate, size nine', s_flask: 'Flask of warm soup', s_ticket: 'Ticket to the seaside', s_bell: 'Bell from a cow', s_scarf: 'Scarf, three metres', s_goggles: 'Goggles, foggy', s_lamp: 'Railway lamp, red', s_cushion: 'Cushion from first class' };
 export const TALK = {
   s_drift: [['dennis', 'The snowboards are all gone, but there\'s an ironing board left. Let\'s slide down the ice on that!'], ['hob', 'Good idea. Then we\'ll get there without a single wrinkle.']],

@@ -1,5 +1,5 @@
 // Everything anybody says in the great ship. The rules for the lines are in DESIGN.md
-export const WHO = { derek: ['Derek', 0, 120, 'ship_face.webp', 8], doorman: ['The Doorman', 1, 190, 'ship_face.webp', 8], mover: ['A robot', 2, 210, 'ship_face.webp', 8], mover2: ['Another robot', 2, 230, 'ship_face.webp', 8], baker: ['The Baker', 1, 260, 'home_face.webp', 8], finch: ['Mr Finch', 2, 330, 'home_face.webp', 8] };
+export const WHO = { derek: ['Derek', 0, 120, 'ship_face.webp', 8], doorman: ['The Doorman', 1, 190, 'ship_face.webp', 8], mover: ['A robot', 2, 210, 'ship_face.webp', 8], mover2: ['Another robot', 2, 230, 'ship_face.webp', 8], baker: ['The Baker', 1, 260, 'home_face.webp', 8], finch: ['Mr Finch', 2, 330, 'home_face.webp', 8], elder: ['An old neighbour', 5, 360, 'city_face2.webp', 9], local: ['A neighbour', 2, 320, 'city_face2.webp', 9] };
 export const NAMES = { s9_base1: 'Umbrella for two', s9_base2: 'Hat with a bite out of it', s9_base3: 'Glove, no other glove', s9_base4: 'Door key, no door', s9_moves1: 'Cushion that has seen a lot', s9_moves2: 'Snow globe, half melted', s9_moves3: 'Upside-down vase', s9_moves4: 'Roller skate', s9_door1: 'Dancing shoe', s9_door2: 'Whisk', s9_house1: 'Hob\'s old lunch box', s9_house2: 'Tin of tea, nearly empty' };
 export const TALK = {
   // the hatch: whoever stays there

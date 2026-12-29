@@ -4,6 +4,8 @@ import * as THREE from 'three'; import { damp, chase, clamp, wrap, sm, Spring } 
 const TRAIL = { foot: [13, .5], ride: [36, 0], near: [52, 0], bolt: [14, 0] };
 // the same for its height, from "so many times a second" as a plain follower would have it. Its second order lets no single step of a stair through
 const FEEL = [[0, 0], [.34, 0], [-.34, 0], [0, .28]], e2 = new V3(), e3 = new V3(), f2 = new V3();
+// on a touch screen a boss's life bar hangs lower: close to a big one it looks so much higher over him, so that his face is under the bar, not behind it
+const UP = 4;
 const quick = k => 2 / (1 / k + 1 / 60);
 export class Cam {
   // the first wall that way. What stands on an open floor (prey.open) is none: the shader lets it make way. A fourth value names a mover there that is none from above either
@@ -34,7 +36,7 @@ export class Cam {
     if (h.rail) this.yaw += wrap(h.yaw - this.yaw) * min(1, dt * (this.free > .5 ? 3 : .3));
     // somebody who has to stay in the picture (prey: p his middle, r how much room he takes, up: how far over him it looks, so that he stands lower in the picture, soft: out in the open, where posts don't count and it goes in and out gently, as without him, open: [x, z, r] a floor on which nothing that stands counts as a wall): left alone it comes round to him and looks up at him, and it never backs into him
     const pr = this.prey; let round = 0, near0 = 0; if (pr && this.free > .5 && !h.rail && !I.still) {
-      const x = pr.p.x - h.pos.x, z = pr.p.z - h.pos.z, l = hypot(x, z) || 1, y = pr.p.y + (pr.up || 0) - h.pos.y - 1.3; a.set(h.pos.x, h.pos.y + 1.3, h.pos.z); const r = this.wall(a, d.set(-x / l, 0, -z / l), 6, 2), s0 = wrap(Math.atan2(x, z) - this.yaw);
+      const x = pr.p.x - h.pos.x, z = pr.p.z - h.pos.z, l = hypot(x, z) || 1, y = pr.p.y + (pr.up ?? (I.touch && this.boss && pr.r > 2 ? UP * sm(16, 8, l) : 0)) - h.pos.y - 1.3; a.set(h.pos.x, h.pos.y + 1.3, h.pos.z); const r = this.wall(a, d.set(-x / l, 0, -z / l), 6, 2), s0 = wrap(Math.atan2(x, z) - this.yaw);
       // a wall close behind him: then it stands along that wall instead (k: how far round him) and looks between the two of them. Behind him it would stick to his head, and he would hide the one he fights
       let k = 0; if (r && abs(r.n.y) < .7) {
         const n = Math.atan2(r.n.x, r.n.z) + (r.n.x * x + r.n.z * z < 0 ? PI : 0), way = Math.atan2(x, z), gap = r.d * abs(cos(way - n)), m = Math.acos(clamp((.4 - gap) / 7, -1, 1)), off = wrap(way + PI - n); if (!this.by || abs(off) < PI - .5) this.by = off < 0 ? -1 : 1;

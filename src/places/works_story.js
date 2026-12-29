@@ -1,5 +1,5 @@
 // Everything anybody says in the clockworks. The rules for the lines are in DESIGN.md
-export const WHO = { tock: ['Mrs Tock', 0, 330, 'works_face.webp', 2], mouse: ['Wim', 1, 560, 'works_face.webp', 2], pip: ['Small bomb', 1, 620] };
+export const WHO = { tock: ['Mrs Tock', 0, 330, 'works_face.webp', 2], mouse: ['Wim', 1, 560, 'works_face.webp', 2] };
 export const NAMES = { w7_ball: 'Football, slightly oily', w7_ruler: 'School ruler', w7_egg: 'Egg timer, four minutes', w7_music: 'Music box, one tune', w7_train: 'Toy train, wound up', w7_cuckoo: 'Cuckoo, no clock', w7_watch: 'Pocket watch, right twice a day', w7_metro: 'Metronome, in a hurry', w7_oil: 'Oil can', w7_top: 'Spinning top', w7_alarm: 'Alarm clock number twelve', w7_duck: 'Clockwork duck' };
 export const TALK = {
   k_village: [['mouse', 'Did Mrs Tock send you? We haven\'t seen her since the robots came.'], ['hob', 'She\'s back, and she\'s waiting by the lift.'], ['mouse', 'Oh no, and I haven\'t done the washing up!']],

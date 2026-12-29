@@ -1,5 +1,5 @@
 // Everything anybody says in Tall Acre. The rules for the lines are in DESIGN.md
-export const WHO = { ambrose: ['Mrs Ambrose', 5, 470, 'wood_face.webp'], night: ['The Night Foreman', 4, 96] };
+export const WHO = { ambrose: ['Mrs Ambrose', 5, 470, 'wood_face.webp'], night: ['The Night Foreman', 0, 96, 'home_face2.webp'] };
 export const NAMES = { boot: 'One boot, full of water', umbrella: 'Umbrella, used as a bucket', wig: 'Wig, wind-blown', antler: 'One antler', kettle: 'Kettle, still warm', plate: 'Fancy plate, never used', spoon: 'Wooden spoon, chewed', ladder: 'Ladder, one rung', teeth: 'Somebody\'s teeth', pillow: 'Pillow, damp', oar: 'Oar, no boat', cake: 'Cake. Still good?' };
 export const TALK = {
   w_isle: [['hob', 'They\'ve wrapped up a whole tree.'], ['dennis', 'I can hear birds still inside it!']],
