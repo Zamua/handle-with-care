@@ -2,6 +2,7 @@
 import * as THREE from 'three'; import { KNOCK } from './sim/knock.js'; import { dozing } from './places/goals.js';
 // all in a field of 24 by 24, drawn like the other buttons: one shape, cream with a dark line round it
 export const ICON = {
+  map: 'M0 3.500L7.300 0v20.500L0 24zM8.800 0l6.400 3.500V24l-6.400-3.500zM16.700 3.500L24 0v20.500L16.700 24z',
   cart: 'M-1 1h4.600l1.200 4H24l-2.800 10.500H7L3 4.300H-1zM8.800 17.800a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18.800 17.800a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
   talk: 'M3.500 1h17A3.500 3.500 0 0 1 24 4.500v9a3.500 3.500 0 0 1-3.500 3.500H12l-6.500 6.500V17h-2A3.500 3.500 0 0 1 0 13.500v-9A3.500 3.500 0 0 1 3.500 1zM6.200 7.200a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800zM12 7.200a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800zM17.800 7.200a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800z',
   bolt: 'M9 6.500h6l3.200 5.500-3.200 5.500H9L5.800 12zM12-1.500A13.500 13.500 0 0 1 24.500 7l2.200-.8-2.300 6.800-6-3.800 2.500-.9A9.700 9.700 0 0 0 12 2.300zM12 25.500A13.500 13.500 0 0 1-.5 17l-2.200.8L-.4 11l6 3.800-2.500.9A9.700 9.700 0 0 0 12 21.700z',
@@ -29,6 +30,7 @@ export function use(G, { touch = false, pad = false, news = false } = {}) {
   // a round button that a throw would hit now: how one throws, until he has done it a few times
   if (!n) { const o = G.aimKnock, b = dozing(G); if (b) return to('', why(G, b), b.p, 1.5, ''); return o && o.seen > .3 && (G.stats.knocks || 0) < KNOCK.words ? to('wrench', touch || pad ? 'Hold to throw' : 'Throw', o.p, 1.0, 'thr') : null; } const p = n.p || n.v?.p || H.pos;
   if (n.k === 'shop') return to('cart', news ? 'New gun' : touch ? '' /* her own sign and the cart say it */ : 'Nan\'s', p, 3.1);
+  if (n.k === 'van') return to('map', 'Map', p, 2.9);
   if (n.k === 'valve') return to('bolt', 'Hold to turn', p, 1.6);
   if (n.k === 'hook') return n.v.reel ? to('reel', 'Grapple', p, 1.2) : to('hook', 'Hold to swing', p, 1.1);
   if (n.k === 'ride') return to('board', 'Ride', p, 1.3);

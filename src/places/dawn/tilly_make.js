@@ -1,5 +1,5 @@
 // How Big Tilly is drawn and what she sounds like: her body on her bones (tilly_rig.js), the three islands, what sticks in her (tilly_gear.js), the water she moves (tilly_sea.js) and runs off her (tilly_falls.js) and where the camera looks, because she is bigger than any picture. What she does: tilly_rules.js. Her scenes: tilly_film.js
-import { rockAt } from './far_rocks.js'; import * as THREE from 'three'; import { SEA, get, begin, over, lay, isleY, UP, SLAM, FAT, setOff } from './tilly_rules.js'; import { SP, damp, sm } from './tilly_rig.js'; import { Stuck } from './tilly_gear.js'; import { state } from '../dawn_rules.js'; import { Water } from './tilly_sea.js'; import { Falls } from './tilly_falls.js'; import { Sky } from './tilly_sky.js'; import { tide, still, swell } from './tilly_swell.js'; import { waves } from '../../sim/swell.js'; import { storm } from './tilly_storm.js'; import { Cuts } from './tilly_cuts.js'; import { Rest } from './tilly_rest.js'; import { U } from '../../gfx/shaders.js';
+import { rockAt } from './far_rocks.js'; import * as THREE from 'three'; import { SEA, get, begin, over, lay, isleY, UP, SLAM, FAT, setOff } from './tilly_rules.js'; import { SP, damp, sm } from './tilly_rig.js'; import { Stuck } from './tilly_gear.js'; import { state, isRight } from '../dawn_rules.js'; import { Water } from './tilly_sea.js'; import { Falls } from './tilly_falls.js'; import { Sky } from './tilly_sky.js'; import { tide, still, swell } from './tilly_swell.js'; import { waves } from '../../sim/swell.js'; import { storm } from './tilly_storm.js'; import { Cuts } from './tilly_cuts.js'; import { Rest } from './tilly_rest.js'; import { U } from '../../gfx/shaders.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, v = (x = 0, y = 0, z = 0) => new V3(x, y, z), clamp = (x, l = 0, h = 1) => min(h, max(l, x)), wrap = a => atan2(sin(a), cos(a)), rnd = (l, h) => l + random() * (h - l), a = v(), b = v(), c = v(), q = new Q4(), M = new M4(), N = new M4(), ONE = v(1, 1, 1), X1 = v(1, 0, 0);
 // how far beside the way he goes the camera may look, and how wide she may stand from the middle before it turns at all
 const SIDE = 1.9, FREE = .5, FAR = 150;
@@ -95,7 +95,7 @@ export default X => {
       // it goes on right out of the last picture: she stands over him with her arms up
       tilly() { const T = T_(); if (!T || T.st !== 'intro') return; const G = X.G, H = G.hero, C = T.check, r = T.rig; S.film = null; state(G).ride.pos.y = .3; H.lock = false; lay(T, C.p.x + sin(C.yaw) * FAR, C.p.z + cos(C.yaw) * FAR, C.yaw + PI, 18); r.S.lift = max(r.S.lift, .8); begin(T); battle(); X.cam.snap(H, C.yaw); },
       tillyoff() { const T = T_(); S.film = null; X.G.hero.lock = false; if (T?.st === 'stir') setOff(T); },
-      tillyend() { const T = T_(); if (!T || T.st !== 'end') return; const p = S.pearl?.p.clone(), G = X.G; S.film = S.pearl = null; G.hero.lock = false; hushed(); X.music('calm'); over(T, p); },
+      tillylit() { S.ended(); }, tillyend: S.ended = () => { const T = T_(); if (!T || T.st !== 'end') return; const p = S.pearl?.p.clone(), G = X.G; S.film = S.pearl = null; G.hero.lock = false; hushed(); X.music('calm'); over(T, p); },
     },
     on: {
       spawn({ f }) { if (f.t === 'tilly') hide(f); },
@@ -121,7 +121,7 @@ export default X => {
       tillywake({ p }) { const [x, z] = free(p.x, p.z, 20); S.W?.spot(x, z, 16, .85, 4, { r1: 34 }); throwUp(v(x, p.y, z), .3, 7, 22); },
       tillyup() { const T = T_(); loud('tsurge', T.mid, .7); for (const m of T.rig.isle) { a.setFromMatrixPosition(m).setY(.3); throwUp(a.clone(), .5, 14, 34); S.W?.spot(a.x, a.z, 20, .9, 3.4, { r1: 40 }); } },
       tillyfling({ p }) { X.ui?.tip?.(); /* no board of the ride while he climbs */ snd('high', p); throwUp(p.clone(), .35, 2.5, 22); }, tillysoak({ p }) { snd('splash', p, 1.4); throwUp(p.clone(), .4, 3, 26); X.cam.hit(.7); }, tillyrode({ p }) { snd('whoosh', p, 1.3); snd('high', p); throwUp(p.clone(), .6, 4, 40); X.hob.clock?.set('happy', 1.4); X.cam.hit(.4); },
-      tillytired({ p }) { act.boss = null; S.whirl = null; snd('gong', p); X.fx.star(p, 9, '#ffd0a0', .7); if (X.G.shown) X.play('tillyend'); else { hushed(); X.music('calm'); }; },
+      tillytired({ p }) { act.boss = null; S.whirl = null; snd('gong', p); X.fx.star(p, 9, '#ffd0a0', .7); if (X.G.shown) X.play(isRight(X.G, 'rock') ? 'tillylit' : 'tillyend'); else { hushed(); X.music('calm'); }; },
       tillysleeps() { reset(); X.store?.(); }, tillylost() { act.boss = null; reset(); X.music('calm'); },
     },
     tick(dt, G) {

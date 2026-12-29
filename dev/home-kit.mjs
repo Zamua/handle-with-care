@@ -1,12 +1,12 @@
 // The town by night without pictures: the real rules, driven by keys alone. import { start } from './home-kit.mjs'; bake first: python3 bake/home.py dry. PLACE=dawn: the same for the town before sunrise
 import fs from 'fs'; import esbuild from 'esbuild'; const DIR = '/tmp/view'; fs.mkdirSync(DIR, { recursive: true });
-fs.writeFileSync('src/.home-' + process.pid + '.js', `export { Game } from './sim/game.js'; export { PLACES } from './places/index.js'; export * as rules from './places/home_rules.js'; export * as THREE from 'three';` + (globalThis.KIT || ''));
+fs.writeFileSync('src/.home-' + process.pid + '.js', `export { Game } from './sim/game.js'; export { PLACES, placeOf } from './places/index.js'; export * as rules from './places/home_rules.js'; export * as THREE from 'three';` + (globalThis.KIT || ''));
 const OUT = DIR + '/home' + process.pid + '.mjs'; try { await esbuild.build({ entryPoints: ['src/.home-' + process.pid + '.js'], bundle: true, format: 'esm', platform: 'node', outfile: OUT, logLevel: 'error', loader: { '.png': 'dataurl' } }); } finally { fs.unlinkSync('src/.home-' + process.pid + '.js'); }
-export const MORE = await import(OUT), { Game, PLACES, rules, THREE } = MORE; fs.unlinkSync(OUT);
+export const MORE = await import(OUT), { Game, PLACES, placeOf, rules, THREE } = MORE; fs.unlinkSync(OUT);
 const B = fs.readFileSync(process.env.BIN || `/tmp/${process.env.PLACE || 'home'}-dry.bin`), buf = B.buffer.slice(B.byteOffset, B.byteOffset + B.length), n = new DataView(buf).getUint32(0, true), J = JSON.parse(Buffer.from(buf, 4, n));
 const LOOKS = new Set(['washer', 'nut', 'spring', 'soup', 'ammo', 'solder']);
 export function start(save = {}, o = {}) {
-  const P = PLACES[process.env.PLACE || 'home'], W = { J, arr: (T, [a, l]) => new T(buf, 4 + n + a, l), more: P.more, less: P.less }, ev = {}, LOUD = new Set(['check', 'zone', 'won', 'lamps', 'door', 'boss', 'h:dead', 'h:hook', 'h:rail', 'lost', 'balloon', 'caught', 'letgo', 'called', 'nettorn', ...(o.loud || [])]);
+  const id_ = process.env.PLACE || 'home', P = placeOf(id_, { place: id_, ...save }), W = { J, arr: (T, [a, l]) => new T(buf, 4 + n + a, l), more: P.more, less: P.less }, ev = {}, LOUD = new Set(['check', 'zone', 'won', 'lamps', 'door', 'boss', 'h:dead', 'h:hook', 'h:rail', 'lost', 'balloon', 'caught', 'letgo', 'called', 'nettorn', ...(o.loud || [])]);
   const K = { ev, T: 0, ok: true }, G = K.G = new Game(W, (k, d) => { ev[k] = (ev[k] || 0) + 1; if (LOUD.has(k) && !o.silent) console.log('   ', K.T.toFixed(1), k, d?.id || d?.z?.id || d?.n?.id || d?.b?.id || d?.what || ''); o.on?.(k, d); }, { ...P.guest, check: o.at || P.first, ...save }, P), H = K.H = G.hero, dt = 1 / (+process.env.FPS || 60) /* FPS=120: as on a fast screen */, mz = new THREE.Vector3();
   // the page draws a coin by its look, one it doesn't know stops the game there
   { const coin = G.coin.bind(G); G.coin = (p, k, v, look) => { if (!LOOKS.has(look)) K.bad('nobody can draw this coin:', k, look); return coin(p, k, v, look); }; }

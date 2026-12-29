@@ -16,6 +16,8 @@ export class Rocket {
   get back() { return this.mode === 'back'; }
   // mode: back, feet or null, for the next picture. now: without the way there
   set(mode, now) { if (mode === this.mode) return; const far = !this.mode || !mode || now; if (!far) { this.p0.copy(this.hob.B.root.elements ? a.copy(this.P).applyMatrix4(N.copy(this.hob.B.root).invert()) : this.P); this.q0.copy(this.Q).premultiply(q.setFromRotationMatrix(this.hob.B.root).invert()); this.s0 = this.size; this.y0 = this.at.clone(); this.t0 = this.tip; } this.mode = mode; this.k = far ? 1 : 0; if (!mode) this.hob.b.dennis.loose = null; }
+  // a scene cuts to a close shot of the two (on) or away from it, and it has to be right in that very picture
+  close(on) { if (on === !!this.over) return; this.over = on; if (this.mode === (on ? 'feet' : 'back')) this.set(on ? 'back' : 'feet', true); }
   // while his body is posed, before the bones are worked out. chest: where his chest is and how it is turned; root: he himself
   pose(dt, chest, root, size) {
     const B = this.hob.b.dennis, back = this.back; if (!this.mode) return; const T = back ? HANG : RIDE; this.fold = damp(this.fold, back ? 1 : 0, 12, dt); if (this.k < 1) this.k = min(1, this.k + dt / (back && this.p0.z > .6 ? .5 : TIME[this.mode]));

@@ -20,7 +20,7 @@ export const angle = (mm, as) => { const f = lens(mm); return as < 1.7 ? min(100
 // Dennis speaks: both of them from the front, Hob faces where he faces and Dennis looks over the shoulder on the side of the camera. a: how far to the side (its sign picks the shoulder), r: how far away
 export const duo = (hero, a = .5, r = 1.9, { y = .06, mm = 42, f = 4, near = .2, hand = .22, light, col = '#fff0d8', k = 1 } = {}) => {
   const at = (a, r, h) => () => { const p = hero(); return [p.pos.x + sin(p.yaw + a) * r, p.pos.y + h, p.pos.z + cos(p.yaw + a) * r]; }, d = Math.sign(a), look = () => { const p = hero(); return [p.pos.x + cos(p.yaw) * d * .13, p.pos.y + 1.10, p.pos.z - sin(p.yaw) * d * .13]; };
-  return { cam: { at: at(a, r, 1.16 + y), look, to: { at: at(a * .92, r - near, 1.15 + y) }, ease: 'lin', mm, hand, f, focus: 'dennis' }, light: light || [{ at: at(a + d * .55, 1.7, 1.75), col, r: 4, k }] };
+  return { over: true /* Dennis over his shoulder, also while they ride (riding.js) */, cam: { at: at(a, r, 1.16 + y), look, to: { at: at(a * .92, r - near, 1.15 + y) }, ease: 'lin', mm, hand, f, focus: 'dennis' }, light: light || [{ at: at(a + d * .55, 1.7, 1.75), col, r: 4, k }] };
 };
 const trail = (p, a, b, dt, k) => { if (!k) return p.copy(b); for (const i of ['x', 'y', 'z']) p[i] = follow(p[i], a[i], b[i], dt, k); return p; };
 export class Film {

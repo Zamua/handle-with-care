@@ -36,9 +36,11 @@ export default {
   rooms: [...HILL.rooms, [-84.1, -76.5, 45.2, 49.4, 7.8, 11.4, [-81.35, 10.1, 47.2]], [-83.7, -81.1, 41.8, 45.2, 7.8, 10.8, [-82.4, 10.2, 43.2]], [-80.1, -74.7, 41.8, 44.4, 7.8, 11.4, [-77.4, 10.3, 42.8]]],   // inside Hob's house: living room, hall, workshop
   holes: [[-79.8, 46.2, 1.7]],   // in Hob's roof (sim/ledge.js)
   beaten: { zone: 'light', t: 'foreman', who: 'foreman', at: [72, 6.2, 50, 2.35] },
-  gifts: { found: 'tacker', market: 'paint' }, sells: 'horn',   // gifts: the weapon that comes with a won fight (by zone); found: lies in the open. sells: what Nan has for sale once the boss is beaten, one a place. The toaster waits for place 6
+  gifts: { found: 'tacker', market: 'paint' }, finds: { tilly: 'clam' }, sells: 'horn',   // gifts: the weapon that comes with a won fight (by zone); found: lies in the open. sells: what Nan has for sale once the boss is beaten, one a place. The toaster waits for place 6
   vanAt: [-71.9, 8, 43.2, 180, 1.6],   // the bake has it 0.9 m deep in the wall of the shop (which is at x -73.5, so 1.6 from the middle of the van)
   sayAt: { gate: [-78, 8, 37.5, 5], light: [74, 3.6, 22.4, 4] },   // where a talk begins, if elsewhere than in the bake: at the start, and with the lighthouse in full view
+  // the lighthouse, which Stowe has by the end. Its hole and the earth round it are in the bake, under its foot
+  taken: { by: 'end', at: [78, 63.5, 5.65], over: 6.3, y: 6.2, lost: { glasses: 'lp_light6' } /* it lay on the gallery: now on the last raft that led there */, tag: 7, left: [[4.95, -.2], [4.85, .02], [4.55, .2], [4.1, .46], [3.6, .42], [2.9, .2], [1.8, .09], [.8, .07], [0, .07]] },
   staged: ['market'],   // these words are a scene, played as soon as the fight of the same name is on (and before it moves)
   // crates that are something else than the bake says: x, y, z, kind. Explosive ones moved away from an edge he would be blown off
   crateAs: [[60, 3, 2.6, 'w'], [65.3, 3, -47.2, 'w'], [-90, 11, -66, 'b']],

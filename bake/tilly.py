@@ -34,7 +34,10 @@ SORE = [((-66.5, -11, -29.5), 6.0), ((-21.8, 18.3, 47), 5.0), ((0, 18.5, 70), 5.
 def sore(P):
     """1 in the middle of a wound, running out to 0 where the skin is well again; and the rim that has swollen round it"""
     p = P / K; m, sw = np.zeros(P.shape[:-1]), np.zeros(P.shape[:-1]); n = .10 * noise(P, .05, 31.)
-    for c, r in SORE: d = np.linalg.norm(p - V(*c), axis=-1) / r + n; m = np.maximum(m, smooth(1.25, .15, d)); sw = sw + bell(d - .48, .20) - 1.3 * bell(d, .24)
+    for i, (c, r) in enumerate(SORE):
+        if i: d = np.linalg.norm(p - V(*c), axis=-1) / r + n; m = np.maximum(m, smooth(1.25, .15, d)); sw = sw + bell(d - .48, .20) - 1.3 * bell(d, .24); continue
+        # the one in her flank is a long ragged tear, aslant, never a round spot with a hole in it
+        q = p - V(*c); u = q[..., 1] * .5 + q[..., 2] * .866; w_ = q[..., 1] * .866 - q[..., 2] * .5 + 1.1 * np.sin(u * .9) + 8 * n; d = np.sqrt((u / 1.7) ** 2 + (w_ / .42) ** 2 + (q[..., 0] / 1.2) ** 2) / r; m = np.maximum(m, .72 * smooth(1.15, .2, d)); sw = sw + .35 * bell(d - .7, .25) - .3 * bell(d, .3)
     z = np.abs(p[..., 2] - 42) + 6 * n; k = np.where((p[..., 1] < 30) & (np.abs(p[..., 0]) < 48), 1, 0); return np.maximum(m, .72 * smooth(3.0, .8, z) * k), sw - .55 * bell(z, 1.5) * k
 def trunkF(P):
     p, w, h = radius(P); q = np.sqrt((np.abs(p[..., 0]) / w) ** 2.3 + (np.abs(p[..., 1]) / h) ** 2.3); e = (q - 1) * np.minimum(w, h) * .86; z = p[..., 2]

@@ -263,6 +263,7 @@ export class Audio {
       case 'spin': { const b = S.bus(.6, p, .12); S.tone(b, 90, .34, .5, { f1: 340, type: 'sawtooth' }); S.tone(b, 420, .30, .10, { f1: 1250, type: 'square' }); S.hiss(b, 700, .34, .5, { f1: 2400, a: .1, q: .7 }); break; }
       case 'catch': { const b = S.bus(.95, p, .2); S.hiss(b, 520, .55, 1, { f1: 1500, a: .02, q: .6 }); S.tone(b, 150, .16, .9, { f1: 64 }); S.tone(b, 330, .50, .30, { f1: 170, type: 'sawtooth' }); S.hiss(b, 3000, .07, .35, { q: 1.2 }); break; }
       case 'chute': { const b = S.bus(.95, p, .2); S.hiss(b, 500, .20, 1, { f1: 1500, a: .02, q: .7 }); S.tone(b, 130, .18, .8, { f1: 62, at: .04 }); S.hiss(b, 2600, .55, .22, { a: .12, at: .1, f1: 1300, q: .6 }); break; }
+      case 'scribble': { const b = S.bus(.5, p, .08); for (let i = 0; i < 11; i++) S.hiss(b, rnd(2600, 4200), .05, .45, { at: i * .062 + rnd(0, .01), q: 2.2 }); S.hiss(b, 3000, .42, .6, { at: .72, f1: 4200, a: .05, q: 1.8 }); break; }
       case 'fold2': { const b = S.bus(.6, p, .1); S.hiss(b, 1200, .30, .6, { f1: 3800, a: .06, q: 1.1 }); S.ping(b, 640, .10, .4, { at: .32 }); break; }
       case 'beep': { const b = S.bus(.5, p, .2); S.tone(b, 1180, .12, .5, { type: 'square' }); break; }
       case 'tannoy': { const b = S.bus(.6, null, .7); S.ping(b, midi(79), .3, .7); S.ping(b, midi(76), .3, .7, { at: .28 }); S.ping(b, midi(72), .3, .9, { at: .56 }); break; }

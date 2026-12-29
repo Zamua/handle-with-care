@@ -19,7 +19,7 @@ export class Riding {
   tick(dt, B, has) {
     const K = this.make(), { X, a, b, trail } = this, { fx, hob, audio } = X, H = X.G.hero, C = X.R.cam.position, r = B.rider, on = !!r && B.t > .2, s = sin(B.yaw), c = cos(B.yaw), P = B.pos; if (!B.pose) B.pose = pose(B);
     has ||= this.lies || this.his; if (!has) { if (hob.rocket) { K.set(null); hob.rocket = null; hob.load = 0; } } else {
-      const scene = X.mode === 'scene', cut = this.scene !== scene || C.distanceToSquared(b.copy(this.eye || C)) > .3; (this.eye ??= X.v()).copy(C); this.scene = scene; hob.rocket = K; K.set(this.lies ? 'stand' : r ? 'feet' : 'back', this.lies || cut && scene);
+      const scene = X.mode === 'scene', cut = this.scene !== scene || C.distanceToSquared(b.copy(this.eye || C)) > .3; (this.eye ??= X.v()).copy(C); this.scene = scene; hob.rocket = K; /* in a close shot of the two their feet are out of the picture: there he hangs on Hob's back as on foot, or he could not look over the shoulder */ if (!scene) K.over = false; K.set(this.lies ? 'stand' : r && !K.over ? 'feet' : 'back', this.lies || cut && scene);
       // Dennis climbs up over the shoulder on the side away from the board. A scene may want the other one, and then the board makes room at the next cut. When he has only just got it, it hangs as it will in play
       if (scene ? cut : (hob.pk || 0) < .02) K.side = scene && !this.his && hob.pside === 1 ? -1 : 1; hob.load = scene ? 0 : K.side;
     }
