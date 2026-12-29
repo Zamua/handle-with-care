@@ -43,7 +43,7 @@ export class Winds {
     this.f.end();
     for (const g of S.gusts) if (g.p.distanceTo(C) < 60) for (let i = dt * 26; i > random(); i--) { const l = hypot(...g.push), x = g.push[0] / l, z = g.push[1] / l, s = rnd(-1, 1) * g.r; fx.p({ x: g.p.x - x * g.r * rnd(.4, 1.4) - z * s, y: g.p.y + random() * g.h, z: g.p.z - z * g.r * rnd(.4, 1.4) + x * s, vx: x * 15, vy: .4, vz: z * 15, life: .7, s0: .04, s1: .02, a: .6, c: [1, .92, .85], k: 1.2, kind: 1, long: 24, in: .3 }); }
   }
-  dispose() { this.f.mesh.parent?.remove(this.f.mesh); this.f.mesh.material.dispose(); }
+  dispose() { this.f.dispose(); }
 }
 // ---- painted trees and waves on ropes, the curtain in two halves, the vane, his house, and the balloons that hold it
 export class Things {
@@ -60,7 +60,7 @@ export class Things {
     this.held.begin(); if (this.hold) this.held.add(this.hold); this.held.end(); this.hold = null;
     for (const g of this.all) g.end?.();
   }
-  dispose() { for (const g of [this.box, this.held]) g.dispose?.(); for (const g of this.all) { this.X.R.scene.remove(g.mesh); this.X.R.dropCaster(g.mesh); g.mesh.material.dispose(); } }
+  dispose() { for (const g of [this.box, this.held]) g.dispose?.(); for (const g of this.all) g.dispose(); }
 }
 // ---- the rich and the silly, in their seats round the stage. They bob, hold up their numbers, and cheer for whoever is winning
 const WHO = ['baker', 'elder', 'singer', 'clerk', 'sailor', 'keeper', 'fisher'];
@@ -83,7 +83,7 @@ export class Buyers {
     P0.set(e[12], e[13], e[14]).sub(c); if (P0.length() < 2.6) return true; const [L, t, k] = near(H, u => (2 - 1.05 * clamp(u, 0, 1)) * 1.4); if (t < L - .7 && L < 14 && k < .8) return true; if (F.w < .5) return false; const [M, s, q] = near(F, u => .9 + 1.9 * u); return s > .2 && s < min(M - 7, 11) - .7 && q < .8;
   }
   top(f) { const h = f.B.b.head.w; if (this.faded(h.elements)) return; const m = f.B.M; f.topY ??= m.lo[1] + m.G.boundingBox.max.y - m.G.boundingBox.min.y - f.B.b.head.r.y - .09; M.copy(h).multiply(M2.makeRotationZ(f.hat ? .08 : -.05).setPosition(0, f.topY, -.02)); (f.hat ? this.hat : this.bon).add(M, ...(f.hat ? [[1, 1, 1], [1.5, .7, .8], [.8, 1.3, 1]][f.s * 3 % 3 | 0] : [[1, 1, 1], [.8, 1.2, 1.3], [1.2, 1.1, .7]][f.s * 3 % 3 | 0])); if (f.pad) { M.copy(f.B.b.handR.w).multiply(M2.makeRotationX(PI * .9).setPosition(-.03, -.07, .04)); this.pad.add(M); } }
-  dispose() { for (const f of this.L) f.B.dispose(); this.L.length = 0; this.warm.dispose(); for (const g of [this.hat, this.bon, this.pad]) { this.X.R.scene.remove(g.mesh); this.X.R.dropCaster(g.mesh); g.mesh.material.dispose(); } }
+  dispose() { for (const f of this.L) f.B.dispose(); this.L.length = 0; this.warm.dispose(); for (const g of [this.hat, this.bon, this.pad]) g.dispose(); }
 }
 const M2 = new M4(), P0 = v(0, 0, 0), P1 = v(0, 0, 0);
 // ---- somebody who speaks: the body of a townsman, with a name of his own
