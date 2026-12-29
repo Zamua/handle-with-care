@@ -44,7 +44,7 @@ E_('ride', -24, 3.2, 31, 90)                                                    
 E_('check', -60, 11, -57, -90, id='market', r=6); E_('check', -139.4, 30, 9.6, 180, id='hill', r=7); E_('check', 78, 6.2, 47, 180, id='rock', r=7); E_('check', -81, 8, 36, 180, id='lane', r=6)
 E_('vendor', -57.2, 11, -43, -60, id='market'); E_('vendor', -47.4, 3.2, 14.6, 90, id='front')
 # from the rock back to the harbor front, on the board: where he has to come by (x, y, z, how near)
-E_('course', 78, 6.2, 44, -135, id='chase', L=[[58, 0, 20, 10], [38, 0, -4, 12], [24, 0, -34, 12], [0, 0, -38, 12], [8, 0, -8, 12], [22, 0, 18, 12], [0, 0, 38, 11], [-24, 3.2, 33, 10]])
+E_('course', 78, 6.2, 44, -135, id='chase', L=[[58, 0, 20, 10], [38, 0, -4, 12], [24, 0, -34, 12], [0, 0, -38, 12], [8, 0, -8, 12], [22, 0, 18, 12], [0, 0, 14, 12], [-25, 3.2, 20, 10]])
 # the last fight. bay: its floor on the harbor front, x, z, radius in src/places/dawn.js
 E_('check', -29, 3.2, 24, 90, id='bay', r=.01); E_('zone', -35.5, 3.2, 33, 0, id='bay', size=[16, 30, 16], round=1, boss='engine', music='boss')
 for f_ in sorted(glob.glob(HERE + '/dawn_parts/*.py')): exec(compile(open(f_).read(), f_, 'exec'))

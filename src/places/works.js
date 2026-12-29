@@ -19,7 +19,9 @@ export default {
       who: { tock: o => people.tock.head(o).add(a.set(0, .05, 0)), mouse: o => people.wim.head(o), pip: o => o.copy(people.pip), trolley: o => o.copy(people.S.trolley?.p || o), serge: o => { const g = act.boss && X.foes.get(act.boss); if (g) return g.B.at('body', o).add(a.set(0, 1.0, 0)); return people.S.sarge ? o.copy(people.S.sarge.p).add(a.set(0, .78, 0)) : o; } },
       go: {
         light(k) { if (Math.abs(k - lit) < .002) return; lit = k; X.R.env({ ...env, exposure: env.exposure * k }); }, wreck(on) { X.beaten(on); },
-        boss() { const G = X.G, z = G.zones.boss; G.fight = z; G.clearBoss?.(); const f = G.spawnAt('sergeant', 0, 136, 788, z, Math.PI); f.st = 'enter'; f.drop = false; f.w = 0; f.z = 5; X.foes.get(f).in = 1; z.left = 1; z.wave = 0; z.waves = [[]]; X.music('boss'); act.boss = f; },
+        // the round window, at once: the rules stand still during a scene, and half open it would stand in the middle of the drum, right before the lens
+        shut() { const D = X.G.dial; if (D) { D.k = 0; D.m.yaw = 0; } },
+        boss() { const G = X.G, z = G.zones.boss; G.fight = z; X.own.go.shut(); G.clearBoss?.(); const f = G.spawnAt('sergeant', 0, 136, 788, z, Math.PI); f.st = 'enter'; f.drop = false; f.w = 0; f.z = 5; X.foes.get(f).in = 1; z.left = 1; z.wave = 0; z.waves = [[]]; X.music('boss'); act.boss = f; },
       },
       over: {
         arrive() { X.begin(); }, school() { X.play_('calm'); }, pots() { X.play_('calm'); if (!X.G.said.has('k_alone')) { X.G.said.add('k_alone'); X.G.later.push([6, () => X.say('k_alone')]); } }, boss() { if (!act.boss) X.own.go.boss(); act.boss.to('roar'); act.boss.phase = 0; X.G.hero.put(0, 136.05, 774, 0); X.cam.snap(X.G.hero, 0); X.play_('boss'); },
