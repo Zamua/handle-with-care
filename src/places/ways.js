@@ -46,7 +46,8 @@ const hill = G => {
 // which balloon he was on last
 const on = new WeakMap(), ORDER = ['y1', 'r1', 'y2', 'r2', 'y3'];
 const lamp = G => {
-  const S = G.lamp, H = G.hero, p = H.pos; if (!S || S.st !== 'hangs' || !G.zones.rock?.fin || hypot(p.x - S.c.x, p.z - S.c.z) > 45) return null; const h = p.y - S.c.y - S.y, l = hypot(p.x - S.c.x, p.z - S.c.z);
+  const S = G.lamp, H = G.hero, p = H.pos; if (S && G.zones.rock?.on && !G.zones.rock.fin) { const m = G.dawn?.hauls?.L.find(l => l.next && l.p && l.all), n = m?.next(); if (!n || p.distanceTo(m.p) > 32) return null; return H.pull?.id === 'moor' ? { n: 'post' + m.on, at: V(n[0], S.c.y, n[1], 'Pull the chest to the lamp post') } : { n: 'chest' + m.on, at: V(m.c.x, m.c.y, m.c.z, 'Pull the chest to the lamp post') }; }
+  if (!S || S.st !== 'hangs' || !G.zones.rock?.fin || hypot(p.x - S.c.x, p.z - S.c.z) > 45) return null; const h = p.y - S.c.y - S.y, l = hypot(p.x - S.c.x, p.z - S.c.z);
   if (h > -.6 && l < 9) { const i = S.last + 1, w = S.way[i]; if (!w || h > S.deckH - 1) return { n: 'bolt', at: S.bolt?.p }; const q = S.pieces.find(q => q.i === i), a = (q ? q.w : w[1]) * PI / 180; return { n: 'w' + i, at: V(S.c.x + sin(a) * 5.6, S.c.y + S.y + (q ? q.h : w[2]), S.c.z + cos(a) * 5.6) }; }
   if (H.st === 'ground') { const i = ORDER.findIndex(id => S.balloons.find(b => b.id === id)?.m === H.gnd?.mover); if (i >= 0) on.set(G, i + 1); else if (h < -20) on.set(G, 0); }
   const i = on.get(G) || 0, b = S.balloons.find(b => b.id === ORDER[i]); if (b) return { n: 'b' + i, at: b.m.pos }; const w = S.way[0], a = w[1] * PI / 180; return { n: 'w0', at: V(S.c.x + sin(a) * 5.6, S.c.y + S.y + w[2], S.c.z + cos(a) * 5.6) };

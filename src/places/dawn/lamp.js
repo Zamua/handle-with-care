@@ -40,10 +40,10 @@ class Piece {
   }
 }
 // ---- a basket under a balloon. yellow: goes up once he stands in it, waits for him up there a little, and comes back. red: sinks under him, and comes up again without him
-const SILK = [[0, 3.7], [.9, 4], [1.9, 5.2], [2.5, 6.6], [2.6, 7.7], [2.2, 8.9], [1.2, 9.8], [0, 10.05]], FAR = 46, COME = 3.4;
+const SILK = [[0, 3.7], [.9, 4], [1.9, 5.2], [2.5, 6.6], [2.6, 7.7], [2.2, 8.9], [1.2, 9.8], [0, 10.05]];
 class Balloon {
   constructor(G, e) {
-    Object.assign(this, { id: e.id, c: e.c, a: new V3(...e.p), b: new V3(...e.to), k: 0, goal: 0, t: 0, off: 9, s: 0, v: 0, come: 0 }); for (const p of [this.a, this.b]) p.y += .3; const P = []; for (let j = 0; j + 1 < SILK.length; j++) for (let i = 0; i < 16; i++) { const [r, h] = SILK[j], [s, k] = SILK[j + 1], u = i * PI / 8, v = u + PI / 8, q = (w, r, h) => [sin(w) * r, h, cos(w) * r]; quad(P, q(u, r, h), q(v, r, h), q(v, s, k), q(u, s, k)); }
+    Object.assign(this, { id: e.id, c: e.c, a: new V3(...e.p), b: new V3(...e.to), k: 0, goal: 0, t: 0, off: 9, s: 0, v: 0 }); for (const p of [this.a, this.b]) p.y += .3; const P = []; for (let j = 0; j + 1 < SILK.length; j++) for (let i = 0; i < 16; i++) { const [r, h] = SILK[j], [s, k] = SILK[j + 1], u = i * PI / 8, v = u + PI / 8, q = (w, r, h) => [sin(w) * r, h, cos(w) * r]; quad(P, q(u, r, h), q(v, r, h), q(v, s, k), q(u, s, k)); }
     const m = this.m = new Mover('lampb:' + e.id, 3, .3, 3, 5), o = this.o = new Mover('silk:' + e.id, 5.2, 10, 5.2, 11, P); o.silk = this; o.size = [0, 0, 0]; m.pos.copy(this.a); o.pos.copy(this.a); G.ph.movers.push(m, o);
   }
   // up first, then across, and down on to its place from a little higher
@@ -53,12 +53,12 @@ class Balloon {
     if (this.c === 'r') { this.v += ((on && this.s < 7 ? 1.7 : on || this.s <= 0 ? 0 : -2.2) - this.v) * min(1, dt * 1.6); this.s = max(0, this.s + this.v * dt); if (this.s > 5 && on && !G.said.has('r_6')) { G.said.add('r_6'); G.emit('say', { id: 'r_6' }); } p.copy(this.a); p.y += -this.s + sin(G.time * .9 + this.a.x) * .1; }
     else {
       if (this.k === 0 && this.id === 'y1' && S.been) this.b.copy(S.short); const long = abs(this.b.y - this.a.y) + hypot(this.b.x - this.a.x, this.b.z - this.a.z) * .6;
-      if (this.t > .45 && !this.goal) { this.goal = 1; G.emit('balloon', { b: this }); } else if (this.goal && !on && (this.off > 7 || H.pos.y < p.y - 5 && this.off > 1)) this.goal = 0;
+      const free = this.id !== 'y1' || !!G.zones.rock?.fin; if (this.t > .45 && !this.goal && free) { this.goal = 1; G.emit('balloon', { b: this }); } else if (this.goal && !on && (this.off > 7 || H.pos.y < p.y - 5 && this.off > 1)) this.goal = 0;
       this.k = this.goal > this.k ? min(1, this.k + dt * 6 / long) : max(0, this.k - dt * 8 / long); this.way(this.k, p); p.y += sin(G.time * .8 + this.a.x) * .08;
-      // the first one only comes down when the rock is safe
-      if (this.id === 'y1') { const free = G.zones.rock?.fin; this.come = free ? G.time < .5 ? COME : min(COME, this.come + dt) : 0; p.y += FAR * (1 - this.come / COME) ** 2; }
+      // the first one is on a rope and too high up, until its chest is pulled to the second lamp post (haul_rock.js)
+      if (!free) { const h = S.tie ?? 14; p.y += h; p.x += sin(G.time * .5) * .02 * h; } this.up = free;
     }
-    m.vel.copy(p).sub(y0); if (dt > 0 && m.vel.length() < 1) m.vel.divideScalar(dt); else m.vel.set(0, 0, 0); this.o.pos.copy(p); this.o.vel.copy(m.vel); m.on = this.o.on = !S.shut;
+    m.vel.copy(p).sub(y0); if (dt > 0 && m.vel.length() < 1) m.vel.divideScalar(dt); else m.vel.set(0, 0, 0); this.o.pos.copy(p); this.o.vel.copy(m.vel); m.on = this.o.on = !S.shut && this.up !== false;
   }
 }
 // ----
@@ -70,9 +70,11 @@ export default {
       const lit = isRight(G, 'rock'), [w, h, r, l] = e.deck, c = new V3(...e.p), S = G.lamp = { c, y: lit ? 0 : HANG, st: lit ? 'stands' : 'hangs', t: 0, aboard: [], balloons: [], been: false, shut: false, short: new V3(72.4, 37.3, 53.4) }; S.body = tower(G, e); S.all = [S.body]; S.way = e.way; S.r = e.r; S.pieces = []; e.way.forEach((q, i) => { if (q[0] !== 'stage' && q[0] !== 'porch') S.pieces.push(new Piece(G, e, i)); }); S.last = -1; S.perch = null;
       S.deckH = h; S.deckP = new V3(c.x + sin(w * DEG) * r, 0, c.z + cos(w * DEG) * r); S.deckYaw = w * DEG; S.dy = 0;
       if (!lit) { const P = []; block(P, w, -l / 2, l / 2, r - l / 2, r + l / 2, h - .3, h); for (const s of [-1, 1]) block(P, w, s * 1.5 - .25, s * 1.5 + .25, 3.15, 4.1, h - 1.9, h - .3); S.deck = mover(G, 'lamp_deck', P, 3); S.all.push(S.deck); const v = S.deckP; G.bolt({ id: 'lamp', turns: 3 }, v.x, c.y + HANG + h + .02, v.z, w * DEG); S.bolt = G.valves.at(-1); }
+      // as long as the first balloon is too high he begins with his face to its chest
+      if (!G.done.has('z:rock') && !lit) { const k = G.checks.find(k => k.id === 'rock'); if (k) k.yaw = atan2(73 - k.p.x, 49.7 - k.p.z); }
       place(G, S, 0); return true;
     }
-    if (e.k === 'lampballoon') { G.lamp.balloons.push(new Balloon(G, e)); return true; } if (e.k === 'lampcast') { G.lamp.cast = e; return true; }
+    if (e.k === 'lampballoon') { if (e.id === 'y1') e = { ...e, p: [Math.max(66.6, e.p[0]), e.p[1], e.p[2]] }; /* clear of the pot by the wall */ G.lamp.balloons.push(new Balloon(G, e)); return true; } if (e.k === 'lampcast') { G.lamp.cast = e; return true; }
     if (e.k === 'lampaboard') { G.lostAll = (G.lostAll || 0) + 1; if (!G.found.has(e.id)) { const q = { id: e.id, p: new V3() }; G.lost.push(q); G.lamp.aboard.push({ q, at: new V3(...e.at) }); } if (G.lamp.st === 'stands') home(G); return true; } return false;
   },
   before(G, dt) {

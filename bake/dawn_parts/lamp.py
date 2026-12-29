@@ -79,9 +79,8 @@ def lamp_part():
     # ---- the balloons: up from the rock to the stoop. yellow ones carry him, red ones sink
     for id_, c, a, b in (('y1', 'y', (66, 6.2, 47), (66.6, 16.2, 46)), ('r1', 'r', (69.4, 15.6, 38.8), None), ('y2', 'y', (77, 15.2, 37.6), (77.2, 26.4, 38.4)), ('r2', 'r', (84.6, 25.8, 40.2), None), ('y3', 'y', (89, 25.4, 47), (83.6, 37.0, 52.2))): E_('lampballoon', *a, id=id_, c=c, to=list(b or a))
     E_('lampcast', 0, 0, 0, plum=[69.2, 6.2, 45.4, 20], sergeant=[70.4, 6.2, 54.2, 60])
-    # ---- who still does what the ship says: few, and small
+    # ---- no robots here (src/places/dawn/haul_rock.js: a balloon to pull down instead)
     E_('zone', X, Y0, 52, id='rock', size=[15, 8, 11], music='fight')
-    for t, x, z, w_ in (('packer', 74, 48, 0), ('packer', 83, 47, 0), ('packer', 86, 53, 0), ('packer', 80, 43, 0), ('mover', 86, 48, 1), ('packer', 74, 44, 1), ('drone', 80, 50, 1)): foe(t, x, Y0, z, 0, 'rock', w_)
     E_('check', X, H_(30.95), Z - 6, 0, id='rock2', r=2.2)
     E_('lost', 51.3, 13.5, -37.5, id='z_rock1'); E_('lampaboard', 0, 0, 0, id='z_rock2', at=[sin(rad_(-14)) * 4.4, 14.9, cos(rad_(-14)) * 4.4]); E_('lampaboard', 0, 0, 0, id='z_rock3', at=[sin(rad_(110)) * 2.7, 28.6, cos(rad_(110)) * 2.7])
 lamp_part()

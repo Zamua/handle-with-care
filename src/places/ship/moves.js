@@ -132,7 +132,7 @@ export default {
         slide() { snd('whoosh', X.G.hero.pos); }, pop() { snd('jump', X.G.hero.pos); },
         hoverup() { snd('high', X.G.hero.pos); }, hoverdown({ k }) { snd('land', X.G.hero.pos, k); X.cam.hit(.12 + k * .4); }, bump({ k }) { snd('metal', X.G.hero.pos); X.cam.hit(min(.6, k * .03)); },
       },
-      tick(dt, G) { if (!G?.ship) return; if (X.mode !== 'scene') climbView(G, X.cam, dt); if (G.show) { strips ??= new Strips(R, G.show.filter(e => e.k === 'strip')); strips.step(dt, X.T); } W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); past(G); winds(dt, G); copper(dt, G); eye(dt, G); ironing(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
+      tick(dt, G) { if (!G?.ship) return; if (X.mode === 'play') climbView(G, X.cam, dt); if (G.show) { strips ??= new Strips(R, G.show.filter(e => e.k === 'strip')); strips.step(dt, X.T); } W ??= Object.fromEntries(Object.entries(COUNT).map(([n, k]) => [n, new X.Gear(R, n, k)])); for (const k in W) W[k].begin(); belts(G); past(G); winds(dt, G); copper(dt, G); eye(dt, G); ironing(dt, G); board(dt, G); if (G.ship.board) slides.tick(dt, asCity(G)); doors(G); snow(dt, G); loads(G); for (const k in W) W[k].end(); },
       reset() { if (X.cam) X.cam.far = 1; slip = null; iron.free(); S.red = 0; }, leave() { if (X.cam) X.cam.far = 1; iron.leave(); slides.leave(); strips?.dispose(); strips = null; if (W) for (const k in W) W[k].dispose(); W = null; },
     };
   },

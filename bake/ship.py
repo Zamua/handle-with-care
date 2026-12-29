@@ -127,7 +127,7 @@ def middle():
         for i in range(16): t = i * pi / 8 + pi / 16; W.pipe([(sin(t) * r, y, cos(t) * r) for r, y in A], .22, GLASSF, 8)
         for r, y in A[2:7:2]: W.pipe([(sin(t) * r, y, cos(t) * r) for t in np.linspace(0, 2 * pi, 49)], .14, GLASSF, 6)
         W.lathe((0, HALL_Y + 26.6, 0), [(2.2, 0), (2.2, .6), (.8, 2.2), (.3, 5), (0, 5.4)], GLASSF, 24); W.pipe([(0, HALL_Y + 31, 0), (0, 150, 0)], .35, IRONG, 8)
-        [W.pipe([(sin(t) * HALL_R, HALL_Y, cos(t) * HALL_R), (sin(t) * 74, 118, cos(t) * 74)], .16, IRONG, 6) for t in np.arange(8) * pi / 4]
+        [W.pipe([(sin(t) * HALL_R, HALL_Y, cos(t) * HALL_R), (sin(t) * 74, 118, cos(t) * 74)], .16, IRONG, 6) for t in np.arange(8) * pi / 4 + pi / 8]     # none over the gate in the north
     with W.set(show=False, solid=True): W.lathe((0, 0, 0), [(HALL_R + 1, HALL_Y + 6)] + A[2:], HULL, 48); W.lathe((0, 0, 0), [(HALL_R + 1, HALL_Y), (HALL_R + 1, HALL_Y + 6)], HULL, 60, a0=187, a1=533)     # the panes: only by the door in the north
     W.light(0, HALL_Y + 15, 0, '#ffcd98', 120., 110.); [W.light(sin(t) * 16, HALL_Y + 4, cos(t) * 16, '#ffc070', 5., 26.) for t in np.arange(6) * pi / 3]; [way(sin(t) * r, HALL_Y + 1, cos(t) * r) for t in np.arange(8) * pi / 4 for r in (4, 14, 23)]
 shell(); middle()
