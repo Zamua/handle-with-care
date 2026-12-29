@@ -75,7 +75,7 @@ class Drops {
 // crates, buoys and broken masts that float about: they slide down the slopes and are carried up again, and say how high the waves are
 const LOOSE = { crate_w: 9, buoy: 5, tpole: 9 }, CELL = 250, near_ = (T, X) => (T.storm || 0) > .25 && Math.hypot(X.R.cam.position.x - T.mid.x, X.R.cam.position.z - T.mid.z) < 520, wrap = (x, c) => x - Math.round((x - c) / CELL) * CELL, U1 = new V3(), U2 = new V3(), U3 = new V3(), Mx = new THREE.Matrix4();
 class Drift {
-  constructor(X) { this.X = X; this.K = {}; this.L = []; for (const k in LOOSE) { this.K[k] = new X.Gear(X.R, k, LOOSE[k]); for (let i = 0; i < LOOSE[k]; i++) this.L.push({ k, x: random() * CELL, z: random() * CELL, vx: 0, vz: 0, y: 0, u: new V3(0, 1, 0), w: random() * 6.3, s: .8 + random() * .5 }); } }
+  constructor(X) { this.X = X; this.K = {}; this.L = []; for (const k in LOOSE) { this.K[k] = new X.Gear(X.R, k, LOOSE[k], '', true); for (let i = 0; i < LOOSE[k]; i++) this.L.push({ k, x: random() * CELL, z: random() * CELL, vx: 0, vz: 0, y: 0, u: new V3(0, 1, 0), w: random() * 6.3, s: .8 + random() * .5 }); } }
   step(dt, T, on) {
     if (!on) { if (this.on) this.clear(); return; } this.on = true; for (const k in this.K) this.K[k].begin(); const e = this.X.R.cam.position, W = U.uWind.value, H = T.G.hero.pos, h = min(dt, .05);
     for (const l of this.L) {

@@ -22,4 +22,6 @@ export const FIGHTS = {
     if (E.ph === 0) return E.peekT <= 0 ? ['Get right underneath it', V(f.pos, .5), n] : ['Dodge till it opens its hatch', aim(f), n];
     const c = near(G, left, n => n.lamp); return c ? [`Ring the bells: ${n} of 8`, V(c.lamp, .3), n] : ['Dodge it, they\'re all helping', aim(f), n];
   },
+  // up on Big Tilly it always shows the next step, or what he has to pull out now (dawn/tilly_climb.js)
+  tilly(f, G) { const T = G.dawn?.tilly, C = T?.climb; if (T?.move?.m !== 'on' || T.move.end || T.fly || !C.on || G.hero.pull) return null; const { l, p, i } = C.next(C.on); return l ? [l.h ? 'Swing on the ring' : 'Climb up her neck', l.h ? V(l.h.p) : { x: l.M.elements[12], y: l.M.elements[13] + 2.4, z: l.M.elements[14] }, i + 2, 1] : p ? [{ anchor: 'Push the anchor out', chain: 'Open the chain' }[p.kind] || 'Push the harpoon out', p.kind === 'anchor' ? V(p.p, 1.5) : V(p.take, 1), 40 + i, 1] : null; },
 };

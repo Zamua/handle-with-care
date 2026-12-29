@@ -13,6 +13,14 @@ uniform highp sampler3D uProbe; uniform vec3 uProbeLo,uProbeSz;
 in vec4 iG;
 #endif
 #endif
+#ifdef HELD
+#if HELD>1
+in vec3 jQ; in vec4 jR; // many in one shape: each corner knows its place on its own thing, and how that is turned
+#else
+in vec4 iQ;
+#endif
+out vec3 vQ; flat out mat3 vQm;
+#endif
 void main(){float q=floor(layer+.5);vL=mod(q,64.);q=floor(q/64.);vW.x=mod(q,8.);q=floor(q/8.);vW.y=mod(q,8.);vW.z=floor(q/8.);vW/=7.;vUv=uv*32.;vT=tint;vG=gi;vE=glow;
 #ifdef INST
  vec4 p=vec4(position,1.);vec4 w=vec4(dot(iA,p),dot(iB,p),dot(iC,p),1.);
@@ -20,6 +28,14 @@ void main(){float q=floor(layer+.5);vL=mod(q,64.);q=floor(q/64.);vW.x=mod(q,8.);
  if(iB.w<100.)w.y-=uSink;if(distance(vec2(iA.w,iC.w),uStay.xy)>uStay.z)w=uLean*w;
 #endif
 vN=normalize(vec3(dot(iA.xyz,normal),dot(iB.xyz,normal),dot(iC.xyz,normal)));vec3 o=vec3(iA.w,iB.w,iC.w);vT.rgb*=iT.rgb;
+#ifdef HELD
+ vQm=mat3(normalize(vec3(iA.x,iB.x,iC.x)),normalize(vec3(iA.y,iB.y,iC.y)),normalize(vec3(iA.z,iB.z,iC.z)));
+#if HELD>1
+ vQ=jQ;{vec4 r=jR;vec3 a=r.xyz*2.,b=r.xyz*a,c=r.w*a;float xy=r.x*a.y,xz=r.x*a.z,yz=r.y*a.z;vQm=vQm*mat3(1.-b.y-b.z,xy+c.z,xz-c.y,xy-c.z,1.-b.x-b.z,yz+c.x,xz+c.y,yz-c.x,1.-b.x-b.y);}
+#else
+ vQ=position*iQ.w+iQ.xyz;
+#endif
+#endif
 #ifdef AIR
  vec4 air_=textureLod(uProbe,(airAt(w.xyz)+vN*.6-uProbeLo)/uProbeSz,0.);vG=vec4(min(air_.rgb*1.3,vec3(1.)),min(air_.a*1.2,1.)*gi.a);vT.a=smoothstep(.25,.6,air_.a);
 #ifdef LOOSE
@@ -60,6 +76,17 @@ export const DEPTH_WORLD_F = `precision highp float; precision highp sampler2DAr
 // One shader would carry every branch to every point and make each of them slow, so there are four: ROCK (hills and cliffs), GLASS (windows, basins), CUT (leaves, stains, signs) and none of them (all the rest).
 export const SURFACE = /* glsl */`
 uniform sampler2DArray uTexA,uTexB; uniform float uLay[${SLOTS}]; uniform float uFine; in vec3 vP; in vec3 vN; in vec2 vUv; flat in float vL; in vec4 vT; in vec4 vG; in float vE; in vec3 vW;
+// HELD: a thing that moves and turns while he stands on it. Its stone, moss and dirt lie where they are on the thing (mP, mG), not where they are in the world, or they would slide over it
+#ifdef HELD
+in vec3 vQ; flat in mat3 vQm;
+#define mP vQ
+#define mG gQ
+#define OUT_(n) normalize(vQm*(n))
+#else
+#define mP vP
+#define mG Ng
+#define OUT_(n) (n)
+#endif
 struct Surf{vec3 alb,n,emit;float rough,metal,ao,thin,sky,alpha;};
 #define TA(u,l) texture(uTexA,vec3(u,uLay[l]))
 #ifdef PACKED
@@ -108,38 +135,41 @@ Surf surface(vec3 V,float dist,vec3 Ng){
  vec2 q=vUv;float r=length(q);vec2 w=(texture(uNoise,q*.21+uTime*.013).rg-.5)*.5+(texture(uNoise,q*.55-uTime*.03).gb-.5)*.5;for(int i=0;i<5;i++){float a=float(i)*2.4,T=uTime*.9+float(i)*.37,f=fract(T);vec2 c=vec2(cos(a+floor(T)*1.9),sin(a+floor(T)*1.9))*(1.75+.5*fract(float(i)*.61+floor(T)*.37));vec2 e=q-c;float l=length(e);w+=e/max(l,.05)*sin((l-f*1.3)*24.)*exp(-sq((l-f*1.3)*4.))*(1.-f)*1.6;}
  N=normalize(vec3(w.x*.20,1.,w.y*.20));vec3 R=refract(-V,N,.75);vec2 b=q-R.xz/max(-R.y,.2)*.38;vec4 m=TA(b*.55,31);vec3 bed=linear(m.rgb)*mix(vec3(.05,.34,.36),vec3(.50,.46,.34),step(.52,fract(atan(b.y,b.x)*2.546+length(b)*.9)));float ca=texture(uNoise,b*.42+w*.09+uTime*.02).r;ca=pow(1.-abs(ca*2.-1.),9.)*1.8;s.alb=bed*vec3(.62,.86,.84)*(.75+ca*.9);s.n=N;s.rough=.05;s.ao=1.;return s;
 #else
- vec3 tint=vT.rgb*vT.rgb;vec4 A,B,nz=texture(uNoise,vP.xz*.021+vP.y*.013);float gr;
+#ifdef HELD
+ vec3 gQ=Ng*vQm;
+#endif
+ vec3 tint=vT.rgb*vT.rgb;vec4 A,B,nz=texture(uNoise,mP.xz*.021+mP.y*.013);float gr;
 #ifdef ROCK
  // broken stone from the sides it is seen from, cracked downwards, moss in the cracks. A side that hardly counts is not read
- vec3 dx=dFdx(vP),dy=dFdy(vP);const float K=1./5.5;vec3 q=vP*K,gx=dx*K,gy=dy*K;vec3 w=abs(Ng);w*=w;w*=w;w=max(w/(w.x+w.y+w.z)-.06,0.);float flatly=1.;
- if(L==7){float top=smoothstep(.72,.86,Ng.y);w.y*=1.-top;flatly=1.-top;w.xz+=1e-4;}w/=w.x+w.y+w.z;float lay=uLay[21];A=vec4(0.);B=vec4(0.);vec3 nn=Ng;bool near=dist<55.;
+ vec3 dx=dFdx(mP),dy=dFdy(mP);const float K=1./5.5;vec3 q=mP*K,gx=dx*K,gy=dy*K;vec3 w=abs(mG);w*=w;w*=w;w=max(w/(w.x+w.y+w.z)-.06,0.);float flatly=1.;
+ if(L==7){float top=smoothstep(.72,.86,mG.y);w.y*=1.-top;flatly=1.-top;w.xz+=1e-4;}w/=w.x+w.y+w.z;float lay=uLay[21];A=vec4(0.);B=vec4(0.);vec3 nn=mG;bool near=dist<55.;
  if(flatly>.02){
 #define SIDE(u,g1,g2,k,push) if(k>.0){A+=textureGrad(uTexA,vec3(u,lay),g1,g2)*k;if(near){vec4 b=tB(vec3(u,lay),g1,g2);B+=b*k;vec2 m=b.xy*2.-1.;nn+=push*k;}}
   SIDE(q.zy,gx.zy,gy.zy,w.x,vec3(0.,m.y,m.x)) SIDE(q.xz,gx.xz,gy.xz,w.y,vec3(m.x,0.,m.y)) SIDE(q.xy,gx.xy,gy.xy,w.z,vec3(m.x,m.y,0.))}
  else{A=vec4(.5);B=vec4(.5,.5,.86,.9);}
  if(!near)B=vec4(.5,.5,.86,.9);N=normalize(nn);
- float sx=vP.x*.8-vP.z*.6;vec4 c1=texture(uNoise,vec2(sx*.041,vP.y*.010)),c2=texture(uNoise,vec2(sx*.13+7.,vP.y*.037));
+ float sx=mP.x*.8-mP.z*.6;vec4 c1=texture(uNoise,vec2(sx*.041,mP.y*.010)),c2=texture(uNoise,vec2(sx*.13+7.,mP.y*.037));
 #ifdef SNOW
  // a whole mountainside is in view here: far off, wider noise and an even stone, or one sees the same blots in rows
- float far=smoothstep(35.,130.,dist);if(far>.0){c1=mix(c1,texture(uNoise,vec2(sx*.0083,vP.y*.0037)),far);c2=mix(c2,texture(uNoise,vec2(sx*.021+.4,vP.y*.0127)),far*.85);A=mix(A,textureLod(uTexA,vec3(q.xz,lay),9.),far*.7);}
+ float far=smoothstep(35.,130.,dist);if(far>.0){c1=mix(c1,texture(uNoise,vec2(sx*.0083,mP.y*.0037)),far);c2=mix(c2,texture(uNoise,vec2(sx*.021+.4,mP.y*.0127)),far*.85);A=mix(A,textureLod(uTexA,vec3(q.xz,lay),9.),far*.7);}
 #endif
- gr=c2.b;float cr=smoothstep(.045,.0,abs(c1.r-.5))*.75+smoothstep(.03,.0,abs(c2.g-.5))*.45;A.rgb*=mix(vec3(1.12,.98,.82),vec3(.90,.88,.84),smoothstep(.35,.65,c1.b))*(.66+.5*nz.g+.25*c2.r)*(1.-.62*cr*(1.-Ng.y*Ng.y));float mo=smoothstep(.52,.70,c2.r*.6+c1.g*.4+max(Ng.y,0.)*.22);
+ gr=c2.b;float cr=smoothstep(.045,.0,abs(c1.r-.5))*.75+smoothstep(.03,.0,abs(c2.g-.5))*.45;A.rgb*=mix(vec3(1.12,.98,.82),vec3(.90,.88,.84),smoothstep(.35,.65,c1.b))*(.66+.5*nz.g+.25*c2.r)*(1.-.62*cr*(1.-mG.y*mG.y));float mo=smoothstep(.52,.70,c2.r*.6+c1.g*.4+max(mG.y,0.)*.22);
 #ifdef SNOW
- A.rgb=mix(vec3(dot(A.rgb,vec3(.3,.6,.1))),A.rgb,.22)*vec3(.92,.97,1.10);A.rgb=mix(A.rgb,vec3(.90,.94,1.),smoothstep(.50,.66,mo*.35+Ng.y*.55+(c2.r-.5)*.5+A.a*.12)*.9);
+ A.rgb=mix(vec3(dot(A.rgb,vec3(.3,.6,.1))),A.rgb,.22)*vec3(.92,.97,1.10);A.rgb=mix(A.rgb,vec3(.90,.94,1.),smoothstep(.50,.66,mo*.35+mG.y*.55+(c2.r-.5)*.5+A.a*.12)*.9);
 #else
  A.rgb=mix(A.rgb,vec3(.33,.37,.17)*(.6+.9*A.a),mo*.6);
 #endif
  tint=mix(tint,vec3(1.),.4);
 #ifndef SNOW
- if(L==7&&Ng.y>.5){ // grass where it is not steep, bare earth in patches, sand by the water
-  vec2 p=vP.xz,px=dx.xz,py=dy.xz;float g=smoothstep(.66,.78,Ng.y+(nz.r-.5)*.24+(A.a-.5)*-.16);
+ if(L==7&&mG.y>.5){ // grass where it is not steep, bare earth in patches, sand by the water
+  vec2 p=mP.xz,px=dx.xz,py=dy.xz;float g=smoothstep(.66,.78,mG.y+(nz.r-.5)*.24+(A.a-.5)*-.16);
   if(g>.01){vec4 gA=textureGrad(uTexA,vec3(p/2.6,uLay[7]),px/2.6,py/2.6),gB=near?tB(vec3(p/2.6,uLay[7]),px/2.6,py/2.6):vec4(.5,.5,.9,.9);float so=smoothstep(.50,.63,nz.b+(gA.a-.4)*.22);gA.rgb*=mix(vec3(1.25,1.06,.72),vec3(.82,1.,.86),smoothstep(.35,.65,nz.g));vec3 n2=texture(uNoise,p*.0105).rgb;float dr=smoothstep(.40,.60,n2.r*.62+nz.g*.38);gA.rgb=mix(gA.rgb,vec3(1.75,1.28,.62)*dot(gA.rgb,vec3(.3,.6,.1)),dr*.78);gA.rgb*=1.-.34*smoothstep(.56,.66,nz.r*.6+n2.b*.4);
    if(so>.02){vec4 dA=textureGrad(uTexA,vec3(p/3.1,uLay[22]),px/3.1,py/3.1);gA=mix(gA,dA,so*.85);if(near)gB=mix(gB,tB(vec3(p/3.1,uLay[22]),px/3.1,py/3.1),so*.85);}
-   A=mix(A,gA,g);B=mix(B,gB,g);N=normalize(mix(N,normalize(Ng+vec3(gB.x*2.-1.,0.,1.-gB.y*2.)*.9),g));s.thin=g*(1.-so)*.35;}
-  float sd=smoothstep(2.1,1.5,vP.y+(nz.b-.5)*1.6)*smoothstep(.62,.72,Ng.y);if(sd>.01){vec4 sB=tB(vec3(p/4.,uLay[9]),px/4.,py/4.);A=mix(A,textureGrad(uTexA,vec3(p/4.,uLay[9]),px/4.,py/4.)*vec4(.86,.84,.80,1.),sd);B=mix(B,sB,sd);N=normalize(mix(N,normalize(Ng+vec3(sB.x*2.-1.,0.,1.-sB.y*2.)),sd));s.thin*=1.-sd;}
+   A=mix(A,gA,g);B=mix(B,gB,g);N=normalize(mix(N,normalize(mG+vec3(gB.x*2.-1.,0.,1.-gB.y*2.)*.9),g));s.thin=g*(1.-so)*.35;}
+  float sd=smoothstep(2.1,1.5,vP.y+(nz.b-.5)*1.6)*smoothstep(.62,.72,mG.y);if(sd>.01){vec4 sB=tB(vec3(p/4.,uLay[9]),px/4.,py/4.);A=mix(A,textureGrad(uTexA,vec3(p/4.,uLay[9]),px/4.,py/4.)*vec4(.86,.84,.80,1.),sd);B=mix(B,sB,sd);N=normalize(mix(N,normalize(mG+vec3(sB.x*2.-1.,0.,1.-sB.y*2.)),sd));s.thin*=1.-sd;}
   float wet=smoothstep(.75,.1,vP.y);A.rgb*=1.-.35*wet;B.z=mix(B.z,.30,wet);}
 #endif
- vec3 alb=linear(A.rgb)*tint*1.25;float rough=B.z,tao=B.w;
+ N=OUT_(N);vec3 alb=linear(A.rgb)*tint*1.25;float rough=B.z,tao=B.w;
 #else
  bool stone=(L==3||L==16||L==17||L==23||L==5)&&Ng.y>.8,close=dist<16.;vec2 uv=vUv;
  vec3 dp1=dFdx(vP),dp2=dFdy(vP);vec2 u1=dFdx(uv),u2=dFdy(uv);vec3 p2=cross(dp2,Ng),p1=cross(Ng,dp1);vec3 T=p2*u1.x+p1*u2.x,Bt=p2*u1.y+p1*u2.y;float im=inversesqrt(max(max(dot(T,T),dot(Bt,Bt)),1e-20));
@@ -157,7 +187,7 @@ Surf surface(vec3 V,float dist,vec3 Ng){
 #endif
  // further off there is less to see: no fine grain, one cloud of noise for everything
  if(dist<45.){B=tB(vec3(uv,uLay[L]),u1,u2);vec2 nm=B.xy*2.-1.;if(dist<5.&&L<27&&L!=11){vec2 f=tBn(vec3(uv*5.3+.37,uLay[0]),u1*5.3,u2*5.3)*2.-1.;nm+=f*.55*smoothstep(5.,2.5,dist);}N=normalize(T*im*nm.x+Bt*im*nm.y+Ng*sqrt(max(.05,1.-min(dot(nm,nm),.95))));}else{B=vec4(.5,.5,L==11?.35:.80,.92);N=Ng;}
- vec4 nd=close?textureLod(uNoise,vP.xz*.37+vP.yx*.31,0.):nz.gbra;gr=nd.g;
+ vec4 nd=close?textureLod(uNoise,mP.xz*.37+mP.yx*.31,0.):nz.gbra;gr=nd.g;
  vec3 px=A.rgb;float mx=max(px.r,max(px.g,px.b)),sat=(mx-min(px.r,min(px.g,px.b)))/max(mx,.01);
  // paint keeps to the paint: rust, bare wood and brick are not tinted
  if(L==1||L==6||L==19||L==20)tint=mix(tint,vec3(.72),smoothstep(.10,.24,sat));

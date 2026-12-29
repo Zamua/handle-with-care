@@ -69,6 +69,6 @@ export function goalOf(G) {
   const now = L[i], goal = (now || L.at(-1)).goal, show = [], put = (q, ok) => { const w = ok || show.some(s => !s.ok) ? {} : whither(G, q), p = w.at; show.push({ t: q[0], ok, at: p ? { x: p.x, y: p.y, z: p.z } : null, way: w.way, now: w.now }); };
   if (now?.steps.length > 1) for (const q of now.steps) put(q, q[1](G)); else { for (const s of L.slice(0, i).filter(s => s.goal === goal && s.steps.length === 1).slice(-2)) put(s.steps[0], true); if (now) put(now.steps[0], false); }
   // against a boss: what can be done right now
-  const boss = G.fight?.boss && now && G.foes.find(f => f.k.boss && !f.dead && f.st !== 'enter' && f.st !== 'sleep'), tip = boss && FIGHTS[boss.t]?.(boss, G) || null; if (tip) { if (show.length > 2) show.shift(); show.push({ t: tip[0], ok: false, at: tip[1], tip: true }); }
-  const open = show.filter(s => s.at); return { goal, over: !now, steps: show, at: tip ? tip[1] : open[0]?.at || null, i, way: G.tower?.way?.n ?? show.find(s => !s.ok && !s.tip)?.way, stay: !!G.tower?.far, tip: tip && { t: tip[0], n: tip[2] || 0, hp: boss.hp } };
+  const boss = G.fight?.boss && (now || G.dawn?.tilly?.st === 'fight') && G.foes.find(f => f.k.boss && !f.dead && f.st !== 'enter' && f.st !== 'sleep'), tip = boss && FIGHTS[boss.t]?.(boss, G) || null; if (tip) { if (show.length > 2) show.shift(); show.push({ t: tip[0], ok: false, at: tip[1], tip: true }); }
+  const open = show.filter(s => s.at); return { goal, over: !now && !tip, steps: show, at: tip ? tip[1] : open[0]?.at || null, i, way: G.tower?.way?.n ?? show.find(s => !s.ok && !s.tip)?.way, stay: !!G.tower?.far || !!tip?.[3], tip: tip && { t: tip[0], n: tip[2] || 0, hp: boss.hp } };
 }

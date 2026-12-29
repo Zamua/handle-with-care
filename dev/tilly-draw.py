@@ -46,7 +46,7 @@ def shot(f):
         img[b] = light(al, n, TM[iy, ix_, 1], Dn[b]) * (.45 + .55 * TM[iy, ix_, :1])
     for k0_, T, n, c, g in G:
         b = (idx >= k0_) & (idx < k0_ + len(T)); i = idx[b] - k0_
-        if len(i): gl = ((f.get('glow') or []) + [0] * 99)[[g_[0] for g_ in G].index(k0_)]; img[b] = light(c[i] ** 1.6, n[i], .9, Dn[b]) + (g[i] * gl)[:, None] * np.array([1.6, .35, .12])
+        if len(i): gl = ((f.get('glow') or []) + [0] * 999)[[g_[0] for g_ in G].index(k0_)]; img[b] = light(c[i] ** 1.6, n[i], .9, Dn[b]) + (g[i] * gl)[:, None] * np.array([1.6, .35, .12])
     for x, y, z_, r, col in f.get('dots') or []:
         p = pr(np.array([[x, y, z_]], float))[0]
         if p[2] > 1: q = (xx - p[0]) ** 2 + (yy - p[1]) ** 2 < max(1.6, r * fl / p[2]) ** 2; q &= dist > p[2]; img[q] = hx(col); dist[q] = p[2]
