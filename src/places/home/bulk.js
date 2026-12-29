@@ -4,6 +4,6 @@ import * as THREE from 'three'; const { sin, cos } = Math, p = new THREE.Vector3
 export const balls = (g, O) => { for (const [n, r, x, y, z] of PARTS) { g.B.at(n, p, o.set(x, y, z)); O.push([p.x, p.y, p.z, r]); } };
 // gfx(f): how he is drawn
 export const bulk = (G, L, gfx) => {
-  const O = []; for (const f of L) { const g = f && !f.dead && gfx(f); if (g) balls(g, O); }
+  const O = []; for (const f of L) { const g = f && !f.dead && gfx(f); if (g) balls(g, O); } for (const o of O) o.push(4.4); /* they turn see-through (GIVE), so it stays that far from Hob */
   const n = G.home.neighbors.find(n => n.id === 'finch_yard'); if (n) O.push([n.p.x + cos(n.yaw) * .98 + sin(n.yaw) * 1.52, n.p.y + 3.6, n.p.z - sin(n.yaw) * .98 + cos(n.yaw) * 1.52, 1]); return O;
 };

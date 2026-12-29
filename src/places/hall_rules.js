@@ -47,7 +47,7 @@ export default {
   after(G, dt) {
     // the ground stays behind, its speed does not: a jump off a belt is as much longer as the belt was fast
     const H = G.hero, m = this.on; if (H.st === 'ground' || H.st === 'rail' || H.st === 'hook' || H.dead || H.lock || H.cling) G.carry = null; else if (m && H.st === 'air' && (m.vel.x || m.vel.z) && !m.crate && m.id !== 'van' && m.id !== 'l:van') { G.carry = new V3(m.vel.x, 0, m.vel.z); G.emit('carry', { v: G.carry }); }
-    const c = G.carry; if (c) { if (H.gliding) c.multiplyScalar(1 - .5 * dt); if (H.wallN) { const [x, z] = H.wallN, d = c.x * x + c.z * z; if (d < 0) { c.x -= d * x; c.z -= d * z; } } H.pos.addScaledVector(c, dt); }
+    const c = G.carry; if (c) { if (H.gliding) c.multiplyScalar(1 - .5 * dt); if (H.wallN) { const [x, z] = H.wallN, d = c.x * x + c.z * z; if (d < 0) { c.x -= d * x; c.z -= d * z; } } H.pos.addScaledVector(c, dt * (H.brake?.k ?? 1)); }
     // everybody else who stands on a belt, and what lies on it
     for (const b of G.belts) { if (abs(H.pos.x - b.p.x) + abs(H.pos.z - b.p.z) > 60) continue; for (const f of G.foes) if (!f.dead && !f.k.fly && !f.k.boss && f.gnd && abs(f.pos.y - b.p.y) < .2 && b.m.has(f.pos, .1)) { f.pos.x += b.m.vel.x * dt * .8; f.pos.z += b.m.vel.z * dt * .8; } for (const q of G.coins) if (q.rest && !q.on && abs(q.p.y - b.p.y - .22) < .2 && b.m.has(q.p, .3)) { q.p.addScaledVector(b.m.vel, dt); if (!b.m.has(q.p, .2)) { q.rest = false; q.fy = null; } } for (const q of G.crates) if (!q.vy && abs(q.p.y - b.p.y) < .1 && b.m.has(q.p)) { q.p.addScaledVector(b.m.vel, dt); q.m.pos.x = q.p.x; q.m.pos.z = q.p.z; } }
   },

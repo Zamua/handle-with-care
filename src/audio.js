@@ -204,6 +204,8 @@ export class Audio {
       case 'fall': { const b = S.bus(.9, null, .5); S.tone(b, 1500, 2.2, .3, { f1: 190, a: .05 }); S.hiss(b, 500, 2.1, .4, { a: 1.4, f1: 1400 }); break; }
       case 'boing': { const b = S.bus(.8, p, .2); S.tone(b, 130, .42, .7, { f1: 300, type: 'triangle' }); S.tone(b, 96, .3, .5, { f1: 190, at: .05 }); S.hiss(b, 900, .12, .3, { f1: 400 }); break; }
       case 'slip': { const b = S.bus(.85, null, .35); S.tone(b, 760, .85, .26, { f1: 170, a: .03, type: 'triangle' }); S.tone(b, 1180, .16, .20, { f1: 1560, type: 'square' }); S.tone(b, 1500, .55, .15, { f1: 420, type: 'square', at: .15 }); S.hiss(b, 700, .8, .35, { f1: 2100, a: .25 }); break; }
+      case 'spin': { const b = S.bus(.6, p, .12); S.tone(b, 90, .34, .5, { f1: 340, type: 'sawtooth' }); S.tone(b, 420, .30, .10, { f1: 1250, type: 'square' }); S.hiss(b, 700, .34, .5, { f1: 2400, a: .1, q: .7 }); break; }
+      case 'catch': { const b = S.bus(.95, p, .2); S.hiss(b, 520, .55, 1, { f1: 1500, a: .02, q: .6 }); S.tone(b, 150, .16, .9, { f1: 64 }); S.tone(b, 330, .50, .30, { f1: 170, type: 'sawtooth' }); S.hiss(b, 3000, .07, .35, { q: 1.2 }); break; }
       case 'chute': { const b = S.bus(.95, p, .2); S.hiss(b, 500, .20, 1, { f1: 1500, a: .02, q: .7 }); S.tone(b, 130, .18, .8, { f1: 62, at: .04 }); S.hiss(b, 2600, .55, .22, { a: .12, at: .1, f1: 1300, q: .6 }); break; }
       case 'fold2': { const b = S.bus(.6, p, .1); S.hiss(b, 1200, .30, .6, { f1: 3800, a: .06, q: 1.1 }); S.ping(b, 640, .10, .4, { at: .32 }); break; }
       case 'beep': { const b = S.bus(.5, p, .2); S.tone(b, 1180, .12, .5, { type: 'square' }); break; }
