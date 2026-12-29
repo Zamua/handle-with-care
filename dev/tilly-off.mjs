@@ -1,0 +1,14 @@
+// node dev/tilly-off.mjs [round]: he runs off every step in eight directions, falling and gliding, and then stands still. After 20 seconds he is on a step, on the island where the way begins, on her crown or in the sea, never anywhere without a way on. Without a page
+process.env.PLACE = 'dawn'; process.env.BIN ||= 'public/dawn.bin'; const { start, THREE, PLACES } = await import('./home-kit.mjs'), { player } = await import('./tilly-bot.mjs'), R = PLACES.dawn.tillyTests, { hypot, PI, sin, cos } = Math, V = THREE.Vector3; let bad = 0, all = 0, back = 0;
+for (const RR of process.argv[2] ? [+process.argv[2]] : [1, 2]) {
+  const K = start({ done: ['lit:market', 'lit:hill', 'lit:rock', 'z:market', 'z:hill', 'z:rock', 'one', 'chased', 'beat', 'end', 'z:bay'], arms: { tacker: { lvl: 1, ammo: 99 } }, cur: 'tacker' }, { silent: true }), { G, H, tick } = K, B = G.dawn.ride; tick(); const T = G.dawn.tilly;
+  T.kept.n = RR; H.put(860, .4, -380, 1.9); B.pos.copy(H.pos); B.mount(H); T.w = new V(); R.arrive(T, false); const bot = player(K, R, 'ram'), C = T.climb, isle = [0, 0, 2][RR]; for (let i = 0; i < 200; i++) tick(bot.think());
+  const spot = (x, y, z) => { H.lock = H.hid = false; /* she may have had him in her mouth */ B.rider = null; B.up = B.spent = false; T.fly = null; H.hook = H.cling = H.pull = null; H.put(x, y, z, 0); H.st = 'air'; };
+  const see = name => { const n = C.next(RR), p = T.rig.isle[isle].elements, c = T.rig.isle[1].elements, ok = B.rider || T.fly || T.move.m !== 'on' || n.i >= 0 || hypot(H.pos.x - p[12], H.pos.z - p[14]) < 37 || H.pos.y > c[13] - 12; all++; if (!ok) { bad++; console.log('NO', name, K.at(), H.st, 'goal', n.l?.id || n.p?.id); } };
+  for (const l of C.L.filter(l => l.R === RR && !l.h)) for (let n = 0; n < 16; n++) {
+    C.reset(RR); C.reach = {}; for (const p of C.P) if (p.round === RR && p.step < l.i) { p.gone = 9; p.k = 1; } T.n = RR; if (T.move?.m !== 'on') R.go(T, 'on'); G.hero.hp = G.hero.hpMax; spot(l.M.elements[12], l.M.elements[13] + .5, l.M.elements[14]); for (let i = 0; i < 30; i++) tick({});
+    const w = (n % 8) * PI / 4, glide = n > 7; let flew = false; for (let i = 0; i < 60 * 20; i++) { G.hero.hp = G.hero.hpMax; if (T.fly) flew = true; tick(i < 150 && !flew ? { x: sin(w), z: cos(w), jump: i === 2, glide, held: glide } : {}); } if (flew) back++; see(`${l.id} ${glide ? 'glides' : 'falls'} ${n % 8}`);
+  }
+  for (const i of [0, 2].filter(i => i !== isle)) { C.reset(RR); C.reach = { [RR]: C.L.find(l => l.R === RR && l.i === 5) }; if (T.move?.m !== 'on') R.go(T, 'on'); const p = T.rig.isle[i].elements; spot(p[12], p[13] + 4, p[14]); for (let j = 0; j < 60 * 9; j++) tick({}); see('other shoulder'); }
+}
+console.log((bad ? bad + ' of ' + all + ' BAD' : 'ALL GOOD, ' + all) + ', carried back ' + back); process.exit(bad ? 1 : 0);

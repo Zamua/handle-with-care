@@ -113,6 +113,8 @@ const down = o => K => {
 for (const k in STOP) { OFF[k] = away(STOP[k]); IN[k] = down(STOP[k]); } OFF.dawn = OFF.quay; IN.dawn = IN.quay;   // in the morning the yard at Pell Quay is the same one
 // Hob's own eyes, in the driver's seat: his hands come up with a ball of paper and pull it open in front of the wheel. It stays wrinkled. Then it comes close: the map
 // ready(): it is open and stands still, from now on one can pick. from: where Hob stood before he got in
+// indoors there is no sun to read by: on the great ship its hall lamps shine in instead
+const LAMP = { sun: [1, .80, .55], sunI: 7, zen: [.16, .20, .30], hor: [.62, .60, .60], gnd: [.22, .19, .16], exposure: .74 };
 const OPENED = 4.2;
 export const unfold = (K, ready) => {
   const { stage, hob, v, snd, sm, R } = K, H = () => K.G.hero, fine = !['low', 'least'].includes(R.qn), OPEN = .75, day = K.place.env; let S = .50, T = 0, done = {}, cab, cut, paper, u, from; let wip = { value: new THREE.Vector2(0, 1e9) };   // its wipers stand upright before the glass: not drawn either, cab.js has them lying down
@@ -136,7 +138,7 @@ export const unfold = (K, ready) => {
   const this_ = {
     lines: [], light: [],
     start() {
-      T = 0; done = {}; veil(0); const h0 = H(); from = [h0.pos.x, h0.pos.y, h0.pos.z, h0.yaw]; paper = makePaper(R, fine); u = paper.u; VAN(); cab = cabIn(R, mat, COMMON + SHADOW, stage.van.root); cab.on = true; cab.m.material.uniforms.uVan.value.copy(P()); u.uVan.value.copy(P()); open(true); paper.m.visible = true; R.env({ ...day, az: 290, el: 22 }); const h = H(); h.put(P().x - SEAT, P().y + .32, P().z - .36, PI); QUIET(K); K.ui.bars(false); hob.on = true; hob.hold(null); stage.barge.on = false; K.music('calm');
+      T = 0; done = {}; veil(0); const h0 = H(); from = [h0.pos.x, h0.pos.y, h0.pos.z, h0.yaw]; paper = makePaper(R, fine); u = paper.u; VAN(); cab = cabIn(R, mat, COMMON + SHADOW, stage.van.root); cab.on = true; cab.m.material.uniforms.uVan.value.copy(P()); u.uVan.value.copy(P()); open(true); paper.m.visible = true; R.env({ ...day, ...(day.sunI > 3 ? {} : LAMP), az: 290, el: 22 }); const h = H(); h.put(P().x - SEAT, P().y + .32, P().z - .36, PI); QUIET(K); K.ui.bars(false); hob.on = true; hob.hold(null); stage.barge.on = false; K.music('calm');
       step(0);
     },
     // a press, or Skip: it is open at once

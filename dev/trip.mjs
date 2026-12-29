@@ -1,5 +1,5 @@
 // The van's trips in the save: node dev/trip.mjs
-import assert from 'node:assert/strict'; import { trip, flies, mayFly, choices, story, vanFrom, parked, STOPS } from '../src/travel/trip.js';
+import assert from 'node:assert/strict'; import { trip, flies, mayFly, choices, story, vanFrom, parked, gone, STOPS } from '../src/travel/trip.js';
 const P = { quay: { first: 'home' }, wood: { first: 'land' }, hall: { first: 'in' }, snow: { first: 's' }, dawn: { first: 'd', stays: true } }, base = { money: 5, open: ['quay'], lost: ['a'] };
 const old = { ...base, place: 'wood', check: 'camp', done: ['z:deck'], said: ['t:boom', 'x'], gone: ['c1'], at: { quay: { check: 'light', done: ['end'], said: ['q'], gone: ['c9'] } } }, keep = structuredClone(old);
 let r = trip(old, 'quay', P, true); assert(r.back && !r.first); assert.deepEqual([r.q.check, r.q.done, r.q.gone, r.q.place], ['home', ['end'], ['c9'], 'quay']); assert.deepEqual(old, keep, 'the old save is left alone');
@@ -17,6 +17,9 @@ is(s('hall', []), false, '', null); is(s('snow', ['end']), false, '', null); is(
 is(s('city', ['met:dot']), true, 'quay:quay wood:wood snow:snow+hall cloud:cloud', 'city'); is(s('city', ['met:dot'], { in: 'snow' }), true, 'quay:quay wood:wood snow:-+hall cloud:cloud city:city!to', 'snow'); is(s('city', ['met:dot', 'end']), true, 'quay:quay wood:wood snow:snow+hall cloud:cloud city:-+works!more', 'city');
 is(s('works', []), false, '', 'city'); is(s('works', ['end'], { in: 'city' }), true, 'quay:home!to wood:wood snow:snow+hall cloud:cloud city:-+works'); is(s('home', []), false, '', null); is(s('home', ['x'], { in: 'cloud' }), true, 'quay:home!to wood:wood snow:snow+hall city:city+works'); is(s('ship', ['x'], { in: 'cloud' }), true, 'quay:ship!to wood:wood snow:snow+hall city:city+works');
 is(s('dawn', ['x']), false, '', null); is(s('dawn', ['end']), true, 'wood:wood snow:snow+hall cloud:cloud city:city+works', 'dawn'); is(s('dawn', ['end'], { in: 'hall' }), false, '', 'snow'); assert.equal(story(s('dawn', ['end'])), null);
+// on the great ship the van stands at the hatch: he may go and come back to where he was
+is(s('ship', ['x']), true, 'wood:wood snow:snow+hall cloud:cloud city:city+works', 'ship'); is(s('ship', ['x', 'end']), false, '', null); assert(flies('ship', 'cloud') && flies('cloud', 'ship') && !flies('home', 'ship') && !flies('ship', 'dawn'));
+assert.deepEqual([s('snow', ['x']), s('city', []), s('city', ['met:dot']), s('home', []), s('ship', ['x']), s('dawn', ['x']), s('dawn', ['end']), s('hall', [])].map(gone), ['in the snow', 'in the snow', null, 'in the post', null, 'after the end', null, null]);
 // wherever he is with the hoverboard, the story can be reached from the map, or he is in it
 for (const n of ['city', 'works', 'home', 'ship', 'dawn']) for (const k of STOPS) { const i = IDS.indexOf(k); if (i >= IDS.indexOf(n)) continue; const q = s(n, n === 'city' ? ['met:dot'] : ['x'], { in: k }), c = Object.values(choices(q)); assert(c.some(c => c.on), `${n} from ${k}`); }
 console.log('trips ok');

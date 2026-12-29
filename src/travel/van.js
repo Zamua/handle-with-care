@@ -1,5 +1,5 @@
 // The van as the way from place to place: at the van he gets in, the map opens (film.js), he picks a stop on it, and they fly there. What lies between the places is a clip: a video goes on while the page stands still for the seconds the next place needs
-import { OFF, IN, unfold, veil, beside } from './film.js'; import { SPOT, choices, mayFly, vanFrom } from './trip.js'; import { blob } from '../load.js';
+import { OFF, IN, unfold, veil, beside } from './film.js'; import { SPOT, choices, mayFly, vanFrom, gone } from './trip.js'; import { blob } from '../load.js';
 const { sin, cos, hypot, abs, min, max } = Math, $ = i => document.getElementById(i);
 // where the stops stand on the drawing (1240 x 697.5): the place, half of the ring round it, and its name
 export const SPOTS = { quay: { x: 232, y: 455, w: 62, h: 46, n: 'Pell Quay' }, wood: { x: 697, y: 391, w: 100, h: 66, n: 'Tall Acre' }, snow: { x: 806, y: 283, w: 53, h: 84, n: 'Whistle Mountain', under: 0 }, cloud: { x: 920, y: 258, w: 70, h: 64, n: 'Fairweather' }, city: { x: 1006, y: 345, w: 62, h: 66, n: 'Overmuch' } };
@@ -57,12 +57,14 @@ export function vanTrips(X, { fly }) {
     // is he beside the van, and may he take it? Told to the rules in every picture. p: where the van stands
     watch(G, stage) { const p = stage.vanP, d = hypot(G.hero.pos.x - p.x, G.hero.pos.z - p.z); if (!G.stand && G.park()) { const [x, y, z, a] = G.stand; p.set(x, y, z); stage.vanYaw = a * Math.PI / 180; stage.vanFly = false; } if (d > 25 && !G.fight && (S.look = (S.look || 0) + 1) % 60 === 0 && G.nan()) stage.vends(G); let q; G.trip = d < 9 && !G.fight && mayFly(q = now(G)) && some(q = choices(q)) ? { p } : null; const n = G.trip ? G.place : null; if (n && n !== near) for (const k in q) for (const id of [q[k].to, q[k].more]) if (id) fetch_(n, id); /* he may come out of the van beside it and want to go straight back */ near = n; },
     // may he go back to the van from wherever he is: the place it stands in, or null. Only where nothing is left to do, and in the open city
-    from(G) { return !G.fight && (G.done.has('end') || ['city', 'works'].includes(G.place)) ? vanFrom(now(G)) : null; },
+    from(G) { return !G.fight && (G.done.has('end') || ['city', 'works'].includes(G.place) || G.place === 'ship' && G.hero.st === 'ground' && !G.hero.lock && !G.hero.dead) ? vanFrom(now(G)) : null; },
+    // where it is when he can't take it
+    gone: G => gone(now(G)),
     // puts him beside it
     beside(G, stage) { const s = beside(G.ph, stage.vanP, stage.vanYaw); if (s) G.hero.put(...s.slice(0, 4)); greet(G); },
     film(id, place) { const F = made[place] ??= {}; return id === 'van_map' ? F.map ??= whole(unfold(X, show)) : id === 'van_off' ? OFF[place] && (F.off ??= whole(OFF[place](X))) : id === 'van_in' ? IN[place] && (F.in ??= whole(IN[place](X))) : null; },
     // what comes after each of the scenes
-    over: { van_map() { $('trip')?.classList.remove('busy'); S.busy = false; X.ui.page(); if (!S.to) X.music('calm'); else if (SPOT[S.to] === SPOT[X.G.place]) { const k = S.to; S.to = null; fly(k); } else X.play('van_off', true); }, van_off() { const k = S.to; S.to = null; fly(k); }, van_in() { greet(X.G); X.begin(); X.store(); } },
+    over: { van_map() { $('trip')?.classList.remove('busy'); S.busy = false; X.ui.page(); if (!S.to) X.music('calm'); else if (SPOT[S.to] === SPOT[X.G.place]) { const k = S.to; S.to = null; fly(k); } else if (OFF[X.G.place]) X.play('van_off', true); else { const k = S.to; S.to = null; fly(k); } }, van_off() { const k = S.to; S.to = null; fly(k); }, van_in() { greet(X.G); X.begin(); X.store(); } },
     // the clip from one place to the other, if it is here in time
     async clip(from, to) { const c = clipOf(from, to); if (!c) return null; fetch_(from, to); const b = await Promise.race([got[c[0]], new Promise(r => setTimeout(r, 1500))]); got = {}; if (!b) return null; const q = new Clip(URL.createObjectURL(b), c[1], c[2]); return { async done(ready) { ready.then(() => { q.ready = true; }); await ready; await q.over; }, off() { q.gone(); } }; },
     // Esc on the map: out of the van again

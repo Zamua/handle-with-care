@@ -45,6 +45,7 @@ export class Bouts {
   lost() { const o = this.on; if (o.won) return this.page(); this.learn(); this.start(o.id, o.tries + 1); }
   learn() { const { X } = this; if (!this.on?.won) X.saves.write(learned(X.saves.read(), X.G)); }
   page() {
+    this.X.ui.film(false); this.X.ui.bars(false);
     const { X } = this, o = this.on, { sum: s, res: r, b, id } = o, E = $('end'), all = this.book[id].f, bt = (t, f, c = 'bt') => { const e = el('button', t, c); e.onclick = () => { X.snd('ui'); f(); }; return e; }; X.stop(); X.mode = 'end'; o.on = false; X.audio.sting('done'); X.music('title');
     const best = (now, was, f) => now ? '<em>Best</em>' : `<em class="no">Best ${f(was)}</em>`; E.innerHTML = `<h1>${b.name}</h1><table class="bt_"><tr><td>Time</td><td>${fine(s.t)}</td><td>${best(r.time, r.was?.t, fine)}</td></tr><tr><td>Damage</td><td>${s.d}</td><td>${best(r.least, r.was?.d, x => x)}</td></tr><tr><td>Hits</td><td>${s.h}</td><td></td></tr></table><div class="fts">${FEATS.map(f => `<div class="${all.includes(f.k) ? 'got' : ''}${r.fresh.includes(f.k) ? ' new' : ''}"><s>${all.includes(f.k) ? TICK : ''}</s><span>${f.text(b)}</span>${r.fresh.includes(f.k) ? `<b style="background:${strip(id)}"><em>${PIECE[f.piece]}</em></b>` : ''}</div>`).join('')}</div><p>${TOLD[(this.book[id].n - 1) % TOLD.length]}</p>`;
     E.append(bt('Again', () => { this.start(id, o.tries + 1); }), bt('Done', () => this.back(), 'bt go')); E.classList.add('bout'); X.ui.page('end');
