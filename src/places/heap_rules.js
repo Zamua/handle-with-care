@@ -7,6 +7,8 @@ const mover = (G, id, size, p) => { const m = new Mover('heap:' + id, size[0], s
 export const cab = (w, k, t, o) => { const a = k * 2 * PI / w.n - t * 2 * PI / w.T; return o.set(w.p.x + cos(a) * w.r, w.p.y + sin(a) * w.r, w.p.z); };
 const to = (m, x, y, z, dt) => { if (dt > 0) m.vel.set((x - m.pos.x) / dt, (y - m.pos.y) / dt, (z - m.pos.z) / dt); m.pos.set(x, y, z); if (m.vel.lengthSq() > 400) m.vel.set(0, 0, 0); };
 export default {
+  // the gorge: whoever has dropped below everything he could stand on is brought back. Its ground comes up again towards the far end and at the sides, so one height for all of it would leave him down there
+  low(G) { const H = G.hero, { x, y, z } = H.pos; if (z < 93 || H.lock || H.hook) return G.floorY; return abs(x - 10) > 74 ? 62 : z < 215 ? -3 : z < 300 ? 6 : 13; },
   ent(G, e) {
     const S = state(G), p = new V3(...e.p); if (e.k === 'folk') { S.folk.push({ who: e.who, p, yaw: (e.a || 0) * PI / 180, act: e.act }); return true; } if (e.k === 'fires') { S.fires = e.L.map(p => new V3(...p)); return true; }
     if (e.k === 'bed') { const q = { id: e.id, p, r: e.r, up: e.up || BED.up, after: e.after, k: 1, t: 9 }; if (e.after) { q.k = 0; q.low = e.low; q.m = mover(G, e.id, e.size, p); q.m.pos.y = p.y - e.low; } S.pads.push(q); return true; }

@@ -80,4 +80,7 @@ for (const id in PLACES) if (id !== 'quay') for (const k of ['shutter', 'ladder'
   K = start('quay', { said: [], done: [], check: 'cable' }); K.G.foes.length = 0; K.G.sees = () => true; K.put(K.spot('gap').p); K.G.hero.dead = true; is('nothing is said to one who is dead', !K.G.fits(K.spot('gap'))); K.G.hero.dead = false; K.at('gap').wait(3); is('but when he is back', K.heard.join() === 'gap', K.heard);
   K = start('quay', { said: [], done: [], check: 'cable' }); K.G.foes.length = 0; let seen = false; K.G.sees = () => seen; K.at('gap').wait(5); is('not while he looks the other way', !K.heard.length); seen = true; K.at('gap').wait(3); is('but when he turns round', K.heard.join() === 'gap');
 }
+{ const rec = JSON.parse(fs.readFileSync('src/voices.json')), name = (w, t) => { let h = 5381; for (const c of w + '|' + t) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return w + '_' + h.toString(36); };
+  // on Sheen: nothing of the first story, and every word of Dennis is recorded with the second one
+  for (const id of ['heap', 'rust', 'twice']) { const P = PLACES[id]; for (const k in TALK) is(`${id}: ${k} is from the first story`, !linesOf(P, TALK, k) || P.talk[k]); for (const k in P.talk) for (const [w, t] of linesOf(P, TALK, k)) if (w === 'dennis') is(`${id}: ${k} in the second voice`, !!rec[name('dennis2', t)], t); } }
 console.log(bad ? bad + ' bad, ' + good + ' good' : 'all good, ' + good + ' checks'); process.exit(bad ? 1 : 0);

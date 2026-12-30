@@ -82,7 +82,8 @@ export const WHEN = {
 // ids: the talks a place has. What is not in its own list and not for every place is not said there at all
 for (const k in WHEN) WHEN[k] = { ...ALL, ...WHEN[k] };
 export const SHARED = Object.keys(ALL);
-export const linesOf = (P, TALK, id) => P.talk?.[id] || (!P.talk || SHARED.includes(id)) && TALK[id] || null;
+// On Sheen (two) nothing is taken from the first story: the first Dennis, Nan and the Foreman are not there
+export const linesOf = (P, TALK, id) => P.talk?.[id] || !P.two && (!P.talk || SHARED.includes(id)) && TALK[id] || null;
 // what people in the street call to him, by the first words: over from then on
 export const CALLS = {
   quay: { 'Go and get Mrs Oakley': beat, 'Good luck, Hob!': beat, 'You\'re going the right way': past('market') }, wood: { 'If you\'re going up there': any(beat, past('top')) },

@@ -4,6 +4,8 @@ const state = G => G.rust ??= { folk: [], pads: [], boom: null, end: 0 };
 // how hard a sail throws him; how fast a ring that has been lifted comes down again when nobody hangs on it
 export const SAIL = 19, SINKS = 5;
 export default {
+  // the big wrecks far out are only to be looked at: whoever lands on one is brought back, or he would be out there with nothing but water round him
+  low(G) { const H = G.hero; return abs(H.pos.x) > 44 && H.st === 'ground' && !H.lock ? 60 : G.floorY; },
   ent(G, e) {
     const S = state(G), p = new V3(...e.p); if (e.k === 'folk') { S.folk.push({ who: e.who, p, yaw: (e.a || 0) * PI / 180 }); return true; }
     if (e.k === 'sail') { S.pads.push({ id: e.id, p, r: e.r, up: e.up || SAIL, t: 9 }); return true; }
