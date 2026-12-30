@@ -1,14 +1,14 @@
 // Rematches and what they bring, as he sees them: the page with every boss he has beaten (from Nan's machine, there he can also fight; from the pause page only to look and to change), the fight, the page after it. The rules are in sim/bouts.js, the looks in gfx/dye.js.
 // The story waits meanwhile: nothing of a rematch is written into its save but the book, what he wears and what his weapons have learned.
-import { BOUTS, IDS, FEATS, HARDER, Bout, boutSave, beaten, clock, enter, feats, fine, has, learned } from './sim/bouts.js'; import { LOOKS, put as dress, worn } from './gfx/dye.js'; import { newLook, WORD, clearSpot } from './newlook.js';
+import { BOUTS, IDS, FEATS, HARDER, Bout, boutSave, beaten, enter, fine, has, learned } from './sim/bouts.js'; import { LOOKS, put as dress, worn } from './gfx/dye.js'; import { newLook, WORD, clearSpot } from './newlook.js';
 const $ = i => document.getElementById(i), { sin, cos, PI, min, max, exp, abs, atan2 } = Math, el = (t, h = '', c = '') => { const e = document.createElement(t); e.innerHTML = h; if (c) e.className = c; return e; };
 const PIECE = WORD, NEXT = 4.5; // seconds from the last blow to the page
 // Nan asks, Dennis tells. It gets bigger every time, so the boss does too
 const ASK = b => `Tell me about ${b.name.replace(/^The /, 'the ')} again, love.`;
-// the five things a look is for, as badges
+// what there is to do, as badges: a cup, a stopwatch, a shield
 const pic = d => `<svg viewBox="0 0 48 48"><path d="${d}" fill="none" stroke="var(--n)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="var(--c)" stroke="var(--c)" stroke-width="1.5" stroke-linejoin="round"/></svg>`, ICON = {
-  coat: pic('M17 9l7 5 7-5 10 7-4 9-5-2v17H16V23l-5 2-4-9z'), crank: pic('M33 7a10 10 0 0 0-10 13L8 35l5 6 16-15a10 10 0 0 0 13-11l-7 5-6-5z'), guns: pic('M7 15h27l7 4v7H25l-2 5h-4l-3 10H8l3-15H7z'),
-  board: pic('M9 40C5 34 15 17 26 10c8-5 14-4 14 1 0 10-15 27-24 30-3 1-5 1-7-1z'), dennis: pic('M24 6c7 5 9 12 9 19l6 7v7l-9-4H18l-9 4v-7l6-7c0-7 2-14 9-19z'),
+  win: pic('M14 8h20v5h7c0 9-4 13-9 14-2 3-4 4-6 5v4h7v5H15v-5h7v-4c-2-1-4-2-6-5-5-1-9-5-9-14h7z'), clean: pic('M24 6l15 5c1 14-3 24-15 31C12 35 8 25 9 11z'),
+  fast: `<svg viewBox="0 0 48 48"><g fill="var(--c)" stroke="var(--n)" stroke-width="3" stroke-linejoin="round"><path d="M19 4h10v6H19zM36 9l5 5-4 4-5-5z"/><circle cx="24" cy="27" r="16"/></g><path d="M24 17v11l7 4" fill="none" stroke="var(--n)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 const TICK = '<svg viewBox="0 0 24 24"><path d="M4 13l5 6L20 5" fill="none" stroke="#10242e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13l5 6L20 5" fill="none" stroke="#ffc93c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const strip = id => { const L = LOOKS[id]; return `linear-gradient(100deg,${L.coat} 0 38%,${L.a} 38% 52%,${L.scarf} 52% 66%,${L.legs} 66% 84%,${L.cap} 84%)`; };
@@ -25,7 +25,8 @@ export class Bouts {
   fill() {
     const { X } = this, q = X.saves.read(), book = q.book, id = this.sel, b = BOUTS[id], o = book[id], L = LOOKS[id], bt = (t, f, c = 'bt') => { const e = el('button', t, c); e.onclick = f; return e; };
     $('boL').replaceChildren(...this.list.map(k => { const e = bt(`<span>${BOUTS[k].name}</span><i>${FEATS.map(f => `<u class="${book[k]?.f.includes(f.k) ? 'on' : ''}"></u>`).join('')}</i>`, () => { this.sel = k; X.snd('ui'); this.fill(); }, k === id ? 'here' : ''); return e; }));
-    const rows = FEATS.map(f => { const got = !!o?.f.includes(f.k), on = got && q.wear[f.piece] === id, e = bt(`<s>${got ? TICK : ''}</s><span>${f.text(b)}</span><b style="${got ? `background:${strip(id)}` : ''}"><em>${PIECE[f.piece]}</em></b>`, () => { if (!got) return X.snd('no'); const s = X.saves.read(); if (on) delete s.wear[f.piece]; else s.wear[f.piece] = id; this.keep(s); X.snd('fit'); this.fill(); }, 'ft' + (got ? ' got' : '') + (on ? ' on' : '')); e.setAttribute('aria-pressed', on); return e; });
+    // a goal, and under it the pieces it brings, each to put on and take off
+    const rows = FEATS.map(f => { const got = !!o?.f.includes(f.k), e = el('div', `<s>${got ? TICK : ''}</s><span>${f.text(b)}</span><p></p>`, 'ft' + (got ? ' got' : '')); e.lastChild.append(...f.pieces.map(p => { const mine = has(book, id, p), on = mine && q.wear[p] === id, c = bt(`<em>${PIECE[p]}</em>`, () => { if (!mine) return X.snd('no'); const s = X.saves.read(); if (on) delete s.wear[p]; else s.wear[p] = id; this.keep(s); X.snd('fit'); this.fill(); }, 'pc' + (mine ? ' got' : '') + (on ? ' on' : '')); if (mine) c.style.background = strip(id); c.setAttribute('aria-pressed', on); return c; })); return e; });
     $('boR').replaceChildren(el('h3', `${L.name}<small>${o ? `${fine(o.t)}<i>Damage ${o.d}</i>` : ''}</small>`), ...rows); const F = $('boF'); F.replaceChildren(...[this.from === 'shop' && el('p', ASK(b), 'lb'), this.from === 'shop' && bt('Rematch', () => { X.snd('ui'); this.start(id); }, 'bt go'), bt('Back', () => this.close(), 'bt bX')].filter(Boolean)); $('boL').querySelector('.here')?.scrollIntoView({ block: 'nearest' });
   }
   // into the save, and at once onto him
@@ -51,24 +52,24 @@ export class Bouts {
   // what he has won goes onto him first, then the page. Who hangs on a wall, flies or has fallen is put where he last stood upright
   close_() {
     const { X } = this, o = this.on, { G } = X, H = G.hero, up = this.free(), y = H.yaw; if (o.closed) return; o.closed = true; X.ui.hush(); if (up || o.safe) { const p = (up ? H.pos : o.safe).clone(), tilt = H.tilt; H.put(p.x, p.y, p.z, y); H.st = 'ground'; H.hp = max(1, H.hp); X.R.fade0 = 0; if (tilt) X.cut(); if (o.id === 'duo') X.wrecks(); /* two of them, all over the yard */ if (o.id === 'engine') G.done.add('cleared'); /* the benches and boats he threw about are gone */
-      const c = this.lens = { yaw: y, ...clearSpot(G, y, [X.beaten].filter(Boolean)) }; if (c.p.distanceTo(p) > .1) { H.put(c.p.x, c.p.y, c.p.z, y); H.st = 'ground'; X.cut(); } if (o.res.fresh.length) { o.shown = true; X.play('newlook', true); if (X.mode === 'scene') return; } } this.page();
+      const c = this.lens = { yaw: y, ...clearSpot(G, y, [X.beaten].filter(Boolean)) }; if (c.p.distanceTo(p) > .1) { H.put(c.p.x, c.p.y, c.p.z, y); H.st = 'ground'; X.cut(); } if (o.res.pieces.length) { o.shown = true; X.play('newlook', true); if (X.mode === 'scene') return; } } this.page();
   }
   // (with the magnet boots on he has a frame of his own, also on level floor)
   free() { const H = this.X.G.hero; return !H.dead && !(H.tilt && H.tilt.up.y < .97) && !H.rail && !H.hook && !H.turn && !H.m && this.X.G.stands(); }
-  film(K) { const o = this.on, q = this.X.saves.read(), { G } = K, wear = { ...worn }; if (!o?.won) return null; const w = this.lens; return newLook(K, { id: o.id, pieces: FEATS.filter(f => o.res.fresh.includes(f.k)).map(f => f.piece), wear, gun: G.arms[o.b.gun] ? o.b.gun : G.cur || Object.keys(q.arms)[0], dir: w.dir, far: w.far, arc: w.arc, sg: w.sg }); }
+  film(K) { const o = this.on, q = this.X.saves.read(), { G } = K, wear = { ...worn }; if (!o?.won) return null; const w = this.lens; return newLook(K, { id: o.id, pieces: o.res.pieces, wear, gun: G.arms[G.cur] ? G.cur : Object.keys(q.arms)[0], dir: w.dir, far: w.far, arc: w.arc, sg: w.sg }); }
   // counted at once, whatever comes after it
-  win() { const { X } = this, o = this.on, s = learned(X.saves.read(), X.G); o.res = enter(s.book, o.id, o.sum); for (const f of FEATS) if (o.res.fresh.includes(f.k)) s.wear[f.piece] = o.id; X.saves.write(s); }
+  win() { const { X } = this, o = this.on, s = learned(X.saves.read(), X.G); o.res = enter(s.book, o.id, o.sum); for (const p of o.res.pieces) s.wear[p] = o.id; X.saves.write(s); }
   // he is down: the same again, as often as he likes
   lost() { const o = this.on; if (o.won) return this.close_(); this.learn(); this.start(o.id, o.tries + 1); }
   learn() { const { X } = this; if (!this.on?.won) X.saves.write(learned(X.saves.read(), X.G)); }
-  // he himself on the left with everything on, one card on the right: how long, how much harm, and the five badges, the new ones drop in one by one
+  // he himself on the left with everything on, one card on the right: how long, how much harm, and the three badges, the new ones drop in one by one
   get shows() { return !!this.on?.seen; }
   page() {
     const { X } = this, o = this.on, { sum: s, res: r, b, id } = o, E = $('end'), all = this.book[id].f, H = X.G.hero, C = X.R.cam, L = LOOKS[id], bt = (t, f, c = 'bt') => { const e = el('button', t, c); e.onclick = () => { X.snd('ui'); f(); }; return e; };
     X.ui.film(false); X.ui.bars(false); dress(X.saves.read().wear); o.seen = !!this.lens && o.closed; this.yaw = H.yaw; this.dir = null; this.glide = null; if (o.seen) { this.yaw0 = this.lens.yaw; H.yaw = this.lens.dir - .25; this.dir = this.lens.dir; this.far = this.lens.far; const f = C.position.clone().set(0, 0, -this.far).applyQuaternion(C.quaternion).add(C.position); this.glide = { p: C.position.clone(), l: f, fov: C.fov, t: 0 }; }
     X.stop(); X.mode = 'end'; o.on = false; if (X.hob && o.seen) { X.hob.look1('lift', 2.5); X.hob.gesture('both'); } X.audio.sting('done'); X.music('title');
     const rec = (name, v, now, was) => `<div><small>${name}</small><b>${v}</b>${was === undefined ? '' : now ? '<em>New best</em>' : `<u>Best ${was}</u>`}</div>`; let n = 0;
-    E.innerHTML = `<div class="rc"><h1>${b.name}</h1><div class="rs">${rec('Time', fine(s.t), r.time, r.was ? fine(r.was.t) : undefined)}${rec('Damage', s.d, r.least, r.was?.d)}</div><div class="rb">${FEATS.map(f => { const got = all.includes(f.k), nu = r.fresh.includes(f.k); return `<div class="${got ? 'got' : ''}${nu ? ' new' : ''}" style="--d:${(.45 + (nu ? n++ : 0) * .28).toFixed(2)}s"><i${got ? ` style="background:${strip(id)}"` : ''}>${ICON[f.piece]}</i><span>${f.text(b)}</span></div>`; }).join('')}</div><div class="rk"></div></div>`;
+    E.innerHTML = `<div class="rc"><h1>${b.name}</h1><div class="rs">${rec('Time', fine(s.t), r.time, r.was ? fine(r.was.t) : undefined)}${rec('Damage', s.d, r.least, r.was?.d)}</div><div class="rb">${FEATS.map(f => { const got = all.includes(f.k), nu = r.fresh.includes(f.k); return `<div class="${got ? 'got' : ''}${nu ? ' new' : ''}" style="--d:${(.45 + (nu ? n++ : 0) * .28).toFixed(2)}s"><i${got ? ` style="background:${strip(id)}"` : ''}>${ICON[f.k]}</i><span>${f.text(b)}</span></div>`; }).join('')}</div><div class="rk"></div></div>`;
     E.querySelector('.rk').append(bt('Again', () => { this.start(id, o.tries + 1); }), bt('Done', () => this.back(), 'bt go')); E.classList.add('bout'); X.ui.page('end'); for (let i = 0; i < n; i++) setTimeout(() => { if (this.on === o && X.mode === 'end') X.snd('fit'); }, 560 + i * 280);
   }
   // the lines on the pause page during a fight
