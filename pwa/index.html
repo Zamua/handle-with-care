@@ -3,6 +3,8 @@
 <meta name="description" content="A newt, a bomb and a repair bill.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hob & Dennis"><meta name="theme-color" content="#0b1c26">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<link rel="modulepreload" href="app.js"><script>/* The first files are asked for here, or they would wait for the whole script. build.mjs writes in S, what every start needs, and O, what each place needs. load.js takes the answers */
+var PRE={};{/*PRE*/if(typeof S!=='undefined'){let k;try{k=/[?&]place=(\w+)/.exec(location.search)?.[1]||localStorage.getItem('hob.at')}catch{}for(const f of [...S,...O[k]||O.quay]){const c=new AbortController(),r=fetch('a/'+f,{signal:c.signal});r.catch(()=>{});PRE['a/'+f]={r,c}}}}</script>
 <style>
 @font-face{font-family:L;src:url(lilita.woff2) format("woff2");font-display:block}
 @font-face{font-family:R;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:block}
