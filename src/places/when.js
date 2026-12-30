@@ -3,8 +3,8 @@
 // over: from then on it is never said (his thing is done, or he is past it) · ok: what must be so when it begins · see: the spot that must be in the picture · wait: seconds it may queue (9) · far: how far from its spot he may be · {}: whoever calls it has looked himself
 const { hypot, abs } = Math;
 const done = (...k) => G => k.some(k => G.done.has(k)), won = (...z) => G => z.some(z => G.zones[z]?.fin || G.done.has('z:' + z)), beat = done('beat', 'end', 'again');
-// he has reached this checkpoint, or a later one. Only for places with one way through
-const past = id => G => G.checks.indexOf(G.check) >= G.checks.findIndex(k => k.id === id), bolt = (...L) => G => L.some(id => { const o = G.valves.find(o => o.id === id); return G.done.has('r:' + id) || !!o && (o.k >= 1 || o.st === 'done'); });
+// he has reached this checkpoint, or a later one, or he is through with the place and has come back by van, which puts him at its first one. Only for places with one way through
+const past = id => G => G.done.has('end') || G.checks.indexOf(G.check) >= G.checks.findIndex(k => k.id === id), bolt = (...L) => G => L.some(id => { const o = G.valves.find(o => o.id === id); return G.done.has('r:' + id) || !!o && (o.k >= 1 || o.st === 'done'); });
 const any = (...L) => G => L.some(f => f(G)), not = f => G => !f(G), foe = (t, r = 16) => G => G.foes.some(f => (t === '*' || t.includes(f.t)) && !f.dead && f.pos.distanceTo(G.hero.pos) < r), band = (...z) => G => G.foes.some(f => z.includes(f.zone?.id) && !f.dead), boss = G => G.foes.some(f => f.k.boss && !f.dead);
 const at = (x, y, z, r) => G => hypot(G.hero.pos.x - x, G.hero.pos.z - z) < r && abs(G.hero.pos.y - y) < 4, left = n => G => ['works', 'houses', 'lock3'].filter(id => !G.done.has('r:' + id)).length === n;
 // about what happens this very second
@@ -88,5 +88,5 @@ export const linesOf = (P, TALK, id) => P.talk?.[id] || !P.two && (!P.talk || SH
 export const CALLS = {
   quay: { 'Go and get Mrs Oakley': beat, 'Good luck, Hob!': beat, 'You\'re going the right way': past('market') }, wood: { 'If you\'re going up there': any(beat, past('top')) },
   hall: { 'Follow the lights in the floor': left(0), 'Hob! Have you come to take us': beat }, snow: { 'If you want the ski lift': past('yard') }, cloud: { 'If you want to see the theatre': past('vane') }, home: { 'Give those robots a good shake': beat },
-  dawn: Object.fromEntries(['Those three little islands never', 'I rowed past those three', 'My grandad waved to Big Tilly', 'Did you hear that deep rumbling', 'Hob! Something out by those three'].map(k => [k, done('tilly')])),
+  dawn: { ...Object.fromEntries(['Hob! I can see our house!', 'Careful, dear', 'There\'ll be rolls', 'Up there, Hob!', 'Is it nearly over?', 'That\'s my front door!', 'Welcome home, everybody!'].map(k => [k, beat])), ...Object.fromEntries(['Those three little islands never', 'I rowed past those three', 'My grandad waved to Big Tilly', 'Did you hear that deep rumbling', 'Hob! Something out by those three'].map(k => [k, done('tilly')])) },
 };

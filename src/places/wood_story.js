@@ -21,7 +21,7 @@ export const TALK = {
 export const NEAR = { a2: 5.5 };
 // a line's name for a voice is scene.number, counted from 0
 export const LINES = {
-  arrive: [['dennis', 'We found the forest, Hob!'], ['hob', 'The van\'s broken again.'], ['ambrose', 'Hello, dears! I\'m Mrs Ambrose, and I bring the post round here.'], ['hob', 'We\'re after a big blue ship that stole our lighthouse.'], ['ambrose', 'Oh, them. They\'re stealing our trees now.'], ['ambrose', 'They\'re up at the big old tree with a saw. I\'m going there myself, dear, so try to keep up.']],
+  arrive: [['dennis', 'We found the forest, Hob!'], ['hob', 'Next time, let\'s try a softer landing.'], ['ambrose', 'Hello, dears! I\'m Mrs Ambrose, and I bring the post round here.'], ['hob', 'We\'re after a big blue ship that stole our lighthouse.'], ['ambrose', 'Oh, them. They\'re stealing our trees now.'], ['ambrose', 'They\'re up at the big old tree with a saw. I\'m going there myself, dear, so try to keep up.']],
   boss: [['night', 'You\'re the two who beat my little brother!'], ['dennis', 'The Foreman is your brother? You do look just like him.'], ['night', 'I\'m much bigger! This tree\'s going up to the ship, and you\'re in my way.'], ['hob', 'Put this tree down.'], ['night', 'No! Finders keepers!'], ['dennis', 'Hob, I don\'t think he\'s going to put it down.'], ['hob', 'Then we\'ll have to make him.']],
   ending: [['night', 'Tree\'s loaded! Take her up!'], ['dennis', 'Hob, we\'re still on the tree.'], ['hob', 'That\'s the bakery.'], ['stowe', 'There\'s my bomb! We looked everywhere.'], ['hob', 'He\'s with me.'], ['stowe', 'Then I\'ll store you together. Derek, the door.'], ['dennis', 'It\'s very dark in here, Hob. Does your wrench light up?']],
 };
