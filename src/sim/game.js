@@ -304,6 +304,8 @@ export class Game {
     // no holding: a second press takes the next ring if one is in reach, or else lets go (twice). Thumbs press twice when they grab: the first moment does not count
     if (HANG.how !== 'hold' && was && !was.reel && press) { if (was.t < HANG.sure) this.wish = 0; else if (this.near?.k !== 'hook') { this.wish = 0; if (HANG.how === 'twice') was.off = true; } }
     if (HANG.how === 'auto' && !was && H.st === 'air' && H.tAir > .2 && this.near?.k === 'hook' && !this.near.v.reel && H.pos.distanceTo(this.near.v.p) < this.near.v.len + HANG.reach) this.wish = .1; if (this.wish > 0) { if (was?.reel) { if (I.throw) I.throw = false; } else if (this.near?.k === 'hook' && !H.rail) { this.wish = 0; if (was) H.emit('unhook', {}); H.grapple(this.near.v); if (!this.near.v.reel) this.stats.swings = (this.stats.swings || 0) + 1; } else { this.wish -= dt; if (I.throw) { this.late = true; I.throw = false; } } } else if (this.late) { this.late = false; if (I.grip && !H.hook) I.throw = true; }
+    // the press that takes a ring or lets go of one throws nothing, however long the finger stays down
+    if (press && (was && !was.reel || H.hook && !H.hook.reel)) this.mute = .3; if (this.mute > 0) { if (!I.grip) this.mute -= dt; I.throw = false; }
     // a press meant for a ring, to catch it, to let go or a moment too early, is no blow, also when the thumb lifts: he would drop like a stone
     if (press && H.st !== 'ground' && (was || H.hook || this.near?.k === 'hook' || this.soon())) this.hush = .35; if (this.hush > 0) { this.hush -= dt; if (H.st !== 'ground') I.melee = I.blow = false; }
     if (was || H.hook) I.melee = I.throw = this.late = false; if (I.blow && !this.near && H.st === 'ground' && !H.turn) I.melee = true;

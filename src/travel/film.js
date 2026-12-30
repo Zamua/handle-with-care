@@ -1,6 +1,6 @@
 // The van's trips as they are filmed in the places themselves: OFF: it takes off there, IN: it comes down there, unfold(): the map, from the driver's seat. What lies between the places is a clip (van.js; how it was filmed: dev/clip)
 import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper } from './paper.js'; import { cabIn, SEAT } from './cab.js'; import { COMMON, SHADOW } from '../gfx/shaders.js'; import { mat } from '../gfx/render.js';
-const { sin, cos, PI, min, max, exp, abs, atan2, random } = Math;
+const { sin, cos, PI, min, max, exp, abs, atan2, hypot, random } = Math;
 export const veil = k => { let e = document.getElementById('veil'); if (!e) { e = document.createElement('div'); e.id = 'veil'; e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;background:#eef3f4'; document.body.append(e); } e.style.opacity = k; };
 const mix = (a, b, k) => { const o = { ...a }; for (const i in b) { const x = a[i], y = b[i]; o[i] = Array.isArray(y) ? y.map((q, j) => (x?.[j] ?? q) + (q - (x?.[j] ?? q)) * k) : typeof y === 'number' ? (x ?? y) + (y - (x ?? y)) * k : y; } return o; };
 const kit = K => {
@@ -79,8 +79,19 @@ export const IN = { wood(K) {
   };
 } };
 // ---- the stops on Muchelm: the same take-off and landing, each on its own ground
-// puts Hob beside the van, on the side where there is room: [x, y, z, yaw]
-export const beside = (ph, p, w) => { const c = cos(w), s = sin(w); for (const k of [2.5, -2.5, 3.2, -3.2]) { const x = p.x + k * c + .8 * s, z = p.z - k * s + .8 * c, h = ph.floor(x, p.y + 1, z, 2); if (!h || abs(h.p.y - p.y) > .4) continue; const o = h.p.clone(); o.y += 1; const m = o.clone(); ph.push(m, .4); if (m.distanceTo(o) < .05) return [o.x, h.p.y + .05, o.z, atan2(p.x - o.x, p.z - o.z) + PI, k]; } return null; };
+// how far the camera can go back behind somebody who stands at x, y, z and looks along yaw, up to 6 m. Nothing over his head and a wall right before him count too
+const E_ = new THREE.Vector3(), D_ = new THREE.Vector3(), roomy = (ph, x, y, z, yaw) => {
+  const c = cos(yaw), s = sin(yaw); let l = 6; for (const o of [-.45, 0, .45]) for (const q of [.05, .3]) { E_.set(x + c * o, y + 1.6, z - s * o); D_.set(-s, q, -c).normalize(); const r = ph.ray(E_, D_, 6, 3); if (r) l = min(l, r.d); }
+  /* and beside it: a wall close by would fill half the picture */ if (l > 4.4) for (const f of [2.5, 4.4]) for (const o of [-1, 1]) { E_.set(x - s * f, y + 2, z - c * f); const r = ph.ray(E_, D_.set(c * o, 0, -s * o), 2, 3); if (r && !r.mover) l = min(l, 2.8 + r.d); }
+  E_.set(x, y + 1.2, z); const r = ph.ray(E_, D_.set(s, 0, c), 2, 3), u = ph.ray(E_, D_.set(0, 1, 0), 4, 3); return l - (r ? 2 - r.d : 0) - (u ? 1.5 : 0); }, ROOM = 4.8;
+// which way he looks there, so that the camera has room: the first of the wished ones that has it, else the best all round. see: somebody he should look at, if nothing stands between them. Gives back [yaw, room, 2: he looks at them, 1: another wished one]
+export const facing = (ph, x, y, z, wish, see) => {
+  let sees = 0; if (see) { const a = see.x - x, b = see.z - z, l = hypot(a, b), r = ph.ray(E_.set(x, y + 1, z), D_.set(a / l, 0, b / l), l, 3); if (!r || r.d > l - 1.6) { sees = 1; wish = [atan2(a, b), ...wish]; } }
+  let top = null; for (const [i, w] of [...wish, ...Array.from({ length: 12 }, (_, i) => wish[0] + i * PI / 6)].entries()) { const l = roomy(ph, x, y, z, w); if (l >= ROOM) return [w, l, i < wish.length ? sees && !i ? 2 : 1 : 0]; if (!top || l > top[1] + .3) top = [w, l]; } return top; };
+// puts Hob beside the van, on the side where there is room for him and the camera, or before its nose if he can look at them (see) only from there: [x, y, z, yaw, side]
+export const beside = (ph, p, w, see) => { const c = cos(w), s = sin(w); let top = null, much = -9; for (const [k, f] of [[2.5, .8], [2, .8], [-2.5, .8], [-2, .8], [3.2, .8], [-3.2, .8], ...(see ? [[1, 3.2], [-1, 3.2]] : [])]) { const x = p.x + k * c + f * s, z = p.z - k * s + f * c, h = ph.floor(x, p.y + 1, z, 2); if (!h || abs(h.p.y - p.y) > .4) continue; const o = h.p.clone(); o.y += 1; const m = o.clone(); ph.push(m, .4); if (m.distanceTo(o) >= .05) continue; const [yaw, l, fine] = facing(ph, o.x, h.p.y, o.z, [atan2(p.x - o.x, p.z - o.z) + PI, w, w + PI], see), n = min(l, ROOM) + (fine || 0) * 10; if (n > much) { much = n; top = [o.x, h.p.y + .05, o.z, yaw, k]; } } return top; };
+// Nan at her machine beside the van, in a place he has finished
+export const nanAt = G => G.done.has('end') && G.vendors.find(v => v.id === 'van')?.p;
 // name: for the card. side: where the camera stands before the van, to its left (+) or right. dust: what flies up. far: where it comes from and goes to, seen from the van [x, z], high: how high. over: the point above the van it rises to, if something hangs on the straight way there
 const STOP = { snow: { name: 'Whistle Mountain', side: -1.5, dust: '#eef4fb', far: [-90, 60], high: 95 }, cloud: { name: 'Fairweather', side: 4.2, dust: '#d9c4a0', far: [70, 110], high: 80, over: [-3, 2] }, city: { name: 'Overmuch', side: 1.3, dust: '#c9c4bc', far: [30, 150], high: 150 } };
 const spot = (K, o) => { const { v, stage } = K, E = stage.vanP.clone(), Y = stage.vanYaw, W = (x, y, z) => v(E.x + x * cos(Y) + z * sin(Y), E.y + y, E.z - x * sin(Y) + z * cos(Y)), FAR = v(E.x + o.far[0], E.y + o.high, E.z + o.far[1]), OVER = v(E.x + (o.over ? o.over[0] : o.far[0] * .06), E.y + o.high * .42, E.z + (o.over ? o.over[1] : o.far[1] * .06)); return { E, Y, W, FAR, OVER, OUT: atan2(o.far[0], o.far[1]), lens: { p: W(o.side, 1, 9), r: 6 } /* nobody strolls through the picture right before it */ }; };

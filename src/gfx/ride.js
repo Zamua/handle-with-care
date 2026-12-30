@@ -2,7 +2,7 @@
 // strap(burn) puts Dennis into his rack on the back doors, burn: his fire, 0 to 1.6; call it every picture after the van has been moved. off() takes him out again
 import * as THREE from 'three'; import { rackOf } from './rack.js'; import { damp, clamp, Spring, wrap } from './pose.js'; const { sin, cos, atan2, abs, min, max, random, hypot } = Math, V3 = THREE.Vector3, v = (x = 0, y = 0, z = 0) => new V3(x, y, z), rnd = (a, b) => a + random() * (b - a), E1 = new THREE.Euler(), ONE = v(1, 1, 1), RAD = .40, BASE = 1.25;
 export function wheels(B, dt) {
-  const m = B.root.elements, w = B.wheel ??= { x: m[12], y: m[13], z: m[14], a: 0, st: 0, yaw: 0, spin: 0 }, dx = m[12] - w.x, dy = m[13] - w.y, dz = m[14] - w.z, d = dx * m[8] + dy * m[9] + dz * m[10], yaw = atan2(m[8], m[10]), dy1 = wrap(yaw - w.yaw), jump = hypot(dx, dy, dz) > 3; w.x = m[12]; w.y = m[13]; w.z = m[14]; w.yaw = yaw; if (dt < 1e-4) return;
+  if (B.wheel && !isFinite(B.wheel.x + B.wheel.z + B.wheel.yaw + B.wheel.a + B.wheel.st)) B.wheel = null; const m = B.root.elements, w = B.wheel ??= { x: m[12], y: m[13], z: m[14], a: 0, st: 0, yaw: 0, spin: 0 }, dx = m[12] - w.x, dy = m[13] - w.y, dz = m[14] - w.z, d = dx * m[8] + dy * m[9] + dz * m[10], yaw = atan2(m[8], m[10]), dy1 = wrap(yaw - w.yaw), jump = hypot(dx, dy, dz) > 3; w.x = m[12]; w.y = m[13]; w.z = m[14]; w.yaw = yaw; if (dt < 1e-4) return;
   if (!jump) w.a = (w.a + d / RAD) % (Math.PI * 2); w.st = damp(w.st, !jump && abs(d) > .002 ? clamp(atan2(dy1 * 2 * BASE, abs(d)) * Math.sign(d), -.55, .55) : 0, 10, dt);
   for (let i = 0; i < 4; i++) B.b['w' + i].q.setFromEuler(E1.set(w.a + (i > 1 ? w.rear || 0 : 0), i < 2 ? w.st : 0, 0, 'YXZ'));   // w0 and w1 are in front. rear: what the hind wheels have turned on their own
 }

@@ -28,7 +28,7 @@ class Stage {
   set(G) {
     this.suit();
     this.vends(G);
-    this.home(); this.small.clear(); const vn = (G.other || []).find(e => e.k === 'van'); const va = G.stand || place.vanAt || (vn ? [...vn.p, vn.a] : [0, -500, 0, 0]); /* no van in this place: out of sight */ this.vanP = v(va[0], va[1], va[2]); this.vanYaw = va[3] * PI / 180; for (const L of [this.toast, this.phones, this.pianos]) { for (const x of L) x.dispose(); L.length = 0; } if (this.pick) { this.pick.dispose(); this.pick = null; }
+    this.home(); this.small.clear(); const vn = (G.other || []).find(e => e.k === 'van'); const va = Array.isArray(G.stand) /* in the clockworks it is the boots' stand */ && G.stand || place.vanAt || (vn ? [...vn.p, vn.a] : [0, -500, 0, 0]); /* no van in this place: out of sight */ this.vanP = v(va[0], va[1], va[2]); this.vanYaw = va[3] * PI / 180; for (const L of [this.toast, this.phones, this.pianos]) { for (const x of L) x.dispose(); L.length = 0; } if (this.pick) { this.pick.dispose(); this.pick = null; }
   }
   // Nan's machines, each with her on its screen
   vends(G) {

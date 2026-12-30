@@ -1,5 +1,5 @@
 // The van as the way from place to place: at the van he gets in, the map opens (film.js), he picks a stop on it, and they fly there. What lies between the places is a clip: a video goes on while the page stands still for the seconds the next place needs
-import { OFF, IN, unfold, veil, beside } from './film.js'; import { SPOT, choices, mayFly, vanFrom, gone } from './trip.js'; import { blob } from '../load.js';
+import { OFF, IN, unfold, veil, beside, facing, nanAt } from './film.js'; import { SPOT, choices, mayFly, vanFrom, gone } from './trip.js'; import { blob } from '../load.js';
 const { sin, cos, hypot, abs, min, max } = Math, $ = i => document.getElementById(i);
 // where the stops stand on the drawing (1240 x 697.5): the place, half of the ring round it, and its name
 export const SPOTS = { quay: { x: 232, y: 455, w: 62, h: 46, n: 'Pell Quay' }, wood: { x: 697, y: 391, w: 100, h: 66, n: 'Tall Acre' }, snow: { x: 806, y: 283, w: 53, h: 84, n: 'Whistle Mountain', under: 0 }, cloud: { x: 920, y: 258, w: 70, h: 64, n: 'Fairweather' }, city: { x: 1006, y: 345, w: 62, h: 66, n: 'Overmuch' } };
@@ -51,7 +51,8 @@ export function vanTrips(X, { fly }) {
   // he leaves the scene for the title page: everything of it goes too
   const whole = F => { if (F) F.tidy = () => { S.to = null; F.end(); veil(0); }; return F; };
   // in a place he has finished he looks at Nan when he gets out, so that he need not search for her
-  const greet = G => { const n = G.done.has('end') && G.vendors.find(v => v.id === 'van'), p = G.hero.pos; if (n) G.hero.yaw = Math.atan2(n.p.x - p.x, n.p.z - p.z); };
+  const out = (G, stage) => { const s = beside(G.ph, stage.vanP, stage.vanYaw, nanAt(G)); if (s) G.hero.put(...s.slice(0, 4)); };
+  const greet = G => { const p = G.hero.pos; G.hero.yaw = facing(G.ph, p.x, p.y, p.z, [G.hero.yaw], nanAt(G))[0]; };
   return {
     S, veil,
     // is he beside the van, and may he take it? Told to the rules in every picture. p: where the van stands
@@ -61,10 +62,10 @@ export function vanTrips(X, { fly }) {
     // where it is when he can't take it
     gone: G => gone(now(G)),
     // puts him beside it
-    beside(G, stage) { const s = beside(G.ph, stage.vanP, stage.vanYaw); if (s) G.hero.put(...s.slice(0, 4)); greet(G); },
+    beside: out,
     film(id, place) { const F = made[place] ??= {}; return id === 'van_map' ? F.map ??= whole(unfold(X, show)) : id === 'van_off' ? OFF[place] && (F.off ??= whole(OFF[place](X))) : id === 'van_in' ? IN[place] && (F.in ??= whole(IN[place](X))) : null; },
     // what comes after each of the scenes
-    over: { van_map() { $('trip')?.classList.remove('busy'); S.busy = false; X.ui.page(); if (!S.to) X.music('calm'); else if (SPOT[S.to] === SPOT[X.G.place]) { const k = S.to; S.to = null; fly(k); } else if (OFF[X.G.place]) X.play('van_off', true); else { const k = S.to; S.to = null; fly(k); } }, van_off() { const k = S.to; S.to = null; fly(k); }, van_in() { greet(X.G); X.begin(); X.store(); } },
+    over: { van_map() { $('trip')?.classList.remove('busy'); S.busy = false; X.ui.page(); if (!S.to) X.music('calm'); else if (SPOT[S.to] === SPOT[X.G.place]) { const k = S.to; S.to = null; fly(k); } else if (OFF[X.G.place]) X.play('van_off', true); else { const k = S.to; S.to = null; fly(k); } }, van_off() { const k = S.to; S.to = null; fly(k); }, van_in() { const G = X.G; if (['snow', 'cloud', 'city'].includes(G.place) && nanAt(G)) out(G, X.stage); else greet(G); X.begin(); X.store(); } },
     // the clip from one place to the other, if it is here in time
     async clip(from, to) { const c = clipOf(from, to); if (!c) return null; fetch_(from, to); const b = await Promise.race([got[c[0]], new Promise(r => setTimeout(r, 1500))]); got = {}; if (!b) return null; const q = new Clip(URL.createObjectURL(b), c[1], c[2]); return { async done(ready) { ready.then(() => { q.ready = true; }); await ready; await q.over; }, off() { q.gone(); } }; },
     // Esc on the map: out of the van again
