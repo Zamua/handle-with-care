@@ -6,7 +6,7 @@ export const BOUTS = {
   foreman: { place: 'quay', name: 'The Foreman', zone: 'light', at: { check: 'light' }, hp: 2.0, was: 70, sec: 85 },
   night: { place: 'wood', name: 'The Night Foreman', zone: 'top', at: { check: 'top' }, hp: 2.6, was: 90, sec: 105 },
   stacker: { place: 'hall', name: 'The Stacker', zone: 'door', at: { check: 'door' }, hp: 3, was: 110, sec: 75 },
-  plough: { place: 'snow', name: 'The Big Plough', zone: 'top', at: { check: 'top' }, hp: 3.1, was: 120, sec: 65 },
+  plough: { place: 'snow', name: 'The Big Plough', zone: 'top', at: { check: 'top' }, hp: 3.1, was: 120, sec: 75 },
   auction: { place: 'cloud', name: 'The Auctioneer', zone: 'stage', at: { check: 'stage', done: ['z:deck', 'z:back'] }, hp: 3.4, was: 130, sec: 70 },
   tow: { place: 'city', name: 'The Tow Truck', zone: 'tower', at: { check: 'tower-boss', done: ['met:dot', 'part:wheel', 'part:pendulum', 'part:hand', 'd:clock-wheel', 'd:clock-pendulum', 'd:clock-hand', 'struck', 'towed'] }, hp: 3.5, was: 140, sec: 90 },
   sergeant: { place: 'works', name: 'The Sergeant', zone: 'boss', at: { check: '', done: ['r:dial'] }, put: [0, 136.1, 774, 0], hp: 3.4, was: 150, sec: 90 },

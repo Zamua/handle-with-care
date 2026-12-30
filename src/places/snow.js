@@ -14,7 +14,7 @@ export default {
   crateAs: [[4.4, 300.92, -86.4, 'w'], [9, 30, -109.6, 'b']],
   more, less, people, life: VAST.life, id: 'snow', next: 'cloud', dry: true, name: 'Whistle Mountain', sub: 'High in the snow', first: 'drift', sea: [-240, -240, 240, 240], water: {}, models: 'snow_models.bin',
   foot: [-190, -300, -400, 400, 295, 400],   // where he is on his own feet: the long run is only for the board, the train has rules of its own (dev/check/resets.mjs)
-  env: morning, far: true, rules, cast, tough: 2.2, prey: 4, arena: 17.8, boss: 'snow_boss', bossName: 'The Big Plough', barge: [-160, 330, -420], who: WHO, names: { ...NAMES, ...VAST.NAMES }, talk: TALK, films, vanAt: LIES, edges: [[[63, -121, 1], [70, -121, 1], [84, -113.5, 1], [110.5, -113.5, 1], [110.5, -121.5, 2], [110.5, -124.3, 1], [110.5, -135.5, 1], [89, -135.5, 1], [82, -129.6]], ...VAST.edges],
+  env: morning, far: true, rules, cast, tough: 2.2, lead: 1, prey: 4, preyOpen: [0, 0, 17.4], arena: 17.8, boss: 'snow_boss', bossName: 'The Big Plough', barge: [-160, 330, -420], who: WHO, names: { ...NAMES, ...VAST.NAMES }, talk: TALK, films, vanAt: LIES, edges: [[[63, -121, 1], [70, -121, 1], [84, -113.5, 1], [110.5, -113.5, 1], [110.5, -121.5, 2], [110.5, -124.3, 1], [110.5, -135.5, 1], [89, -135.5, 1], [82, -129.6]], ...VAST.edges],
   end: { h: 'Half of them are here', back: 'Back to Whistle Mountain' },
   title: { hob: [13, 106, 101.5, 1.2], fill: [15, 108, 103], cam: (t, tall) => [[16.6 + sin(t) * .8, 107.4, 104.4 + cos(t * .8) * .4], [tall ? 12 : 9.6 + sin(t * .7) * .3, tall ? 107.2 : 108.0, 96], tall ? 52 : 44] },
   // what a visitor from a link has with him, as if he had come here the long way

@@ -1,7 +1,7 @@
 // What The Big Plough makes out of the snow in its last fight: walls it throws up beside its way, and big balls it rolls up on its blade and butts over the floor. Only the rules, snow_edge.js draws them. A wall is as high as a kerb for giants: Hob jumps it, balls burst on it, and the plough goes through it
 import * as THREE from 'three'; import { Mover } from '../sim/phys.js';
 const V3 = THREE.Vector3, { sin, cos, hypot, atan2, min, max } = Math;
-export const WALL = { h: .85, thick: .9, step: 1.9, most: 20, rise: .3, out: 17 }, BALL = { v: 11.5, dmg: 13, out: 18.6 };
+export const WALL = { h: .85, thick: .9, step: 1.9, most: 20, rise: .3, out: 17 }, BALL = { v: 11.5, dmg: 11, out: 18.6 };
 const pool = G => G.snow.walls ??= Array.from({ length: WALL.most }, (_, i) => { const m = new Mover('snowwall' + i, WALL.thick, WALL.h, WALL.step + .3, 0); m.on = false; m.up = 0; G.ph.movers.push(m); return m; });
 // from one spot to the next one along its way. The oldest goes when there are too many
 export function wall(G, x0, z0, x1, z1, y, c) {
