@@ -26,13 +26,13 @@ const to = (i, t, p, h, key = 'use') => { O.i = i; O.t = t; O.key = key; O.hold 
 export function use(G, { touch = false, pad = false, news = false } = {}) {
   const H = G.hero, n = G.near, T = H.turn;
   if (T) return T.o.k >= 1 ? to('hand', 'Let go', T.o.p, 1.6) : to('bolt', '', T.o.p, 1.6);
-  if (H.hook) return to(H.hook.reel ? 'reel' : 'hook', '', H.pos, 2);
+  if (H.hook) return to(H.hook.reel ? 'reel' : 'hook', !H.hook.reel && H.hook.t > .4 && (G.stats.swings || 0) < 5 ? 'Let go' : '', H.pos, 2);
   // a round button that a throw would hit now: how one throws, until he has done it a few times
   if (!n) { const o = G.aimKnock, b = dozing(G); if (b) return to('', why(G, b), b.p, 1.5, ''); return o && o.seen > .3 && (G.stats.knocks || 0) < KNOCK.words ? to('wrench', touch || pad ? 'Hold to throw' : 'Throw', o.p, 1.0, 'thr') : null; } const p = n.p || n.v?.p || H.pos;
   if (n.k === 'shop') return to('cart', /* beside the van she is there for the rematches */ n.v?.id === 'van' ? 'Rematch' : news ? 'New gun' : touch ? '' /* her own sign and the cart say it */ : 'Nan\'s', p, 3.1);
   if (n.k === 'van') return to('map', 'Map', p, 2.9);
   if (n.k === 'valve') return to('bolt', 'Hold to turn', p, 1.6);
-  if (n.k === 'hook') return n.v.reel ? to('reel', 'Grapple', p, 1.2) : to('hook', 'Hold to swing', p, 1.1);
+  if (n.k === 'hook') return n.v.reel ? to('reel', 'Grapple', p, 1.2) : to('hook', 'Swing', p, 1.1);
   if (n.k === 'ride') return to('board', 'Ride', p, 1.3);
   if (n.k === 'off') return H.vel.length() < 9 && !touch && !G.said.has('t:off') ? to('', 'Hop off', H.pos, 2.3) : null;
   // a crate, or something he knocks on with the wrench: then the wrench is the right picture

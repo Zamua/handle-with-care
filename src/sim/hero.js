@@ -28,6 +28,15 @@ export const blow = (n, lvl) => ROW[(lvl || 1) - 1][n];
 export const BOLT = { turns: 2, speed: 3.3, up: .47, down: -.41, pitch: .09, r: 1.06, arm: .36, back: .3, at: .54, go: .26, lock: .82, near: 3.4 };
 // a point that reels him in: cast = s until the beam has it, acc and top = how he gets faster (m/s2, m/s), arm = how far over his feet he holds the beam, near = how close he gets before he flies on, out and up = with how much, bend = how far the stick turns that, max = longest (s)
 export const REEL = { cast: .16, acc: 62, top: 25, arm: 1.35, near: .55, out: 7.5, up: 10.5, bend: .7, max: 2.6, len: 22, least: 4 };
+// how he swings. g: how heavy he hangs, push: what the stick adds, top: fastest, haul and least: how fast the line gets shorter and down to what (m), snap: how hard a line that is too long pulls him in, slack: it starts as long as he is away and does not jerk him, keep and up: how much of his rise stays when he lets go and what is added, off: slowest he then flies, far: how far beyond its line a ring can be caught, sink: how much faster he comes down on Dennis after a swing, until he lands
+export const LINES = [
+  { g: 24, push: 15, top: 15, haul: 2, least: 5.2, snap: 14, keep: .7, up: 8.2, off: 8.5, far: 10, sink: 1 },
+  { g: 21, push: 11, top: 12.6, haul: 2.4, least: 5.8, snap: 9, slack: true, keep: .45, up: 6, off: 7.4, far: 9, sink: 2 },
+  { g: 18, push: 9, top: 11.6, haul: 2, least: 6, snap: 7, slack: true, keep: .42, up: 5.9, off: 7.1, far: 8, sink: 2.8 },
+];
+// how he holds on: 'hold' while the button is held, 'twice' until it is pressed again, 'jump' until he jumps, 'auto' takes a ring by himself and jumps off it
+// taut: the line has no slack. It starts as long as he is away, down to `short` m, takes itself in when he comes closer, gets longer by at most `pay` m/s, and falling speed turns into swing
+export const HANG = { how: 'twice', line: LINES[1], sure: .3, reach: 7.5, taut: true, short: 2.4, pay: 1.5 };
 const RING = [[0, 0]]; for (let i = 0; i < 8; i++) RING.push([sin(i * PI / 4) * .2, cos(i * PI / 4) * .2]);
 const a = new V3(), b = new V3(), UP = new V3(0, 1, 0), DOWN = new V3(0, -1, 0); export const wrap = d => atan2(sin(d), cos(d)); export const turn = (from, to, k) => from + wrap(to - from) * min(1, k);
 export class Hero {
@@ -49,7 +58,7 @@ export class Hero {
     if (this.turn) return this.onTurn(dt, I); if (this.rail) return this.onRail(dt, I); if (this.hook) return this.onHook(dt, I); if (this.cling) return onCling(this, dt, I);
     const wl = min(1, hypot(I.x, I.z)), onG = this.st === 'ground'; if (I.jump) this.buf = K.buffer; else this.buf = max(0, this.buf - dt); if (I.melee) this.mBuf = .16; else this.mBuf = max(0, this.mBuf - dt);
     if (onG && this.gnd?.mover) { const m = this.gnd.mover; p.addScaledVector(m.at ? m.at(p) : m.vel, dt); if (m.w) this.yaw += m.w * dt; }
-    if (onG) { this.co = K.coyote; this.jumps = 0; this.tAir = 0; this.tGnd += dt; } else { this.co = max(0, this.co - dt); this.tAir += dt; }
+    if (onG) { this.swung = false; this.co = K.coyote; this.jumps = 0; this.tAir = 0; this.tGnd += dt; } else { this.co = max(0, this.co - dt); this.tAir += dt; }
     const strafe = this.shootT > 0 || !!this.pull?.walk; this.strafe = strafe; this.crouch = onG && !!I.crouch && !this.dodge && !this.m;
     // ---- dodge: a roll on the ground, on the spot of the crouch key
     if (I.dodge && onG && !this.dodge && !this.m) { const d = wl > .2 ? atan2(I.x, I.z) : strafe ? this.yaw + PI : this.yaw; this.dodge = { t: 0, d }; this.inv = max(this.inv, K.dodgeT * .8); this.emit('dodge', { rel: wrap(d - this.yaw) }); }
@@ -74,7 +83,7 @@ export class Hero {
     if (!onG || this.st === 'air') {
       const up = this.wind ?? null, glide = this.has.dennis && I.held && (v.y < -.6 || up !== null) && !this.m?.slam && this.tAir > (up === null ? .25 : .1) && !this.dead && this.stun <= 0; if (glide !== this.gliding) { this.gliding = glide; this.emit(glide ? 'glide' : 'fold'); if (glide && this.kind !== 'long') this.kind = 'glide'; }
       if (this.breaks(dt, glide)) { const q = this.brake; q.v = max(q.v - K.down * q.k * dt, -38); v.y += ((q.let ? q.v : -BREAK.soft) - v.y) * min(1, dt * q.r); q.k = min(1, v.y / q.v); }
-      else if (this.st === 'air') { let g = v.y > 0 ? K.up : K.down; if (v.y > 0 && !I.held && this.kind === 'jump') g *= 1.9; if (abs(v.y) < 1.3 && I.held) g *= .75; if (this.m?.slam) g = this.m.t < .16 ? 4 : 95; if (glide) { v.y += ((up ?? -K.sink) - v.y) * min(1, dt * (up === null ? 11 : 5)); } else v.y -= g * dt; v.y = max(v.y, -38); }
+      else if (this.st === 'air') { let g = v.y > 0 ? K.up : K.down; if (v.y > 0 && !I.held && this.kind === 'jump') g *= 1.9; if (abs(v.y) < 1.3 && I.held) g *= .75; if (this.m?.slam) g = this.m.t < .16 ? 4 : 95; if (glide) { v.y += ((up ?? -K.sink * (this.swung ? HANG.line.sink : 1)) - v.y) * min(1, dt * (up === null ? 11 : 5)); } else v.y -= g * dt; v.y = max(v.y, -38); }
     } else this.gliding = false;
     this.melee(dt, I, wl);
     // ---- go there
@@ -148,12 +157,12 @@ export class Hero {
     this.vel.set(n.x * q.v, 0, n.z * q.v); if (q.w > 0 ? q.s >= q.r.len - .3 : q.s <= .3) { const back = q.w < 0, k = back ? BACK.out / (hypot(n.x, n.z) || 1) : 8.5; this.rail = null; this.leave('jump'); this.jumps = 1; this.vel.set(n.x * k, back ? BACK.up : 7.5, n.z * k); this.emit('jump', { kind: 'jump' }); }
   }
   // ---- the hook: he throws the crank's end over a ring and swings. A point that reels (h.reel) does not let him swing, it pulls him in
-  grapple(h) { this.cling = null; this.hook = { h, L: max(3.2, min(h.len, this.pos.distanceTo(h.p) * .95)), t: 0 }; this.gnd = null; this.crouch = false; if (h.reel) this.hook.reel = { s: 0, stuck: 0 }; this.st = 'hook'; this.m = null; this.gliding = false; this.dodge = null; this.vel.y = max(this.vel.y, -4); this.jumps = 1; this.emit('hook', {}); }
+  grapple(h) { this.cling = null; this.hook = { h, L: max(3.2, min(HANG.line.slack ? 99 : h.len, this.pos.distanceTo(h.p) * .95)), t: 0 }; if (HANG.taut && !h.reel) { this.hook.L = max(HANG.short, hypot(this.pos.x - h.p.x, this.pos.y + 1.1 - h.p.y, this.pos.z - h.p.z)); this.hook.fresh = true; } this.gnd = null; this.crouch = false; if (h.reel) this.hook.reel = { s: 0, stuck: 0 }; this.st = 'hook'; this.m = null; this.gliding = false; this.dodge = null; this.vel.y = max(this.vel.y, -4); this.jumps = 1; this.emit('hook', {}); }
   onHook(dt, I) {
-    if (this.hook.reel) return this.onReel(dt, I); const q = this.hook, p = this.pos, v = this.vel, c = q.h.p; q.t += dt; a.set(p.x, p.y + 1.1, p.z); const wl = hypot(I.x, I.z); v.y -= 24 * dt; if (wl > .1) { v.x += I.x * 15 * dt; v.z += I.z * 15 * dt; this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * 5); } else this.yaw = turn(this.yaw, atan2(v.x, v.z), hypot(v.x, v.z) > 3 ? dt * 5 : 0); q.L += (min(q.h.len, 5.2) - q.L) * min(1, dt * 2);
-    a.addScaledVector(v, dt); b.copy(a).sub(c); const l = b.length(); if (l > q.L) { b.divideScalar(l); const o = v.dot(b); if (o > 0) v.addScaledVector(b, -o); a.copy(c).addScaledVector(b, l + (q.L - l) * min(1, dt * 14)); } const s = v.length(); if (s > 15) v.multiplyScalar(15 / s); this.ph.push(a, .4); const was = new V3(p.x, p.y + .62, p.z); p.set(a.x, a.y - 1.1, a.z); this.whole(was);
+    if (this.hook.reel) return this.onReel(dt, I); const q = this.hook, p = this.pos, v = this.vel, c = q.h.p, S = HANG.line; q.t += dt; a.set(p.x, p.y + 1.1, p.z); const wl = hypot(I.x, I.z); v.y -= S.g * dt; if (wl > .1) { v.x += I.x * S.push * dt; v.z += I.z * S.push * dt; this.yaw = turn(this.yaw, atan2(I.x, I.z), dt * 5); } else this.yaw = turn(this.yaw, atan2(v.x, v.z), hypot(v.x, v.z) > 3 ? dt * 5 : 0); { const d = (min(q.h.len, S.least) - q.L) * min(1, dt * S.haul); q.L += HANG.taut ? min(d, HANG.pay * min(1, q.t * 2) * dt) : d; }
+    a.addScaledVector(v, dt); b.copy(a).sub(c); const l = b.length(); if (HANG.taut && l < q.L) { q.L = max(min(q.L, HANG.short), l); if (l < q.L - .05) q.fresh = true; } if (l > q.L) { b.divideScalar(l); const o = v.dot(b) - (q.h.v ? q.h.v.dot(b) : 0); if (o > 0) v.addScaledVector(b, -o); if (q.fresh) { q.fresh = false; const w = wl > .1 ? new V3(I.x / wl, 0, I.z / wl) : new V3(v.x, 0, v.z); w.addScaledVector(b, -w.dot(b)); if (o > 0 && w.lengthSq() > .01) v.addScaledVector(w.normalize(), o * .8); } a.copy(c).addScaledVector(b, l + (q.L - l) * min(1, dt * S.snap)); } const s = v.length(); if (s > S.top) v.multiplyScalar(S.top / s); this.ph.push(a, .4); const was = new V3(p.x, p.y + .62, p.z); p.set(a.x, a.y - 1.1, a.z); this.whole(was);
     // he hangs on for as long as the button is held. After a pause no finger is on it: then he waits for the next press
-    if (q.wait && I.grip) q.wait = false; if (q.t > .15 && (I.jump || !I.grip && !q.wait)) { this.hook = null; this.leave('double'); this.jumps = 1; v.y = max(v.y * .7, 0) + 8.2; if (wl > .3 && v.x * I.x + v.z * I.z < 4 * wl) { v.x = I.x / wl * 7.5; v.z = I.z / wl * 7.5; } const h = hypot(v.x, v.z), k = max(h, 8.5); if (h > .5) { v.x *= k / h; v.z *= k / h; } this.emit('jump', { kind: 'double' }); this.emit('unhook', {}); } const f = this.floor(.2, .05); if (f && q.t > .3) { this.hook = null; this.st = 'air'; }
+    if (q.wait && I.grip) q.wait = false; if (q.t > .15 && (I.jump || q.off || HANG.how === 'hold' && !I.grip && !q.wait)) { this.hook = null; this.leave('double'); this.swung = true; this.jumps = 1; v.y = max(v.y * S.keep, 0) + S.up; if (wl > .3 && v.x * I.x + v.z * I.z < 4 * wl) { v.x = I.x / wl * 7.5; v.z = I.z / wl * 7.5; } const h = hypot(v.x, v.z), k = max(h, S.off); if (h > .5) { v.x *= k / h; v.z *= k / h; } this.emit('jump', { kind: 'double' }); this.emit('unhook', {}); } const f = this.floor(.2, .05); if (f && q.t > .3) { this.hook = null; this.st = 'air'; }
   }
   // ---- reeled in: the beam takes hold, he flies straight at the point, faster and faster, and past it with a jump's worth of swing left. One press is enough, the button need not be held; a jump lets go early
   onReel(dt, I) {

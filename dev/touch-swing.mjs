@@ -16,6 +16,6 @@ await p.evaluate(()=>{window.LG=[];const G=game.G,o=G.step.bind(G);let n=0;G.ste
 // on the ground, under the first point: the wrench button is a blow
 await tap('bM');for(let i=0;i<20&&!ground;i++){ground=await p.evaluate(()=>game.G.hero.st==='ground'&&!!game.G.hero.m&&!game.G.hero.hook)?1:0;await p.waitForTimeout(20)}console.log('blow on the ground',ground?'ok':'NO');
 for(let n=0;n<500;n++){const a=await p.evaluate(()=>({st:game.G.hero.st,z:game.G.hero.pos.z,vz:game.G.hero.vel.z,h:game.G.hero.hook?.h?.id,t:game.G.hero.hook?.t,near:game.G.near?.k,vy:game.G.hero.vel.y,j:game.G.hero.jumps}));const k=a.st+(a.h||'');if(k!==last){seen.push(k+'@'+a.z.toFixed(0));last=k}if(a.z<-76&&a.st==='ground')break;
-if(a.st==='hook'){if(a.t>.5&&a.vz<-6&&hold){await up();hold=false}}else if(hold){if(a.st==='ground'||a.near!=='hook'&&a.vy<-4){await up();hold=false}}else if(a.near==='hook'){await down('bM');hold=true}else if(a.st==='ground'&&a.z<-21.9&&a.z>-60)await tap('bJ');else if(a.st==='air'&&a.vy<-2&&a.j<2)await tap('bJ');await p.waitForTimeout(25)}
+if(a.st==='hook'){if(a.t>.5&&a.vz<-6)await tap('bM')}else if(a.near==='hook'){await tap('bM')}else if(a.st==='ground'&&a.z<-21.9&&a.z>-60)await tap('bJ');else if(a.st==='air'&&a.vy<-2&&a.j<2)await tap('bJ');await p.waitForTimeout(25)}
 console.log((await p.evaluate(()=>LG)).join('\n'));console.log(seen.join('  '),await st());
 console.log(er.slice(0,5));await b.close();s.close();

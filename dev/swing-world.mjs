@@ -1,0 +1,3 @@
+import fs from 'fs'; import esbuild from 'esbuild'; const OUT='/tmp/w-b'+process.pid+'.mjs';
+await esbuild.build({stdin:{contents:"export * from './dev/sim.js'; export {Hero,K} from './src/sim/hero.js'; export {Vector3} from 'three';",resolveDir:'.'},bundle:true,format:'esm',platform:'node',outfile:OUT,logLevel:'error',define:{window:'globalThis'}});
+export const M=await import(OUT); export const world=(id,save={},emit=()=>{})=>{const P=M.PLACES[id],b=fs.readFileSync(`public/${id}.bin`),buf=b.buffer.slice(b.byteOffset,b.byteOffset+b.length),n=new DataView(buf).getUint32(0,true),J=JSON.parse(Buffer.from(buf,4,n));return new M.Game({J,arr:(T,[a,l])=>new T(buf,4+n+a,l),more:P.more,less:P.less},emit,save,P)};
