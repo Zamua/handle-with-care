@@ -77,7 +77,7 @@ export const WHEN = {
     ...Object.fromEntries('dog_ask dog_found dog_end dog_after keys_ask keys_end keys_after soup_ask soup_late soup_again soup_end soup_after lights_ask lights_end lights_after pigeons_ask pigeons_one pigeons_two pigeons_end pigeons_after beach_ask beach_on beach_end beach_after jump_ask jump_again jump_end jump_after hat_ask hat_again hat_end hat_after'.split(' ').map(k => [k, { far: 14, wait: /after|again/.test(k) ? 3 : 6 }])), ...Object.fromEntries('dog keys soup lights pigeons beach jump hat'.split(' ').map(k => ['paper_' + k, { far: 9, wait: 3 }])), paper_none: { far: 9, wait: 3 },
   },
   // he has the Captain's ship by then: nobody goes back to what was said before it
-  rust: { r_hello: { over: any(past('cove'), G => !!G.arms.bottle) }, r_ships: { over: any(past('cove'), G => !!G.arms.bottle) }, r_gun: {}, r_won: {}, r_mast: {}, r_push: {}, r_dennis: {}, r_chain: {}, r_deck: {}, r_sails: {}, r_rise: {}, r_view: {}, r_tied: { war: 1 }, r_down: { war: 1 }, r_end: { war: 1 }, r_home: {} },
+  rust: { r_hello: { over: any(past('cove'), G => !!G.arms.bottle) }, r_ships: { over: any(past('cove'), G => !!G.arms.bottle) }, r_gun: {}, r_won: { over: past('pier') } /* it sends him up on the pier */, r_mast: {}, r_push: {}, r_dennis: {}, r_chain: {}, r_deck: { over: won('sundeck') }, r_sails: {}, r_rise: {}, r_view: {}, r_tied: { war: 1 }, r_down: { war: 1 }, r_end: { war: 1 }, r_home: {} },
 };
 // ids: the talks a place has. What is not in its own list and not for every place is not said there at all
 for (const k in WHEN) WHEN[k] = { ...ALL, ...WHEN[k] };

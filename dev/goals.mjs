@@ -15,6 +15,6 @@ for (const id in PLACES) {
   const F = Object.keys(G0.zones).filter(z => !G0.zones[z].boss).map(z => 'z:' + z), B = G0.valves.flatMap(o => ['r:' + o.id, ...(o.opens ? ['d:' + o.opens] : []), ...(o.lamps ? ['lit:' + o.lamps] : []), ...(o.hook ? ['b:' + o.hook] : [])]); for (const d of [...F, ...B]) good(`${id} with ${d}`, C.fresh({ check: G0.checks[0].id, done: [d] }));
   // the way through: from checkpoint to checkpoint with what lies behind him; the stage never goes back
   let i = -1; if (!G0.roam) for (const k of G0.checks) { const G = C.fresh({ check: k.id }), g = good(`${id} on the way at ${k.id}`, G); is(`${id}: goes back at ${k.id}`, g.i >= i, i + ' to ' + g.i); i = g.i; }
-  for (const k of ['beat', 'end']) { const g = goalOf(C.fresh({ check: G0.checks.at(-1).id, done: [k], at: { heap: {} } })); is(`${id}: something is open after ${k}`, g.over && g.steps.every(s => s.ok) && !g.at, JSON.stringify(g)); }
+  for (const k of ['beat', 'end']) { const g = goalOf(C.fresh({ check: G0.checks.at(-1).id, done: [k], at: { heap: {}, twice: {} } /* the next place is begun, so nothing sends him there */ })); is(`${id}: something is open after ${k}`, g.over && g.steps.every(s => s.ok) && !g.at, JSON.stringify(g)); }
 }
 console.log(bad ? bad + ' bad of ' + n : 'all good, ' + n + ' checks'); process.exit(bad ? 1 : 0);
