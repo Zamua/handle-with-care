@@ -14,13 +14,20 @@ export const LOOKS = {
   stowe: { name: 'Tweed', pat: 9, coat: '#8a9a5a', legs: '#4d3a28', scarf: '#a8332c', boots: '#5b3a22', belt: '#4a2f1c', a: '#33401f', b: '#d9b04a', cap: '#d9b04a', metal: '#e8c070' },
   engine: { name: 'Embers', pat: 10, coat: '#25272b', legs: '#1a1b1e', scarf: '#ff7a1f', boots: '#131416', belt: '#2a2320', a: '#ff6a12', b: '#ffd27a', cap: '#3a3c42', metal: '#6b6e78', low: .75, glow: 2.2 },
 };
+// the second Dennis: white all over, with one pink line. Not a look to be won, he is another one
+const TWO = { pat: 11, coat: '#f7f8f6', scarf: '#f7f8f6', a: '#ff5a9e', b: '#ffffff', cap: '#dfe8ec' }; let two = false; export const WHITE = { value: 0 };
 // ---- the numbers in the shader. One set for each thing that can have a look of its own; everything made of it reads the same ones, so a change shows at once
 const set = n => ({ c: { value: Array.from({ length: n }, () => new V3()) }, k: { value: new THREE.Vector4() } }), S = { coat: set(7), dennis: set(5), crank: set(5), guns: set(5) }, at = (v, h) => { const c = C(h); v.set(c.r, c.g, c.b); };
-function fill(q, id, coat) { const L = LOOKS[id], k = q.k.value; if (!L) { k.set(0, 0, 0, 0); return; } (coat ? [L.coat, L.legs, L.scarf, L.boots, L.belt, L.a, L.b] : [L.coat, L.scarf, L.a, L.b, L.metal || '#ffffff']).forEach((h, i) => at(q.c.value[i], h)); k.set(L.pat, L.glow || 0, coat ? L.low || 0 : L.metal ? 1 : 0, q === S.crank ? 1 : 0); if (q === S.dennis) at(q.c.value[1], L.cap); }
+function fill(q, id, coat) { const L = q === W2 || two && q === S.dennis ? TWO : LOOKS[id], k = q.k.value; if (!L) { k.set(0, 0, 0, 0); return; } (coat ? [L.coat, L.legs, L.scarf, L.boots, L.belt, L.a, L.b] : [L.coat, L.scarf, L.a, L.b, L.metal || '#ffffff']).forEach((h, i) => at(q.c.value[i], h)); k.set(L.pat, L.glow || 0, coat ? L.low || 0 : L.metal ? 1 : 0, q === S.crank ? 1 : 0); if ((q === S.dennis || q === W2)) at(q.c.value[1], L.cap); }
+const W2 = set(5); fill(W2);
 export const worn = {};
 // wear: { coat, dennis, crank, guns, board: id of a look }, what is missing looks as ever
 export function put(wear = {}) { for (const p of ['coat', 'dennis', 'crank', 'guns', 'board']) { worn[p] = LOOKS[wear[p]] ? wear[p] : null; if (S[p]) fill(S[p], worn[p], p === 'coat'); } }
 put();
+// which Dennis is on his back
+export function second(on) { two = !!on; WHITE.value = two ? 1 : 0; fill(S.dennis, worn.dennis); }
+// the numbers for a white one who flies beside a red one: they go into the uniforms of his own body
+export const white = () => ({ uThing: W2.c, uHow: W2.k });
 // for whom the shader is built with it: he himself (1), or a thing he carries (2)
 export const dyed = name => name === 'hob' ? 1 : /^(w5?_|crank)/.test(name) ? 2 : 0;
 export function dye(name, o) { const k = dyed(name); if (!k || !o.defines?.TEX || o.defines.TEX !== 2) return o; const t = k === 1 ? S.dennis : /^crank/.test(name) ? S.crank : S.guns; Object.assign(o.uniforms, { uThing: t.c, uHow: t.k, ...k === 1 && { uCoat: S.coat.c, uCut: S.coat.k } }); return { ...o, defines: { ...o.defines, DYE: k } }; }
@@ -40,11 +47,13 @@ vec3 weave(int k,vec2 p,float x,float w){float u=p.x,v=p.y;
  if(k==7){return vec3(s3(.20+w*17.,.14,abs(fract(v*17.)-.5))*s3(.17,.155,abs(u)),0.,0.);}
  if(k==8){return vec3(s3(-.002-w,.002+w,x),s3(.010+w,.007,abs(abs(x)-.018))*step(.45,fract(v*28.)),0.);}
  if(k==9){vec2 q=step(.5,fract(p*9.));float t=step(.5,fract((u+v)*36.));t=mix(.5,t,s3(.012,.005,w));return vec3((q.x==q.y?1.-q.x:t)*.75,s3(.045+w*3.,.03,abs(fract(u*3.)-.5))*.8,0.);}
+ if(k==11)return vec3(s3(.011+w,.007,abs(v-.735)),0.,0.);
  float n=n2(p*16.)*.6+n2(p*37.+5.)*.4,c=s3(.055+w*8.,0.,abs(n-.5));return vec3(c,0.,c);}
 float lap(vec3 c){return max(c.r,max(c.g,c.b));}
 vec2 across(vec3 n,vec3 q){return abs(n.x)>abs(n.z)?q.zy:q.xy;}
 // something painted: its coloured paint becomes the first colour with the pattern on it, red (or, on Dennis, all that is not red) the second, bare metal is tinted. Black, white and letters stay
 vec3 painted(vec3 alb,float metal,vec2 p,float x,float w,bool den,inout float lamp){vec3 pt=weave(int(uHow.x+.5),p,x,w);float m=lap(alb),sat=(m-min(alb.r,min(alb.g,alb.b)))/max(m,.01),red=s3(2.2,2.6,alb.r/max(alb.g,.003))*step(.6,sat);
+ if(metal>=.5&&den&&uHow.x>10.5&&uHow.x<11.5)return mix(vec3(.60,.63,.67),alb,.12); /* the second Dennis is brand new: no bare spots, and all his steel is chrome */
  if(metal>=.5)return uHow.z>.5?alb*.25+uThing[4]*luma(alb)*1.5:alb;
  float k=s3(.45,.6,sat)*s3(.03,.08,m),a=den?1.-red:red;vec3 q=mix(mix(uThing[0],uThing[2],pt.x),uThing[3],pt.y)*clamp(m/(den?.35:.62),.4,1.4),r=uThing[1]*clamp(m/(den?.6:.5),.4,1.4);lamp+=pt.z*k*(1.-a);
  vec3 o=mix(alb,mix(q,r,a),k);if(den)o=mix(o,uThing[1]*clamp(luma(alb)/.6,.4,1.3),(1.-k)*s3(.2,.3,luma(alb)));return o;}

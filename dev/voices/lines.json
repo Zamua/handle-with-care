@@ -1,1 +1,162 @@
-[]
+[
+ {
+  "id": "heap.talk.racpip",
+  "who": "racpip",
+  "vid": "nDJIICjR9zfJExIFeSCN",
+  "place": "heap",
+  "lines": [
+   "Hello! Careful, that's somebody's front door.",
+   "Everybody talks a lot here. Ask up the street!",
+   "You washed them! Nobody's ever washed them before!",
+   "Your red friend went that way, over the hooks."
+  ],
+  "text": "Hello! Careful, that's somebody's front door.\n\nEverybody talks a lot here. Ask up the street!\n\nYou washed them! Nobody's ever washed them before!\n\nYour red friend went that way, over the hooks.",
+  "say": "[cheerful, quick, friendly] Hello! Careful, that's somebody's front door.\n\n[cheerful, quick, friendly] Everybody talks a lot here. Ask up the street!\n\n[delighted, amazed] You washed them! Nobody's ever washed them before!\n\n[cheerful, quick, friendly] Your red friend went that way, over the hooks.",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.talk.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "place": "heap",
+  "lines": [
+   "We're looking for a friend. He's red, and he talks a lot.",
+   "Then we'll swing across.",
+   "Those ropes look old.",
+   "We're on top of it!",
+   "Very small.",
+   "Dennis always liked the sea. He'll have gone down there."
+  ],
+  "text": "We're looking for a friend. He's red, and he talks a lot.\n\nThen we'll swing across.\n\nThose ropes look old.\n\nWe're on top of it!\n\nVery small.\n\nDennis always liked the sea. He'll have gone down there.",
+  "say": "[warm, plain] We're looking for a friend. He's red, and he talks a lot.\n\n[warm, plain] Then we'll swing across.\n\n[warm, plain] Those ropes look old.\n\n[calling out, delighted] We're on top of it!\n\n[dry, amused] Very small.\n\n[warm, plain] Dennis always liked the sea. He'll have gone down there.",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.talk.racnettle",
+  "who": "racnettle",
+  "vid": "jUPSOpRcPt8GMPsWx5fy",
+  "place": "heap",
+  "lines": [
+   "White robots come every day now. They take anything with a scratch on it.",
+   "You two can borrow my washing machine. Well, half of it."
+  ],
+  "text": "White robots come every day now. They take anything with a scratch on it.\n\nYou two can borrow my washing machine. Well, half of it.",
+  "say": "[dry, warm, unhurried] White robots come every day now. They take anything with a scratch on it.\n\n[dry, warm, unhurried] You two can borrow my washing machine. Well, half of it.",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.talk.dennis2",
+  "who": "dennis2",
+  "vid": "qJXPML3QGhCJ3NLe2sEw",
+  "place": "heap",
+  "lines": [
+   "How tidy! I don't have any scratches.",
+   "I'm sorry, I can't glide. But I'm very good at pushing!",
+   "Look, beds! They still have all their bounce.",
+   "Soft walls! Jump from one to the other.",
+   "Then we shouldn't stand still.",
+   "You can see everything from here. It's very untidy.",
+   "It's stuck! Swing on its hook, and I'll push you at that eye!",
+   "That was too soft. Take the hook!",
+   "It squeezed itself!",
+   "It would make a nice stool."
+  ],
+  "text": "How tidy! I don't have any scratches.\n\nI'm sorry, I can't glide. But I'm very good at pushing!\n\nLook, beds! They still have all their bounce.\n\nSoft walls! Jump from one to the other.\n\nThen we shouldn't stand still.\n\nYou can see everything from here. It's very untidy.\n\nIt's stuck! Swing on its hook, and I'll push you at that eye!\n\nThat was too soft. Take the hook!\n\nIt squeezed itself!\n\nIt would make a nice stool.",
+  "say": "[bright, eager, polite] How tidy! I don't have any scratches.\n\n[bright, eager, polite] I'm sorry, I can't glide. But I'm very good at pushing!\n\n[bright, eager, polite] Look, beds! They still have all their bounce.\n\n[bright, eager, polite] Soft walls! Jump from one to the other.\n\n[bright, eager, polite] Then we shouldn't stand still.\n\n[bright, eager, polite] You can see everything from here. It's very untidy.\n\n[urgent, loud] It's stuck! Swing on its hook, and I'll push you at that eye!\n\n[urgent, loud] That was too soft. Take the hook!\n\n[bright, eager, polite] It squeezed itself!\n\n[bright, eager, polite] It would make a nice stool.",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.talk.dennis21",
+  "who": "dennis2",
+  "vid": "qJXPML3QGhCJ3NLe2sEw",
+  "place": "heap",
+  "lines": [
+   "Then that's where we'll look!",
+   "That one is high. Jump while you're hanging, and I'll push you."
+  ],
+  "text": "Then that's where we'll look!\n\nThat one is high. Jump while you're hanging, and I'll push you.",
+  "say": "[bright, eager, polite] Then that's where we'll look!\n\n[bright, eager, polite] That one is high. Jump while you're hanging, and I'll push you.",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.parcel.dennis",
+  "who": "dennis",
+  "vid": "RNVlafYJITBMvCO8Dx0o",
+  "place": "dawn",
+  "lines": [
+   "A parcel, Hob! It's got your name on it!",
+   "Oh. He really is very shiny."
+  ],
+  "text": "A parcel, Hob! It's got your name on it!\n\nOh. He really is very shiny.",
+  "say": "[excited, happy] A parcel, Hob! It's got your name on it!\n\n[quiet, a little sad] Oh. He really is very shiny.",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.parcel.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "place": "dawn",
+  "lines": [
+   "I didn't order anything.",
+   "Dennis? Where are you?",
+   "Traded in? Where?"
+  ],
+  "text": "I didn't order anything.\n\nDennis? Where are you?\n\nTraded in? Where?",
+  "say": "[warm, plain] I didn't order anything.\n\n[calling out, worried] Dennis? Where are you?\n\n[shocked, loud] Traded in? Where?",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.parcel.dennis2",
+  "who": "dennis2",
+  "vid": "qJXPML3QGhCJ3NLe2sEw",
+  "place": "dawn",
+  "lines": [
+   "Hello! I'm Dennis 2! I'm faster, I'm shinier, and I'm all yours!",
+   "He's traded himself in, so that you can have me. Wasn't that kind?",
+   "On Sheen, the pink planet. Everything old goes there."
+  ],
+  "text": "Hello! I'm Dennis 2! I'm faster, I'm shinier, and I'm all yours!\n\nHe's traded himself in, so that you can have me. Wasn't that kind?\n\nOn Sheen, the pink planet. Everything old goes there.",
+  "say": "[very excited, proud] Hello! I'm Dennis 2! I'm faster, I'm shinier, and I'm all yours!\n\n[bright, eager, polite] He's traded himself in, so that you can have me. Wasn't that kind?\n\n[bright, eager, polite] On Sheen, the pink planet. Everything old goes there.",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.arrive.valet",
+  "who": "valet",
+  "vid": "RU8huomG1ebFQW6nNko3",
+  "place": "heap",
+  "lines": [
+   "Welcome to Sheen! Old things go in the box, please.",
+   "And very old ones. New ones are free. Here's your receipt.",
+   "That wrench is old, too."
+  ],
+  "text": "Welcome to Sheen! Old things go in the box, please.\n\nAnd very old ones. New ones are free. Here's your receipt.\n\nThat wrench is old, too.",
+  "say": "[smooth, polite, sweet] Welcome to Sheen! Old things go in the box, please.\n\n[smooth, polite, sweet] And very old ones. New ones are free. Here's your receipt.\n\n[smooth, polite, sweet] That wrench is old, too.",
+  "stability": 0.55
+ },
+ {
+  "id": "heap.arrive.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "place": "heap",
+  "lines": [
+   "Those are my tools!",
+   "The wrench stays with me.",
+   "Come on. Let's find Dennis."
+  ],
+  "text": "Those are my tools!\n\nThe wrench stays with me.\n\nCome on. Let's find Dennis.",
+  "say": "[calling out, indignant] Those are my tools!\n\n[firm, calm] The wrench stays with me.\n\n[warm, plain] Come on. Let's find Dennis.",
+  "stability": 0.42
+ },
+ {
+  "id": "heap.arrive.dennis2",
+  "who": "dennis2",
+  "vid": "qJXPML3QGhCJ3NLe2sEw",
+  "place": "heap",
+  "lines": [
+   "What nice robots! They said please."
+  ],
+  "text": "What nice robots! They said please.",
+  "say": "[bright, eager, polite] What nice robots! They said please.",
+  "stability": 0.42
+ }
+]

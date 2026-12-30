@@ -30,6 +30,8 @@ export const makePaper = (R, fine = true) => {
  vec3 a=gl_FrontFacing?texture(uM,u).rgb:vec3(.86,.80,.66)*(.94+.1*texture(uNoise,u*2.).r);a*=a;N=N*uF;
  float nl=dot(N,normalize(vec3(-.84,.24,.49)));vec3 c=a*(vec3(1.,.73,.43)*3.74*(max(nl,0.)+max(-nl,0.)*.35)+vec3(.53,.68,1.19)*(.85+.15*N.y)*mix(1.,.8,vC));o=vec4(c*uE,0.);}`, { side: THREE.DoubleSide, uniforms: u }));
   m.frustumCulled = false; m.visible = false; R.scene.add(m);
-  let gone = false; blob('vanmap.webp').then(async b => { const q = await createImageBitmap(b, { imageOrientation: 'flipY' }); if (gone) return q.close(); const t = new THREE.Texture(q); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; u.uM.value = t; R.r.initTexture(t); }).catch(e => console.error(e));
-  return { m, u, drop() { gone = true; R.scene.remove(m); g.dispose(); m.material.dispose(); u.uM.value?.image?.close?.(); u.uM.value?.dispose(); } };
+  // the drawings that may be on it, each fetched once
+  let gone = false, on = null; const got = {}, fetch_ = n => got[n] ??= blob(n).then(async b => { const q = await createImageBitmap(b, { imageOrientation: 'flipY' }); if (gone) return q.close(); const t = new THREE.Texture(q); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; R.r.initTexture(t); return got[n].t = t; }).catch(e => console.error(e));
+  const sheet = n => { on = n; const p = fetch_(n); if (p.t) u.uM.value = p.t; else p.then(t => { if (on === n && t) u.uM.value = t; }); };
+  return { m, u, sheet, drop() { gone = true; R.scene.remove(m); g.dispose(); m.material.dispose(); for (const k in got) { got[k].t?.image?.close?.(); got[k].t?.dispose(); } } };
 };

@@ -10,21 +10,23 @@ export function times(text, words) {
 export const nameOf = (who, text) => { let h = 5381; for (const c of who + '|' + text) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return who + '_' + h.toString(36); };
 export class Say {
   constructor(audio, V) { this.a = audio; this.V = V; this.b = {}; this.s = null; this.sp = null; }
+  // two: on Sheen the second Dennis speaks, with a voice of his own. What only the first one has been recorded with he says in that
+  id(who, text) { if (who === 'red') who = 'dennis'; if (this.two && who === 'dennis') { const n = nameOf('dennis2', text); if (this.V[n]) return n; } return nameOf(who, text); }
   // fetch and unpack lines that will be said soon
-  prep(L) { if (this.a.ready) for (const [who, text] of L) this.get(nameOf(who, text)); }
+  prep(L) { if (this.a.ready) for (const [who, text] of L) this.get(this.id(who, text)); }
   get(id) { if (!this.V[id]) return null; const e = this.b[id] ??= { b: null }; if (!e.p) e.p = this.a.take(`snd/voice/${id}.mp3`).then(b => { e.b = b; e.bad = !b; }); const K = Object.keys(this.b); if (K.length > 40) delete this.b[K.find(k => k !== id)]; return e; }
   data(id, text) { const v = this.V[id]; if (!v) return; const W = text.split(' '); return { at: v.at ??= times(text, W.map((w, i) => [w, v.w[i * 2], v.w[i * 2 + 1]])), len: v.len, loud: v.l ??= [...v.loud].map(c => parseInt(c, 36) / 35) }; }
   // for the films, which keep their own time: what is known about a line, and its sound from second t on
-  voice(who, text) { return this.data(nameOf(who, text), text); }
-  speak(who, text, t = 0) { this.stop(); const id = nameOf(who, text), a = this.a, e = a.ready && this.get(id); if (!e) return; const f = this.film = { who, text, from: a.c.currentTime - t }; const go = () => { const at = a.c.currentTime - f.from; if (this.film === f && e.b && at < e.b.duration) this.s = a.speak(e.b, at < .05 ? 0 : at); }; e.b ? go() : e.p.then(go); }
+  voice(who, text) { return this.data(this.id(who, text), text); }
+  speak(who, text, t = 0) { this.stop(); const id = this.id(who, text), a = this.a, e = a.ready && this.get(id); if (!e) return; const f = this.film = { who, text, from: a.c.currentTime - t }; const go = () => { const at = a.c.currentTime - f.from; if (this.film === f && e.b && at < e.b.duration) this.s = a.speak(e.b, at < .05 ? 0 : at); }; e.b ? go() : e.p.then(go); }
   // the second the sound has got to, if one is playing
   said() { return this.s && this.film && this.a.c.state === 'running' ? this.a.c.currentTime - this.film.from : null; }
   // a shout with nothing on the screen. false: not recorded, not here yet, or somebody is speaking
-  shout(who, text) { if (this.s || !this.a.ready) return false; const e = this.get(nameOf(who, text)); if (!e?.b) return false; const s = this.s = this.a.speak(e.b, 0); setTimeout(() => { if (this.s === s) this.s = null; }, e.b.duration * 1000); return true; }
+  shout(who, text) { if (this.s || !this.a.ready) return false; const e = this.get(this.id(who, text)); if (!e?.b) return false; const s = this.s = this.a.speak(e.b, 0); setTimeout(() => { if (this.s === s) this.s = null; }, e.b.duration * 1000); return true; }
   pause() { const f = this.film; this.stop(); if (f) this.held = { ...f, t: this.a.c.currentTime - f.from }; }
   resume() { const f = this.held; this.held = null; if (f) this.speak(f.who, f.text, f.t); }
   // a line appears on the screen: does it have a voice?
-  tune(who, sp) { this.stop(); const id = nameOf(who, sp.text), d = this.data(id, sp.text); if (!d) return; Object.assign(sp, d, { id, t: 0, held: 0 }); if (this.a.ready) this.get(id); }
+  tune(who, sp) { this.stop(); const id = this.id(who, sp.text), d = this.data(id, sp.text); if (!d) return; Object.assign(sp, d, { id, t: 0, held: 0 }); if (this.a.ready) this.get(id); }
   // the sound leads and the line follows it. false: the sound is not here yet
   step(sp, dt) {
     const a = this.a; if (!a.ready || a.c.state !== 'running' || sp.t >= sp.len) { sp.t += dt; return true; } const e = this.get(sp.id); if (!e.b && !e.bad && (sp.held += dt) < .8) return false;

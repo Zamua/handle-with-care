@@ -1,11 +1,11 @@
 // Weapons that are held and let go. The toaster: while the button is down a mark on the floor shows where it will stand, letting go throws it there. The night light: it charges for as long as the button is down, letting go fires it, straight at what is in the middle of the picture. Nothing helps to aim either of them.
 // G.hold: { arm, t: how long, k: how far it is charged (0 to 1), spot: { p, n, T } where the toaster will stand and how long it flies, or null, to: where the light would hit, go: let go }
-import { Vector3 as V3 } from 'three'; import { ARMS, at, power } from './arms.js'; import { facing } from './tilt.js'; import { shotAt } from './plate.js';
+import { Vector3 as V3 } from 'three'; import { unspin } from './spin.js'; import { ARMS, at, power } from './arms.js'; import { facing } from './tilt.js'; import { shotAt } from './plate.js';
 const { min, max, hypot, abs } = Math, a = new V3(), b = new V3(), c = new V3(), UP = new V3(0, 1, 0);
 export const HELD = { toast: 1, lamp: 1 }, TOSS = { far: 15, g: 20, out: .22 /* seconds until it leaves his hand */ };
 export const full = w => ARMS.lamp.load[w.up[2] ? 1 : 0], force = k => .14 + .86 * k ** 1.5, wide = k => .14 + .34 * k;
 // nothing is thrown or fired, nothing is lost
-export const unhold = G => { G.hold = null; };
+export const unhold = G => { G.hold = null; unspin(G); };
 const busy = G => { const H = G.hero; return G.calm || H.dead || H.lock || H.cling || H.hook || H.turn || H.board || H.seat || H.lost || H.chute || H.m && H.m.t < .3; };
 // the middle of a robot, as the other shots take it
 const mid = (f, out) => out.set(f.mid.x, f.k.fly ? f.pos.y : f.pos.y + f.k.h / 2, f.mid.z);

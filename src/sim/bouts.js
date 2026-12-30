@@ -32,7 +32,7 @@ const over = (q, id) => ((q?.place === id ? q.done : q?.at?.[id]?.done) || []).s
 export const beaten = q => IDS.filter(id => over(q, BOUTS[id].place));
 // ---- the save a bout begins with: his weapons, full, and nothing that has to do with the story
 export function boutSave(q, id) {
-  const b = BOUTS[id], arms = {}; for (const [k, w] of Object.entries(q.arms || {})) if (ARMS[k]) arms[k] = { lvl: w.lvl, xp: w.xp, up: [...(w.up || [0, 0, 0])], ammo: 1e4 }; // only these: whatever a gun still waits for in the story stays there, he begins with all of them ready
+  const b = BOUTS[id], arms = {}; for (const [k, w] of Object.entries(q.arms || {})) if (ARMS[k] && !ARMS[k].two) arms[k] = { lvl: w.lvl, xp: w.xp, up: [...(w.up || [0, 0, 0])], ammo: 1e4 }; // only these: whatever a gun still waits for in the story stays there, he begins with all of them ready
   return { bout: id, place: b.place, check: b.at.check, done: [...(b.at.done || []), 'paid:' + b.zone], said: [...new Set([...(q.said || []).filter(k => k.startsWith('t:')), ...ONCE])], gone: [], lost: [...(q.lost || [])], open: [], at: {}, arms, cur: arms[q.cur] ? q.cur : Object.keys(arms)[0] || null, wrench: q.wrench ? { ...q.wrench } : undefined, suit: q.suit || [], parts: q.parts || [], lvl: q.lvl, xp: q.xp, money: 0, solder: 0 };
 }
 const ONCE = ['t:engine', 't:hot', 't:boom', 't:solder', 't:ten', 'locks'];

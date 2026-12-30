@@ -29,7 +29,7 @@ export class Foe {
   floor(x, z, up = 1, down = 1.6) { a.set(x, this.pos.y + up, z); return this.G.ph.ray(a, b.set(0, -1, 0), up + down, undefined, UNDER); }
   step(dt) {
     if (this.k.boss && this.G.brisk) dt *= this.G.brisk; // in a rematch (bouts.js)
-    this.s += dt; this.age += dt; this.flash = max(0, this.flash - dt * 7); this.slow = max(0, this.slow - dt); if (this.fold > 0 && !this.folding) this.fold = max(0, this.fold - dt * .35); this.folding = false; const G = this.G, H = G.hero, k = this.k;
+    if (this.spun) { this.flash = max(0, this.flash - dt * 7); this.gnd = false; return; } this.s += dt; this.age += dt; this.flash = max(0, this.flash - dt * 7); this.slow = max(0, this.slow - dt); if (this.fold > 0 && !this.folding) this.fold = max(0, this.fold - dt * .35); this.folding = false; const G = this.G, H = G.hero, k = this.k;
     if (this.dead) return; const dx = H.pos.x - this.pos.x, dz = H.pos.z - this.pos.z, d = this.d = hypot(dx, dz), to = atan2(dx, dz); this.toH = to; const held = G.held(this), cap = this.slow > 0 ? .45 : 1; let wx = 0, wz = 0;
     if (this.stag > 0) { this.stag -= dt; } else if (held && !k.boss) { this.dance = true; this.yaw += dt * 1.5 * this.side; if (this.st === 'wind' || this.st === 'shoot' || this.st === 'charge') this.to('move'); }
     else { this.dance = false; if ((!this.zone || this.zone.free) && !k.boss && d > 48 && this.gnd && this.st === 'move') this.to('sleep');      // nobody throws across the whole town

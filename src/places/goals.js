@@ -46,7 +46,11 @@ export const GOALS = {
     ['Take Mr Stowe his teapot', turn('Get out of the shop', 'out'), ['Go down to his door', said('derek'), check('door')], last('Get through to Mr Stowe', 'boss', did('bare', 'beat', 'end'))]],
   dawn: [['Help everybody home', [['Help at the market', did('lit:market'), or(G => ['stack1', 'stack2', 'stack3'].map(id => valve(G, id)).find(o => o && o.k < 1)?.p, check('market'))], ['Help on the hill', did('lit:hill'), or(G => G.dawn?.carry?.m?.pos, check('hill'))], ['Help at the lighthouse', did('lit:rock'), or(bolt('lamp'), check('rock'))]]],
     ['Get the key for Dennis\'s clock', ['Get back to the harbour', did('chased'), check('bay')], last('Stop the engine', 'bay')]],
+  heap: [['Find Dennis',
+    ['Pick up the washing machine', G => !!G.arms.spin || past('gorge')(G), spot(0, 0, 43.5)], win('Clear the yard', 'yard'), to('Swing across the gap', 'top'), win('Clear the platform', 'top'), to('Bounce over the beds', 'walls'), to('Jump up between the walls', 'baskets'), to('Cross on the baskets', 'wheel'), to('Ride the big wheel up', 'last'), to('Get to the very top', 'squeeze'), last('Beat the Squeeze', 'squeeze')]],
 };
+// the morning after the first story: a parcel stands beside the van, and then the van takes him on to the second one
+const after = G => G.place === 'dawn' && G.done.has('end') && !G.at?.heap && !G.dawn?.rise && G.stand ? G.said.has('parcel') ? ['Find Dennis', 'Take the van to Sheen', { x: G.stand[0], y: G.stand[1], z: G.stand[2] }] : ['A quiet morning', 'Look at the parcel by the van', { x: -75.2, y: 8, z: 36.4 }] : null;
 // ---- where exactly he goes for a step: { at, way, now }. way: which spot of the way it is, so that the marker comes again with each. now: a few words under the step, when something else comes first
 // A bolt sleeps until the fight round it is won: then the fight is what comes next, and in a fight the robot that is nearest. Nothing here ever points to a bolt that can't be turned yet (test: dev/goals.mjs)
 const FIRST = 'Beat the robots there first', SAY = { home: { hill: 'Beat the robots on the square' } };
@@ -64,6 +68,7 @@ function whither(G, q) {
 // { goal, over, steps: [{ t, ok, at, now }], at, tip }: the steps to show, at most three: those of this stage, or this one and the two behind him. at: where to go next, the nearest one if there are several
 // Steps of one stage are done one after the other, as they stand in the list, and only the first open one has a place
 export function goalOf(G) {
+  const A = after(G); if (A) return { goal: A[0], over: false, steps: [{ t: A[1], ok: false, at: A[2], way: undefined, now: undefined }], at: A[2], tip: null, i: 99, way: undefined, stay: false };
   const C = GOALS[G.place]; if (!C) return null; const L = C.flatMap(([goal, ...S]) => S.map(s => ({ goal, steps: Array.isArray(s[0]) ? s : [s] }))), over = beat(G), fin = s => s.steps.every(q => q[1](G)); let i = 0; if (over) i = L.length; else for (let k = L.length - 1; k >= 0; k--) if (fin(L[k])) { i = k + 1; break; }
   // the last step may be done a moment before the level counts as won
   const now = L[i], goal = (now || L.at(-1)).goal, show = [], put = (q, ok) => { const w = ok || show.some(s => !s.ok) ? {} : whither(G, q), p = w.at; show.push({ t: q[0], ok, at: p ? { x: p.x, y: p.y, z: p.z } : null, way: w.way, now: w.now }); };

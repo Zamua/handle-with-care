@@ -6,6 +6,7 @@ const { sin, cos, min, max, abs, hypot, ceil, floor, PI } = Math, clamp = (x, l,
 // sea: what lies below is water. lid: nothing above it counts (over the wood hang the rooms of a film). turn: a long narrow place lies on its side
 const TOWN = { box: [-190, -165, 118, 146], land: [-203, -170, 108, 138], sea: -.3 }, MAPS = {
   quay: TOWN, home: TOWN, dawn: TOWN, wood: { box: [-130, -150, 262, 135], lid: 100, sea: -.3 }, hall: { box: [288, -122, 554, 122] }, snow: { box: [-215, -240, 215, 265], land: [-498, -238, 238, 318] },
+  /* bare: what lies round it is no water */ heap: { box: [-70, -40, 70, 400], turn: true, bare: [253, 237, 211] },
   cloud: { box: [-140, -184, 126, 100] }, city: { box: [-372, -372, 372, 372] }, works: { box: [-50, -36, 50, 838], turn: true }, ship: { box: [-106, -106, 106, 106] },
 };
 const roof = G => { const p = G.hero.pos, V = p.constructor, r = G.ph.ray(new V(p.x, p.y + 1.6, p.z), new V(0, 1, 0), 60, true); return r ? p.y + max(2.4, min(r.d * .8, 14)) : 1e9; };
@@ -35,7 +36,7 @@ function relief(G, V, M, lid = M.lid ?? 1e9) {
   if (!M.lo && M.lo !== 0) { const S = []; for (let j = 0; j < A.length; j += 97) if (A[j] > -1e8) S.push(A[j]); S.sort((a, b) => a - b); M = { ...M, lo: S[S.length * .03 | 0] ?? 0, hi: S[S.length * .97 | 0] ?? 1 }; }
   const I = new ImageData(n, m), B = I.data, span = max(12, M.hi - M.lo);
   for (let v = 0, j = 0; v < m; v++) for (let u = 0; u < n; u++, j++) {
-    const y = A[j], o = j * 4, l = u > 1 ? A[j - 2] : y, t = v > 1 ? A[j - 2 * n] : y; let [r, e, b] = SEA;
+    const y = A[j], o = j * 4, l = u > 1 ? A[j - 2] : y, t = v > 1 ? A[j - 2 * n] : y; let [r, e, b] = M.bare || SEA;
     if (y > -1e8) { const k = clamp((y - M.lo) / span, 0, 1), w = 1 + clamp((y - l + y - t) * .03 * f, -.12, .12); r = (202 + 50 * k) * w; e = (173 + 64 * k) * w; b = (122 + 90 * k) * w; }
     if (abs(y - l) > 1.6 && abs(y - 2 * l + (u > 3 ? A[j - 4] : l)) > 1.2 || abs(y - t) > 1.6 && abs(y - 2 * t + (v > 3 ? A[j - 4 * n] : t)) > 1.2) { /* a step, not a slope */ r *= .62; e *= .56; b *= .5; } B[o] = r; B[o + 1] = e; B[o + 2] = b; B[o + 3] = 255;
   }
@@ -81,7 +82,7 @@ const size = (c, w, h) => { const D = min(2, devicePixelRatio || 1); c.width = c
 // the small one: the part that holds him and the goal. Under a roof only what is below it
 export function near(c, G, w, h) {
   const z = size(c, w, h), W = c.width, T = c.height, P = [G.hero.pos, ...goals(G)], x0 = min(...P.map(p => p.x)), x1 = max(...P.map(p => p.x)), z0 = min(...P.map(p => p.z)), z1 = max(...P.map(p => p.z)); // room for the pins, which stand above their spot
-  const up = 30 * z, low = 26 * z, s = min((W - 44 * z) / max(60, x1 - x0), (T - up - low) / max(30, z1 - z0)), V = view(W, T, s, (x0 + x1) / 2, (z0 + z1) / 2 - (up - low) / 2 / s), ctx = c.getContext('2d'), M = MAPS[G.place] || {}; ctx.drawImage(relief(G, V, { sea: M.sea, lo: G.hero.pos.y - 26, hi: G.hero.pos.y + 26 }, min(M.lid ?? 1e9, roof(G))).c, 0, 0); signs(ctx, G, V, z);
+  const up = 30 * z, low = 26 * z, s = min((W - 44 * z) / max(60, x1 - x0), (T - up - low) / max(30, z1 - z0)), V = view(W, T, s, (x0 + x1) / 2, (z0 + z1) / 2 - (up - low) / 2 / s), ctx = c.getContext('2d'), M = MAPS[G.place] || {}; ctx.drawImage(relief(G, V, { sea: M.sea, bare: M.bare, lo: G.hero.pos.y - 26, hi: G.hero.pos.y + 26 }, min(M.lid ?? 1e9, roof(G))).c, 0, 0); signs(ctx, G, V, z);
 }
 // the large one
 class Whole {

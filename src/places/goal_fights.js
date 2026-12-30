@@ -6,6 +6,7 @@ const own = (f, x, y, z) => ({ x: f.pos.x + cos(f.yaw) * x + sin(f.yaw) * z, y: 
 const aim = f => { const [y, hot] = [f.k.aim ?? [4.6, 3.9]].flat(); return V(f.pos, f.st === 'hot' ? hot ?? y : y); }, two = (no, yes) => f => [f.st === 'hot' ? yes : no, aim(f)], near = (G, L, at) => { const p = G.hero.pos, d = q => { const o = at(q); return hypot(o.x - p.x, o.z - p.z); }; return L.reduce((a, b) => !a || d(b) < d(a) ? b : a, null); };
 const foreman = two('Dodge him till he overheats', 'Hit him low, where it\'s orange');
 export const FIGHTS = {
+  squeeze(f, G) { const h = f.st === 'hot' && G.hooks.find(h => h.id === 'hook0'); return h ? ['Swing on the hook into its eye', V(h.p)] : ['Dodge its fists', aim(f)]; },
   foreman(f, G) { const D = f.duo; if (!D) return foreman(f); const o = [D.a, D.b].find(q => q.st === 'hot'); return o ? ['Hit the one who\'s open', aim(o)] : ['Make them bump into each other', aim(near(G, [D.a, D.b], q => q.pos))]; },
   stacker: two('Dodge the big box', 'Hit him while his box is stuck'),
   plough: two('Make it run into the snow', 'Hit it while it\'s stuck'),

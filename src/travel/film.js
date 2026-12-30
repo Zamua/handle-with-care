@@ -1,5 +1,7 @@
 // The van's trips as they are filmed in the places themselves: OFF: it takes off there, IN: it comes down there, unfold(): the map, on the screen wherever he stands. What lies between the places is a clip (van.js; how it was filmed: dev/clip)
-import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper } from './paper.js';
+import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper } from './paper.js'; import { SPOT } from './trip.js';
+// the drawing for each planet's sheet
+export const FILES = { home: 'vanmap.webp', sheen: 'vanmap2.webp' };
 const { sin, cos, PI, min, max, exp, abs, atan2, hypot, random } = Math;
 export const veil = k => { let e = document.getElementById('veil'); if (!e) { e = document.createElement('div'); e.id = 'veil'; e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;background:#eef3f4'; document.body.append(e); } e.style.opacity = k; };
 const mix = (a, b, k) => { const o = { ...a }; for (const i in b) { const x = a[i], y = b[i]; o[i] = Array.isArray(y) ? y.map((q, j) => (x?.[j] ?? q) + (q - (x?.[j] ?? q)) * k) : typeof y === 'number' ? (x ?? y) + (y - (x ?? y)) * k : y; } return o; };
@@ -93,7 +95,7 @@ export const beside = (ph, p, w, see) => { const c = cos(w), s = sin(w); let top
 // Nan at her machine beside the van, in a place he has finished
 export const nanAt = G => G.done.has('end') && G.vendors.find(v => v.id === 'van')?.p;
 // name: for the card. side: where the camera stands before the van, to its left (+) or right. dust: what flies up. far: where it comes from and goes to, seen from the van [x, z], high: how high. over: the point above the van it rises to, if something hangs on the straight way there
-const STOP = { snow: { name: 'Whistle Mountain', side: -1.5, dust: '#eef4fb', far: [-90, 60], high: 95 }, cloud: { name: 'Fairweather', side: 4.2, dust: '#d9c4a0', far: [70, 110], high: 80, over: [-3, 2] }, city: { name: 'Overmuch', side: 1.3, dust: '#c9c4bc', far: [30, 150], high: 150 } };
+const STOP = { snow: { name: 'Whistle Mountain', side: -1.5, dust: '#eef4fb', far: [-90, 60], high: 95 }, cloud: { name: 'Fairweather', side: 4.2, dust: '#d9c4a0', far: [70, 110], high: 80, over: [-3, 2] }, city: { name: 'Overmuch', side: 1.3, dust: '#c9c4bc', far: [30, 150], high: 150 }, heap: { name: 'The Heap', on: 'Sheen', side: 1.3, dust: '#b8967c', far: [-50, -140], high: 120 } };
 const spot = (K, o) => { const { v, stage } = K, E = stage.vanP.clone(), Y = stage.vanYaw, W = (x, y, z) => v(E.x + x * cos(Y) + z * sin(Y), E.y + y, E.z - x * sin(Y) + z * cos(Y)), FAR = v(E.x + o.far[0], E.y + o.high, E.z + o.far[1]), OVER = v(E.x + (o.over ? o.over[0] : o.far[0] * .06), E.y + o.high * .42, E.z + (o.over ? o.over[1] : o.far[1] * .06)); return { E, Y, W, FAR, OVER, OUT: atan2(o.far[0], o.far[1]), lens: { p: W(o.side, 1, 9), r: 6 } /* nobody strolls through the picture right before it */ }; };
 const round = a => atan2(sin(a), cos(a));
 const away = o => K => {
@@ -116,7 +118,7 @@ const down = o => K => {
       { t: 3.8, each(t) { veil(1 - sm(.1, 1.1, t)); const k = t / 3.8, p = FAR.clone().lerp(OVER, k * .8); p.y += 14 * (1 - k) ** 2; drive(p, IN_ + .02 * sin(t * 1.3), .24 - .08 * k, .10 * sin(t * 1.6), .02); ride.strap(.7); }, cam: { at: () => rel(-2.2, 3.4, -11), look: () => rel(.8, 1.7, 8), mm: 23, hand: .5, f: 16, lag: 30 } },
       { t: 2.6, go() { snd('fall'); }, each(t) { const k = t / 2.6, p = OVER.clone().lerp(E, k ** .85 * .87); drive(p, Y + T * (1 - k) ** 1.3 + .05 * sin(t * 5), -.34 + .06 * sin(t * 4), .14 * sin(t * 2.7), .02); ride.strap(1.1 + .3 * sin(t * 23)); }, cam: { at: W(o.side, 1, 11.4).toArray(), look: () => rel(0, .8, 0), to: { at: W(o.side, 1, 10.8).toArray() }, mm: 24, hand: .5, f: 11, lag: 14 } },
       { t: 3.0, go() { act.dn = 0; }, each(t) { const N = 1.25, k = min(1, t / N), w = max(0, t - N), p = OVER.clone().lerp(E, .87 + .13 * k); p.y = E.y + (OVER.y - E.y) * .13 * (1 - k) ** 1.5 + (w ? abs(sin(w * 7)) * exp(-w * 3.4) * .45 : 0); drive(p, Y + .04 * sin(t * 5) * (1 - k), (1 - k) * -.30 + (w ? sin(w * 9) * .06 * exp(-w * 3) : 0), (1 - k) * .10 * sin(t * 9), k < 1 ? .02 : 0); ride.strap(k < 1 ? 1.1 - .5 * k : max(0, .5 - w * 1.4)); if (k < 1 && k > .35 && random() < .6) fx.puff(v(p.x + rnd(-1.5, 1.5), E.y + .1, p.z + rnd(-1.5, 1.5)), 1, o.dust, .5, 3, 1); if (!act.dn && k >= 1) { act.dn = 1; snd('slam', p, .6); snd('crate', p, .7); K.shake(.4); fx.puff(p.clone(), 16, o.dust, 1.1, 5, 1.3); } }, cam: { at: W(o.side, 1.1, 10.6).toArray(), look: () => rel(0, .8, 0), to: { at: W(o.side * .8, 1, 10.2).toArray() }, ease: 'lin', mm: 27, hand: .5, f: 8, lag: 11 } },
-      { t: 3.3, card: [o.name, 'Muchelm'], go() { ride.off(); drive(E, Y); const h = put(); h.yaw = Y; h.st = 'ground'; h.lock = true; h.landT = 9; hob.on = true; hob.watch(null); hob.gesture('hips'); }, each() { drive(E, Y); }, cam: { at: () => W(S[4] * .7, 1.3, 8.6).toArray(), look: () => W(S[4] * .6, 1.5, .6).toArray(), to: { at: () => W(S[4] * .6, 2.1, 10.6).toArray(), look: () => W(S[4] * .4, 2.4, .6).toArray() }, ease: 'io', mm: 27, hand: .15, f: 9, focus: 'hob' } },
+      { t: 3.3, card: [o.name, o.on || 'Muchelm'], go() { ride.off(); drive(E, Y); const h = put(); h.yaw = Y; h.st = 'ground'; h.lock = true; h.landT = 9; hob.on = true; hob.watch(null); hob.gesture('hips'); }, each() { drive(E, Y); }, cam: { at: () => W(S[4] * .7, 1.3, 8.6).toArray(), look: () => W(S[4] * .6, 1.5, .6).toArray(), to: { at: () => W(S[4] * .6, 2.1, 10.6).toArray(), look: () => W(S[4] * .4, 2.4, .6).toArray() }, ease: 'io', mm: 27, hand: .15, f: 9, focus: 'hob' } },
     ],
     end() { act.dn = undefined; K.G.clear = null; veil(0); ride.off(); hob.watch(null); hob.on = true; put().yaw = Y; LOUD(K); },
   };
@@ -132,19 +134,22 @@ export const unfold = (K, ready) => {
     T = t; const C = R.cam; C.updateMatrixWorld(); C.matrixWorld.extractBasis(X, Y, Z); const h = 2 * FAR * Math.tan(C.fov * PI / 360), w = h * C.aspect; S = min((C.aspect < 1 ? .86 : .80) * w / 1.10, .82 * h / .619) /* its wrinkles stand up towards the eye, which makes it a tenth larger */;
     // up: it has come up from below the picture, k: how far open
     let up = still ? 1 : 1 - (1 - min(1, t / .32)) ** 3, k = still ? 1 : 1 - (1 - max(0, min(1, (t - .22) / .75))) ** 2.6; const snap = still ? 0 : sm(.84, .92, t) * (1 - sm(.92, 1.12, t));
-    if (shut) { shut.t += dt; const q = shut.t / AWAY; k = still ? 1 : 1 - sm(0, .66, q); up = still ? 1 : 1 - sm(.55, 1, q) ** 1.5; }
+    if (shut) { shut.t += dt; const q = shut.t / AWAY; k = still ? 1 : 1 - sm(0, .66, q); up = still || shut.next ? 1 : 1 - sm(.55, 1, q) ** 1.5; }
     mid.copy(C.position).addScaledVector(Z, -FAR).addScaledVector(Y, -(1 - up) * (h * .5 + .42 * S)); u.uP.value.copy(mid); u.uK.value = k; u.uC.value = .75 * sm(.8, 1, k); u.uS.value = S; u.uW.value = OPEN - .10 * snap; u.uJ.value = snap * .6; u.uT.value = t; u.uF.value.set(X.x, Y.x, Z.x, X.y, Y.y, Z.y, X.z, Y.z, Z.z); u.uE.value = .74 / (R.exposure || .74);
     /* what lies behind it goes soft */ const b = shut ? min(1, k) : sm(.1, .9, t); R.lens = { z: FAR, n: 26 / max(.04, b), mm: 35 };
     if (!shut) { once('a', .02, () => snd('crumple', null, .6)); once('b', .22, () => snd('unroll')); once('c', .86, () => snd('fold2')); }
+    else if (shut.next && (shut.t >= AWAY * .75 || still)) { /* the other sheet, already up */ paper.sheet(shut.next); shut = null; done = { a: 1 }; K.scene.film.t = .24; }
     else if (shut.t >= AWAY || still) { const f = shut.f; shut = null; paper.m.visible = false; f(); }
   };
   const OPEN = .75, this_ = {
     lines: [], light: [],
-    start() { T = 0; done = {}; shut = null; veil(0); paper = makePaper(R, fine); u = paper.u; paper.m.visible = true; QUIET(K); K.ui.bars(false); K.music('calm'); step(0, 0); },
+    start() { T = 0; done = {}; shut = null; veil(0); paper = makePaper(R, fine); paper.sheet(FILES[K.sheet = SPOT[K.G?.place] === 'sheen' ? 'sheen' : 'home']); u = paper.u; paper.m.visible = true; QUIET(K); K.ui.bars(false); K.music('calm'); step(0, 0); },
     // a press, or Skip: it is open at once
     press() { const f = K.scene.film; if (f.t < OPENED) f.t = OPENED; }, skip() { if (K.scene.film.t >= OPENED) return false; this.press(); return true; },
     // rolls it up again, then f
     roll(f) { if (!shut) { shut = { t: 0, f }; snd('unroll'); } },
+    // rolls it up and unrolls another one: next is its file
+    turn(next) { if (!shut) { shut = { t: 0, next }; snd('unroll'); } },
     // where a spot of the map stands in the world: x, y on the drawing, 1240 wide and 697.5 high
     spot(x, y, o) { return o.copy(mid).addScaledVector(X, (x / 1240 - .5) * 1.28 * .8595 * S).addScaledVector(Y, (.5 - y / 697.5) * .72 * .8595 * S).addScaledVector(Z, .047 * S); },
     shots: [{ t: 1e6, each(t, dt = 0) { if (!paper) return; step(t, dt); if (paper && t >= OPENED && !shut && paper.m.visible) ready(this_); } }],

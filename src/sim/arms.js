@@ -14,8 +14,11 @@ export const ARMS = {
   lamp: { name: 'Night Light', top: 'Broad Daylight', model: 'w_lamp', worth: 1600, price: 3800, ammo: [8, 9, 10, 12, 15], dmg: [150, 185, 225, 275, 330], rate: [.35, .35, .35, .35, .35], xp: [1300, 4200, 9750, 18200], reach: 45, load: [1.25, .85], special: 'Charges faster', col: '#ffe2a0', band: '#3a4fc4' },
   // the clam: won far out on the water, for sale nowhere and shown nowhere until it is his (rare). dmg is for heavy robots, share what a boss loses of all he has, r how far the ring runs. It never runs out; wait: the seconds after a shot until the next one, and with the first upgrade. What is left of them stands in the weapon itself, `wait` (sim/clam.js)
   clam: { name: 'Thunderclam', top: 'The Big Beat', model: 'w_clam', worth: 2600, rare: 1, wait: [30, 22], more: 'Ready sooner', ammo: [1, 1, 1, 1, 1], dmg: [420, 480, 550, 640, 740], rate: [1.1, 1.1, 1.05, 1, 1.7], xp: [4000, 7000, 11000, 18000], share: [.10, .105, .11, .12, .14], r: [24, 26, 28, 31, 34], special: 'Wider ring', col: '#ff6a52', band: '#c2202c' },
+  // ---- the second story's own (two: he has them on Sheen and nowhere else, sim/worlds.js)
+  // dmg is one robot thrown. hold: how many go in, reach: from how far, r: how wide it goes off
+  spin: { name: 'Spin Cycle', two: 1, top: 'Heavy Soil', model: 'w_spin', worth: 1500, price: 3600, ammo: [9, 10, 12, 14, 18], dmg: [62, 76, 92, 112, 135], rate: [.45, .45, .42, .4, .35], xp: [1800, 5800, 13500, 25200], hold: [3, 3, 4, 4, 6], reach: [13, 14, 15, 16, 18], r: [2.6, 2.8, 3, 3.3, 4], special: 'One more goes in', col: '#8ff0e4', band: '#1f9c96' },
 };
-export const ORDER = Object.keys(ARMS), known = (G, L = ORDER) => L.filter(k => !ARMS[k].rare || G?.arms[k]) /* what he may see of them */, PERK = [3, 6, 10]; // solder for more ammo, more damage, and the special
+export const ORDER = Object.keys(ARMS), known = (G, L = ORDER) => L.filter(k => !!ARMS[k].two === !!G?.two && (!ARMS[k].rare || G?.arms[k])) /* what he may see of them */, PERK = [3, 6, 10]; // solder for more ammo, more damage, and the special
 // how fast weapons and the wrench learn, times the damage they do. Turn this, not the `xp` and `need` lists: what a running game has learned is counted in those, so its levels and bars stay as they are
 export const PACE = 1.5;
 // what Nan takes in washers: for one of the three upgrades, and for filling a weapon up. worth: the bigger the weapon, the dearer. band: the colour of the ribbon with its name

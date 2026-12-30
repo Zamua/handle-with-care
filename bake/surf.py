@@ -34,6 +34,11 @@ def lay(n):
         for q in range(70): cx, cy, a, L = r.uniform(0, 1), r.uniform(0, 1), r.normal(.4, .5), r.uniform(.02, .11); dx, dy = (xx - cx + .5) % 1 - .5, (yy - cy + .5) % 1 - .5; u, v = dx * np.cos(a) + dy * np.sin(a), -dx * np.sin(a) + dy * np.cos(a); scr = np.maximum(scr, sm(.0014, .0004, np.abs(v + u * u * .6)) * sm(L, L * .8, np.abs(u)))
         wear = sm(.030, .002, d + fbm(14, 6, 13, .6) * .030 + .006) * sm(-.12, .16, fbm(7, 5, 14)); chip = np.clip(wear + sm(.40, .44, fbm(16, 5, 15, .55)) * .9, 0, 1); prim = np.clip(sm(.0, .45, chip) - sm(.55, .8, chip), 0, 1); steel = sm(.62, .82, chip); a = fbm(4, 6, 16); dirt = sm(.05, .5, a + .25 * fbm(24, 4, 17)); run = sm(.15, .5, fbm(40, 3, 18, fy=2)) * sm(.0, .4, fbm(5, 3, 19))
         h = -seam * 1.3 + lip * .16 + riv * .34 - chip * .10 + a * .06 - scr * .05; c = grey(.90 + a * .05 + (i[..., 0] - .5) * .05 - dirt * .07 - run * .09); c = lerp(c, col(.46, .30, .21) + (fbm(30, 4, 20) * .12)[..., None], prim * .95); c = lerp(c, col(.50, .49, .46), np.maximum(steel, scr * .7)); c *= (1 - .7 * seam)[..., None]; return h, c, .36 + dirt * .22 + chip * .18 + a * .05, 10, np.maximum(steel, scr * .6), None
+    if n == 'tin':          # one pressed sheet with no seams: soft dents, chips down to the primer, rust that runs, scratches. Only in the second story's surf.bin, in place of 'panel' (swap in src/places/heap.js)
+        a = fbm(3, 5, 416); dent = sm(.30, .02, cells(5, 401)[0][..., 0] + .10 * fbm(6, 4, 402)) * sm(-.05, .25, fbm(3, 4, 403)); chip = np.clip(sm(.44, .50, fbm(9, 6, 415, .58)) + sm(.40, .44, fbm(24, 5, 417, .55)) * .8 * sm(.0, .3, fbm(4, 4, 418)), 0, 1); prim = np.clip(sm(.0, .45, chip) - sm(.55, .8, chip), 0, 1); steel = sm(.70, .9, chip); scr = np.zeros((N, N), np.float32); r = rs(412)
+        for q in range(26): cx, cy, an, L = r.uniform(0, 1), r.uniform(0, 1), r.normal(.4, .8), r.uniform(.02, .12); dx, dy = (xx - cx + .5) % 1 - .5, (yy - cy + .5) % 1 - .5; u, v = dx * np.cos(an) + dy * np.sin(an), -dx * np.sin(an) + dy * np.cos(an); scr = np.maximum(scr, sm(.0013, .0004, np.abs(v + u * u * .6)) * sm(L, L * .8, np.abs(u)))
+        dirt = sm(.05, .5, a + .25 * fbm(24, 4, 420)); run = sm(.18, .5, fbm(40, 3, 421, fy=2)) * sm(.0, .4, fbm(5, 3, 422)); peel = fbm(110, 2, 423) * .02
+        h = -dent * .55 + a * .10 - chip * .12 - scr * .05 + peel; c = grey(.92 + a * .05 - dirt * .06 - run * .06); c = lerp(c, col(.62, .42, .30), run[..., None] * .22 if run.ndim == 2 and np.ndim(prim) == 3 else run * .22); c = lerp(c, col(.48, .29, .19) + (fbm(30, 4, 424) * .12)[..., None], prim * .9); c = lerp(c, col(.50, .47, .43), np.maximum(steel, scr * .4)); return h, c, .32 + dirt * .22 + chip * .2 + a * .05, 9, np.maximum(steel, scr * .5), None
     if n == 'concrete': a = fbm(4, 8, 31); d = cells(46, 32)[0][..., 0]; pits = sm(.24, .10, d) * sm(.05, .35, fbm(8, 4, 33)); form = np.cos(yy * 2 * np.pi * 5) ** 60; cr = cracks(4, 34, .007, .02); st = sm(.1, .5, fbm(6, 6, 35)); h = a * .30 - pits * .30 - form * .10 - cr * .5 + fbm(90, 3, 36) * .07; c = grey(.74 + a * .16 - pits * .14 - cr * .32 - st * .09 - form * .03, (1, .985, .955)); return h, c, .88 - st * .10, 9, metal, None
     if n == 'paving':       # flagstones of every shape, worn hollow, moss in the joints
         w = fbm(6, 4, 40) * .012; d, i, r = cells(8, 41, .82); q = i[..., 0]; e = (d[..., 1] - d[..., 0]) + fbm(20, 4, 42) * .05; g = sm(.17, .07, e); dome = sm(.05, .55, e); a = fbm(14, 6, 43); chip = sm(.22, .10, e + .10 * fbm(30, 4, 44)) * sm(.1, .3, fbm(9, 4, 45)); pit = sm(.2, .08, cells(60, 46)[0][..., 0]) * sm(.0, .35, fbm(6, 4, 47)); tl = (r[q] - .5); lay_ = np.sin((xx * np.cos(tl * 6) + yy * np.sin(tl * 6)) * 60 + a * 6) * .5
@@ -125,10 +130,12 @@ def swap(names):
     for k, L in J['at'].items():
         at[k] = []
         for i, (o, l) in enumerate(L): q = open(f'{d}/{k}_{"abc"[i]}.webp', 'rb').read() if k in names else D[o:o + l]; at[k].append([len(B), len(q)]); B += q
+    for k in names:
+        if k not in at: at[k] = []; [at[k].append([len(B), len(q)]) or (B := B + q) for i in range(3) for q in [open(f'{d}/{k}_{"abc"[i]}.webp', 'rb').read()]]
     J['at'] = at; h = json.dumps(J).encode(); h += b' ' * (-len(h) % 4); open('public/surf.bin', 'wb').write(struct.pack('<I', len(h)) + h + B); print('surf.bin', round(len(B) / 1e6, 2), 'MB')
 def sheet(names, out, k='a', w=512): cols = min(4, len(names)); o = Image.new('RGB', (cols * w, -(-len(names) // cols) * w)); D = os.environ.get('SURF', '/tmp/surf'); [o.paste(Image.open(f'{D}/{n}_{k}.webp').convert('RGB').resize((w, w)), (i % cols * w, i // cols * w)) for i, n in enumerate(names)]; o.save(out, quality=88)
 if __name__ == '__main__':
-    names = [n for n in sys.argv[1:] if n in LAYERS] or LAYERS
+    names = [n for n in sys.argv[1:] if n in LAYERS or n == 'tin'] or LAYERS
     with mp.Pool(4) as p:
         for n in p.imap_unordered(one, names): print(n, end=' ', flush=True)
     if 'swap' in sys.argv: swap(names)

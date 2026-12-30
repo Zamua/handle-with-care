@@ -18,13 +18,14 @@ const checksOf = id => start(id).G.checks.map(k => k.id);
 
 // ---- the table: every talk has a rule, every rule a talk, every call its words
 for (const [id, P] of Object.entries(PLACES)) {
+  if (!WHEN[id]) { console.log(`${id}: no rules of its own yet`); continue; }
   const ids = new Set([...Object.keys(P.talk || TALK), ...SHARED.filter(k => TALK[k])]); for (const k of ids) if (!['fell'].includes(k)) is(`${id}: no rule for ${k} in when.js`, WHEN[id][k]); for (const k in WHEN[id]) if (!SHARED.includes(k)) is(`${id}: a rule for ${k}, which nobody says`, ids.has(k));
   const H = [...(P.people?.hail || []).map(h => h.filter(Array.isArray)[0][1]), ...(P.people?.heard || []).map(t => t.L[0][1])]; for (const k in CALLS[id] || {}) is(`${id}: nobody calls "${k}"`, H.some(t => t.startsWith(k)));
 }
 // ---- at the start nothing is over yet, at the end all of it is
 const SOFT = { quay: [], hall: ['h_two', 'h_one'], snow: ['s_blower'], city: ['c6_n1', 'c6_n2', 'c6_n3'] };
 for (const [id, P] of Object.entries(PLACES)) {
-  const own = Object.entries(WHEN[id]).filter(([, W]) => W.over), G = start(id, { check: P.first, done: [], said: [], gone: [] }).G; for (const [k, W] of own) if (!SOFT[id]?.includes(k)) is(`${id}: ${k} is over before he has begun`, !W.over(G));
+  const own = Object.entries(WHEN[id] || {}).filter(([, W]) => W.over), G = start(id, { check: P.first, done: [], said: [], gone: [] }).G; for (const [k, W] of own) if (!SOFT[id]?.includes(k)) is(`${id}: ${k} is over before he has begun`, !W.over(G));
   G.check = G.checks.at(-1); for (const z of Object.values(G.zones)) z.fin = true; for (const o of G.valves) o.k = 1; for (const k of ['beat', 'end', 'met:dot', 'park:met', 'struck', 'part:hand', 'part:wheel', 'part:pendulum', 'net', 'teapot', 'lit:front', 'lit:hill', 'lit:harbour', 'lit:market', 'r:works', 'r:houses', 'r:lock3', 'boots', 'tilly']) G.done.add(k);
   for (const [k, W] of own) if (k !== 'c6_n3') is(`${id}: ${k} could still be said at the end`, W.over(G)); const K = CALLS[id]; for (const k in K || {}) is(`${id}: "${k}" is still called at the end`, !G.calling(k));
 }

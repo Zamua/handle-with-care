@@ -419,5 +419,29 @@
   "start": 0.25,
   "end": 11.75,
   "length": 11.5
+ },
+ "heap_calm": {
+  "file": "heap_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 92.557687,
+  "length": 92.307687,
+  "bpm": 104.0
+ },
+ "heap_fight": {
+  "file": "heap_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 92.557687,
+  "length": 92.307687,
+  "bpm": 104.0
+ },
+ "heap_boss": {
+  "file": "heap_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 72.578776,
+  "length": 72.328776,
+  "bpm": 146.0
  }
 }

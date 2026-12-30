@@ -39,7 +39,7 @@ export function faults(list = files(), read = f => fs.readFileSync(f, 'utf8')) {
     });
   }
   // handlers of others taken in with ..., and one of the same name beside them. parts and P are what join() made of the folder with the place's name (that one lets all of them hear it), riding is gfx/riding.js
-  const from = (f, x) => word(x) === 'riding' ? 'src/gfx/riding.js' : word(x) === 'clam' ? 'src/gfx/clam.js' : /_make\.js$/.test(f) ? f.replace(/_make\.js$/, '/') : f.replace(/\.js$/, '_') /* another file of the same place: cloud.js takes from cloud_strong.js */;
+  const from = (f, x) => word(x) === 'riding' ? 'src/gfx/riding.js' : word(x) === 'clam' ? 'src/gfx/clam.js' : word(x) === 'spin' ? 'src/gfx/spinshow.js' : /_make\.js$/.test(f) ? f.replace(/_make\.js$/, '/') : f.replace(/\.js$/, '_') /* another file of the same place: cloud.js takes from cloud_strong.js */;
   for (const { at, n, f } of heard.get('...') || []) {
     const got = new Map(); for (const p of n.properties) if (p.type === 'SpreadElement') {
       if (!/^on$/.test(word(p.argument) || '')) continue; // built on the spot
