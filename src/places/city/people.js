@@ -1,5 +1,5 @@
 // The people of the city who want something, and those who sell something. Who they are and what they say: people_talk.js. What stands around them: bake/city_parts/people.py
-import * as THREE from 'three'; import { CAST, ERRANDS, SELLERS, PAPER } from './people_talk.js'; import { tell, him } from './overhear.js'; import { Round } from '../city_life.js'; import { Fauna } from '../city_fauna.js';
+import * as THREE from 'three'; import { CAST, ERRANDS, SELLERS, PAPER } from './people_talk.js'; import { tell, him } from './overhear.js'; import { Round } from '../city_life.js'; import { Fauna } from '../city_fauna.js'; import { wishes } from './wishes.js';
 const V3 = THREE.Vector3, { sin, cos, PI, min, max, abs, hypot, atan2, floor, random } = Math, wrap = d => atan2(sin(d), cos(d)), RAD = PI / 180, Y = 4.16, SAND = 4.1, OFF = 1e9;
 // [x, y, z, looks at (degrees), what he does]
 const AT = {
@@ -24,7 +24,7 @@ const start = G => {
   const S = G.city, L = S.life;
   // the ramp goes over the cars, but not over a bus, and whoever walks round the market passes in front of it
   const lp = L.loops.reduce((a, b) => hypot(a.x - RAMP, a.z - 50) < hypot(b.x - RAMP, b.z - 50) ? a : b); for (const c of lp.C) if (c.kind === 'bus' || c.kind === 'van') { c.kind = 'sport'; c.half = 2.1; } const wide = new Map(); for (const w of L.walk) { const q = w.P; if (hypot(q.x - lp.x, q.z - lp.z) > 1) continue; if (!wide.has(q)) wide.set(q, new Round(q.x, q.z - 4.2, q.a, q.b - 4.2, q.r)); w.P = wide.get(q); } for (const o of L.talk) if (abs(o.x - RAMP) < 3 && o.z > 76 && o.z < 98) for (const p of o.pair?.who || [o]) if (abs(p.x - RAMP) < 8) p.x += 9;
-  const P = S.people = { by: {}, off: {}, lamps: [0, 0, 0], cat: null, fear: 0, tip: null, call: {}, said: {}, mute: 0, t: 0, up: new Map(), seen: 0 };
+  const P = S.people = { by: {}, off: {}, lamps: [0, 0, 0], cat: null, fear: 0, tip: null, call: {}, said: {}, mute: 0, t: 0, up: new Map(), seen: 0 }; P.spots = { sea: { x: REST[0], y: REST[1], z: REST[2] }, ramp: { x: RAMP, y: Y, z: 90 }, lamps: LAMPS.map(([x, y, z]) => ({ x, y, z })) };
   for (const k in AT) { const [x, y, z, a, clip] = AT[k], small = CAST[k][1] === 'child'; P.by[k] = { who: CAST[k][1], x, y, z, yaw: a * RAD, clip, off: (k.length * .37 + x * .013) % 1, size: small ? .82 : 1, tint: [1, 1, 1], mine: k }; L.talk.push(P.by[k]); }
   // the sock seller is one of those behind the stalls: he leaves his talk to the others
   const q = L.talk.filter(o => !o.mine && hypot(o.x - STALL[0], o.z - STALL[1]) < 2)[0]; if (q) { for (const o of q.pair?.who || L.talk.filter(o => o.pair?.who.includes(q)).flatMap(o => o.pair.who)) o.pair = null; for (const o of L.talk) if (o.pair?.who.includes(q)) o.pair = null; Object.assign(q, { mine: 'sock', who: 'local', size: .97 }); P.by.sock = q; }
@@ -35,22 +35,20 @@ const o = {}, place = c => { c.P.at(c.s, -4.3, o); c.x = o.x; c.z = o.z; c.way =
 // those who come to hear her
 const crowd = (G, P) => { const K = ['local', 'clerk', 'sailor', 'baker', 'elder', 'child', 'fisher', 'singer', 'keeper']; for (let i = 0; i < 14; i++) { const r = 7.6 + (i % 2) * 1.5, a = (-46 + i * 7.2) * RAD, x = AT.lola[0] + sin(a) * r, z = AT.lola[2] + cos(a) * r, c = K[i * 5 % 9]; G.city.life.talk.push({ who: c, x, y: G.ph.ray(new V3(x, 9, z), new V3(0, -1, 0), 9)?.p.y ?? SAND, z, yaw: a + PI, clip: i % 3 ? 'stand' : 'talk', off: i * .37 % 1, size: c === 'child' ? .8 : .97, tint: [1 - i % 3 * .05, .95 + i % 2 * .08, 1], mine: 'fan' }); } P.by.lola.clip = 'talk'; };
 const say = (G, P, id) => { P.mute = 5 + (ERRANDS[id.split('_')[0]]?.[id.split('_')[1]]?.length || 1) * 1.5; G.emit('say', { id }); }, asked = (G, id) => G.done.has('a:' + id), done = (G, id) => G.done.has('e:' + id);
-const ask = (G, P, id) => { G.done.add('a:' + id); say(G, P, id + '_ask'); G.emit('asked', { id }); }, finish = (G, P, id) => { const H = G.hero; G.done.add('a:' + id); G.done.add('e:' + id); if (P.tip?.id === id) P.tip = null; say(G, P, id + '_end'); G.pay(H.pos.clone().setY(H.pos.y + .6), WASH); G.emit('errand', { id, p: H.pos.clone() }); };
+const ask = (G, P, id) => { G.done.add('a:' + id); P.now = id; say(G, P, id + '_ask'); G.emit('asked', { id }); }, finish = (G, P, id) => { const H = G.hero; G.done.add('a:' + id); G.done.add('e:' + id); if (P.tip?.id === id) P.tip = null; say(G, P, id + '_end'); G.pay(H.pos.clone().setY(H.pos.y + .6), WASH); G.emit('errand', { id, p: H.pos.clone() }); };
 const bubble = (G, P, L) => tell(G.city, L.map(l => [CAST[l[0]]?.[1] || l[0], l[1], l[0]]), L.map(l => P.by[l[0]] || him(G)));
 const near = (H, q, r, h = 2.4) => { const x = q.x ?? q[0], y = q.y ?? q[1], z = q.z ?? q[2]; return abs(H.pos.y - y) < h && hypot(H.pos.x - x, H.pos.z - z) < r; };
-// what a started errand leads to: a light stands there
-export function marks(G, P) {
-  const L = [], on = id => asked(G, id) && !done(G, id); if (on('dog')) P.dog.on ? L.push([P.by.poppy, 'dog']) : L.push([P.dog, 'dog']); if (on('keys')) L.push([P.by.pickle, 'keys']); if (on('soup')) L.push([P.soup > 0 ? P.by.reed : P.by.cook, 'soup']); if (on('lights')) LAMPS.forEach((l, i) => P.lamps[i] || L.push([{ x: l[0], y: l[1], z: l[2] }, 'lights'])); if (on('beach')) L.push([{ x: REST[0], y: REST[1], z: REST[2] }, 'beach']); if (on('hat')) L.push([P.cat, 'hat']); if (P.tip) L.push([P.by[OWNER[P.tip.id]], P.tip.id]); return L;
-}
+// what a started errand leads to: a light stands there. And over the one the newspaper told him of
+export const marks = (G, P) => [...wishes(G).flatMap(o => o.at.map(p => [p, o.id])), ...P.tip ? [[P.by[OWNER[P.tip.id]], P.tip.id]] : []];
 const DO = {
   dog(G, P, H, dt) {
-    const d = P.dog; if (!d.on) { if (near(H, d, 3.4)) { G.done.add('a:dog'); say(G, P, 'dog_found'); d.on = true; d.L = []; } else d.yaw += wrap(atan2(H.pos.x - d.x, H.pos.z - d.z) - d.yaw) * min(1, dt * 2) * (near(H, d, 20, 6) ? 1 : 0); return; }
+    const d = P.dog; if (!d.on) { if (near(H, d, 3.4)) { G.done.add('a:dog'); P.now = 'dog'; say(G, P, 'dog_found'); d.on = true; d.L = []; } else d.yaw += wrap(atan2(H.pos.x - d.x, H.pos.z - d.z) - d.yaw) * min(1, dt * 2) * (near(H, d, 20, 6) ? 1 : 0); return; }
     d.step(dt, H, G.city.board); if (near(H, P.by.poppy, 5) && hypot(d.x - H.pos.x, d.z - H.pos.z) < 9) { finish(G, P, 'dog'); d.on = false; home(P); }
   },
   keys(G, P, H) { if (near(H, P.by.pickle, 3.4)) { finish(G, P, 'keys'); P.by.penny.clip = P.by.pickle.clip = 'talk'; } },
   soup(G, P, H, dt) {
     if (P.soup > 0) { if (P.left || (P.left = !near(H, P.by.cook, 7, 6))) P.soup -= dt; if (near(H, P.by.reed, 3.6)) { P.soup = 0; finish(G, P, 'soup'); } else if (P.soup <= 0) { P.soup = 0; say(G, P, 'soup_late'); G.emit('cold', {}); } return; }
-    if (near(H, P.by.cook, 3.4) && P.mute <= 0) { P.soup = HOT; P.left = false; say(G, P, 'soup_again'); }
+    if (near(H, P.by.cook, 3.4) && P.mute <= 0) { P.soup = HOT; P.left = false; P.now = 'soup'; say(G, P, 'soup_again'); }
   },
   lights(G, P, H) {
     LAMPS.forEach((l, i) => { if (P.lamps[i]) return; const q = G.crank?.p, hit = H.m && H.m.t > .08 && near(H, l, 2.1) || q && hypot(q.x - l[0], q.z - l[2]) < 1.3 && abs(q.y - l[1] - 1) < 1.6; if (!hit) return; P.lamps[i] = 1; G.emit('lamp', { p: { x: l[0], y: l[1] + 1.2, z: l[2] } }); if (P.lamps.every(Boolean)) { finish(G, P, 'lights'); crowd(G, P); } });

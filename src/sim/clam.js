@@ -4,12 +4,15 @@ import { Vector3 as V3 } from 'three'; import { ARMS, at } from './arms.js'; imp
 const { min, max, hypot, abs } = Math, a = new V3();
 export const BEAT = { open: .15, every: .46, go: 46, slow: 26, high: 8, down: 1.7 };
 export const share = (w, i = 0) => (w.lvl > 4 ? [.06, .04, .04][i] : at('clam', 'share', w.lvl)) * (w.up[1] ? 1.25 : 1), reach = w => at('clam', 'r', w.lvl) * (w.up[2] ? 1.15 : 1);
+export const rest = w => ARMS.clam.wait[w.up[0] ? 1 : 0]; // seconds from one shot to the next
 export function openClam(G, w, dmg) {
+  w.wait = rest(w);
   const n = w.lvl > 4 ? 3 : 1, R = reach(w); G.hero.inv = max(G.hero.inv, BEAT.open + BEAT.every * (n - 1) + .9);
   for (let i = 0; i < n; i++) G.beats.push({ p: null, r: 0, R: R * (n > 1 ? .8 + .1 * i : 1), t: -BEAT.open - i * BEAT.every, i, n, hit: new Set(), dmg: dmg * (i ? .6 : 1), part: share(w, i), lvl: w.lvl });
   G.emit('clamopen', { n, lvl: w.lvl });
 }
 export function beatStep(G, dt) {
+  const w = G.arms.clam; if (w?.wait > 0 && !(w.wait = max(0, w.wait - dt))) G.emit('clamready', {});
   const L = G.beats; if (!L.length) return; if (G.hero.dead) for (const b of L) if (b.t < 0) b.t = 99;
   for (const b of L) {
     b.t += dt; if (b.t < 0 || b.t > 50) continue;

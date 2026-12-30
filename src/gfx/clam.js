@@ -1,5 +1,5 @@
 // What is seen of the Thunderclam: the shell that opens in his hand, the pearl that beats in it, the ring that runs out over ground and water, and the robots it has pressed flat. Rules: sim/clam.js. K: the page's tools
-import * as THREE from 'three'; import { seaY } from './sea.js';
+import * as THREE from 'three'; import { seaY } from './sea.js'; import { rest } from '../sim/clam.js';
 const { sin, cos, atan2, PI, min, max, abs, hypot, random, exp } = Math, V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, X = new V3(1, 0, 0);
 // where the hinge, the pearl and the lips are in the model (bake/guns.py, w_clam)
 const HC = new V3(0, .134, -.052), PEARL = new V3(0, .143, .098), MID = 9.5 * PI / 180, RIBS = 18;
@@ -22,6 +22,7 @@ export function clamShow(K) {
   return {
     on: {
       clamopen({ n }) { snd('clamsnap', K.G.hero.pos); hold = .15 + .46 * (n - 1) + .30; vel = 26; K.hob.alert = 4; const p = thing() ? K.hob.muzzle(v()) : K.G.hero.pos.clone().setY(K.G.hero.pos.y + 1); K.fx.star(p, .7, '#ffb8a0', .16); K.buzz(14); },
+      clamready() { snd('clamready', K.G.hero.pos); if (!thing()) return; beat = 0; kick = .5; const p = K.hob.muzzle(v()); K.fx.star(p, .6, '#ffd0bc', .2); K.fx.lamp(p, '#ff4a30', 5, 2, .3); },
       bigbeat({ b }) {
         const p = b.p, c = p.clone().setY(p.y + .9), q = thing() ? K.hob.muzzle(v()) : c, big = b.i ? .7 : 1, w0 = under(p.x, p.y, p.z)[1] === 1; beat = 0; kick = 1; snd('bigbeat', p, big); snd('bigbeat2', p, big); K.hob.kick(2.6 * big); K.hob.sq?.kick(-2.6 * big); K.shake(1.1 * big); K.cam.jolt(0, -1, 0, 1.6 * big); K.cam.rush = 1; K.buzz(b.n > 1 ? 45 : 80); K.freeze?.(.055 * big);
         const h = Array(N).fill(0).map(() => [p.y, w0 ? 1 : 0]); rings.push({ b, big, r: 0, at: 0, h0: h, h1: h.map(o => [...o]), t: 0, over: 0, seed: rnd(0, 9) });
@@ -38,13 +39,13 @@ export function clamShow(K) {
       const G = K.G, H = G.hero, C = K.R.cam.position, fx = K.fx, pr = thing(), w = G.arms.clam;
       // ---- in his hand. The shell breathes with the pearl; a shot tears it open
       if (lid) for (const q of [lid, gold, pearl]) q.on = false;
-      hold = max(0, hold - dt); gape = pr ? max(0, gape - dt) : 0; kick = max(0, kick - dt * 3.2); beat += dt; const empty = w && w.ammo <= 0, every = empty ? 2.3 : 1.15; if (beat > every && !hold) { beat = 0; } const lub = exp(-(((beat - .06) / .055) ** 2)) + .6 * exp(-(((beat - .27) / .07) ** 2)), pump = (empty ? .35 : 1) * lub;
+      hold = max(0, hold - dt); gape = pr ? max(0, gape - dt) : 0; kick = max(0, kick - dt * 3.2); beat += dt; const empty = w?.wait > 0, every = empty ? 2.3 : 1.15; if (beat > every && !hold) { beat = 0; } const lub = exp(-(((beat - .06) / .055) ** 2)) + .6 * exp(-(((beat - .27) / .07) ** 2)), pump = (empty ? .35 : 1) * lub;
       const to = hold > 0 ? 1.08 : gape > 0 ? .62 + .05 * pump : .05 * pump; vel += ((to - open) * (hold > 0 ? 900 : 170) - vel * (hold > 0 ? 34 : 24)) * min(dt, .02); open += vel * min(dt, .02); if (open < -.10) { open = -.10; vel = -vel * .3; if (kick > 0) kick = 0; } if (hold <= 0 && gape <= 0 && this.was > 0) this.shut = true; if (this.shut && open < .10) { this.shut = false; if (pr) snd('clack', H.pos); } this.was = hold || gape;
       if (pr) {
         if (!lid) { const P = halves(pr.M), m5 = K.models.w5_clam, make = (name, g) => { const q = new K.Prop(K.R, name); q.mesh.geometry = g; return q; }; lid = make('w_clam', P[1]); pearl = make('w_clam', P[2]); gold = make('w5_clam', halves(m5)[1]); }
         const top = K.hob.top(K.hob.lvl > 4); pr.mesh.geometry = halves(pr.M)[0]; if (top) top.mesh.geometry = halves(top.M)[0]; q0.setFromAxisAngle(X, -max(-.12, open));
         const s = pr.mesh.scale, o = pr.mesh, hang = (q, at, turn, k = 1) => { q.on = true; q.mesh.scale.copy(s).multiplyScalar(k); q.mesh.quaternion.copy(o.quaternion); if (turn) q.mesh.quaternion.multiply(turn); q.mesh.position.copy(T.copy(at).multiply(s).applyQuaternion(o.quaternion)).add(o.position).sub(T.copy(at).multiply(q.mesh.scale).applyQuaternion(q.mesh.quaternion)); };
-        hang(lid, HC, q0); if (top) hang(gold, HC, q0); const z = 1 + .10 * pump + .35 * kick; hang(pearl, PEARL, null, z); for (const q of [lid, gold]) { q.u.uGilt.value = pr.u.uGilt.value; q.u.uFade.value = pr.u.uFade.value; } const glow = .55 + 1.5 * pump + 5 * kick; pearl.u.uGlowCol.value.setScalar(glow); lid.u.uGlowCol.value.setScalar(1 + pump); pr.u.uGlowCol.value.setScalar(1 + pump);
+        hang(lid, HC, q0); if (top) hang(gold, HC, q0); const z = 1 + .10 * pump + .35 * kick; hang(pearl, PEARL, null, z); for (const q of [lid, gold]) { q.u.uGilt.value = pr.u.uGilt.value; q.u.uFade.value = pr.u.uFade.value; } const glow = (empty ? .12 + .3 * (1 - w.wait / rest(w)) : .55) + 1.5 * pump + 5 * kick; pearl.u.uGlowCol.value.setScalar(glow); lid.u.uGlowCol.value.setScalar(1 + pump); pr.u.uGlowCol.value.setScalar(1 + pump);
         const p = K.hob.muzzle(v()), e = p.clone().add(T.copy(C).sub(p).setLength(.10)); fx.p({ x: e.x, y: e.y, z: e.z, now: 1, life: 1, pow: .01, s0: .34 + .22 * pump + .9 * kick, s1: 1, c: RED, k: .30 + .75 * pump + 1.6 * kick, kind: 9 }); fx.lamp(p, '#ff4a30', 2.6 + 3 * kick, (empty ? .15 : .35) + .9 * pump + 3 * kick, .05);
       }
       // ---- the ring

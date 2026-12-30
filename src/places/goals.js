@@ -1,7 +1,7 @@
 // What he is after, for the pause page: one goal, and under it the steps he knows of. It is worked out afresh from the state of the game each time, so it fits an old save as well (test: dev/goals.mjs).
 // A place is a list of chapters: [goal, ...stages]. A stage is one step, or a list of steps he may take in any order. The next stage is only shown once the one before is done, so nothing is given away.
 // A step: [words, done(G), at(G)]. at: where in the world it is, { x, y, z }; things that move are asked anew each time. Few words, plain ones, and nothing he hasn't seen or been told
-import { FIGHTS } from './goal_fights.js'; import { WAYS, NOW, along } from './ways.js';
+import { FIGHTS } from './goal_fights.js'; import { WAYS, NOW, along } from './ways.js'; import { wishes } from './city/wishes.js';
 const did = (...k) => G => k.some(k => G.done.has(k)), said = k => G => G.said.has(k), beat = did('beat', 'end');
 const won = id => G => !!G.zones[id]?.fin || G.done.has('z:' + id), valve = (G, id) => G.valves.find(o => o.id === id), wound = id => G => G.done.has('r:' + id) || valve(G, id)?.k >= 1;
 // he has reached this checkpoint, or a later one. Only for places with one way through
@@ -72,3 +72,5 @@ export function goalOf(G) {
   const boss = G.fight?.boss && (now || G.dawn?.tilly?.st === 'fight') && G.foes.find(f => f.k.boss && !f.dead && f.st !== 'enter' && f.st !== 'sleep'), tip = boss && FIGHTS[boss.t]?.(boss, G) || null; if (tip) { if (show.length > 2) show.shift(); show.push({ t: tip[0], ok: false, at: tip[1], tip: true }); }
   const open = show.filter(s => s.at); return { goal, over: !now && !tip, steps: show, at: tip ? tip[1] : open[0]?.at || null, i, way: G.tower?.way?.n ?? show.find(s => !s.ok && !s.tip)?.way, stay: !!G.tower?.far || !!tip?.[3], tip: tip && { t: tip[0], n: tip[2] || 0, hp: boss.hp } };
 }
+// what somebody has asked him for on the side, the latest first: [{ id, t, who, at: [{ x, y, z }, ...] }]. It goes on when the place itself is done
+export const favorsOf = G => G.place === 'city' ? wishes(G) : [];
