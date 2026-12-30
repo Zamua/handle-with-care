@@ -42,17 +42,40 @@ function relief(G, V, M, lid = M.lid ?? 1e9) {
   const c = document.createElement('canvas'); c.width = n; c.height = m; c.getContext('2d').putImageData(I, 0, 0); return { c, V, lo: M.lo, hi: M.hi };
 }
 const goals = G => { const g = goalOf(G); return g ? g.steps.filter(s => s.at && !s.ok && (!g.tip || s.tip)).map(s => s.at) : []; }, favors = G => favorsOf(G).flatMap(o => o.at.map((p, i) => ({ x: p.x, z: p.z, who: i ? '' : o.who })));
-// everything on the ground: rails, shops, the van, goals, Hob. z: how large a point is
-function signs(ctx, G, V, z, big) {
-  const { X, Z, W, T } = V, dot = (x, y, r, col) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2.5 * z; ctx.strokeStyle = INK; ctx.stroke(); };
-  const spot = (p, col, name, up) => { const x = X(p.x, p.z), y = Z(p.x, p.z); if (x < 0 || y < 0 || x > W || y > T) return; dot(x, y, 8 * z, col); if (big) words.push([name, x, y + 19 * z * up]); };
-  const word = ([name, x, y]) => { ctx.font = `${15 * z}px L`; ctx.lineWidth = 4 * z; ctx.strokeStyle = INK; ctx.fillStyle = '#fff6e0'; ctx.strokeText(name, x, y); ctx.fillText(name, x, y); }, words = [];
+// SIGNS. Hob and the goals stand exactly where they are. A shop or the van that would lie under one of them, or under each other, makes room, and a short line leads back to its spot
+function room(L) {
+  for (let n = 0; n < 60; n++) {
+    let calm = true; for (const a of L) if (a.r) for (const b of L) for (const [bx, by, br] of a === b ? [] : b.body()) {
+      let dx = a.x - bx, dy = a.y - by, d = hypot(dx, dy); const gap = a.r + br - d; if (gap < .5) continue; calm = false; if (d < .5) { dx = a.name === 'Van' ? 1 : -1; dy = .2; d = hypot(dx, dy); } const k = gap * (b.r ? .55 : 1.02) / d; a.x += dx * k; a.y += dy * k; if (b.r) { b.x -= dx * k; b.y -= dy * k; }
+    } if (calm) break;
+  }
+}
+const over = (a, b) => max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]));
+// each name goes below, above or beside its sign, where it covers no sign, no other name and not the button
+function names(ctx, L, W, T, z, shut) {
+  const N = L.filter(o => o.name), fixed = [...L.flatMap(o => o.body().map(([x, y, r]) => [x - r, y - r, x + r, y + r])), ...shut ? [shut] : []], h = 9 * z; ctx.font = `${15 * z}px L`;
+  // whichever comes first has the most room, so each gets a try at it
+  let least = null; for (let n = 0; n < N.length && least?.sum !== 0; n++) { const taken = [...fixed], at = new Map; let sum = 0; for (const o of [...N.slice(n), ...N.slice(0, n)]) {
+    const w = ctx.measureText(o.name).width / 2 + 2 * z, r = o.r || 6 * z, low = o.r ? o.y : o.y0, B = [[0, low + r + h], [0, (o.r ? o.y - r : o.y0 - 30 * z) - h], [r + w, o.y], [-r - w, o.y], [w, low + r + h], [-w, low + r + h], [w, o.y - r - h], [-w, o.y - r - h], [r + w, o.y + h * .7], [-r - w, o.y + h * .7], [r + w, o.y - h * .7], [-r - w, o.y - h * .7]]; if (o.name === 'Van') B.unshift(...B.splice(1, 1)); let best = null;
+    for (const [dx, dy] of B) { const x = clamp(o.x + dx, w, W - w), y = abs(dx) > w ? clamp(dy, h, T - h) : dy, q = [x - w, y - h, x + w, y + h], c = taken.reduce((a, t) => a + over(q, t), 0) + (q[1] < 0 || q[3] > T ? 1e6 : 0); if (!best || c < best.c - 1) best = { c, x, y, q }; if (!c) break; } at.set(o, best); sum += best.c; taken.push(best.q);
+  } if (!least || sum < least.sum) least = { sum, at }; }
+  for (const o of N) o.at = least.at.get(o);
+}
+// rails, shops, the van, what he is asked for, goals, Hob. z: how large a point is. shut: the button, which covers its corner of the large map
+function signs(ctx, G, V, z, big, shut) {
+  const { X, Z, W, T } = V, L = [], R = 9.2 * z, put = (p, o) => { const x = X(p.x, p.z), y = Z(p.x, p.z); if (x < 0 || y < 0 || x > W || y > T) return; const q = { x, y, x0: x, y0: y, ...o }; q.body ??= () => [[q.x, q.y, q.r]]; L.push(q); }, line = (w, c) => { ctx.lineWidth = w * z; ctx.strokeStyle = c; ctx.stroke(); }, disc = (x, y, r, c) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c; ctx.fill(); };
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  if (big) { ctx.lineWidth = 2 * z; ctx.strokeStyle = 'rgba(43,26,16,.6)'; for (const r of G.rails) { ctx.beginPath(); for (const p of r.pt) ctx.lineTo(X(p.x, p.z), Z(p.x, p.z)); ctx.stroke(); } }
-  const V0 = G.vendors || []; V0.forEach((o, i) => { if (!V0.slice(0, i).some(q => hypot(X(q.p.x, q.p.z) - X(o.p.x, o.p.z), Z(q.p.x, q.p.z) - Z(o.p.x, o.p.z)) < 44 * z)) spot(o.p, NAN, 'Nan\'s', 1); }); if (G.van && G.van.pos.y > -20) spot(G.van.pos, VAN, 'Van', -1);
-  for (const [p, col] of [...favors(G).map(p => [p, FAVOR]), ...goals(G).map(p => [p, GOAL])]) { const x = X(p.x, p.z), y = Z(p.x, p.z), r = 9 * z; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x - r * .5, y - r, x - r * 1.1, y - r * 1.3, x - r * 1.1, y - r * 2); ctx.arc(x, y - r * 2, r * 1.1, PI, 0); ctx.bezierCurveTo(x + r * 1.1, y - r * 1.3, x + r * .5, y - r, x, y); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2.5 * z; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y - r * 2, r * .4, 0, 7); ctx.fillStyle = INK; ctx.fill(); if (big && p.who) words.push([p.who, x, y + 11 * z]); }
+  if (big) for (const r of G.rails) { ctx.beginPath(); for (const p of r.pt) ctx.lineTo(X(p.x, p.z), Z(p.x, p.z)); line(2, 'rgba(43,26,16,.6)'); }
+  const H = G.hero.pos; put(H, { hob: true, body() { return [[this.x, this.y, 13 * z]]; } });
+  for (const [p, col] of [...goals(G).map(p => [p, GOAL]), ...favors(G).map(p => [p, FAVOR])]) put(p, { pin: col, name: p.who, body() { return [[this.x, this.y - 18 * z, 11.5 * z], [this.x, this.y - 3 * z, 4 * z]]; } });
+  const S = []; for (const o of G.vendors || []) if (!S.some(q => hypot(q.x - o.p.x, q.z - o.p.z) * V.s < 30 * z)) { S.push(o.p); put(o.p, { r: R, col: NAN, name: 'Nan\'s' }); } if (G.van && G.van.pos.y > -20) put(G.van.pos, { r: R, col: VAN, name: 'Van' });
+  room(L); if (big) names(ctx, L, W, T, z, shut);
+  for (const o of L) if (o.r && hypot(o.x - o.x0, o.y - o.y0) > o.r) { ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x0, o.y0); line(2.5, INK); disc(o.x0, o.y0, 3 * z, INK); }
+  for (const o of L) if (o.r) { disc(o.x, o.y, 8 * z, o.col); line(2.5, INK); }
+  for (const { x, y, pin } of [...L].reverse()) { if (!pin) continue; const r = 9 * z; ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x - r * .5, y - r, x - r * 1.1, y - r * 1.3, x - r * 1.1, y - r * 2); ctx.arc(x, y - r * 2, r * 1.1, PI, 0); ctx.bezierCurveTo(x + r * 1.1, y - r * 1.3, x + r * .5, y - r, x, y); ctx.fillStyle = pin; ctx.fill(); line(2.5, INK); disc(x, y - r * 2, r * .4, INK); }
   // Hob, and which way he looks
-  const r = 9 * z, H = G.hero.pos, a = G.hero.yaw + (V.turn ? PI / 2 : 0), x = X(H.x, H.z), y = Z(H.x, H.z), S = sin(a), C = cos(a), at = (f, l) => [x + S * f * r + C * l * r, y + C * f * r - S * l * r]; ctx.beginPath(); ctx.moveTo(...at(1.5, 0)); ctx.lineTo(...at(-1.1, .95)); ctx.lineTo(...at(-.55, 0)); ctx.lineTo(...at(-1.1, -.95)); ctx.closePath(); ctx.fillStyle = '#ef4a24'; ctx.fill(); ctx.lineWidth = 2.5 * z; ctx.strokeStyle = INK; ctx.stroke(); words.forEach(word);
+  const h = L.find(o => o.hob); if (h) { const r = 9 * z, a = G.hero.yaw + (V.turn ? PI / 2 : 0), S = sin(a), C = cos(a), at = (f, l) => [h.x + S * f * r + C * l * r, h.y + C * f * r - S * l * r]; ctx.beginPath(); ctx.moveTo(...at(1.5, 0)); ctx.lineTo(...at(-1.1, .95)); ctx.lineTo(...at(-.55, 0)); ctx.lineTo(...at(-1.1, -.95)); ctx.closePath(); ctx.fillStyle = '#ef4a24'; ctx.fill(); line(2.5, INK); }
+  for (const o of L) if (o.at) { ctx.beginPath(); ctx.lineWidth = 4 * z; ctx.strokeStyle = INK; ctx.fillStyle = '#fff6e0'; ctx.strokeText(o.name, o.at.x, o.at.y); ctx.fillText(o.name, o.at.x, o.at.y); } return L;
 }
 const size = (c, w, h) => { const D = min(2, devicePixelRatio || 1); c.width = ceil(w * D); c.height = ceil(h * D); return D; };
 // the small one: the part that holds him and the goal. Under a roof only what is below it
@@ -72,8 +95,9 @@ class Whole {
   // between the fingers, and how far they are apart
   mid() { const L = [...this.P.values()], x = L.reduce((a, p) => a + p.x, 0) / L.length, y = L.reduce((a, p) => a + p.y, 0) / L.length; return { x, y, r: L.length > 1 ? hypot(L[0].x - L[1].x, L[0].y - L[1].y) : 0 }; }
   open(G, w, h) {
-    this.G = G; this.P.clear(); const c = this.c, z = this.z = size(c, w, h) * 1.25, W = c.width, T = c.height, M = this.M = { ...MAPS[G.place] }, all = [G.hero.pos, ...goals(G), ...favors(G), ...G.rails.flatMap(r => r.pt)]; let [x0, z0, x1, z1] = M.box || [-60, -60, 60, 60];
+    this.G = G; this.P.clear(); const c = this.c, z = this.z = size(c, w, h) * 1.25, W = c.width, T = c.height, D = z / 1.25, b = c.nextElementSibling.getBoundingClientRect(), r = c.getBoundingClientRect(), M = this.M = { ...MAPS[G.place] }, all = [G.hero.pos, ...goals(G), ...favors(G), ...G.rails.flatMap(r => r.pt)]; let [x0, z0, x1, z1] = M.box || [-60, -60, 60, 60];
     for (const p of all) { x0 = min(x0, p.x - 12); x1 = max(x1, p.x + 12); z0 = min(z0, p.z - 12); z1 = max(z1, p.z + 12); } if (M.turn) [x0, z0, x1, z1] = [z0, -x1, z1, -x0];
+    this.shut = [(b.left - r.left) * D, (b.top - r.top) * D, W, T];
     // the button in the corner covers nothing of the place, if there is room beside it
     const off = 104 * z, wide = x1 - x0, tall = z1 - z0, fit = o => min((W - o) / wide, T / tall), a = fit(0), s = (T - tall * a) / 2 > 50 * z || (W - wide * a) / 2 > off ? a : fit(off), o = s === a ? 0 : min(off, W - wide * s);
     this.min = s; this.box = [x0, z0, x1, z1]; this.V = this.V0 = view(W, T, s, (x0 + x1) / 2 + o / 2 / s, (z0 + z1) / 2, M.turn); const R = this.all = this.now = relief(G, this.V, M); M.lo = R.lo; M.hi = R.hi; this.draw();
@@ -85,7 +109,7 @@ class Whole {
     clearTimeout(this.sharp); this.sharp = setTimeout(() => { if (!this.G) return; this.now = this.V.s === F.s ? this.all : relief(this.G, this.V, this.M); this.draw(); }, 140);
   }
   // while it moves the pictures there are, larger or smaller; when it rests a new one
-  draw() { if (!this.G) return; const { V } = this, ctx = this.c.getContext('2d'); for (const { c, V: O } of this.now === this.all ? [this.all] : [this.all, this.now]) { const k = V.s / O.s; ctx.drawImage(c, V.W / 2 + (O.cx - V.cx) * V.s - O.W / 2 * k, V.T / 2 + (O.cz - V.cz) * V.s - O.T / 2 * k, O.W * k, O.T * k); } signs(ctx, this.G, V, this.z, true); }
+  draw() { if (!this.G) return; const { V } = this, ctx = this.c.getContext('2d'); for (const { c, V: O } of this.now === this.all ? [this.all] : [this.all, this.now]) { const k = V.s / O.s; ctx.drawImage(c, V.W / 2 + (O.cx - V.cx) * V.s - O.W / 2 * k, V.T / 2 + (O.cz - V.cz) * V.s - O.T / 2 * k, O.W * k, O.T * k); } this.L = signs(ctx, this.G, V, this.z, true, this.shut); }
   close() { clearTimeout(this.sharp); this.G = this.all = this.now = null; this.c.width = this.c.height = 1; }
 }
 // on the pause page the small one, which opens the large one, a page of its own
