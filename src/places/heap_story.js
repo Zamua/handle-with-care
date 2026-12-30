@@ -13,9 +13,10 @@ export const TALK = {
   p_cube: [['dennis', 'It squeezed itself!'], ['hob', 'Very small.'], ['dennis', 'It would make a nice stool.'], ['hob', 'Dennis always liked the sea. He\'ll have gone down there.'], ['dennis', 'Then that\'s where we\'ll look!']],
   p_push: [['dennis', 'That one is high. Jump while you\'re hanging, and I\'ll push you.']],
 };
-// parcel: still at Pell Quay (heap_start.js), where `dennis` is the first one
+// opening: a year after the first game, still at Pell Quay (heap_open.js), where `dennis` is the first one. arrive: the landing (heap_start.js)
 export const LINES = {
-  parcel: [['dennis', 'A parcel, Hob! It\'s got your name on it!'], ['hob', 'I didn\'t order anything.'], ['dennis2', 'Hello! I\'m Dennis 2! I\'m faster, I\'m shinier, and I\'m all yours!'], ['dennis', 'Oh. He really is very shiny.'],
+  opening: [['oakley', 'Thank you, Hob! It\'s as good as new!'], ['hob', 'That was the last one today. What time is it, Dennis?'], ['dennis', 'Seven in the morning!'], ['hob', 'It\'s nearly dark, Dennis.'], ['dennis', 'Oh. I\'ve been a bit slow lately.'], ['hob', 'I\'ll have a look at you tomorrow.'],
+    ['dennis', 'A parcel, Hob! It\'s got your name on it!'], ['hob', 'I didn\'t order anything.'], ['dennis2', 'Hello! I\'m Dennis 2! I\'m faster, I\'m shinier, and I\'m all yours!'], ['dennis2', 'It\'s eight minutes past nine. I\'m never late!'], ['dennis', 'Oh. He really is very shiny.'], ['hob', 'You can wake me at seven tomorrow.'],
     ['hob', 'Dennis? Where are you?'], ['dennis2', 'He\'s traded himself in, so that you can have me. Wasn\'t that kind?'], ['hob', 'Traded in? Where?'], ['dennis2', 'On Sheen, the pink planet. Everything old goes there.'], ['hob', 'Then that\'s where we\'re going.']],
-  arrive: [['valet', 'Welcome to Sheen! Old things go in the box, please.'], ['hob', 'Those are my tools!'], ['valet', 'And very old ones. New ones are free. Here\'s your receipt.'], ['valet', 'That wrench is old, too.'], ['hob', 'The wrench stays with me.'], ['dennis', 'What nice robots! They said please.'], ['hob', 'Come on. Let\'s find Dennis.']],
+  arrive: [['valet', 'Welcome to Sheen! Old things go in the box, please.'], ['valet', 'That wrench looks old.'], ['hob', 'The wrench stays with me.'], ['dennis', 'What nice robots! They said please.'], ['hob', 'Come on. Let\'s find Dennis.']],
 };

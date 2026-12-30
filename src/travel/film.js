@@ -1,10 +1,10 @@
 // The van's trips as they are filmed in the places themselves: OFF: it takes off there, IN: it comes down there, unfold(): the map, on the screen wherever he stands. What lies between the places is a clip (van.js; how it was filmed: dev/clip)
-import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper, lies } from './paper.js'; import { SPOT } from './trip.js';
+import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper, lies } from './paper.js'; import { SPOT } from './trip.js'; import { SUNRISE } from '../places/dawn_light.js';
 // the drawing for each planet's sheet
 export const FILES = { home: 'vanmap.webp', sheen: 'vanmap2.webp' };
 const { sin, cos, PI, min, max, exp, abs, atan2, hypot, random } = Math;
 export const veil = k => { let e = document.getElementById('veil'); if (!e) { e = document.createElement('div'); e.id = 'veil'; e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;background:#eef3f4'; document.body.append(e); } e.style.opacity = k; };
-const mix = (a, b, k) => { const o = { ...a }; for (const i in b) { const x = a[i], y = b[i]; o[i] = Array.isArray(y) ? y.map((q, j) => (x?.[j] ?? q) + (q - (x?.[j] ?? q)) * k) : typeof y === 'number' ? (x ?? y) + (y - (x ?? y)) * k : y; } return o; };
+export const mix = (a, b, k) => { const o = { ...a }; for (const i in b) { const x = a[i], y = b[i]; o[i] = Array.isArray(y) ? y.map((q, j) => (x?.[j] ?? q) + (q - (x?.[j] ?? q)) * k) : typeof y === 'number' ? (x ?? y) + (y - (x ?? y)) * k : y; } return o; };
 const kit = K => {
   const { act, stage, hob, fx, R, v, rnd } = K, ride = new Ride({ R, stage, hob, act, fx }), q = new THREE.Quaternion(), one = v(1, 1, 1), rel = (x, y, z) => ride.rel(x, y, z);
   const drive = (p, yaw, pitch = 0, roll = 0, sh = 0) => { stage.vanFly = true; stage.van.on = true; stage.van.root.compose(v(p.x + rnd(-sh, sh), p.y + rnd(-sh, sh), p.z + rnd(-sh, sh)), q.setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ')), one); stage.van.flush(); };
@@ -19,7 +19,7 @@ const DARK = { zen: [.004, .006, .016], hor: [.010, .014, .032], haze: [.01, .01
 const M = new THREE.Vector3(-.35, .42, -.84).normalize(), YM = atan2(M.x, M.z), PM = -Math.asin(M.y);   // where Muchelm stands in Pell Quay's sky
 const QUIET = K => { const h = K.G.hero; h.lock = true; K.G.quiet = true; return h; }, LOUD = K => { K.G.quiet = false; K.stage.vanFly = false; K.stage.barge.on = !K.G.done.has('end'); };
 export const OFF = { quay(K) {
-  const { act, stage, hob, fx, R, v, rnd, snd, sm } = K, { ride, rel, drive } = kit(K), day = K.place.env, HOME = () => stage.vanP, YAW = PI;
+  const { act, stage, hob, fx, R, v, rnd, snd, sm } = K, { ride, rel, drive } = kit(K), day = K.place.id === 'dawn' ? SUNRISE : K.place.env, HOME = () => stage.vanP, YAW = PI;
   return {
     lines: [], light: [], start() { veil(0); R.env(day); QUIET(K).put(-76, 8, 36, 0); hob.on = false; stage.barge.on = false; K.music('calm'); },
     shots: [
@@ -134,11 +134,10 @@ export const unfold = (K, ready) => {
     T = t; const C = R.cam; C.updateMatrixWorld(); C.matrixWorld.extractBasis(X, Y, Z); const h = 2 * FAR * Math.tan(C.fov * PI / 360), w = h * C.aspect; S = min((C.aspect < 1 ? .86 : .80) * w / 1.10, .82 * h / .619) /* its wrinkles stand up towards the eye, which makes it a tenth larger */;
     // up: it has come up from below the picture, k: how far open
     let up = still ? 1 : 1 - (1 - min(1, t / .32)) ** 3, k = still ? 1 : 1 - (1 - max(0, min(1, (t - .22) / .75))) ** 2.6; const snap = still ? 0 : sm(.84, .92, t) * (1 - sm(.92, 1.12, t));
-    if (shut) { shut.t += dt; const q = shut.t / AWAY; k = still ? 1 : 1 - sm(0, .66, q); up = still || shut.next ? 1 : 1 - sm(.55, 1, q) ** 1.5; }
+    if (shut) { shut.t += dt; const q = shut.t / AWAY; k = still ? 1 : 1 - sm(0, .66, q); up = still ? 1 : 1 - sm(.55, 1, q) ** 1.5; }
     mid.copy(C.position).addScaledVector(Z, -FAR).addScaledVector(Y, -(1 - up) * (h * .5 + .42 * S)); u.uP.value.copy(mid); u.uK.value = k; u.uC.value = .75 * sm(.8, 1, k); u.uS.value = S; u.uW.value = OPEN - .10 * snap; u.uJ.value = snap * .6; u.uT.value = t; u.uF.value.set(X.x, Y.x, Z.x, X.y, Y.y, Z.y, X.z, Y.z, Z.z); u.uE.value = .74 / (R.exposure || .74);
     /* what lies behind it goes soft */ const b = shut ? min(1, k) : sm(.1, .9, t); R.lens = { z: FAR, n: 26 / max(.04, b), mm: 35 };
     if (!shut) { once('a', .02, () => snd('crumple', null, .6)); once('b', .22, () => snd('unroll')); once('c', .86, () => snd('fold2')); }
-    else if (shut.next && (shut.t >= AWAY * .75 || still)) { /* the other sheet, already up */ paper.sheet(shut.next); shut = null; done = { a: 1 }; K.scene.film.t = .24; }
     else if (shut.t >= AWAY || still) { const f = shut.f; shut = null; paper.m.visible = false; f(); }
   };
   const OPEN = .75, this_ = {
@@ -148,8 +147,6 @@ export const unfold = (K, ready) => {
     press() { const f = K.scene.film; if (f.t < OPENED) f.t = OPENED; }, skip() { if (K.scene.film.t >= OPENED) return false; this.press(); return true; },
     // rolls it up again, then f
     roll(f) { if (!shut) { shut = { t: 0, f }; snd('unroll'); } },
-    // rolls it up and unrolls another one: next is its file
-    turn(next) { if (!shut) { shut = { t: 0, next }; snd('unroll'); } },
     // where a spot of the map stands in the world: x, y on the drawing, 1240 wide and 697.5 high
     spot(x, y, o) { return o.copy(mid).addScaledVector(X, (x / 1240 - .5) * 1.28 * .8595 * S).addScaledVector(Y, (.5 - y / 697.5) * .72 * .8595 * S).addScaledVector(Z, .047 * S); },
     // the same with the wrinkles: there the paper pulls the drawing up to 35 aside
