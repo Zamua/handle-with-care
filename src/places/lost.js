@@ -33,7 +33,10 @@ export const LOST = {
       teeth: [175.2, 20.95, -56.2], v_nest: [-80.8, 12.22, 23.3], v_scope: [-42.3, 32.47, -59.2], v_gnome: [43.7, 9.95, 74.3], oar: [169.7, 19.02, -90.7],
     },
     on: { v_flute: 'lp_flute3', antler: 'lp_antler2', spoon: 'lp_west2', pillow: 'lp_tree2', v_glove: 'lp_east', plate: 'lp_root', v_hat: 'lp_log', v_saw: 'lp_saw3', cake: 'lp_cake2' },
+    trail: { teeth: [[180.8, 7.4, -55], 'lp_teeth1', 'lp_teeth2', 'lp_teeth3', 'lp_teeth4'] }, // a shine that runs up these steps, for a piece whose way begins far below it
     add: [
+      // the teeth: let go of the second ring towards the stump in the water, and up from there (dev/lost.mjs knows how to swing)
+      raft('lp_teeth1', 177.6, 9, -61.8, [0, 0, 0], 7), raft('lp_teeth2', 185, 12.1, -57.9, [-2.8, 0, 3.1], 8, .3), raft('lp_teeth3', 184.5, 15.3, -48.4, [4.6, 0, -2.1], 7, .6), raft('lp_teeth4', 176.8, 18.6, -49.5, [.7, 0, -3.5], 8, .9),
       raft('lp_jam1', -65.7, 9.8, 84.4, [4.5, 0, 8.3], 8, .3),
       raft('lp_flute1', 12, 22.5, -101.9, [6.6, 0, 3.4], 9, 0), raft('lp_flute2', 24.9, 25.8, -105.3, [0.7, 0, 8.6], 7, 0.6), raft('lp_flute3', 33.2, 28.5, -108.3, [-9, 0, -3.4], 8, 0.7),
       raft('lp_antler3', 126.2, 20.1, -37.6, [-3.2, 0, 4.4], 8, .3), raft('lp_antler1', 127.8, 22.6, -31.2, [5.9, 0, 3.4], 9, 0), raft('lp_antler2', 129.5, 25, -22.5, [-7.3, 0, 1.3], 7, 0.6),
@@ -73,7 +76,7 @@ export const LOST = {
       raft('lp_whistle1', -33.4, 37.8, -108.5, [-8.6, 0, -1], 9, 0.1), raft('lp_whistle2', -32.9, 41.3, -120.6, [5.5, 0, 4.4], 7, 0.5), raft('lp_whistle3', -21.6, 44.4, -126, [-7.9, 0, -3.8], 8, 0.6),
       raft('lp_flask1', -56.8, 97, 153.4, [-6.2, 0, -4], 8, 0.3), raft('lp_flask2', -72.7, 100.2, 151.4, [1.6, 0, 6.3], 9, 0.5),
       raft('lp_carrot1', 71.3, 125.8, 103.2, [1.3, 0, 9.1], 7, 0.2),
-      raft('lp_ticket1', -73.3, 102.9, 70, [-8.4, 0, 4.5], 9, 0.2), raft('lp_ticket2', -65.4, 106.6, 67.7, [0.5, 0, 7.4], 7, 0.5),
+      raft('lp_ticket0', -79.4, 99.4, 79.8, [-6.3, 0, 1.8], 9, .1), raft('lp_ticket1', -73.3, 102.9, 70, [-8.4, 0, 4.5], 9, 0.2), raft('lp_ticket2', -65.4, 106.6, 67.7, [0.5, 0, 7.4], 7, 0.5),
       raft('lp_goggles1', 28.2, 152.6, 36.6, [2.8, 0, 9.5], 9, 0), raft('lp_goggles2', 29.7, 155.7, 29.6, [8.8, 0, 3.9], 7, 0.5), raft('lp_goggles3', 33, 158.5, 22.3, [8.3, 0, 2.5], 8, 0.8),
       raft('lp_boot1', -171.7, 87.3, 179.9, [0.7, 0, -4.1], 9, 0.2), raft('lp_boot2', -179.6, 89.5, 168.7, [8.6, 0, -4.1], 7, 0.4), raft('lp_boot3', -168.2, 93.1, 157.5, [-8.8, 0, -2.3], 8, 0.8),
     ],
