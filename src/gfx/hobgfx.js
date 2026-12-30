@@ -53,7 +53,7 @@ export class HobGfx {
   set on(x) { this.show = x; }
   // his suit (ids of the pieces) and the level of his wrench. extras: what the banner has to spare besides his body
   wear(ids, lvl) { this.suit?.set(ids); if (lvl) this.grown?.at(lvl); }
-  extras() { return this.suit ? [this.suit.mesh] : []; }
+  extras() { return [this.suit?.mesh, ...this.armed ? [this.crank?.mesh, ...this.grown?.meshes || []] : [], ...this.also || []].filter(Boolean); } /* also: what a scene has put beside him */
   get seen() { return this.show && !this.gone; }
   hold(name) { if (this.held === name) return; const p = this.props[this.held]; if (p) p.on = false; this.held = name; if (name) { const q = this.props[name] ??= new Prop(this.R, name); q.on = true; this.sw = .18; } }
   // what he used last stays in his hand: the wrench or the weapon
@@ -345,7 +345,7 @@ export class HobGfx {
     const tu = this.tossT = (this.tossT ?? 9) + dt, off = this.flew /* from the picture on in which it is drawn in the air */ || tu > TOSS.out + .1, gone = off && tu < .58, next = tu < .78 && off ? max(.02, sm(.56, .78, tu)) : 1; this.cockS = damp(this.cockS || 0, this.cock || 0, 16, dt); this.braceS = damp(this.braceS || 0, this.brace || 0, this.brace ? 12 : 22, dt);
     if (!this.crank) return; this.wrenchT = (this.wrenchT || 0) - dt;
     const b = this.b, t = this.t, pr = this.props[this.held], crank = this.wrench(h, c1), away = h.thrown || h.cling?.hung, W1 = this.W1 ??= new Q4(); W1.copy(Qr).multiply(HQ.Rstick); const hd = O.copy(this.H.R.palm).applyMatrix4(b.handR.w), sc = this.sw > 0 ? 1 - sm(.09, .18, this.sw) * .6 : 1, act = this.act;
-    this.crank.on = this.seen && crank && !away && !(m?.throw && m.t > .10) && !(this.free && !this.torch.held && !(this.act?.t > ARMED[this.act?.name])) && !(h.dead && this.stT > .3 && !h.lost) && !(h.chute && !h.chute.bare); if (this.crank.on) { this.crank.mesh.position.copy(hd); this.crank.mesh.quaternion.copy(W1); this.crankS = damp(this.crankS || 1.15, c1 ? h.wlvl > 4 && this.bl?.key === 2 ? 2.1 : 1.75 : h.turn || this.haul.st ? 1.45 : 1.15, 40, dt); this.crank.mesh.scale.setScalar(this.crankS * (this.haul.st ? max(.02, this.haul.size) : 1));
+    this.crank.on = this.seen && crank && !away && !(m?.throw && m.t > .10) && !(this.free && !this.armed && !this.torch.held && !(this.act?.t > ARMED[this.act?.name])) && !(h.dead && this.stT > .3 && !h.lost) && !(h.chute && !h.chute.bare); if (this.crank.on) { this.crank.mesh.position.copy(hd); this.crank.mesh.quaternion.copy(W1); this.crankS = damp(this.crankS || 1.15, c1 ? h.wlvl > 4 && this.bl?.key === 2 ? 2.1 : 1.75 : h.turn || this.haul.st ? 1.45 : 1.15, 40, dt); this.crank.mesh.scale.setScalar(this.crankS * (this.haul.st ? max(.02, this.haul.size) : 1));
       // it lands on the ground, not in it
       if (this.bl && onG) { const q = this.crank.mesh.quaternion, d = this.ud ??= new V3(), e = T.set(0, 1, 0).applyQuaternion(q), y = clamp((h.pos.y + .07 - hd.y) / ((h.wlvl > 4 ? .82 : .64) * this.crankS), -1, .9), l = hypot(e.x, e.z); if (e.y < y && l > .05) { const c = Math.sqrt(1 - y * y) / l; d.set(e.x * c, y, e.z * c); q.premultiply(qa.setFromUnitVectors(e, d)); } } }
     // locked into the bolt it lies along the bar, whatever the hands do

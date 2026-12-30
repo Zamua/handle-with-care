@@ -56,7 +56,7 @@ export class Folk {
     { const c = S.cast.dot, on = !!far(c); if (on) { this.dot.p.set(c[0], c[1], c[2]); this.dot.yaw = c[3]; } this.dot.step(dt, on); }
     // Derek, Mr Stowe with nothing on, and the teapot: the bodies of level nine
     { const c = far(S.cast.stowe) && S.cast.stowe, d = far(S.cast.derek) && S.cast.derek, D = this.solo; D.S.derek = d ? { p: v(d[0], d[1], d[2]), yaw: d[3], hurry: min(1, d[4] || 0), mood: S.faces?.derek } : null; D.S.crab = c ? { p: v(c[0], c[1], c[2]), yaw: c[3], s: c[5] || SMALL, tuck: c[6] ?? 1, mood: S.mood, tin: c[7], high: c[8], L: S.held?.[0] === 'stowe' ? HOLD : undefined, R: c[8] ? LAP : undefined } : null; D.S.pot = S.pot;
-      D.step(dt, { hero: G.hero, done: { has: n => n === 'teapot' } }); if (D.pot_?.on && !S.pot) { D.pot_.b.lid.s.setScalar(1); D.pot_.flush(); }
+      D.step(dt, { hero: G.hero, done: { has: n => n === 'teapot' && !G.bout } }); if (D.pot_?.on && !S.pot) { D.pot_.b.lid.s.setScalar(1); D.pot_.flush(); }
       // by its handle, so the claw comes from his left and the cup stands in front of it
       if (c && S.held?.[0] === 'stowe' && D.crab_) { const k = S.held[4] || 1, y = c[3], h = D.crab_.grip('L', v()), q = S.held[2]; h.x -= cos(y) * .066 * k; h.z += sin(y) * .066 * k; h.y -= .042 * k; this.G[S.held[1]].add(M.compose(h.add(v(...q)), new THREE.Quaternion().setFromEuler(E.set(0, y, 0)), v(1, 1, 1).multiplyScalar(k))); } }
     // the two big brothers, only in the morning

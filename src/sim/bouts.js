@@ -33,7 +33,7 @@ const over = (q, id) => ((q?.place === id ? q.done : q?.at?.[id]?.done) || []).s
 export const beaten = q => IDS.filter(id => over(q, BOUTS[id].place));
 // ---- the save a bout begins with: his weapons, full, and nothing that has to do with the story
 export function boutSave(q, id) {
-  const b = BOUTS[id], arms = {}; for (const [k, w] of Object.entries(q.arms || {})) if (ARMS[k] && !ARMS[k].rare) arms[k] = { ...w, up: [...(w.up || [0, 0, 0])], ammo: 1e4 }; // the clam stays outside: ten beats of it and any boss is gone
+  const b = BOUTS[id], arms = {}; for (const [k, w] of Object.entries(q.arms || {})) if (ARMS[k]) arms[k] = { lvl: w.lvl, xp: w.xp, up: [...(w.up || [0, 0, 0])], ammo: 1e4 }; // only these: whatever a gun still waits for in the story stays there, he begins with all of them ready
   return { bout: id, place: b.place, check: b.at.check, done: [...(b.at.done || []), 'paid:' + b.zone], said: [...new Set([...(q.said || []).filter(k => k.startsWith('t:')), ...ONCE])], gone: [], lost: [...(q.lost || [])], open: [], at: {}, arms, cur: arms[q.cur] ? q.cur : Object.keys(arms)[0] || null, wrench: q.wrench ? { ...q.wrench } : undefined, suit: q.suit || [], parts: q.parts || [], lvl: q.lvl, xp: q.xp, money: 0, solder: 0 };
 }
 const ONCE = ['t:engine', 't:hot', 't:boom', 't:solder', 't:ten', 'locks'];
@@ -57,7 +57,7 @@ export function enter(book, id, s) { const o = book[id] || { n: 0, f: [] }, all 
 export const has = (book, id, piece) => !!book?.[id]?.f.includes(FEATS.find(f => f.piece === piece)?.k);
 export const count = book => IDS.reduce((n, id) => n + (book?.[id]?.f.length || 0), 0);
 // what his weapons, his wrench and he himself have learned in a bout goes into the save of the story, whatever became of the bout
-export function learned(q, G) { const more = (o, w) => w.lvl > o.lvl || w.lvl === o.lvl && w.xp > o.xp; for (const [k, w] of Object.entries(G.arms)) { const o = q.arms[k]; if (o && more(o, w)) { if (w.lvl > o.lvl) o.ammo = w.ammo; o.lvl = w.lvl; o.xp = w.xp; } } if (!q.wrench || more(q.wrench, G.wrench)) q.wrench = { ...G.wrench }; if (more(q, G)) { q.lvl = G.lvl; q.xp = G.xp; } return q; }
+export function learned(q, G) { const more = (o, w) => w.lvl > o.lvl || w.lvl === o.lvl && w.xp > o.xp; for (const [k, w] of Object.entries(G.arms)) { const o = q.arms[k]; if (o && more(o, w)) { if (w.lvl > o.lvl && !ARMS[k].rare) o.ammo = w.ammo; o.lvl = w.lvl; o.xp = w.xp; } } if (!q.wrench || more(q.wrench, G.wrench)) q.wrench = { ...G.wrench }; if (more(q, G)) { q.lvl = G.lvl; q.xp = G.xp; } return q; }
 // ---- in the save
 const num = (v, hi) => typeof v === 'number' && isFinite(v) && v >= 0 ? min(hi, v) : undefined;
 export function bookFrom(raw) { const r = {}; if (raw && typeof raw === 'object') for (const id of IDS) { const o = raw[id]; if (!o || typeof o !== 'object') continue; const f = FEATS.map(f => f.k).filter(k => Array.isArray(o.f) && o.f.includes(k)); if (f.length) r[id] = { n: num(o.n, 1e6) || 1, t: num(o.t, 1e5) ?? 1e5, d: num(o.d, 1e5) ?? 1e5, f }; } return r; }
