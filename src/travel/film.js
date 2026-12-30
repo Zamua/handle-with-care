@@ -1,5 +1,5 @@
-// The van's trips as they are filmed in the places themselves: OFF: it takes off there, IN: it comes down there, unfold(): the map, from the driver's seat. What lies between the places is a clip (van.js; how it was filmed: dev/clip)
-import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper } from './paper.js'; import { cabIn, SEAT } from './cab.js'; import { COMMON, SHADOW } from '../gfx/shaders.js'; import { mat } from '../gfx/render.js';
+// The van's trips as they are filmed in the places themselves: OFF: it takes off there, IN: it comes down there, unfold(): the map, on the screen wherever he stands. What lies between the places is a clip (van.js; how it was filmed: dev/clip)
+import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper } from './paper.js';
 const { sin, cos, PI, min, max, exp, abs, atan2, hypot, random } = Math;
 export const veil = k => { let e = document.getElementById('veil'); if (!e) { e = document.createElement('div'); e.id = 'veil'; e.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;background:#eef3f4'; document.body.append(e); } e.style.opacity = k; };
 const mix = (a, b, k) => { const o = { ...a }; for (const i in b) { const x = a[i], y = b[i]; o[i] = Array.isArray(y) ? y.map((q, j) => (x?.[j] ?? q) + (q - (x?.[j] ?? q)) * k) : typeof y === 'number' ? (x ?? y) + (y - (x ?? y)) * k : y; } return o; };
@@ -122,42 +122,33 @@ const down = o => K => {
   };
 };
 for (const k in STOP) { OFF[k] = away(STOP[k]); IN[k] = down(STOP[k]); } OFF.dawn = OFF.quay; IN.dawn = IN.quay;   // in the morning the yard at Pell Quay is the same one
-// Hob's own eyes, in the driver's seat: his hands come up with a ball of paper and pull it open in front of the wheel. It stays wrinkled. Then it comes close: the map
-// ready(): it is open and stands still, from now on one can pick. from: where Hob stood before he got in
-// indoors there is no sun to read by: on the great ship its hall lamps shine in instead
-const LAMP = { sun: [1, .80, .55], sunI: 7, zen: [.16, .20, .30], hor: [.62, .60, .60], gnd: [.22, .19, .16], exposure: .74 };
-const OPENED = 4.2;
+// the map, on the screen wherever he stands: the picture stays as it is, a rolled sheet comes up before it and unfurls to both sides. It stays wrinkled. Afterwards it rolls up again
+// ready(): it is open, from now on one can pick
+const OPENED = 1.15, AWAY = .5, FAR = .5;
 export const unfold = (K, ready) => {
-  const { stage, hob, v, snd, sm, R } = K, H = () => K.G.hero, fine = !['low', 'least'].includes(R.qn), OPEN = .75, day = K.place.env; let S = .50, T = 0, done = {}, cab, cut, paper, u, from; let wip = { value: new THREE.Vector2(0, 1e9) };   // its wipers stand upright before the glass: not drawn either, cab.js has them lying down
-  const once = (k, t, f) => { if (T >= t && !done[k]) { done[k] = 1; f(); } }, lerp = (a, b, k) => a + (b - a) * k, P = () => stage.vanP, at = (x, y, z) => v(P().x - x, P().y + y, P().z - z), MID = [SEAT, 1.40, .80];
-  // what of the van lies behind the inner side of its windscreen is not drawn: glass that nobody can look through, and all of its back
-  const open = on => { const m = stage.van.mat; if (!cut && m.uniforms.uCutP) { cut = m.uniforms.uCutP; wip = m.uniforms.uCutH; /* the van is the same in every place */ } if (!cut) { cut = { value: new THREE.Vector4(0, 0, 0, -1e9) }; m.uniforms.uCutP = cut; m.uniforms.uCutH = wip; m.fragmentShader = m.fragmentShader.replace(/void main\s*\(\s*\)\s*\{/, 'uniform vec4 uCutP; uniform vec2 uCutH; void main(){if(dot(vP,uCutP.xyz)<uCutP.w||vP.y>uCutH.y&&abs(vP.x-uCutH.x)<.80)discard;'); m.needsUpdate = true; } if (on) { const n = v(0, .407, -.914); cut.value.set(n.x, n.y, n.z, n.dot(at(0, 1.529, 1.355))); wip.value.set(P().x, P().y + 1.300); } else { cut.value.set(0, 0, 0, -1e9); wip.value.set(0, 1e9); } on ? stage.van.mesh.layers.disable(1) : stage.van.mesh.layers.enable(1); };
-  const VAN = () => { stage.vanFly = true; stage.van.on = true; stage.van.root.compose(P(), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, PI, 0)), v(1, 1, 1)); stage.van.flush(); };
-  // we look out of his head: it and all that is in it are not drawn
-  const bare = k => { for (const n in hob.b) if (/^(head|neck|jaw|tongue|lip|eye|lid|low|brow|cheek|gill|gilt|fin\d)/.test(n)) hob.b[n].s.setScalar(k); };
-  // how far open: two pulls
-  const pull = t => .50 * sm(1.20, 1.55, t) + .50 * sm(1.72, 2.15, t), snap = t => sm(2.62, 2.72, t) * (1 - sm(2.72, 2.95, t));
-  const step = t => {
-    T = t; const tall = R.cam.aspect < 1; S = tall ? .34 : .50; /* on a tall screen the whole sheet has to go between its sides, or half of a stop lies outside */ const nr = tall ? lerp(.1, .32, sm(2.7, 3.7, t)) : .1; /* there one also looks down at his own collar with no head in it: it lies nearer than this. Not before the sheet is close, or his sleeves are cut open */ if (R.cam.near !== nr) { R.cam.near = nr; R.cam.updateProjectionMatrix(); } VAN(); const k = pull(t), up = sm(.30, .85, t), e = sm(0, 1, min(1, max(0, k * 1.7 - .60))), h = H(), x = lerp(.086, .576 * S, e) + .012 * snap(t), sq = t < 1.15 ? sin(t * 15) * up : 0, y = MID[1] - .25 * (1 - up) - .02 * (1 - k), z = MID[2] - .04 * (1 - k) + .012 * snap(t);
-    u.uP.value.copy(at(MID[0], y, z)); u.uB.value.copy(at(MID[0], y, z - .02)); u.uK.value = k; u.uT.value = min(t, 1.2) * .6; u.uC.value = .75; u.uS.value = S; u.uW.value.set(lerp(1, OPEN, sm(.6, 1, k)) - .10 * snap(t), 0, 0, 0); u.uJ.value = snap(t) * .6; u.uF.value.set(1, 0, 0, 0, 1, 0, 0, 0, 1);
-    h.pos.copy(at(SEAT, .22 + .14 * up, .50 + .04 * up)); h.bob = h.pos.y - P().y; h.vel.set(0, 0, 0); h.yaw = PI; h.st = 'ground'; hob.bow = 0; bare(.001); if (hob.b.dennis) hob.b.dennis.s.setScalar(.001);
-    // his fists close on the sides of the sheet, thumbs up. While it opens its right side lags behind: that fist stays on it
-    const lag = .030 * sm(1.22, 1.40, t) * (1 - sm(1.86, 2.08, t));
-    for (const [s, n] of [[1, 'L'], [-1, 'R']]) { hob.reach(at(MID[0] + s * (x - .004 * sq - (s < 0 ? lag : 0)), y - .03 * e + s * .010 * sq, z - .015 - .015 * e), n, new THREE.Quaternion().setFromEuler(new THREE.Euler(-.25, s * .30 * e, 0))); hob.rch[n].open = lerp(.45, .85, e); if (t < .02) hob.rch[n].w = 1; }
-    once('a', .35, () => snd('crumple', u.uB.value)); once('b', .85, () => snd('crumple', u.uB.value)); once('c', 1.22, () => { snd('crumple', u.uB.value); snd('unroll', u.uB.value); }); once('d', 1.74, () => snd('crumple', u.uB.value, 1)); once('e', 1.95, () => snd('crumple', u.uB.value, .7)); once('f', 2.64, () => snd('fold2', u.uB.value));
+  const { snd, sm, R } = K, fine = !['low', 'least'].includes(R.qn), still = matchMedia('(prefers-reduced-motion:reduce)').matches, X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), mid = new THREE.Vector3(); let S = .5, T = 0, done = {}, paper, u, shut = null;
+  const once = (k, t, f) => { if (T >= t && !done[k]) { done[k] = 1; f(); } };
+  const step = (t, dt) => {
+    T = t; const C = R.cam; C.updateMatrixWorld(); C.matrixWorld.extractBasis(X, Y, Z); const h = 2 * FAR * Math.tan(C.fov * PI / 360), w = h * C.aspect; S = min((C.aspect < 1 ? .86 : .80) * w / 1.10, .82 * h / .619) /* its wrinkles stand up towards the eye, which makes it a tenth larger */;
+    // up: it has come up from below the picture, k: how far open
+    let up = still ? 1 : 1 - (1 - min(1, t / .32)) ** 3, k = still ? 1 : 1 - (1 - max(0, min(1, (t - .22) / .75))) ** 2.6; const snap = still ? 0 : sm(.84, .92, t) * (1 - sm(.92, 1.12, t));
+    if (shut) { shut.t += dt; const q = shut.t / AWAY; k = still ? 1 : 1 - sm(0, .66, q); up = still ? 1 : 1 - sm(.55, 1, q) ** 1.5; }
+    mid.copy(C.position).addScaledVector(Z, -FAR).addScaledVector(Y, -(1 - up) * (h * .5 + .42 * S)); u.uP.value.copy(mid); u.uK.value = k; u.uC.value = .75 * sm(.8, 1, k); u.uS.value = S; u.uW.value = OPEN - .10 * snap; u.uJ.value = snap * .6; u.uT.value = t; u.uF.value.set(X.x, Y.x, Z.x, X.y, Y.y, Z.y, X.z, Y.z, Z.z); u.uE.value = .74 / (R.exposure || .74);
+    /* what lies behind it goes soft */ const b = shut ? min(1, k) : sm(.1, .9, t); R.lens = { z: FAR, n: 26 / max(.04, b), mm: 35 };
+    if (!shut) { once('a', .02, () => snd('crumple', null, .6)); once('b', .22, () => snd('unroll')); once('c', .86, () => snd('fold2')); }
+    else if (shut.t >= AWAY || still) { const f = shut.f; shut = null; paper.m.visible = false; f(); }
   };
-  const this_ = {
+  const OPEN = .75, this_ = {
     lines: [], light: [],
-    start() {
-      T = 0; done = {}; veil(0); const h0 = H(); from = [h0.pos.x, h0.pos.y, h0.pos.z, h0.yaw]; paper = makePaper(R, fine); u = paper.u; VAN(); cab = cabIn(R, mat, COMMON + SHADOW, stage.van.root); cab.on = true; cab.m.material.uniforms.uVan.value.copy(P()); u.uVan.value.copy(P()); open(true); paper.m.visible = true; R.env({ ...day, ...(day.sunI > 3 ? {} : LAMP), az: 290, el: 22 }); const h = H(); h.put(P().x - SEAT, P().y + .32, P().z - .36, PI); QUIET(K); K.ui.bars(false); hob.on = true; hob.hold(null); stage.barge.on = false; K.music('calm');
-      step(0);
-    },
+    start() { T = 0; done = {}; shut = null; veil(0); paper = makePaper(R, fine); u = paper.u; paper.m.visible = true; QUIET(K); K.ui.bars(false); K.music('calm'); step(0, 0); },
     // a press, or Skip: it is open at once
     press() { const f = K.scene.film; if (f.t < OPENED) f.t = OPENED; }, skip() { if (K.scene.film.t >= OPENED) return false; this.press(); return true; },
+    // rolls it up again, then f
+    roll(f) { if (!shut) { shut = { t: 0, f }; snd('unroll'); } },
     // where a spot of the map stands in the world: x, y on the drawing, 1240 wide and 697.5 high
-    spot(x, y, o) { return o.copy(at(MID[0], MID[1], MID[2])).add(v((x / 1240 - .5) * 1.28 * .8595 * S, (.5 - y / 697.5) * .72 * .8595 * S, .047)); },
-    shots: [{ t: 1e6, each(t) { step(t); if (t >= OPENED) ready(this_); }, cam: { at: () => at(SEAT, 1.55, .28), look: () => at(SEAT - .05, 1.415, 1.0), to: { at: () => at(SEAT, 1.415, .405), look: () => at(SEAT, 1.40, .80), mm: 24 }, wait: 1.9, d: 1.9, ease: 'io', mm: 20, hand: 0, f: 13, focus: () => at(...MID).toArray() } }],
-    end() { paper.drop(); cab.drop(); paper = cab = u = null; open(false); R.cam.near = .1; R.cam.updateProjectionMatrix(); R.env(day); hob.bow = 0; bare(1); hob.b.dennis?.s.setScalar(1); hob.reach(null, null, true); H().bob = 0; H().put(...from); LOUD(K); },
+    spot(x, y, o) { return o.copy(mid).addScaledVector(X, (x / 1240 - .5) * 1.28 * .8595 * S).addScaledVector(Y, (.5 - y / 697.5) * .72 * .8595 * S).addScaledVector(Z, .047 * S); },
+    shots: [{ t: 1e6, each(t, dt = 0) { if (!paper) return; step(t, dt); if (paper && t >= OPENED && !shut && paper.m.visible) ready(this_); } }],
+    end() { paper.drop(); paper = u = null; shut = null; R.lens = null; LOUD(K); },
   };
   return this_;
 };

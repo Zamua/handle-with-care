@@ -1,0 +1,4 @@
+// node dev/van-taps.mjs: a tap on the map means the nearest place, by its picture or its name, also on a small upright screen
+import assert from 'node:assert'; import esbuild from 'esbuild'; import fs from 'fs'; const O = `dev/.taps${process.pid}.mjs`; await esbuild.build({ entryPoints: ['src/travel/van.js'], bundle: true, format: 'esm', platform: 'node', outfile: O, external: ['three', 'three-mesh-bvh'], loader: { '.png': 'dataurl' }, logLevel: 'error' }); globalThis.document = { getElementById: () => null }; globalThis.location = { search: '' }; const { SPOTS, nearest } = await import('../' + O).finally(() => fs.unlinkSync(O));
+for (const k in SPOTS) { const s = SPOTS[k]; for (const [x, y] of [[s.x, s.y], s.at]) for (const [a, b] of [[0, 0], [36, 0], [-36, 0], [0, 28], [0, -28]]) assert.equal(nearest(x + a, y + b, 145), k, `${k} ${a} ${b}`); }
+assert.equal(nearest(450, 180), null); assert.equal(nearest(600, 600), null); console.log('taps ok');
