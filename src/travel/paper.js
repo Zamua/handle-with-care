@@ -21,6 +21,14 @@ vec3 cloth(vec2 m,out float cr){
  vec3 p=vec3(q,lift);float w=mix(.044,.72,uK),s=abs(q.x)-w;if(s>0.){float R=.046,a=s/R,g=q.x<0.?-1.:1.,r=R-.0045*a/6.283+.005*(vn(vec2(q.y*13.,sin(a)*1.5+g))-.5),l=mix(lift,.12*lift,smoothstep(0.,.05,s));p=vec3(g*(w+sin(a)*(r-l)),q.y,R-cos(a)*(r-l));}
  p.z+=uJ*.02*sin(m.x*20.+uT*40.)*r;return uP+uF*(p*uS);}
 `;
+// the same without the graphics card, for the open sheet lying still: where a point of the drawing (0..1, from the left, from the top) comes to lie. Gives right, up, towards the reader
+const { sin, cos, floor, abs, hypot, max, min } = Math, fr = x => x - floor(x), tri = x => abs(fr(x) - .5) * 2 - .5, hs = (x, y) => fr(sin(x * 127.1 + y * 311.7) * 43758.5453), ss = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
+const vn = (x, y) => { const i = floor(x), j = floor(y), f = ss(0, 1, x - i), g = ss(0, 1, y - j); return mix(mix(hs(i, j), hs(i + 1, j), f), mix(hs(i, j + 1), hs(i + 1, j + 1), f), g); };
+const fold = (x, y) => { let s = 0, a = .62, f = 2.3; const n = .1 * vn(x * 3, y * 3), m = .1 * vn(x * 3 + 9, y * 3 + 9); x += n; y += m; for (let i = 0; i < 4; i++) { const g = i * 2.1 + .4, c = cos(g), d = sin(g); s += a * max(tri((x * c + y * d) * f + g), tri((y * c - x * d) * f * .73 + g * 1.7)); a *= .5; f *= 1.7; } return s; };
+export const lies = (u, v, W = .75, C = .75) => {
+  const x = (u - .5) * SIZE[0], y = (.5 - v) * SIZE[1], cr = W * (1 - .5 * ss(.24, .08, hypot((x + .37) * .7, y + .29))), r = hypot(x, y) / .73, f = fold(x * 2.2, y * 2.2), q = (cr - .16) / .84, k = mix(1, .8 - .05 * sin(y * 11), q), o = [x * k + .018 * (cr - .16) * (vn(x * 8, y * 8) - .5), y * k + .018 * (cr - .16) * (vn(x * 8 + 5, y * 8 + 5) - .5), (.046 * f + .03 + .05 * ss(.1, .75, r)) * q + .0048 * (f + .5) * cr * 4 + .004];
+  [[1, -.8, .6, .036], [-1, .7, .625, .03], [1, .9, .655, .036]].forEach(([a, b, d, R]) => { const l = hypot(a, b), s = (x * a + y * b) / l - d; if (s > 0) { const n = s / R * C, t = (R * sin(n) / max(.2, C) - s) * C; o[0] += a / l * t; o[1] += b / l * t; o[2] += R * (1 - cos(n)) * 1.1; } }); return o;
+};
 export const makePaper = (R, fine = true) => {
   const u = { uP: { value: new THREE.Vector3() }, uW: { value: .75 }, uK: { value: 0 }, uC: { value: 0 }, uT: { value: 0 }, uJ: { value: 0 }, uS: { value: .5 }, uE: { value: 1 }, uF: { value: new THREE.Matrix3() }, uM: { value: null } };
   const g = new THREE.PlaneGeometry(...SIZE, ...(fine ? [768, 432] : [384, 216]));

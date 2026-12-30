@@ -23,7 +23,7 @@ const back = async (to, name) => { await p.evaluate(() => game.pause(true)); awa
 await go('hall', 'quay wood hall cloud city works'); await back('snow', 'hall'); beside(await go('cloud'), 'cloud'); beside(await go('quay', 'quay wood snow hall city works'), 'quay'); beside(await go('wood'), 'wood'); beside(await go('city'), 'city');
 await p.evaluate(() => { const k = game.G.checks.find(k => k.id === 'market').p; game.G.hero.put(k.x, k.y + .1, k.z, 0); }); await p.waitForTimeout(600); await back('city', 'city');
 await load(save('city', 'home', { home: ['x'] }), 'works over'); await go('works', 'home wood snow hall cloud works'); await back('city', 'works'); await board(); console.log(await labels()); await p.keyboard.press('Escape'); await p.waitForTimeout(500);
-await load(save('dawn', 'dawn'), 'the end'); beside(await go('cloud', 'wood snow hall cloud city works'), 'cloud'); beside(await go('dawn', 'dawn wood snow hall city works'), 'dawn');
+await load({ ...save('dawn', 'dawn'), said: ['parcel'] }, 'the end'); beside(await go('cloud', 'wood snow hall cloud city works turn'), 'cloud'); beside(await go('dawn', 'dawn wood snow hall city works turn'), 'dawn');
 // the van before he has the board: where the story has it
 await load(save('snow', 'cloud', { cloud: ['x'] }), 'snow over, no board: Continue goes on with the story', 'cloud'); if (await p.evaluate(() => !!game.G.stand)) no('the van is there too early'); await shot('goes-on');
 console.log(bad ? bad + ' BAD' : 'all stops good'); await b.close(); fs.rmSync(D, { recursive: true }); process.exit(bad ? 1 : 0);

@@ -1,5 +1,5 @@
 // The van's trips as they are filmed in the places themselves: OFF: it takes off there, IN: it comes down there, unfold(): the map, on the screen wherever he stands. What lies between the places is a clip (van.js; how it was filmed: dev/clip)
-import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper } from './paper.js'; import { SPOT } from './trip.js';
+import * as THREE from 'three'; import { Ride } from '../gfx/ride.js'; import { makePeaks } from '../gfx/alps.js'; import { makePaper, lies } from './paper.js'; import { SPOT } from './trip.js';
 // the drawing for each planet's sheet
 export const FILES = { home: 'vanmap.webp', sheen: 'vanmap2.webp' };
 const { sin, cos, PI, min, max, exp, abs, atan2, hypot, random } = Math;
@@ -152,6 +152,8 @@ export const unfold = (K, ready) => {
     turn(next) { if (!shut) { shut = { t: 0, next }; snd('unroll'); } },
     // where a spot of the map stands in the world: x, y on the drawing, 1240 wide and 697.5 high
     spot(x, y, o) { return o.copy(mid).addScaledVector(X, (x / 1240 - .5) * 1.28 * .8595 * S).addScaledVector(Y, (.5 - y / 697.5) * .72 * .8595 * S).addScaledVector(Z, .047 * S); },
+    // the same with the wrinkles: there the paper pulls the drawing up to 35 aside
+    lies(x, y, o) { const p = lies(x / 1240, y / 697.5, OPEN); return o.copy(mid).addScaledVector(X, p[0] * S).addScaledVector(Y, p[1] * S).addScaledVector(Z, p[2] * S); },
     shots: [{ t: 1e6, each(t, dt = 0) { if (!paper) return; step(t, dt); if (paper && t >= OPENED && !shut && paper.m.visible) ready(this_); } }],
     end() { paper.drop(); paper = u = null; shut = null; R.lens = null; LOUD(K); },
   };
