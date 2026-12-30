@@ -53,6 +53,7 @@ vN=normalize(vec3(dot(iA.xyz,normal),dot(iB.xyz,normal),dot(iC.xyz,normal)));vec
 #ifdef INST
  if(iT.a>1.5)k=1.; // it has a light of its own, whatever the lamps of the town do
 #endif
+ if(uFaint.w<1.&&vE>0.&&vE<.4&&vL<40.&&distance(w.xyz,uFaint.xyz)<22.){vE*=uFaint.w;vT.rgb*=mix(.35,1.,uFaint.w);}
  if(vE>0.){vE*=k;if(vL<40.)vT.rgb*=mix(.25,1.,k);}}
  vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const DEPTH_WORLD_V = /* glsl */`precision highp float; precision highp int;

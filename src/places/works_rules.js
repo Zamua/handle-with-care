@@ -8,7 +8,7 @@ export const TURN = { wait: 1.6, long: 7 };
 // copper that lets go in the second fight: seconds from one side to the next, how long a side stays off, and the order (0 floor, 1 and 3 walls, 2 ceiling)
 export const SIDES = { every: 4.2, off: 2.8, order: [1, 2, 3, 2] };
 // the Sergeant's "Left! Right!" (works_cast.js, works_foes.js): how many calls, seconds to each blow, how far it reaches
-export const DRILL = { calls: [2, 3, 4], beat: [1.35, 1.2, 1.05], reach: 8.2 };
+export const DRILL = { calls: ['LR', 'LRl', 'LRrL'], beat: [1.35, 1.2, 1.05], hold: .6, still: .6, reach: 8.2 };
 const ease = k => k * k * (3 - 2 * k), quad = (p, a, b, c, d) => p.push(...a, ...b, ...c, ...a, ...c, ...d);
 // a band of copper round an axis (x of the shape): r outside, r0 inside (0: no inside), w wide
 const band = (r, r0, w, n = 36, more = 0) => { const p = [], P = (i, q, s) => { const a = i / n * PI * 2; return [s * w / 2 + (s > 0 ? more : 0), q * cos(a), q * sin(a)]; }; for (let i = 0; i < n; i++) { if (r) quad(p, P(i, r, -1), P(i, r, 1), P(i + 1, r, 1), P(i + 1, r, -1)); if (r0) quad(p, P(i, r0, -1), P(i, r0, 1), P(i + 1, r0, 1), P(i + 1, r0, -1)); if (r) for (const s of [-1, 1]) quad(p, P(i, r0, s), P(i, r, s), P(i + 1, r, s), P(i + 1, r0, s)); } return p; };

@@ -6,7 +6,7 @@ const prey = { p: new V3(), r: 1, up: 0 }, perch = { eye: new V3(), at: new V3()
 export function view(C, G, f, dt, play, touch) {
   const H = G.hero, W = G.ship?.stowe, lay = f?.lay || 0; C.ring = f ? [0, 0, 25.6] : null; C.perch = null; if (f) f.small = lay > 1;
   if (!f) { if (C.prey === prey) C.prey = null; C.zoom = 0; G.thin = 0; return; }
-  const trio = !!W.trio, hid = H.tilt || C.tilt || H.pos.y > FLOOR + 2.6, bare = f.st === 'bare', way = atan2(f.pos.x - H.pos.x, f.pos.z - H.pos.z), far = hypot(f.pos.x - H.pos.x, f.pos.z - H.pos.z); C.prey = !hid && !H.dead && play ? prey : C.prey === prey ? null : C.prey;
+  const trio = !!W.trio, hid = H.tilt || C.tilt || H.pos.y > FLOOR + 2.6 && !W.whirl /* the wind lifts him, and what he has to watch is below */, bare = f.st === 'bare', way = atan2(f.pos.x - H.pos.x, f.pos.z - H.pos.z), far = hypot(f.pos.x - H.pos.x, f.pos.z - H.pos.z); C.prey = !hid && !H.dead && play ? prey : C.prey === prey ? null : C.prey;
   if (bare) { const w = way + .62 * max(0, 1 - far / 9); prey.p.set(H.pos.x + sin(w) * 4, FLOOR + .3, H.pos.z + cos(w) * 4); prey.r = .3; } else if (trio) { prey.p.set(0, FLOOR + 2.4, 0); prey.r = 3; } else { prey.p.copy(f.pos).y += LAYER[lay].mid; prey.r = LAYER[lay].r; }
   prey.up = !bare && touch ? trio ? 2 : [4, 1, 4.5, .5][lay] : 0;         // on a phone the bar with his name hangs lower
   if (bare && play && W.bare?.down) C.yaw += wrap(way + .62 - C.yaw) * min(1, dt * 2.2);

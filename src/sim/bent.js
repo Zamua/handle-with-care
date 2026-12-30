@@ -1,0 +1,5 @@
+// Where Hob will be in t seconds if he runs on as he runs now, also in a circle round a boss. Whoever only runs in one direction runs into it; whoever stops, turns or rolls out of it late is safe
+import * as THREE from 'three'; const { sin, cos, min, max, abs, hypot, atan2, PI } = Math, wrap = w => w - 2 * PI * Math.round(w / (2 * PI));
+// once a step: how fast his way turns
+export function track(G, dt) { const v = G.hero.vel, B = G.bend ??= { w: 0, r: 0 }, w = atan2(v.x, v.z); if (hypot(v.x, v.z) > 3) { const d = wrap(w - B.w) / max(dt, 1e-3); B.r += ((abs(d) < 3 ? d : 0) - B.r) * min(1, dt * 4); } else B.r = 0; B.w = w; }
+export function bent(G, t, o = new THREE.Vector3()) { const H = G.hero, v = min(7, hypot(H.vel.x, H.vel.z)), w = atan2(H.vel.x, H.vel.z), r = G.bend?.r || 0; t = max(0, t); const a = max(-2, min(2, r * t)); if (abs(a) < .03) return o.set(H.pos.x + sin(w) * v * t, H.pos.y, H.pos.z + cos(w) * v * t); const R = v * t / a; return o.set(H.pos.x + R * (cos(w) - cos(w + a)), H.pos.y, H.pos.z + R * (sin(w + a) - sin(w))); }

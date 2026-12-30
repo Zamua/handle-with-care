@@ -10,7 +10,7 @@ export const U = {
   uScreen: { value: null }, uScreenOn: { value: 0 }, uRes: { value: new THREE.Vector4(1, 1, 1, 1) }, uEnv: { value: null }, uEnvOn: { value: 0 }, uDepth: { value: null }, // for the sea: depth of the solid things at half size, the picture before this one and how it was seen
   uPre: { value: null }, uPrev: { value: null }, uPrevOn: { value: 0 }, uVP: { value: new THREE.Matrix4() }, uWas: { value: new THREE.Matrix4() }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
-  uDusk: { value: Object.assign(new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat), { needsUpdate: true }) }, uDuskBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uNight: v3(0, 0, 0),   // how much of the lamps is on (dusk.js); everywhere else all of it
+  uDusk: { value: Object.assign(new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat), { needsUpdate: true }) }, uDuskBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uNight: v3(0, 0, 0), uFaint: { value: new THREE.Vector4(0, 0, 0, 1) } /* within 22 m of xyz the baked arrows shine only w as strong (the Sergeant's drum); 1: nothing changes */,   // how much of the lamps is on (dusk.js); everywhere else all of it
   uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGive: { value: 0 }, uVast: { value: 0 }, uFoe: { value: new THREE.Vector4(0, 0, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uAirM: { value: new THREE.Matrix4() }, uAirBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
   // lamps that go on over a whole city: the middle (x, z), how far they are on, how bright the others still are (1: nothing of the kind)
   uWave: { value: new THREE.Vector4(0, 0, 0, 1) },
@@ -28,7 +28,7 @@ uniform float uTime, uCloud, uStars, uGive, uVast; uniform vec3 uAmb, uGi, uCam,
 // against a boss (uFoe: his middle, w how far that counts) what stands between the lens and him makes way too, but only close to the lens, so that he himself never does
 float foeWay(vec3 p){if(uFoe.w<.01)return 0.;vec3 b=uFoe.xyz-uCam,q=p-uCam;float L=length(b),t=dot(q,b)/L,e=min(L-7.,11.);if(t<.2||t>e)return 0.;float r=mix(.9,2.8,t/L);return uFoe.w*smoothstep(e,e-1.5,t)*smoothstep(r,r*.55,length(q-b*(t/L)));}
 // what comes from the night itself in a place whose lamps are out, so that shade is never black
-uniform vec3 uNight;
+uniform vec3 uNight; uniform vec4 uFaint;
 // houses that have moved since their light was baked: what moves in there takes the light of where they stood. uAirBox: the middle (x, z), how far round it, 0: nothing of the kind
 uniform mat4 uAirM; uniform vec4 uAirBox;
 vec3 airAt(vec3 p){return abs(p.x-uAirBox.x)<uAirBox.z&&abs(p.z-uAirBox.y)<uAirBox.z?(uAirM*vec4(p,1.)).xyz:p;}

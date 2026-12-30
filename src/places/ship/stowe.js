@@ -13,6 +13,9 @@ export default {
       if (f.st === 'bare') return;
       if (W.trio) to(p.set(0, FLOOR, 0).clone(), 9, 6.5, '#ffe6c4', 24, 5, 0); else if (lay) to(f.pos, L.R + 2.4, L.y + 1.8, '#ffe6c4', L.R * 4 + 6, [0, W.whirl ? 5 : 2.6, 2.6, 2.0][lay], 0);
     };
+    // the rings of brass in the floor look too much like the amber waves that have to be jumped: while he fights they are tarnished
+    const TARN = [.10, .042, .018], high = v(0, 1e5, 0), RINGS = [3.26, 4.74, 10.96, 12.64, 22.36].map(r => Array.from({ length: 65 }, (_, i) => v(Math.sin(i * Math.PI / 32) * r, FLOOR + .028, Math.cos(i * Math.PI / 32) * r))), BARS = Array.from({ length: 16 }, (_, i) => { const t = i * Math.PI / 8 + Math.PI / 16; return [12.8, 22.2].map(r => v(Math.sin(t) * r, FLOOR + .030, Math.cos(t) * r)); });
+    const dull = () => { for (const P of RINGS) X.fx.ink.strip(P, .15, TARN, .9, high); for (const P of BARS) X.fx.ink.strip(P, .13, TARN, .9, high); };
     const side = k => document.body?.classList.toggle('aside', !!k);
     return {
       who: { boss: o => look?.head && foe() ? o.copy(look.head) : o.set(0, FLOOR + 1.4, 0), derek: o => !foe() ? X.own.go.cast?.()?.at('derek', o) || o : look?.derek ? o.copy(look.derek) : look?.head ? o.copy(look.head).setY(look.head.y + .3) : o.set(0, FLOOR + 1.8, 0), greatstowe: o => look ? o.copy(look.head) : o.set(0, FLOOR + 1.4, 0) },
@@ -26,6 +29,7 @@ export default {
         stfit({ id }) { X.say(id, 1); },
         stpeel({ f, lay, p }) { L().peel(lay); snd('boom', p, 1 - lay * .15); snd('crate', p); snd('slam', p, .8); shake(p, 1, 60); X.R.white = .2; },
         stbelts({ on }) { snd(on ? 'beam' : 'strain', foe().pos); shake(foe().pos, .5); }, stbite({ p }) { snd('clack', p, 1.2); snd('wood', p); puff(p, 6, .4); }, stwhirl({ on }) { snd(on ? 'gust' : 'land', foe().pos, 1); }, sthop({ p }) { snd('land', p, .8); shake(p, .4); puff(p, 8, .5); X.fx.skirt(p, 1.6, '#cfc4b0', .5, 12); },
+        stduck({ p }) { snd('strain', p, .7); puff(p, 8, .5); }, stpop({ p }) { snd('boing', p, 1); snd('whoosh', p, .8); puff(p, 14, .7, 5); X.fx.skirt(p, 2.4, '#cfc4b0', .5, 16); },
         sttell({ p }) { snd('wind', p, .9); }, stleap({ p }) { snd('whoosh', p, 1); snd('flutter', p, .9); puff(p, 12, .5, 5); X.fx.skirt(p, 1.4, '#cfc4b0', .5, 12); },
         ststomp({ p, two }) { snd('boom', p, two ? .9 : .5); snd('crate', p, .7); shake(p, two ? 1.2 : .7, 40); puff(p, two ? 26 : 14, two ? 1.2 : .8, 6); X.fx.skirt(p, two ? 4.4 : 2.8, '#cfc4b0', .7, two ? 30 : 18); X.fx.scrap(v(p.x, p.y + .4, p.z), two ? 24 : 12, ['#b98452', '#e6d3a8', '#a8433a'], true, 7); L().o.bob.kick(two ? -1.6 : -.9); X.G.later.push([two ? .6 : .3, () => snd('strain', p, .5)]); },
         stburp({ p, yaw }) { snd('burp', p, 1.2); snd('boom', p, .4); shake(p, .6, 40); const d = v(Math.sin(yaw), .25, Math.cos(yaw)); puff(p, 16, 1.1, 6); X.fx.scrap(p, 26, ['#cfa06a', '#e9d9b8', '#a8433a'], true, 9); X.R.shock?.(p, 5, .6); for (let i = 0; i < 4; i++) L().drop('stbox', new X.THREE.Matrix4().compose(p, new X.THREE.Quaternion(), v(1.1, 1.1, 1.1)), v(d.x * 9 + (Math.random() - .5) * 6, 4 + Math.random() * 3, d.z * 9 + (Math.random() - .5) * 6), null, 1.6); },
@@ -38,7 +42,7 @@ export default {
       reset() { look?.clear(); off = false; side(0); }, leave() { side(0); X.cam.ring = X.cam.prey = X.cam.perch = null; X.cam.zoom = 0; look?.dispose(); look = null; },
       tick(dt, G) {
         const f = foe(), on = f && !off; view(X.cam, G, on ? f : null, dt, X.mode === 'play', !!document.body?.classList.contains('touch')); side(on && f.st === 'bare');
-        if (f && !off && X.mode === 'play') light(G, f); if (!f || off) { if (look && (look.S?.B.on || look.C?.B.on || look.crab)) { look.clear(); look.step(0, G, null, null); } return; } const l = L(); l.step(dt, G, f, X.foes.get(f)); if (f.st === 'bare') { const g = X.foes.get(f); if (g) g.B.on = false; } },
+        if (f && !off && X.mode === 'play') { light(G, f); dull(); } if (!f || off) { if (look && (look.S?.B.on || look.C?.B.on || look.crab)) { look.clear(); look.step(0, G, null, null); } return; } const l = L(); l.step(dt, G, f, X.foes.get(f)); if (f.st === 'bare') { const g = X.foes.get(f); if (g) g.B.on = false; } },
     };
   },
 };

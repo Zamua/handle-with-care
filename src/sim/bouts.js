@@ -12,7 +12,7 @@ export const BOUTS = {
   sergeant: { place: 'works', name: 'The Sergeant', zone: 'boss', at: { check: '', done: ['r:dial'] }, put: [0, 136.1, 774, 0], hp: 3.4, was: 150, sec: 90 },
   duo: { place: 'home', name: 'The Two Foremen', zone: 'yard', at: { check: 'lane', done: ['lit:harbour', 'lit:market', 'lit:front', 'lit:hill', 'net'] }, hp: 3.4, was: 160, sec: 90 },
   stowe: { place: 'ship', name: 'Mr Stowe', zone: 'boss', at: { check: 'door', done: ['d:out', 'house', 'ball'] }, hp: 3.6, was: 160, sec: 105 },
-  engine: { place: 'dawn', name: 'The Engine', zone: 'bay', at: { check: 'bay', done: ['lit:market', 'lit:hill', 'lit:rock', 'z:market', 'z:hill', 'z:rock', 'one', 'chased'] }, hp: 3.8, was: 160, sec: 150 },
+  engine: { place: 'dawn', name: 'The Engine', zone: 'bay', at: { check: 'bay', done: ['lit:market', 'lit:hill', 'lit:rock', 'z:market', 'z:hill', 'z:rock', 'one', 'chased'] }, hp: 3.8, was: 160, sec: 200 },
 };
 export const IDS = Object.keys(BOUTS);
 // a bit harder, no more: a blow takes this much more than in the story, and the boss does everything this much faster

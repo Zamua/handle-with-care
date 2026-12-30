@@ -4,7 +4,8 @@ import * as THREE from 'three'; import { Foe } from '../../sim/foes.js'; import 
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), wall = new V3(), clamp = (x, l, h) => min(h, max(l, x)), base = Foe.prototype.foreman, hit0 = Foe.prototype.hit;
 export const C = [-80.4, 8, 27.3], HP = .74, APART = 5.3, BUMP = 7.4, EDGE = 10.6;
 // four moves that only two can do. The first in the first two parts is new in it
-const PLAN = [['pass', 'headon', 'open'], ['rope', 'headon', 'toss', 'open', 'pass', 'headon'], ['toss', 'headon', 'pass', 'open', 'rope', 'headon']];
+// they come as strings, always in the same order: '+' is the one who does not wait for his brother to nod. After each string one of them is out of breath, or both have run into each other
+const PLAN = [['pass', '+rush', 'open'], ['rope', '+toss', 'open', 'pass', '+rush', '+rush', 'open'], ['toss', '+rush', '+rush', 'open', 'rope', '+pass', '+rush', '+rush', 'open']];
 // where the engine drives: up the street from the harbor front, once round Hob's lane and out again
 export const TRACK = [[-67.6, 68], [-67.6, 58], [-68.2, 48], [-72, 38.5], [-79.6, 29], [-86.2, 21.6], [-90.4, 23], [-90, 31], [-84.6, 36.6], [-76.4, 37.4], [-70, 43], [-67.8, 52], [-67.6, 60], [-67.6, 68]], SPEED = 15;
 export const duo = G => state(G).duo, home = () => new V3(...C);
@@ -39,20 +40,24 @@ const inside = (p, r = EDGE) => { const x = p.x - C[0], z = p.z - C[2], l = hypo
 const beside = (G, f, w, r) => { const g = f.at_ ??= new V3(); return () => { const H = G.hero.pos, q = atan2(H.x - C[0], H.z - C[2]) + w; return inside(g.set(C[0] + sin(q) * r, 0, C[2] + cos(q) * r)); }; };
 // on the far side of Hob, seen from the brother
 const behind = (G, f, from, r) => { const g = f.at_ ??= new V3(); return () => { const H = G.hero.pos, x = H.x - from.pos.x, z = H.z - from.pos.z, l = hypot(x, z) || 1; return inside(g.set(H.x + x / l * r, 0, H.z + z / l * r)); }; };
+// at Hob's side, not behind him: there he would stand between him and the camera
+const flank = (G, f, from, r) => { const g = f.at_ ??= new V3(); let s = 0; return () => { const H = G.hero.pos, x = H.x - from.pos.x, z = H.z - from.pos.z, l = hypot(x, z) || 1; s ||= (f.pos.x - H.x) * z - (f.pos.z - H.z) * x < 0 ? -1 : 1; return inside(g.set(H.x + z / l * r * s + x / l * 2, 0, H.z - x / l * r * s + z / l * 2)); }; };
 const back = (G, f) => { f.goal = beside(G, f, f.night ? 2.3 : -2.3, 7.5); f.fast = 3.8; };
 // a glance at each other and a nod, then it begins
-const cue = function* (D) { D.nod = D.G.time; D.cue = true; yield* wait(.62); D.cue = false; };
+const cue = function* (D) { if (D.quick) { yield* wait(.12); return; } D.nod = D.G.time; D.cue = true; yield* wait(.62); D.cue = false; };
 const MOVES = {
   // one fetches a container and throws it to the other, who punches it on
-  *pass(D, L, O) { L.goal = null; O.goal = behind(D.G, O, L, 7); O.fast = 6.5; O.near = 9; yield* until(() => O.near < 1.6 && hypot(L.pos.x - O.pos.x, L.pos.z - O.pos.z) > 9, 2.2); O.goal = null; O.ready = 1; yield* cue(D); L.to('fetch'); yield* until(() => D.ball || L.st !== 'fetch', 3); O.ready = 0; yield* until(() => !D.ball, 6); yield* idle(L, O); },
+  *pass(D, L, O) { yield* idle(L, O); L.goal = null; O.goal = flank(D.G, O, L, 7); O.fast = 6.5; O.near = 9; yield* until(() => O.near < 1.6 && hypot(L.pos.x - O.pos.x, L.pos.z - O.pos.z) > 9, 2.2); O.goal = null; O.ready = 1; yield* cue(D); L.to('fetch'); yield* until(() => D.ball || L.st !== 'fetch', 3); O.ready = 0; if (D.soon) return; yield* until(() => !D.ball, 6); yield* idle(L, O); },
   // a chain between them, and Hob in the middle
-  *rope(D, L, O) { const w = atan2(L.pos.x - C[0], L.pos.z - C[2]), at = (f, k) => { const g = f.at_ ??= new V3(); f.goal = () => g.set(C[0] + sin(w) * 8.6 * k, C[1], C[2] + cos(w) * 8.6 * k); f.fast = 6.5; }; at(L, 1); at(O, -1); L.near = O.near = 9; yield* until(() => L.near < .8 && O.near < .8, 3.4); if (!free(L) || !free(O)) return; yield* cue(D); if (!free(L) || !free(O)) return; rope(D, L, O); yield* until(() => !D.rope, 14); yield* idle(L, O); },
+  *rope(D, L, O) { yield* idle(L, O); const w = atan2(L.pos.x - C[0], L.pos.z - C[2]), at = (f, k) => { const g = f.at_ ??= new V3(); f.goal = () => g.set(C[0] + sin(w) * 8.6 * k, C[1], C[2] + cos(w) * 8.6 * k); f.fast = 6.5; }; at(L, 1); at(O, -1); L.near = O.near = 9; yield* until(() => L.near < .8 && O.near < .8, 3.4); if (!free(L) || !free(O)) return; yield* cue(D); if (!free(L) || !free(O)) return; rope(D, L, O); yield* until(() => !D.rope, 14); yield* idle(L, O); },
+  // the one who has just had his turn comes on all fours before anybody has looked round
+  *rush(D, L, O) { const G = D.G, ok = f => free(f) && !(D.ball && D.ball.to === f) && f !== D.ran_; yield* until(() => ok(O) || ok(L), 5); const f = ok(O) ? O : L, w = f.bro; if (!free(f)) return; D.ran_ = f; f.goal = null; f.to('charge'); f.n = 0; /* out of his way */ w.goal = beside(G, w, 2.4, 8.5); w.fast = 7; if (D.soon) { yield* until(() => f.st !== 'charge' || f.s > 1.2, 3); return; } yield* idle(L, O); },
   // one takes the other by the belt and throws him
-  *toss(D, L, O) { L.goal = null; const g = O.at_ ??= new V3(); O.goal = () => { const H = D.G.hero.pos, x = H.x - L.pos.x, z = H.z - L.pos.z, l = hypot(x, z) || 1; return inside(g.set(L.pos.x + x / l * 4.6 + z / l * 2, 0, L.pos.z + z / l * 4.6 - x / l * 2)); }; O.fast = 7; yield* until(() => O.near < 1, 2.4); O.goal = null; if (!free(O) || !free(L)) return; yield* cue(D); if (!free(O) || !free(L)) return; L.to('heft'); O.n = 0; O.did = 0; O.high = 1; O.to('pounce'); yield* idle(L, O); },
+  *toss(D, L, O) { yield* idle(L, O); L.goal = null; const g = O.at_ ??= new V3(); O.goal = () => { const H = D.G.hero.pos, x = H.x - L.pos.x, z = H.z - L.pos.z, l = hypot(x, z) || 1; return inside(g.set(L.pos.x + x / l * 4.6 + z / l * 2, 0, L.pos.z + z / l * 4.6 - x / l * 2)); }; O.fast = 7; yield* until(() => O.near < 1, 2.4); O.goal = null; if (!free(O) || !free(L)) return; yield* cue(D); if (!free(O) || !free(L)) return; L.to('heft'); O.n = 0; O.did = 0; O.high = 1; O.to('pounce'); yield* idle(L, O); },
   // both of them at him, from two sides, chests first. If he slips out they have each other
-  *headon(D, L, O) { const G = D.G; L.goal = beside(G, L, 2.1, 8.5); O.goal = behind(G, O, L, 8); L.fast = O.fast = 7; yield* until(() => L.near < 1.2 && O.near < 1.6, 3.2); L.goal = O.goal = null; yield* cue(D); for (const f of [L, O]) { f.to('charge'); f.n = 0; } yield* idle(L, O); },
+  *headon(D, L, O) { yield* idle(L, O); const G = D.G; L.goal = beside(G, L, 2.1, 8.5); O.goal = behind(G, O, L, 8); L.fast = O.fast = 7; yield* until(() => L.near < 1.2 && O.near < 1.6, 3.2); L.goal = O.goal = null; yield* cue(D); for (const f of [L, O]) { f.to('charge'); f.n = 0; } yield* idle(L, O); },
   // out of breath, and the other steps in front of him
-  *open(D, L, O) { if (D.crashed) { D.crashed = false; return; } back(D.G, O); open(L); yield* wait(2.1); if (L.st === 'hot') { const g = O.at_ ??= new V3(); O.goal = () => { const H = D.G.hero.pos, x = H.x - L.pos.x, z = H.z - L.pos.z, l = hypot(x, z) || 1; return inside(g.set(L.pos.x + x / l * 5.6 + z / l * 1.6, 0, L.pos.z + z / l * 5.6 - x / l * 1.6)); }; O.fast = 5; yield* until(() => O.near < 1 || L.st !== 'hot', 1.8); } yield* until(() => L.st !== 'hot', 6); yield* idle(L, O); },
+  *open(D, L, O) { yield* idle(L, O); if (D.crashed) { D.crashed = false; return; } open(L); /* these seconds are the player's: his brother goes to the side, out of the line from Hob to him */ const g = O.at_ ??= new V3(); let side = 0; O.goal = () => { const H = D.G.hero.pos, x = H.x - L.pos.x, z = H.z - L.pos.z, l = hypot(x, z) || 1; side ||= (O.pos.x - L.pos.x) * z - (O.pos.z - L.pos.z) * x < 0 ? -1 : 1; const at = k => inside(g.set(L.pos.x + z / l * 7.5 * k - x / l * 2, 0, L.pos.z - x / l * 7.5 * k - z / l * 2)); if (hypot(at(side).x - L.pos.x, g.z - L.pos.z) < 5.4) side = -side; return at(side); }; O.fast = 5; yield* until(() => L.st !== 'hot', 6); yield* idle(L, O); },
   // the late train. Both stand in the way and look at it
   *train(D, L, O) { const G = D.G, T = D.train = track(G); const P = T.at(T.hit, new V3()); L.goal = () => a.set(P.x + 2.2, C[1], P.z - 2.4); O.goal = () => wall.set(P.x - 2.9, C[1], P.z + 2.7); L.fast = O.fast = 6.4; L.near = O.near = 9; yield* until(() => L.near < 1.2 && O.near < 1.2, 2.6); T.on = true; G.emit('latetrain', { T }); L.fast = O.fast = 4.6; yield* until(() => T.done, 16); yield* idle(L, O); },
 };
@@ -60,7 +65,7 @@ function* script(D) {
   const G = D.G; yield* idle(D.a, D.b); for (;;) {
     if (D.next > D.ph) { D.ph = D.next; D.i = 0; D.crashed = false; for (const f of [D.a, D.b]) { f.phase = D.ph; f.goal = null; f.to('roar'); } G.emit('roar', { f: D.a, ph: D.ph }); const n = D.ph === 1 ? 4 : 3; for (let i = 0; i < n; i++) { const w = i * 2 * PI / n + .8; G.spawnAt(D.ph === 1 ? 'packer' : 'drone', C[0] + sin(w) * 10, C[1], C[2] + cos(w) * 10); } yield* idle(D.a, D.b); }
     if (D.ph && !D.ran && D.a.hp < D.a.max * .46) { D.ran = true; yield* MOVES.train(D, D.a, D.b); D.crashed = false; continue; }
-    const P = PLAN[D.ph], m = D.G.force || P[D.i++ % P.length], L = D.turn ? D.b : D.a, O = L.bro; D.mv = m; if (m !== 'open') D.turn = 1 - D.turn; yield* MOVES[m](D, L, O); yield* wait(.5);
+    const P = PLAN[D.ph], n = D.G.force || P[D.i++ % P.length], m = n.replace('+', ''); D.quick = n !== m; D.soon = !D.G.force && P[D.i % P.length] === '+rush'; if (m !== 'rush') D.ran_ = null; const L = D.turn ? D.b : D.a, O = L.bro; D.mv = m; if (m !== 'open') D.turn = 1 - D.turn; yield* MOVES[m](D, L, O); yield* wait(P[D.i % P.length][0] === '+' ? .05 : .5);
   }
 }
 // ---- the engine's way as a table: places every quarter of a metre

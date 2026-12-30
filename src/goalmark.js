@@ -17,16 +17,15 @@ export class GoalMark {
   step(dt, note, G, cam, w, h, on, busy) {
     if (on) { this.t -= dt; this.idle += dt; } this.gap = (this.gap || 0) + dt;
     if ((this.ask -= dt) <= 0) {
-      if ((this.look = (this.look || 0) - this.gap) <= 0 && on) { this.look = .25; this.ty = document.getElementById('tl').getBoundingClientRect().bottom; }
       const g = this.find(G, this.gap); this.gap = 0; this.ask = this.moves > 0 ? 0 : .25;   // what moves is asked for every picture, or the marker would follow it in jerks
       if (g) { const key = g.over ? 'over' : g.i + '|' + g.steps.filter(s => s.ok && !s.tip).length + '|' + (g.way ?? ''); if (key !== this.key) { this.key = key; if (!g.over) this.show(); this.ask = 0; }
         // a boss: has anything changed since
         const T = g.tip; if (!T) { this.idle = 0; this.done = null; } else { const d = this.done; if (!d || T.n !== d.n || T.hp < d.hp - 1) { this.done = { n: T.n, hp: T.hp }; this.idle = 0; } } }
     }
     // the words over a thing stand where the marker would be
-    const g = this.g, p = g?.at, H = G.hero.pos, d = p && far(p, H), said = p && G.near && d < 6 && (!G.near.p || far(G.near.p, p) < 3); if (!(on && !busy && p && !G.hero.lock && !G.hero.dead && !said && (!g.tip || this.t > 0 || this.idle > STUCK || g.stay))) return this.see(0);
-    this.see(1); const bar = (this.boss ??= document.getElementById('boss')).classList.contains('on'), F = free(w, h, this.ty); if (bar) F.top = 98; const q = this.pin.step(dt, cam, this.v.set(p.x, p.y + (g.tip ? .3 : 2.4), p.z), w, h, F);
-    this.e.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; if (q.a !== this.a) { this.a = q.a; this.arrow.style.setProperty('--a', q.a + 'deg'); }
+    const g = this.g, p = g?.at, H = G.hero.pos, d = p && far(p, H), said = p && G.near && d < 6 && (!G.near.p || far(G.near.p, p) < 3); if (!(on && !busy && p && !G.hero.lock && !G.hero.dead && !said && !(!g.tip && G.fight && G.foes.some(f => f.k.chief && !f.dead && f.zone === G.fight)) /* a boss in a fight of another kind: it would hide his face, and that is where one sees what comes */ && (!g.tip || this.t > 0 || this.idle > STUCK || g.stay))) return this.see(0);
+    this.see(1); const bar = (this.boss ??= document.getElementById('boss')).classList.contains('on'), F = free(w, h); if (bar) F.top = 98; const q = this.pin.step(dt, cam, this.v.set(p.x, p.y + (g.tip ? .3 : 2.4), p.z), w, h, F);
+    this.e.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; if (q.a !== this.a) { this.a = q.a; this.arrow.style.setProperty('--a', q.a + 'deg'); } if (q.side !== this.side) { this.side = q.side; this.e.classList.toggle('r', q.side > 0); this.e.classList.toggle('l', q.side < 0); }
     // over a message, or over a round button he has to see and hit, it is only a shade
     const dim = !!note && Math.abs(q.x - w / 2) < note.w / 2 + 44 && q.y - 60 < note.b || !q.side && d < 19 && !!G.knocks?.some(o => (!o.done || G.time - o.at < .6 /* just hit */) && far(o.p, p) < 1.5 /* some move */); if (dim !== this.dim) { this.dim = dim; this.e.classList.toggle('dim', dim); }
     const t = d < 3 ? '' : round(d) + ' m'; if (t !== this.said) this.text.textContent = this.said = t;
