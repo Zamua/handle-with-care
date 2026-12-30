@@ -105,7 +105,7 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
 #if DYE == 1
  bool den=skin<.15&&cloth<.08&&vO.z<-.165&&vO.y>.45&&abs(vO.x)<.21;if(den){if(uHow.x>.5)alb=painted(alb,metal,across(vRn,vO),vO.x,w,true,ember);ember*=uHow.y;}else if(uCut.x>.5&&skin<.15){alb=clothes(alb,cloth,metal,w,ember);ember*=uCut.y;}
 #else
- if(uHow.x>.5){bool up=abs(vRn.y)>.7;alb=painted(alb,metal,vec2(up?vO.x:vO.y,vO.z)*1.4,vO.x,w*1.4,false,ember);ember*=uHow.y;}
+ if(uHow.x>.5){bool up=abs(vRn.y)>.7;vec2 at=vec2(up?vO.x:vO.y,vO.z)*1.4;float lit=luma(alb);alb=painted(alb,metal,at,vO.x,w*1.4,false,ember);if(uHow.w>.5)alb=steel(alb,lit,metal,rough,at,w*1.4,ember);ember*=uHow.y;}
 #endif
  }
 #endif

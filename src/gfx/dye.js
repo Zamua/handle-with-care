@@ -16,7 +16,7 @@ export const LOOKS = {
 };
 // ---- the numbers in the shader. One set for each thing that can have a look of its own; everything made of it reads the same ones, so a change shows at once
 const set = n => ({ c: { value: Array.from({ length: n }, () => new V3()) }, k: { value: new THREE.Vector4() } }), S = { coat: set(7), dennis: set(5), crank: set(5), guns: set(5) }, at = (v, h) => { const c = C(h); v.set(c.r, c.g, c.b); };
-function fill(q, id, coat) { const L = LOOKS[id], k = q.k.value; if (!L) { k.set(0, 0, 0, 0); return; } (coat ? [L.coat, L.legs, L.scarf, L.boots, L.belt, L.a, L.b] : [L.coat, L.scarf, L.a, L.b, L.metal || '#ffffff']).forEach((h, i) => at(q.c.value[i], h)); k.set(L.pat, L.glow || 0, coat ? L.low || 0 : L.metal ? 1 : 0, 0); if (q === S.dennis) at(q.c.value[1], L.cap); }
+function fill(q, id, coat) { const L = LOOKS[id], k = q.k.value; if (!L) { k.set(0, 0, 0, 0); return; } (coat ? [L.coat, L.legs, L.scarf, L.boots, L.belt, L.a, L.b] : [L.coat, L.scarf, L.a, L.b, L.metal || '#ffffff']).forEach((h, i) => at(q.c.value[i], h)); k.set(L.pat, L.glow || 0, coat ? L.low || 0 : L.metal ? 1 : 0, q === S.crank ? 1 : 0); if (q === S.dennis) at(q.c.value[1], L.cap); }
 export const worn = {};
 // wear: { coat, dennis, crank, guns, board: id of a look }, what is missing looks as ever
 export function put(wear = {}) { for (const p of ['coat', 'dennis', 'crank', 'guns', 'board']) { worn[p] = LOOKS[wear[p]] ? wear[p] : null; if (S[p]) fill(S[p], worn[p], p === 'coat'); } }
@@ -48,6 +48,9 @@ vec3 painted(vec3 alb,float metal,vec2 p,float x,float w,bool den,inout float la
  if(metal>=.5)return uHow.z>.5?alb*.25+uThing[4]*luma(alb)*1.5:alb;
  float k=s3(.45,.6,sat)*s3(.03,.08,m),a=den?1.-red:red;vec3 q=mix(mix(uThing[0],uThing[2],pt.x),uThing[3],pt.y)*clamp(m/(den?.35:.62),.4,1.4),r=uThing[1]*clamp(m/(den?.6:.5),.4,1.4);lamp+=pt.z*k*(1.-a);
  vec3 o=mix(alb,mix(q,r,a),k);if(den)o=mix(o,uThing[1]*clamp(luma(alb)/.6,.4,1.3),(1.-k)*s3(.2,.3,luma(alb)));return o;}
+// the wrench is nearly all bare steel, so there was hardly anything to colour: its shaft, the cheeks of the axe and the body of the hammer are painted too. Edges, claws and the hammer's face stay steel
+vec3 steel(vec3 alb,float L,inout float metal,inout float rough,vec2 p,float w,inout float lamp){float y=vO.y,z=vO.z,in1=s3(.190,.196,y)*s3(.432,.426,y)*s3(.10,.09,abs(z)),in2=s3(-.075,-.083,z)*s3(.212,.206,length(vec2(y-.54,z))),in3=s3(.085,.092,z)*s3(.200,.194,z)*s3(.42,.43,y),k=max(in1,max(in2,in3))*step(.5,metal)*s3(.62,.45,L);
+ vec3 pt=weave(int(uHow.x+.5),p,vO.x,w),q=mix(mix(uThing[0],uThing[2],pt.x),uThing[3],pt.y)*clamp(.45+L*2.6,.55,1.3);lamp+=pt.z*k;metal*=1.-k;rough=mix(rough,.42,k);return mix(alb,q,k);}
 #if DYE == 1
 uniform vec3 uCoat[7]; uniform vec4 uCut;
 // his clothes, told apart by the number of their cloth (bake/hob2.py): jacket .45, trousers .50, scarf .90. Boots, gloves and straps are neither cloth nor skin
