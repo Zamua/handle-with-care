@@ -1,8 +1,8 @@
 // The save, kept by hearthsync: on this device at once, and in a small room online for the other ones.
 import { Local, Sync, SyncError, browserEnv, browserStorage, httpRooms, listen, webLock, putRecord, isObj, formatCode } from 'hearthsync';
 import { bookFrom, bookMerge, wearFrom } from './sim/bouts.js'; import { split } from './two.js'; import { SHEEN } from './travel/trip.js';
-// two games on one page, each with a record of its own under the same code: 1 is Handle With Care, 2 Good as New
-const KEYS = { 1: 'tale', 2: 'tale2' }, { max } = Math, num = (v, hi = 1e9) => typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(hi, v) : 0, words = L => Array.isArray(L) ? [...new Set(L.filter(x => typeof x === 'string' && x.length < 40))] : [];
+// two games on one page, each with three slots, every slot a record of its own under the same code: 1 is Handle With Care, 2 Good as New. The first slots keep the names from when there was only one; a version from then leaves the other keys alone
+const KEYS = { 1: ['tale', 'tale1b', 'tale1c'], 2: ['tale2', 'tale2b', 'tale2c'] }, { max } = Math, num = (v, hi = 1e9) => typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(hi, v) : 0, words = L => Array.isArray(L) ? [...new Set(L.filter(x => typeof x === 'string' && x.length < 40))] : [];
 // one record. Two devices: whoever got further in the story keeps the place, what either of them found or earned counts for both
 const far = r => r.done.length * 100 + r.said.length;
 export const tale = {
@@ -10,21 +10,30 @@ export const tale = {
   merge(a, b) { if (a.run !== b.run) { const n = a.run > b.run ? a : b, book = bookMerge(a.book, b.book); return { ...n, book, wear: wearFrom(n.wear, book) }; } const same = a.place === b.place, f = same ? far(a) - far(b) : 0, top = f > 0 ? a : f < 0 ? b : a.t >= b.t ? a : b, o = top === a ? b : a, r = { ...top, t: max(a.t, b.t), arms: { ...top.arms }, lvl: max(a.lvl, b.lvl), play: max(a.play, b.play) }; r.at = { ...top.at }; /* of every place the further state, also of the one the other device stands in */ for (const [k, w] of Object.entries({ ...o.at, ...(same ? {} : { [o.place]: { check: o.check, done: o.done, said: o.said, gone: o.gone } }) })) { if (k === r.place) { if (far(w) > far(r)) Object.assign(r, w); } else if (!r.at[k] || far(w) > far(r.at[k])) r.at[k] = w; } delete r.at[r.place]; for (const k of same ? ['lost', 'open', 'done', 'said', 'gone'] : ['lost', 'open']) r[k] = [...new Set([...top[k], ...o[k]])]; for (const [k, w] of Object.entries(o.arms)) { const m = r.arms[k]; if (!m || w.lvl > m.lvl || w.lvl === m.lvl && w.xp > m.xp) r.arms[k] = { ...w, up: w.up.map((u, i) => u || m?.up[i] || 0) }; } const w = o.wrench, m = r.wrench; if (w && (!m || w.lvl > m.lvl || w.lvl === m.lvl && w.xp > m.xp)) r.wrench = w; r.suit = [...new Set([...(top.suit || []), ...(o.suit || [])])]; r.book = bookMerge(a.book, b.book); r.wear = { ...(top.wear || {}) }; r.parts = [...new Set([...(top.parts || []), ...(o.parts || [])])]; return r; },
   stamp: r => r.t, play: r => ({ run: r.run, game: 'hob' }), otherPlay: 'merge' };
 const tale2 = { ...tale, play: r => ({ run: r.run, game: 'hob2' }) };
-export const model = { prefix: 'hob1.', salt: 'hob/public/', qrPrefix: 'HOBDENNIS', kind: k => k === KEYS[1] ? tale : k === KEYS[2] ? tale2 : null, folds: [] };
+export const model = { prefix: 'hob1.', salt: 'hob/public/', qrPrefix: 'HOBDENNIS', kind: k => KEYS[1].includes(k) ? tale : KEYS[2].includes(k) ? tale2 : null, folds: [] };
+// has anything been done in it? A story of which only the beginning was seen counts as none
+export const used = (n, s) => !!s && (n === 2 || s.place !== 'quay' || !!s.check && s.check !== 'yard' || s.money > 0 || s.done.length > 0);
 export class Saves {
-  constructor() { this.local = new Local(browserStorage(), model); this.status = { state: 'offline', code: null }; this.part(); let g = 0; try { g = +localStorage.getItem('hob.game'); } catch { } this.pick(g === 2 ? 2 : 1); }
+  constructor() { this.slot = 0; this.local = new Local(browserStorage(), model); this.status = { state: 'offline', code: null }; this.part(); let g = 0; try { g = +localStorage.getItem('hob.game'); } catch { } this.pick(g === 2 ? 2 : 1); }
   // which of the two is being played. Remembered on this device
-  pick(n) { this.game = n; this.run = this.held(n)?.run || 1; try { localStorage.setItem('hob.game', n); } catch { } }
-  held(n) { return this.local.store.records[KEYS[n]] || null; }
+  pick(n) { this.game = n; this.home(); try { localStorage.setItem('hob.game', n); } catch { } }
+  // a slot of the game that is being played
+  take(i) { this.slot = i; this.run = this.held(this.game, i)?.run || 1; }
+  // the slot that was played last, on whichever device. Only for the title: in the middle of a game the slot stays. With nothing begun anywhere it is the first
+  latest(n) { let i = -1; this.slots(n).forEach((s, j) => { if (used(n, s) && (i < 0 || s.t > this.held(n, i).t)) i = j; }); return max(0, i); }
+  home() { if (!this.mem) this.take(this.latest(this.game)); }
+  slots(n = this.game) { return KEYS[n].map((k, i) => this.held(n, i)); }
+  held(n, i = this.latest(n)) { return this.local.store.records[KEYS[n][i]] || null; }
+  get key() { return KEYS[this.game][this.slot]; }
   // a save from when both were one game, from this device or another one: what he did on Sheen goes to the second record. Nothing is lost, and doing it twice changes nothing
-  part() { const s = this.held(1), q = s && split(s); if (!q) return false; this.local.edit((L, now) => { const two = tale.from(q.two), M = putRecord(model, L, KEYS[2], now, h => ({ ...(h ? tale.merge(h, { ...two, t: 0 }) /* what is there already is the newer one */ : two) })).store; return putRecord(model, M, KEYS[1], now, () => ({ ...tale.from(q.one), t: s.t })).store; /* both keep the time they are from, so that they never win over what another device has played since */ }); return true; }
-  online() { try { const rooms = httpRooms(location.origin, { serverTime: (a, b, c) => this.local.serverTime(a, b, c) }), sync = this.sync = new Sync(this.local, rooms, browserEnv(), webLock('hob.sync')); listen(sync, this.local); sync.on('status', s => { this.status = s; this.onStatus?.(s); }); sync.on('news', () => { if (this.part()) sync.soon(); this.run = max(this.run, this.held(this.game)?.run || 1); this.onNews?.(); }); sync.start(); } catch (e) { console.warn(e); } }
+  part() { const s = this.held(1, 0), q = s && split(s); if (!q) return false; this.local.edit((L, now) => { const two = tale.from(q.two), M = putRecord(model, L, KEYS[2][0], now, h => ({ ...(h ? tale.merge(h, { ...two, t: 0 }) /* what is there already is the newer one */ : two) })).store; return putRecord(model, M, KEYS[1][0], now, () => ({ ...tale.from(q.one), t: s.t })).store; /* both keep the time they are from, so that they never win over what another device has played since */ }); return true; }
+  online() { try { const rooms = httpRooms(location.origin, { serverTime: (a, b, c) => this.local.serverTime(a, b, c) }), sync = this.sync = new Sync(this.local, rooms, browserEnv(), webLock('hob.sync')); listen(sync, this.local); sync.on('status', s => { this.status = s; this.onStatus?.(s); }); sync.on('news', () => { if (this.part()) sync.soon(); this.run = max(this.run, this.held(this.game, this.slot)?.run || 1); this.onNews?.(); }); sync.start(); } catch (e) { console.warn(e); } }
   first(ms) { if (!this.sync || !this.local.store.account || navigator.onLine === false) return Promise.resolve(); return new Promise(r => { const t0 = performance.now(), f = () => { const s = this.status; if (s.state === 'saved' || s.state === 'error' || s.problem || performance.now() - t0 > ms) r(); else setTimeout(f, 60); }; setTimeout(f, 60); }); }
   // a visit from a link with ?place= keeps nothing
   guest(s) { this.game = SHEEN.includes(s.place) ? 2 : 1; this.mem = tale.from({ run: 1, ...s }); }
-  read() { if (this.mem) return structuredClone(this.mem); const r = this.local.store.records[KEYS[this.game]]; return r ? structuredClone(r) : null; }
-  write(s) { if (this.mem) { this.mem = tale.from(s); return; } if (SHEEN.includes(s.place) !== (this.game === 2)) return; /* the second game's opening is told at Pell Quay: nothing of that is kept */ this.local.edit((L, now) => putRecord(model, L, KEYS[this.game], now, (h, t) => ({ ...tale.from({ ...s, run: this.run }), t })).store); this.sync?.soon(); }
+  read() { if (this.mem) return structuredClone(this.mem); const r = this.held(this.game, this.slot); return r ? structuredClone(r) : null; }
+  write(s) { if (this.mem) { this.mem = tale.from(s); return; } if (SHEEN.includes(s.place) !== (this.game === 2)) return; /* the second game's opening is told at Pell Quay: nothing of that is kept */ this.local.edit((L, now) => putRecord(model, L, this.key, now, (h, t) => ({ ...tale.from({ ...s, run: this.run }), t })).store); this.sync?.soon(); }
   fresh() { this.run = (this.read()?.run || 0) + 1; }
   get code() { return this.status.code && formatCode(this.status.code); }
-  async link(text) { if (!this.sync) throw new SyncError('offline'); const p = await this.sync.peekCode(text); if (p.same) throw new SyncError('same'); await this.sync.linkCode(text); this.part(); this.run = this.read()?.run || 1; }
+  async link(text) { if (!this.sync) throw new SyncError('offline'); const p = await this.sync.peekCode(text); if (p.same) throw new SyncError('same'); await this.sync.linkCode(text); this.part(); this.home(); }
 }

@@ -58,6 +58,7 @@ Using things (user, 2026-12-28): the button at the lower right lights up and sho
 
 ## Goals (the user, 2026-12-28: "sometimes its hard to know current objective")
 - Every level has goals with steps in `src/places/goals.js`, in one fixed order, and every boss a line for what to do right now in `src/places/goal_fights.js`. They are read from the state of the game, never stored.
+- Save slots (the user, 2026-12-30): three per game, `slotsPage()` in `src/main.js`. Continue is the slot played last on any device (`home()` in `src/saves.js`); Saves goes on in a used slot and begins in an empty one; New game asks before it starts over in a used one. Each slot is a hearthsync record of its own (`KEYS`), the first keep the old names. A game on the screen writes only into its own slot (`G.slot`). Tests: `dev/saveslots.mjs`, `dev/slots-page.mjs` (Mac).
 - Pause page: the goal, what is done, the next step, a small map that opens a big one (Hob, the goal, Nan's shops).
 - The big map (`src/map.js`) always shows the whole place, can be brought nearer and pulled about, with rails, the van and the shops. A new or bigger place needs its line in `MAPS` there. Test: `node dev/map-look.mjs`.
 - What somebody asks him for on the side (`src/places/city/wishes.js`) has a green tag with the distance, a green line on the pause page and a green pin on the map, also in a finished place. A new errand needs its line there. Test: `node dev/favors-look.mjs`.
