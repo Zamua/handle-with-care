@@ -1,0 +1,30 @@
+// FLAT=1 node dev/marker-turn.mjs outdir WxH[t] [place[:check] ...]: turns the camera twice round, up and down, and walks, in the real page of every place of both games. BAD when the goal's marker isn't exactly on its spot, goes away, jumps, or goes from side to side
+import http from 'http'; import fs from 'fs'; import esbuild from 'esbuild'; import { chromium } from './chrome.mjs';
+const [, , out, sz, ...only] = process.argv, touch = sz.endsWith('t'), [w, h] = sz.replace('t', '').split('x').map(Number), D = fs.mkdtempSync('/tmp/markturn'); fs.mkdirSync(out, { recursive: true });
+await esbuild.build({ entryPoints: { app: 'src/main.js' }, bundle: true, format: 'esm', outdir: D, target: 'es2022', logLevel: 'warning', alias: { hearthsync: './vendor/hearthsync/src/index.ts' } });
+const s = http.createServer((q, r) => { const u = q.url.split('?')[0], f = [D + u, `public${u}`, `pwa${u === '/' ? '/index.html' : u}`].find(f => fs.existsSync(f) && fs.statSync(f).isFile()); if (!f) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream'); fs.createReadStream(f).pipe(r); }).listen(0);
+const L = only.length ? only : ['quay', 'quay:pier1', 'wood:deck', 'hall:square', 'snow:yard', 'cloud:fan1', 'city', 'city:soup', 'works:hall', 'home', 'ship', 'dawn', 'heap', 'rust', 'twice'], b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
+for (const job of L) {
+  const [place, at] = job.split(':'), soup = at === 'soup', p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch })).newPage(); p.setDefaultTimeout(200000); p.on('pageerror', e => { bad++; console.log('PAGE ERROR', job, e.stack.slice(0, 300)); });
+  try {
+    await p.goto(`http://localhost:${s.address().port}/?fps=0&place=${place}${at && !soup ? '&at=' + at : ''}`); await p.waitForFunction(() => window.ready);
+    const r = await p.evaluate(([touch, soup, place]) => {
+      window.HOLD = true; const g = game; g.R.frame = () => { }; g.I.kind(touch ? 'touch' : 'key'); g.begin(); const go = n => { for (let i = 0; i < n; i++) g.tick(1 / 60); }; go(30); for (let i = 0; i < 8 && g.mode === 'scene'; i++) { g.skip(); go(60); }
+      if (place === 'city') { if (!soup) { g.newGame({ ...g.place.guest, place, check: 'roof', done: ['met:dot'] }); g.ui.page(); g.begin(); } g.G.done.add('met:dot'); if (soup) g.G.done.add('a:soup'); go(60); if (g.mode === 'scene') { g.skip(); go(60); } }
+      const G = g.G, city = place === 'city', V = g.G.hero.pos.clone(), W = innerWidth, H = innerHeight, N = { frames: 0, gone: 0, off: 0, worst: 0, step: 0, sides: 0, seen: 0, edge: 0 }, el = () => city ? [...document.querySelectorAll('#c6 .g')].filter(e => +e.style.opacity > 0 && (!soup || e.classList.contains('f')))[0] : document.querySelector('#gm.on'); let o = null, over = 0, calm = 0, tp = null; const why = {};
+      const look = () => {
+        if (g.mode !== 'play') { why[g.mode] = (why[g.mode] || 0) + 1; o = null; return; } N.frames++; const e = el(); if (!e) { N.gone++; const n = G.hero.lock ? 'lock' : G.hero.dead ? 'dead' : G.near ? 'near' : city ? 'city' : !g.mark().g?.at ? 'no goal' : 'hidden'; why[n] = (why[n] || 0) + 1; o = null; return; }
+        const m = e.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px/).slice(1).map(Number); if (!city) { const q = g.mark().g, t = q.at; V.set(t.x, t.y + (q.tip ? .3 : 2.4), t.z); } else V.copy(e.pin.p);
+        const C = g.R.cam, z = V.clone().applyMatrix4(C.matrixWorldInverse).z; const hop = tp && tp.distanceTo(V) > 1.2; tp = V.clone(); V.project(C); const x = (V.x * .5 + .5) * W, y = (.5 - V.y * .5) * H, inside = z < -.1 && Math.abs(V.x) < .89 && y > 100 && y < H - 14; calm = inside && !hop ? calm + 1 : 0;
+        if (calm > 40) { N.seen++; const d = Math.hypot(m[0] - x, m[1] - y); N.worst = Math.max(N.worst, d); if (d > 1) N.off++; } if (!inside) N.edge++;
+        const side = (city ? e.pin : g.mark().pin).side; if (o && side * o.side < 0) { N.sides++; over = 30; } if (o && --over < 0 && !hop) { const d = Math.hypot(m[0] - o.x, m[1] - o.y) - (o.inside && inside ? Math.hypot(x - o.tx, y - o.ty) : 0); if (!o.inside && !inside || o.inside && inside && calm > 40) { if (d > N.step) { N.step = d; N.at = [o.side, side, o.x, o.y, m[0], m[1], x, y, hop].map(q => Math.round(q)).join(); } } } o = { x: m[0], y: m[1], tx: x, ty: y, inside, side };
+      };
+      const c = g.cam(), pit = c.pitch; let u = 0; const turn = (v, n) => { for (let i = 0; i < n; i++) { c.yaw += v / 60; c.pitch = pit + Math.sin(u++ / 50) * .3; g.tick(1 / 60); look(); } };
+      turn(2.4, 330); turn(-2.4, 330); turn(.5, 240); for (let i = 0; i < 20; i++) turn(i % 2 ? 3 : -3, 12); c.pitch = pit;
+      { const V = city ? el()?.pin.p : g.mark().g?.at; if (V) { const P = G.hero.pos, y0 = Math.atan2(V.x - P.x, V.z - P.z); c.yaw = y0; go(10); o = null; calm = 0; for (let i = 0; i < 420; i++) { c.yaw = y0 + Math.sin(i / 40) * .35; c.pitch = pit + Math.sin(i / 27) * .12; g.tick(1 / 60); look(); } } }
+      return { ...N, step: Math.round(N.step), worst: +N.worst.toFixed(1), why, goal: g.mark()?.g?.steps.find(s => !s.ok)?.t };
+    }, [touch, soup, place]);
+    await p.waitForTimeout(500); await p.screenshot({ path: `${out}/${job.replace(':', '_')}.jpg`, type: 'jpeg', quality: 80 }); const no = []; if (r.gone - (r.why.lock || 0) /* he can't move for a moment */) no.push('gone'); if (r.off) no.push('off its spot'); if (r.step > w * .08) no.push('jumps'); if (r.sides > 5) no.push('from side to side'); if (r.seen < 100) no.push('hardly seen'); bad += no.length; console.log(job, JSON.stringify(r), no.length ? 'BAD ' + no.join(', ') : '');
+  } catch (e) { bad++; console.log('ERR', job, e.message.slice(0, 300)); } await p.context().close();
+}
+console.log(bad ? bad + ' BAD' : 'ALL GOOD'); await b.close(); s.close();

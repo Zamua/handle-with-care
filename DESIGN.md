@@ -62,7 +62,7 @@ Using things (user, 2026-12-28): the button at the lower right lights up and sho
 - Pause page: the goal, what is done, the next step, a small map that opens a big one (Hob, the goal, Nan's shops).
 - The big map (`src/map.js`) always shows the whole place, can be brought nearer and pulled about, with rails, the van and the shops. A new or bigger place needs its line in `MAPS` there. Test: `node dev/map-look.mjs`.
 - What somebody asks him for on the side (`src/places/city/wishes.js`) has a green tag with the distance, a green line on the pause page and a green pin on the map, also in a finished place. A new errand needs its line there. Test: `node dev/favors-look.mjs`.
-- The marker over the goal comes for a few seconds with every new goal and after a pause; against a boss also after 14 seconds in which nothing helped.
+- The marker over the goal is always there, exactly on its spot, also through walls (`src/pin.js`, the city's tags too). Out of the picture it waits at the left or right edge, on the side to turn to. Only against a boss it comes for a few seconds and after 14 seconds in which nothing helped. Test: `dev/marker-turn.mjs`.
 - A new level, bolt or boss needs its line there. `node dev/goals.mjs` finds what is missing. Steps he hasn't been told about are not shown.
 
 ## Place 1: Pell Quay, on Low Tilly (late morning, sea, ringed planet, Stowe's ship over everything)

@@ -8,8 +8,9 @@ const won = id => G => !!G.zones[id]?.fin || G.done.has('z:' + id), valve = (G, 
 const past = id => G => G.checks.indexOf(G.check) >= G.checks.findIndex(k => k.id === id);
 const check = id => G => G.checks.find(k => k.id === id)?.p, zone = id => G => G.zones[id]?.p, bolt = id => G => valve(G, id)?.p, spot = (x, y, z) => () => ({ x, y, z }), or = (...L) => G => { for (const f of L) { const p = f(G); if (p) return p; } };
 const to = (t, id) => [t, past(id), check(id)], win = (t, id) => [t, won(id), zone(id)], turn = (t, id) => [t, wound(id), bolt(id)], hit = (t, id, ...more) => [t, did('n:' + id, ...more), G => G.knocks.find(o => o.id === id)?.p];
-// the robot that is nearest to him, so that the last one behind a crate is found
-function foe(G) { let o = null, b = 1e9; for (const f of G.foes) { const d = f.dead || f.gone || f.zone !== G.fight ? 1e9 : f.pos.distanceToSquared(G.hero.pos); if (d < b) { b = d; o = f; } } return o; }
+// the robot that is nearest to him, so that the last one behind a crate is found. It stays with one until another is much nearer
+const held = new WeakMap();
+function foe(G) { let o = null, b = 1e9; const h = held.get(G); for (const f of G.foes) { const d = f.dead || f.gone || f.zone !== G.fight ? 1e9 : f.pos.distanceToSquared(G.hero.pos) * (f === h ? .3 : 1); if (d < b) { b = d; o = f; } } held.set(G, o); return o; }
 // the boss himself once he is there
 const last = (t, id, done = beat) => [t, done, or(G => G.foes.find(f => f.k.boss && !f.dead)?.pos, zone(id))], lamps = (t, id, done = did('lit:' + id)) => [t, done, bolt('lamps_' + id)];
 const part = (t, id) => [t, did('part:' + id), G => G.city?.goals?.[id]], back = (t, id) => [t, did('d:clock-' + id), or(G => G.tower?.way?.at, bolt('clock-' + id))];
