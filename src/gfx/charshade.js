@@ -68,6 +68,9 @@ vec4 relief(){return vec4(texture(uN,vU).rg,texture(uZ,vU).r,1.);}
 #if TEX == 2
 in mat3 vR;
 #endif
+#ifdef GIVE
+uniform float uWaits;
+#endif
 #ifdef HUGE
 uniform float uAside,uEyes;
 // round knobs with narrow creases between them, in space, so there is no seam. a: 0 in a crease, 1 on top; rgb: which way it rises, worked out and not taken from the neighbouring points, or every glint is a small square. w: how wide a crease is, in knobs. The lattice is bent first, or it looks tiled
@@ -89,7 +92,7 @@ void main(){vec3 V=uCam-vP;float dist=length(V);V/=dist;vec3 G=normalize(vN),N=G
 #endif
 #ifdef GIVE
  // somebody as big as a house: what of him is between the camera and Hob makes way, like a wall
- if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(2.4*float(GIVE),float(GIVE),dist),r=mix(2.,.95,clamp(t/max(L,.1),0.,1.))*(float(GIVE)>1.4?1.4:1.);if(t<L-.7&&L<14.)k=max(k,smoothstep(r,r*.55,length(q-b*(t/L))));k=max(k,foeWay(vP));fade*=1.-k;}
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,k=smoothstep(2.4*float(GIVE),float(GIVE),dist),r=mix(2.,.95,clamp(t/max(L,.1),0.,1.))*(float(GIVE)>1.4?1.4:1.);if(t<L-.7&&L<14.)k=max(k,smoothstep(r,r*.55,length(q-b*(t/L))));k=max(k,foeWay(vP));/* one of two who only waits at the lens: he goes as a whole, no speckle stays */k=max(k,uWaits*1.03);fade*=1.-k;}
 #endif
  if(fade<.99&&fade<.01+.98*dither())discard;
  float rough,metal,ao,glow,skin=0.,cloth=0.,wet=0.,pit=0.,rain=0.;vec3 alb,N0=N;

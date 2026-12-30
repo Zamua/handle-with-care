@@ -1,6 +1,6 @@
 // Who works only in the clockworks: the Winder, who runs only as long as his spring does and has a friend to wind him, and the Sergeant in a clock case, who walks all round the inside of a drum.
 // step has this = Foe (src/sim/foes.js) and runs in node too; draw has this = FoeGfx (src/gfx/foegfx.js)
-import * as THREE from 'three'; import { turn, wrap } from '../sim/hero.js'; import { Frame } from '../sim/tilt.js'; import drawn from './works_foes.js'; import { DRILL } from './works_rules.js'; import { BELL, PEND, EMPTY, MAXLOW, SALUTE, SWING, MARCH, STAMP, WAVE, bellTime } from './works_moves.js';
+import * as THREE from 'three'; import { turn, wrap } from '../sim/hero.js'; import { Frame } from '../sim/tilt.js'; import drawn from './works_foes.js'; import { DRILL } from './works_rules.js'; import { BELL, PEND, EMPTY, MAXLOW, SALUTE, SWING, FOLLOW, MARCH, STAMP, WAVE, bellTime } from './works_moves.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI, random } = Math, a = new V3(), Z = new V3(0, 0, 1), rnd = (x, y) => x + random() * (y - x), clamp = (x, a, b) => max(a, min(b, x));
 // how long a spring lasts, how long winding takes
 export const SPRING = { full: 11, low: 3.5, wind: 1.25 };
@@ -33,7 +33,7 @@ function sergeant(dt) {
   if (st === 'roar') { this.moveV = 0; face(3); if (this.s > 2.3) next(); return; }
   if (st === 'alert' || st === 'sleep') { next(); return; }
   if (st === 'move') { this.arm = 0; const near = d < 5, far = d > 7.5; face(4); if (far) go(this.yaw, d > 16 ? 10 : [4.2, 5.2, 6.4][ph]); else if (near) go(this.yaw + PI, 2.2); else go(this.yaw + PI / 2 * this.way, 2.0); if (this.s > (this.rest || [1.5, 1.3, 1.1][ph]) && d < 14 || this.s > 5) { this.way = -this.way; this.rest = 0; if (!this.plan?.length) { const i = this.turnOf ??= {}; i[ph] = (i[ph] ?? -1) + 1; this.odd = i[ph] % 2; this.plan = PLAN[ph][this.odd].slice(); } begin(this.plan.shift()); } return; }
-  this.moveV = 0;
+  this.moveV = 0; { /* whoever runs on round the drum ends up over his head, where no picture holds them both: so he comes after him, also in the middle of a string */ const l = abs(dw); if (l < FOLLOW.from) this.after = 0; else if (/salute|bells|march|stamp|drill/.test(st)) { const S = this.after ||= Math.sign(dw), v = min(FOLLOW.v, (l - FOLLOW.from) * 2.5 + .5); this.w += S * v * dt / R; this.moveV = v; } }
   if (st === 'drill') {
     // "Left!" is where Hob has his left when he looks at him: the side of the Sergeant's right fist. Always the same calls in the same order (DRILL.calls), in strict time, so that one can count along; a small letter: that one he holds back, and in the last part he shouts the wrong word with it. The arm never is
     const T = DRILL.beat[ph], L = DRILL.calls[ph], c = L[this.n], held = c === 'r' || c === 'l', hold = held ? DRILL.hold : 0; if (!this.arm) { this.arm = /L/i.test(c) ? -1 : 1; this.did = 0; this.word = held && ph === 2 ? -this.arm : this.arm; G.emit('shout', { f: this, left: this.word < 0 }); }

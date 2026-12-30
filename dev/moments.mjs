@@ -42,7 +42,7 @@ for (const [id, W] of Object.entries(WHEN)) for (const [k, w] of Object.entries(
   is(`${id}: ${k} is not said to one who looks at its thing`, look(y)); if (Math.hypot(Q.x - s.p.x, Q.z - s.p.z) > 7) is(`${id}: ${k} is said to one who looks away`, !look(y + Math.PI) && !look(y + 1.6));
 }
 
-// ---- the blower on the mountain (the user, 2026-12-27): said to one who is stuck before it, never once it is beaten
+// ---- the blower on the mountain (2026-12-27): said to one who is stuck before it, never once it is beaten
 {
   const fresh = () => { const K = start('snow', { check: 'village', said: [], gone: [] }); K.G.zones.green.fin = true; K.G.foes = K.G.foes.filter(f => f.zone?.id !== 'green'); K.f = K.G.foes.find(f => f.t === 'blower' && f.zone?.id === 'alone'); return K; }; let K = fresh(); is('the blower stands there', K.f);
   K.at('s_blower').wait(STUCK - 2); is('blower: no help before he is stuck', !K.heard.length); K.wait(4); is('blower: help for one who is stuck', K.heard.join() === 's_blower', K.heard);
@@ -51,7 +51,7 @@ for (const [id, W] of Object.entries(WHEN)) for (const [k, w] of Object.entries(
   K = fresh(); K.at('s_blower').wait(12); K.G.check = K.G.checks.find(c => c.id === 'yard'); K.wait(40); is('blower: he has gone by', !K.heard.length, K.heard);
   K = fresh(); K.at('s_blower').wait(12); K.put(K.G.checks[0].p); K.wait(40); is('blower: he has gone back', !K.heard.length, K.heard);
 }
-// ---- the climb in the forest (the user, 2026-12-27): only once the camp is won
+// ---- the climb in the forest (2026-12-27): only once the camp is won
 {
   const K = start('wood', { check: 'camp', done: [], said: [] }), G = K.G; K.calm(); const s = { id: 'a2', p: G.hero.pos.clone(), r: 8 }; is('a2: not before the fight is won', !G.fits(s)); G.fight = G.zones.camp; is('a2: not in the fight', !G.fits(s)); G.fight = null; G.zones.camp.fin = true; is('a2: when it is won', G.fits(s)); G.check = G.checks.find(c => c.id === 'base'); is('a2: not once he is up there', fits(G, 'a2') === 'never');
 }

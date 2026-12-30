@@ -39,7 +39,7 @@ export function fresh(G) {
   const S = state(G), done = met(G), T = S.tilly = { G, st: done ? 'back' : 'sleep', t: 0, rig: new Rig(), spot: [v(), v(), v()], mid: v(), y: 0, beat: 0, bt: 0, n: 0, get round() { return min(2, this.n); }, kept: { n: 0, seen: false }, waves: [], move: null, i: 0, pose: asleep, k: 1.2, dark: 0, sway: { side: 0, lean: 0 } }; solid(G, T); flat(T); home(T); return T;
 }
 export function home(T) { const H = T.G.done.has('tilly') ? BACKHOME : HOME; T.st = T.G.done.has('tilly') ? 'back' : 'sleep'; T.t = 0; T.soon = false; unlean(T); T.pose = { ...asleep, dy: DEEP.sleep }; Object.assign(T.rig.S, T.pose); T.rig.v = 0; T.rig.eye = null; T.climb.close(); lay(T, H.p[0], H.p[1], H.yaw, DEEP.sleep); T.rig.step(0, T.pose); settle(T, 0); }
-// ---- her breath, only seen and never heard (the user did not like the heartbeat it once was): T.beat jumps to 1 with each and dies away
+// ---- her breath, only seen and never heard (no heartbeat): T.beat jumps to 1 with each and dies away
 export const PULSE = 1.5; function pulse(T, dt) { const f = T.st === 'fight' ? 1.35 + T.round * .18 : T.st === 'back' ? .62 : 1, was = T.bt; T.bt += dt * f / PULSE; T.beat = max(0, T.beat - dt * 3.2); for (const at of [0, .24]) if (Math.floor(T.bt - at) > Math.floor(was - at)) { T.beat = at ? .62 : 1; if (T.st !== 'back' || T.heard) T.G.emit('tillybeat', { k: T.beat, p: T.mid }); } }
 const dist = T => hypot(T.G.hero.pos.x - T.mid.x, T.G.hero.pos.z - T.mid.z);
 // ---- the board throws him through the air to a spot: he can't miss it

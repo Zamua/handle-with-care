@@ -12,6 +12,8 @@ export class GoalMark {
     const n = goalOf(G), o = this.g; if (o && n && !n.tip && !o.tip && !G.fight && n.i === o.i && o.at && n.at && parseInt(n.way) < parseInt(o.way) && (this.back += dt) < 1.5) return o; this.back = 0;
     const d = o?.at && n?.at && n.way === o.way ? far(n.at, o.at) : 0; this.moves = d > .002 && d < 4 ? .6 : this.moves - dt; return this.g = n;
   }
+  // it would stand on a boss's chest or face, and that is where one sees what comes. Then only when he is stuck
+  onBoss(G, p) { return !!G.fight?.boss && G.foes.some(f => f.k.boss && !f.dead && hypot(f.pos.x - p.x, f.pos.z - p.z) < f.k.r + 1.2 && p.y > f.pos.y - 1.5 && p.y < f.pos.y + (f.k.h || 4) + 1.5); }
   // on: whether he is playing. busy: the place shows its own signs (the city), or nothing should be over the picture now
   // note: the message on the screen (its width and lower edge). The marker lets it shine through
   step(dt, note, G, cam, w, h, on, busy) {
@@ -23,7 +25,7 @@ export class GoalMark {
         const T = g.tip; if (!T) { this.idle = 0; this.done = null; } else { const d = this.done; if (!d || T.n !== d.n || T.hp < d.hp - 1) { this.done = { n: T.n, hp: T.hp }; this.idle = 0; } } }
     }
     // the words over a thing stand where the marker would be
-    const g = this.g, p = g?.at, H = G.hero.pos, d = p && far(p, H), said = p && G.near && d < 6 && (!G.near.p || far(G.near.p, p) < 3); if (!(on && !busy && p && !G.hero.lock && !G.hero.dead && !said && !(!g.tip && G.fight && G.foes.some(f => f.k.chief && !f.dead && f.zone === G.fight)) /* a boss in a fight of another kind: it would hide his face, and that is where one sees what comes */ && (!g.tip || this.t > 0 || this.idle > STUCK || g.stay))) return this.see(0);
+    const g = this.g, p = g?.at, H = G.hero.pos, d = p && far(p, H), said = p && G.near && d < 6 && (!G.near.p || far(G.near.p, p) < 3); if (!(on && !busy && p && !G.hero.lock && !G.hero.dead && !said && !(!g.tip && G.fight && G.foes.some(f => f.k.chief && !f.dead && f.zone === G.fight)) /* a boss in a fight of another kind: it would hide his face, and that is where one sees what comes */ && (g.tip && (this.idle > STUCK || g.stay) || !this.onBoss(G, p) && (!g.tip || this.t > 0)))) return this.see(0);
     this.see(1); const bar = (this.boss ??= document.getElementById('boss')).classList.contains('on'), F = free(w, h); if (bar) F.top = 98; const q = this.pin.step(dt, cam, this.v.set(p.x, p.y + (g.tip ? .3 : 2.4), p.z), w, h, F);
     this.e.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`; if (q.a !== this.a) { this.a = q.a; this.arrow.style.setProperty('--a', q.a + 'deg'); } if (q.side !== this.side) { this.side = q.side; this.e.classList.toggle('r', q.side > 0); this.e.classList.toggle('l', q.side < 0); }
     // over a message, or over a round button he has to see and hit, it is only a shade

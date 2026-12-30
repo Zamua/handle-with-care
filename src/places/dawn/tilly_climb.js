@@ -4,7 +4,7 @@ import * as THREE from 'three'; import { Mover } from '../../sim/phys.js'; impor
 export const rootOf = (n, o) => n === 'armAL' ? o.set(68, -2, 16) : o.set(0, 0, Zs[n]);  // where a bone begins when she rests
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, Q4 = THREE.Quaternion, { sin, cos, min, max, abs, hypot, atan2, exp, PI } = Math, v = (x = 0, y = 0, z = 0) => new V3(x, y, z), clamp = (x, l = 0, h = 1) => min(h, max(l, x)), a = v(), b = v(), c = v(), M = new M4(), b_ = new M4(), Zs = Object.fromEntries(SP), UP = v(0, 1, 0);
 // step: the wide step below it, from where he gets to it (-1 the island). round: 0 from the board, 1 from her left shoulder, 2 from her right one up to her head. at: rest place (z from her tail to her nose), out: which way it sticks out, sec: how long he has to pull
-// The two of round 0 are nowhere near her chest and no pair (the user, 2026-12-29: "let's not put the harpoons on her chest"): one high on the outside of her left arm, one low in her right flank.
+// The two of round 0 are nowhere near her chest and no pair (2026-12-29): one high on the outside of her left arm, one low in her right flank.
 export const PIECES = [
   { id: 'h0', kind: 'tow', round: 0, bone: 'armAL', at: [89, 12, 28.7], out: [.1, .72, .68], sec: 1.7, sea: [100, 92] }, { id: 'h1', kind: 'tow', round: 0, bone: 's2', at: [-66.5, -11, -29.5], out: [-.9, -.42, -.05], sec: 1.7, sea: [-92, 100] },
   { id: 'c0', kind: 'chain', round: 1, step: -1, bone: 'neck0', at: [38.5, 4, 43], out: [1, .1, 0], sec: 2.4 }, { id: 'c1', kind: 'chain', round: 1, step: 7, bone: 'neck0', at: [0, 24.6, 43], out: [0, 1, 0], sec: 2.8 },

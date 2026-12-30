@@ -5,4 +5,5 @@ export const bellTime = ph => { const n = BELL.n[ph], first = .42, push = first 
 // (a jump at a run round the drum is a short, low one: the copper comes up to meet him, so being off it is enough)
 // one boot up, and down: a wave runs out over the copper. again: the second time he keeps it up longer. Waves also come from every other step of the march
 export const STAMP = { hit: .75, again: 1.2, after: .5 }, WAVE = { v: 11.5, far: 16, thick: .35, high: .12 };
+export const FOLLOW = { from: 13, v: 7.5 };
 export const SWING = { grab: .95, back: 1.75, go: 2.12, end: 4.4 }, MARCH = { snap: .55, first: .95, turn: 1.74, end: 4.43, rest: 1.55, on: .55, beat: .58, v: [.27, .29, .31], r: 2.9 };

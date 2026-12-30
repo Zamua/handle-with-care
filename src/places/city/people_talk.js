@@ -1,4 +1,4 @@
-// The words of the part `people`: talk overheard in passing, calls to Hob, the small errands and the sellers. The rules for the lines are in DESIGN.md. No word is changed without the user
+// The words of the part `people`: talk overheard in passing, calls to Hob, the small errands and the sellers. The rules for the lines are in DESIGN.md. No word is changed without asking
 // at: where it is said (street, market, park, sea, or the sign of the shop). The names are kinds of people (city_life.js, WHO)
 export const HEARD = [
   { at: 'street', L: [['clerk', 'My new phone answers all my calls for me.'], ['local', 'Isn\'t that handy?'], ['clerk', 'It\'s got more friends than I have.']] },

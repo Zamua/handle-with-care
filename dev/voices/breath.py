@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """python3 dev/voices/breath.py [file.mp3 ...]: how much of each line is voiced, whispered ones first (all of public/snd/voice without a name).
 The first number is the share of loud moments with a real tone in them: a clear line has .9 or more, a whispered one .5 to .85 (many s and sh sounds also lower it). The second is hiss against tone in dB: above -15 sounds breathy, but shouting and the loudspeaker do too.
-The user wants no whispering anywhere: quiet lines are spoken softly in a full voice. Needs numpy and pyworld."""
+No whispering anywhere: quiet lines are spoken softly in a full voice. Needs numpy and pyworld."""
 import glob, os, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pyworld as pw

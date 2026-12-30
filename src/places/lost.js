@@ -1,4 +1,4 @@
-// Where the Lost Property of each level lies, instead of where the bake says: always off the way, up where it takes a few jumps in a row, a ride or good timing (the user, 2026-12-27). The ids and how many there are stay as they are, old saves know them. How to get to each one, and the test for it: dev/lost.mjs
+// Where the Lost Property of each level lies, instead of where the bake says: always off the way, up where it takes a few jumps in a row, a ride or good timing (2026-12-27). The ids and how many there are stay as they are, old saves know them. How to get to each one, and the test for it: dev/lost.mjs
 // at: id: [x, y, z], y is the floor under it. on: it rides on that lift. add: small rafts (lifts) and rings that lead there; ph = where in its round a raft begins (0 to 1)
 const raft = (id, x, y, z, to = [0, 0, 0], T = 6, ph = 0, o = {}) => ({ k: 'lift', id, p: [x, y, z], size: [3, .5, 2.6], to, sway: [0, 0, 0], bob: .12, T, ph, ...o }), ring = (id, x, y, z, len = 6.2) => ({ k: 'hook', id, p: [x, y, z], len });
 const SHELF = { look: 'shelf' };   // the hall draws its lifts as small shelves by itself
