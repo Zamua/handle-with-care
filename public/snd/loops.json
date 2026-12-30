@@ -443,5 +443,53 @@
   "end": 72.578776,
   "length": 72.328776,
   "bpm": 146.0
+ },
+ "rust_calm": {
+  "file": "rust_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 89.138889,
+  "length": 88.888889,
+  "bpm": 108.0
+ },
+ "rust_fight": {
+  "file": "rust_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 89.138889,
+  "length": 88.888889,
+  "bpm": 108.0
+ },
+ "rust_boss": {
+  "file": "rust_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 70.65,
+  "length": 70.4,
+  "bpm": 150.0
+ },
+ "twice_calm": {
+  "file": "twice_calm.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 85.964286,
+  "length": 85.714286,
+  "bpm": 112.0
+ },
+ "twice_fight": {
+  "file": "twice_fight.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 85.964286,
+  "length": 85.714286,
+  "bpm": 112.0
+ },
+ "twice_boss": {
+  "file": "twice_boss.mp3",
+  "loop": true,
+  "start": 0.25,
+  "end": 71.601361,
+  "length": 71.351361,
+  "bpm": 148.0
  }
 }

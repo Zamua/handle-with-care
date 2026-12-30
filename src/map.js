@@ -7,7 +7,7 @@ const { sin, cos, min, max, abs, hypot, ceil, floor, PI } = Math, clamp = (x, l,
 const TOWN = { box: [-190, -165, 118, 146], land: [-203, -170, 108, 138], sea: -.3 }, MAPS = {
   quay: TOWN, home: TOWN, dawn: TOWN, wood: { box: [-130, -150, 262, 135], lid: 100, sea: -.3 }, hall: { box: [288, -122, 554, 122] }, snow: { box: [-215, -240, 215, 265], land: [-498, -238, 238, 318] },
   /* bare: what lies round it is no water */ heap: { box: [-70, -40, 70, 400], turn: true, bare: [253, 237, 211] },
-  cloud: { box: [-140, -184, 126, 100] }, city: { box: [-372, -372, 372, 372] }, works: { box: [-50, -36, 50, 838], turn: true }, ship: { box: [-106, -106, 106, 106] },
+  cloud: { box: [-140, -184, 126, 100] }, city: { box: [-372, -372, 372, 372] }, works: { box: [-50, -36, 50, 838], turn: true }, ship: { box: [-106, -106, 106, 106] }, rust: { box: [-62, -24, 62, 652], turn: true, sea: .2 }, twice: { box: [-82, -82, 82, 82], bare: [122, 92, 82] },
 };
 const roof = G => { const p = G.hero.pos, V = p.constructor, r = G.ph.ray(new V(p.x, p.y + 1.6, p.z), new V(0, 1, 0), 60, true); return r ? p.y + max(2.4, min(r.d * .8, 14)) : 1e9; };
 // a view: how many points a metre has, and which spot is where in the picture. On its side x runs up the picture
@@ -81,7 +81,7 @@ function signs(ctx, G, V, z, big, shut) {
 const size = (c, w, h) => { const D = min(2, devicePixelRatio || 1); c.width = ceil(w * D); c.height = ceil(h * D); return D; };
 // the small one: the part that holds him and the goal. Under a roof only what is below it
 export function near(c, G, w, h) {
-  const z = size(c, w, h), W = c.width, T = c.height, P = [G.hero.pos, ...goals(G)], x0 = min(...P.map(p => p.x)), x1 = max(...P.map(p => p.x)), z0 = min(...P.map(p => p.z)), z1 = max(...P.map(p => p.z)); // room for the pins, which stand above their spot
+  const D = size(c, w, h), z = D * clamp(h / 100, .6, 1) /* on a phone the picture is as high as two pins: smaller ones, or no room is left for the ground */, W = c.width, T = c.height, P = [G.hero.pos, ...goals(G)], x0 = min(...P.map(p => p.x)), x1 = max(...P.map(p => p.x)), z0 = min(...P.map(p => p.z)), z1 = max(...P.map(p => p.z)); // room for the pins, which stand above their spot
   const up = 30 * z, low = 26 * z, s = min((W - 44 * z) / max(60, x1 - x0), (T - up - low) / max(30, z1 - z0)), V = view(W, T, s, (x0 + x1) / 2, (z0 + z1) / 2 - (up - low) / 2 / s), ctx = c.getContext('2d'), M = MAPS[G.place] || {}; ctx.drawImage(relief(G, V, { sea: M.sea, bare: M.bare, lo: G.hero.pos.y - 26, hi: G.hero.pos.y + 26 }, min(M.lid ?? 1e9, roof(G))).c, 0, 0); signs(ctx, G, V, z);
 }
 // the large one

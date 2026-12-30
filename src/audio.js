@@ -142,10 +142,27 @@ export class Audio {
       case 'cuckoo': { const b = S.bus(.6, p, .3); for (const [f, t] of [[740, 0], [587, .17]]) { S.tone(b, f, .20, .55, { at: t, a: .012, type: 'triangle' }); S.tone(b, f * 2, .14, .10, { at: t, a: .01 }); S.hiss(b, f * 1.6, .16, .22, { at: t, a: .012 }); } S.tone(b, 190, .05, .5, { f1: 90, type: 'square' }); break; }
       case 'flutter': { const b = S.bus(.3, p, .06); for (let i = 0; i < 4; i++) S.hiss(b, 900 + i * 160, .035, .5, { at: i * .05, a: .008 }); break; }
       case 'peck': { const b = S.bus(.6, p, .08); for (let i = 0; i < 3; i++) S.ping(b, rnd(1500, 1900) * r, .05, .35, { at: i * .035 }); S.tone(b, 260, .06, .7, { f1: 110 }); S.hiss(b, 2600, .10, .5); break; }
+      // Ship in a Bottle: the cork, a ship's bell, its little guns, water running along
+      case 'cork': { const b = S.bus(.8, p, .1); S.tone(b, 420, .07, .9, { f1: 1100 }); S.hiss(b, 1800, .05, .5); break; }
+      case 'shipbell': { const b = S.bus(.5, p, .35); for (const t of [0, .16]) { S.ping(b, 1568, .7, .4, { at: t }); S.ping(b, 3520, .4, .15, { at: t }); } break; }
+      case 'popgun': { const b = S.bus(.5, p, .12); S.tone(b, 330 * r, .07, .9, { f1: 80, type: 'triangle' }); S.hiss(b, 1500, .08, .7, { f1: 400 }); break; }
+      case 'wash': { const b = S.bus(.5 * k, p, .1); S.hiss(b, 700, .55, .6, { f1: 1300, a: .2, q: .5 }); break; }
+      // the Salvager: a big ship's horn, a foot of many tons in the water, its winch, the line drawn tight, a hull that gives way
+      case 'tughorn': { const b = S.bus(1.1 * k, p, .6); for (const [f, g] of [[87, .55], [110, .45], [131, .4], [174, .25]]) { S.tone(b, f, 1.7, g, { type: 'sawtooth', a: .09, f1: f * .985 }); S.tone(b, f * 1.006, 1.6, g * .6, { type: 'triangle', a: .12 }); } S.hiss(b, 500, 1.6, .25, { a: .12, q: .8 }); break; }
+      case 'tugstep': { const b = S.bus(1.1 * k, p, .35); S.tone(b, 62, .55, 1.2, { f1: 24, a: .004 }); S.hiss(b, 300, .7, .7, { f1: 1400, a: .06, q: .5, at: .04 }); S.tone(b, 190 * r, .3, .25, { type: 'sawtooth', f1: 90, at: .02 }); break; }
+      case 'winch': { const b = S.bus(.6 * k, p, .12); for (let i = 0; i < 3; i++) S.hiss(b, 2100 + i * 200, .025, .7, { at: i * .045, q: 2 }); S.tone(b, 140 * r, .12, .4, { type: 'square', f1: 120 }); break; }
+      case 'twang': { const b = S.bus(.9, p, .3); S.tone(b, 98, 1.1, .8, { type: 'sawtooth', f1: 94, a: .003 }); S.tone(b, 196, .7, .5, { type: 'triangle', f1: 190 }); S.ping(b, 880, .5, .2); break; }
+      case 'groan': { const b = S.bus(k, p, .45); S.tone(b, 70, 1.8, .7, { type: 'sawtooth', f1: 38, a: .2 }); S.tone(b, 212, 1.2, .3, { type: 'sawtooth', f1: 120, a: .15, at: .2 }); S.hiss(b, 420, 1.6, .4, { f1: 160, a: .2, q: 2 }); break; }
+      case 'mortar': { const b = S.bus(1, p, .25); S.tone(b, 120, .25, 1.1, { f1: 40 }); S.hiss(b, 700, .3, .7, { f1: 200 }); break; }
+      // a sail that throws him: cloth drawn tight. The bronze ring on its mast
+      case 'sailclap': { const b = S.bus(1, p, .2); S.tone(b, 110, .3, 1, { f1: 260 }); S.hiss(b, 900, .16, .8, { f1: 2600 }); break; }
+      case 'ringrun': { const b = S.bus(.35 * k, p, .15); S.hiss(b, 1700, .2, .5, { a: .05, q: 3 }); S.ping(b, 640 * r, .22, .3); break; }
       case 'spinup': { const b = S.bus(.6, p, .15); S.tone(b, 70, .5, .5, { type: 'sawtooth', f1: 190 }); S.hiss(b, 500, .5, .5, { f1: 1800, a: .1, q: .8 }); S.ping(b, 1500 * r, .05, .3); break; }
       case 'spinhum': { const b = S.bus(.30 + .12 * k, p, .1); S.tone(b, 120 + 90 * k, .16, .45, { type: 'triangle', f1: 126 + 96 * k, a: .04 }); S.hiss(b, 700 + 900 * k, .17, .55, { f1: 900 + 1000 * k, a: .05, q: .7 }); if (random() < .5) S.tone(b, 74, .07, .7, { f1: 52 }); break; }
       case 'sucked': { const b = S.bus(.6, p, .15); S.hiss(b, 300, .34, .7, { f1: 2600, a: .16, q: 1.1 }); S.tone(b, 260 * r, .3, .35, { f1: 900 }); break; }
       case 'spingulp': { const b = S.bus(.6, p, .1); S.ping(b, midi(72 + Math.round(k * 7)), .14, .5); S.tone(b, 95, .16, .8, { f1: 50 }); break; }
+      case 'servo': { const b = S.bus(.45, p, .12); S.tone(b, 210, .30, .4, { f1: 330, type: 'sawtooth' }); S.tone(b, 424, .30, .12, { f1: 655, type: 'square' }); S.hiss(b, 2600, .3, .2, { a: .05, q: .8 }); break; }
+      case 'gush': { const b = S.bus(1, p, .3); S.hiss(b, 900, 2.4, .9, { f1: 420, a: .12, q: .5 }); S.hiss(b, 3000, 1.8, .4, { f1: 1500, a: .2, q: .6 }); S.tone(b, 70, 1.2, .5, { f1: 44 }); break; }
       case 'spinout': { const b = S.bus(.8, p, .2); S.hiss(b, 1600, .28, .7, { f1: 350, q: .6 }); S.tone(b, 170, .24, .8, { f1: 60 }); break; }
       case 'lampcharge': S.charge(k); break;
       case 'sunray': S.glow(k); break;

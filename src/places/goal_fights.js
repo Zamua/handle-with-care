@@ -6,6 +6,7 @@ const own = (f, x, y, z) => ({ x: f.pos.x + cos(f.yaw) * x + sin(f.yaw) * z, y: 
 const aim = f => { const [y, hot] = [f.k.aim ?? [4.6, 3.9]].flat(); return V(f.pos, f.st === 'hot' ? hot ?? y : y); }, two = (no, yes) => f => [f.st === 'hot' ? yes : no, aim(f)], near = (G, L, at) => { const p = G.hero.pos, d = q => { const o = at(q); return hypot(o.x - p.x, o.z - p.z); }; return L.reduce((a, b) => !a || d(b) < d(a) ? b : a, null); };
 const foreman = two('Dodge him till he overheats', 'Hit him low, where it\'s orange');
 export const FIGHTS = {
+  control(f, G) { const K = G.qc, H = G.hero, hang = !!H.hook; if (f.st === 'hot') return ['Shoot it while it\'s dizzy', V(f.pos, 2)]; const L = K?.hooks?.map(q => q.h).filter(h => h && !h.low) || [], h = near(G, L, h => h.p); return hang ? [K.k > .98 ? 'Let go' : 'Hang on until the weight is up', V(H.hook.h.p)] : h ? ['Hang on a rope, out of its look', V(h.p)] : ['Stay out of its look', V(f.pos, 2)]; },
   squeeze(f, G) { const h = f.st === 'hot' && G.hooks.find(h => h.id === 'hook0'); return h ? ['Swing on the hook into its eye', V(h.p)] : ['Dodge its fists', aim(f)]; },
   foreman(f, G) { const D = f.duo; if (!D) return foreman(f); const o = [D.a, D.b].find(q => q.st === 'hot'); return o ? ['Hit the one who\'s open', aim(o)] : ['Make them bump into each other', aim(near(G, [D.a, D.b], q => q.pos))]; },
   stacker: two('Dodge the big box', 'Hit him while his box is stuck'),
@@ -26,4 +27,6 @@ export const FIGHTS = {
   // up on Big Tilly it always shows the next step, or what he has to pull out now (dawn/tilly_climb.js)
   // and while she is out of breath the nearest rope, which may float behind her arm
   tilly(f, G) { const T = G.dawn?.tilly, C = T?.climb; if (T?.move?.m === 'pant' && !T.round) { const q = near(G, C.left(0).filter(p => p.kind === 'tow' && p.buoy), p => p.buoy); return q && !q.held ? ['Tow the harpoon out', V(q.buoy, 2), 50, 1] : null; } if (T?.move?.m !== 'on' || T.move.end || T.fly || !C.on || G.hero.pull) return null; const { l, p, i } = C.next(C.on); return l ? [l.h ? 'Swing on the ring' : 'Climb up her neck', l.h ? V(l.h.p) : { x: l.M.elements[12], y: l.M.elements[13] + 2.4, z: l.M.elements[14] }, i + 2, 1] : p ? ['Dislodge the ' + ({ anchor: 'anchor', chain: 'chain' }[p.kind] || 'harpoon'), p.kind === 'anchor' ? V(p.p, 1.5) : V(p.take, 1), 40 + i, 1] : null; },
+  // he can only be hurt from the mast he has tied himself to
+  salvager(f, G) { const h = G.hooks.find(h => h.tied), on = h && G.hero.hook?.h === h, n = f.phase || 0; if (f.st === 'down') return [on ? 'Let go when the ring lights up' : 'Swing round that mast', on ? V(f.pos) : V(h?.p || f.pos), n]; return h ? ['Swing round the mast he hooked', V(h.p), n, 1] : ['Dodge till he hooks a mast', V(f.pos), n]; },
 };

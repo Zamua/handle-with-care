@@ -15,7 +15,7 @@ export const LOOKS = {
   engine: { name: 'Embers', pat: 10, coat: '#25272b', legs: '#1a1b1e', scarf: '#ff7a1f', boots: '#131416', belt: '#2a2320', a: '#ff6a12', b: '#ffd27a', cap: '#3a3c42', metal: '#6b6e78', low: .75, glow: 2.2 },
 };
 // the second Dennis: white all over, with one pink line. Not a look to be won, he is another one
-const TWO = { pat: 11, coat: '#f7f8f6', scarf: '#f7f8f6', a: '#ff5a9e', b: '#ffffff', cap: '#dfe8ec' }; let two = false; export const WHITE = { value: 0 };
+const TWO = { pat: 11, coat: '#f7f8f6', scarf: '#f7f8f6', a: '#ff5a9e', b: '#c2241c', cap: '#dfe8ec' }; let two = false; export const WHITE = { value: 0 };
 // ---- the numbers in the shader. One set for each thing that can have a look of its own; everything made of it reads the same ones, so a change shows at once
 const set = n => ({ c: { value: Array.from({ length: n }, () => new V3()) }, k: { value: new THREE.Vector4() } }), S = { coat: set(7), dennis: set(5), crank: set(5), guns: set(5) }, at = (v, h) => { const c = C(h); v.set(c.r, c.g, c.b); };
 function fill(q, id, coat) { const L = q === W2 || two && q === S.dennis ? TWO : LOOKS[id], k = q.k.value; if (!L) { k.set(0, 0, 0, 0); return; } (coat ? [L.coat, L.legs, L.scarf, L.boots, L.belt, L.a, L.b] : [L.coat, L.scarf, L.a, L.b, L.metal || '#ffffff']).forEach((h, i) => at(q.c.value[i], h)); k.set(L.pat, L.glow || 0, coat ? L.low || 0 : L.metal ? 1 : 0, q === S.crank ? 1 : 0); if ((q === S.dennis || q === W2)) at(q.c.value[1], L.cap); }
@@ -28,6 +28,8 @@ put();
 export function second(on) { two = !!on; WHITE.value = two ? 1 : 0; fill(S.dennis, worn.dennis); }
 // the numbers for a white one who flies beside a red one: they go into the uniforms of his own body
 export const white = () => ({ uThing: W2.c, uHow: W2.k });
+// a scratch in his paint, and how much one sees of it (0 to 1)
+export function scratch(k) { S.dennis.k.value.y = two ? k : 0; }
 // for whom the shader is built with it: he himself (1), or a thing he carries (2)
 export const dyed = name => name === 'hob' ? 1 : /^(w5?_|crank)/.test(name) ? 2 : 0;
 export function dye(name, o) { const k = dyed(name); if (!k || !o.defines?.TEX || o.defines.TEX !== 2) return o; const t = k === 1 ? S.dennis : /^crank/.test(name) ? S.crank : S.guns; Object.assign(o.uniforms, { uThing: t.c, uHow: t.k, ...k === 1 && { uCoat: S.coat.c, uCut: S.coat.k } }); return { ...o, defines: { ...o.defines, DYE: k } }; }
@@ -47,8 +49,10 @@ vec3 weave(int k,vec2 p,float x,float w){float u=p.x,v=p.y;
  if(k==7){return vec3(s3(.20+w*17.,.14,abs(fract(v*17.)-.5))*s3(.17,.155,abs(u)),0.,0.);}
  if(k==8){return vec3(s3(-.002-w,.002+w,x),s3(.010+w,.007,abs(abs(x)-.018))*step(.45,fract(v*28.)),0.);}
  if(k==9){vec2 q=step(.5,fract(p*9.));float t=step(.5,fract((u+v)*36.));t=mix(.5,t,s3(.012,.005,w));return vec3((q.x==q.y?1.-q.x:t)*.75,s3(.045+w*3.,.03,abs(fract(u*3.)-.5))*.8,0.);}
- if(k==11)return vec3(s3(.011+w,.007,abs(v-.735)),0.,0.);
+ if(k==11){float q=clamp((u+.085)/.115,0.,1.),y=v-.735-.045-q*.075-.006*sin(u*210.),e=.0105*sqrt(max(0.,q*(1.-q)*4.));return vec3(s3(.011+w,.007,abs(v-.735)),uHow.y*(max(s3(e+w,e*.6,abs(y)),s3(e*.6+w,e*.3,abs(y+.022+q*.01))*step(.25,q))),0.);}
  float n=n2(p*16.)*.6+n2(p*37.+5.)*.4,c=s3(.055+w*8.,0.,abs(n-.5));return vec3(c,0.,c);}
+// the enamel of the second Dennis, his body and fins without screen and motor: nobody has scratched it yet, so what is chipped, rusty or sooty there counts as whole paint (sizes from bake/dennis.py)
+bool fresh(vec3 o){vec3 d=o-vec3(0.,.78,-.292);float r=length(d.xz);return (r<.150&&d.y>-.102&&d.y<.236&&!(d.z<-.080&&abs(d.x)<.096&&abs(d.y-.035)<.070))||(r>.088&&d.y>-.226&&d.y<=.0);}
 float lap(vec3 c){return max(c.r,max(c.g,c.b));}
 vec2 across(vec3 n,vec3 q){return abs(n.x)>abs(n.z)?q.zy:q.xy;}
 // something painted: its coloured paint becomes the first colour with the pattern on it, red (or, on Dennis, all that is not red) the second, bare metal is tinted. Black, white and letters stay

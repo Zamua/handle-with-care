@@ -17,6 +17,10 @@ export const ARMS = {
   // ---- the second story's own (two: he has them on Sheen and nowhere else, sim/worlds.js)
   // dmg is one robot thrown. hold: how many go in, reach: from how far, r: how wide it goes off
   spin: { name: 'Spin Cycle', two: 1, top: 'Heavy Soil', model: 'w_spin', worth: 1500, price: 3600, ammo: [9, 10, 12, 14, 18], dmg: [62, 76, 92, 112, 135], rate: [.45, .45, .42, .4, .35], xp: [1800, 5800, 13500, 25200], hold: [3, 3, 4, 4, 6], reach: [13, 14, 15, 16, 18], r: [2.6, 2.8, 3, 3.3, 4], special: 'One more goes in', col: '#8ff0e4', band: '#1f9c96' },
+  // dmg is one ram. Its three little guns do a fifth of it a ball (sim/bottle.js)
+  bottle: { name: 'Ship in a Bottle', two: 1, top: 'Shore Leave', model: 'w_bottle', worth: 1700, price: 3900, ammo: [6, 7, 8, 9, 11], dmg: [44, 54, 66, 80, 88], rate: [.95, .92, .9, .86, .9], xp: [1800, 5800, 13500, 25200], special: 'Sails for longer', col: '#ffd0a0', band: '#c8552f' },
+  // the price gun: a label tapes its robot to the nearest. link: how many go on one tape, hold: seconds, share: what the others take of every hit (sim/two.js)
+  two: { name: 'Two for One', two: 1, top: 'Everything Must Go', model: 'w_two', worth: 1700, price: 3800, ammo: [30, 34, 39, 45, 56], dmg: [22, 27, 33, 39, 46], rate: [.36, .35, .34, .32, .28], xp: [1900, 6000, 14000, 26000], speed: 44, link: [2, 2, 3, 3, 5], hold: [6, 6.5, 7, 8, 10], share: [.6, .65, .7, .75, .85], special: 'One more on the tape', col: '#ffe04a', band: '#e23b3b' },
 };
 export const ORDER = Object.keys(ARMS), known = (G, L = ORDER) => L.filter(k => !!ARMS[k].two === !!G?.two && (!ARMS[k].rare || G?.arms[k])) /* what he may see of them */, PERK = [3, 6, 10]; // solder for more ammo, more damage, and the special
 // how fast weapons and the wrench learn, times the damage they do. Turn this, not the `xp` and `need` lists: what a running game has learned is counted in those, so its levels and bars stay as they are

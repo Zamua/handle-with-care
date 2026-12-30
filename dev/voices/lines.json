@@ -10,9 +10,7 @@
    "You washed them! Nobody's ever washed them before!",
    "Your red friend went that way, over the hooks."
   ],
-  "text": "Hello! Careful, that's somebody's front door.\n\nEverybody talks a lot here. Ask up the street!\n\nYou washed them! Nobody's ever washed them before!\n\nYour red friend went that way, over the hooks.",
-  "say": "[cheerful, quick, friendly] Hello! Careful, that's somebody's front door.\n\n[cheerful, quick, friendly] Everybody talks a lot here. Ask up the street!\n\n[delighted, amazed] You washed them! Nobody's ever washed them before!\n\n[cheerful, quick, friendly] Your red friend went that way, over the hooks.",
-  "stability": 0.42
+  "text": "Hello! Careful, that's somebody's front door.\n\nEverybody talks a lot here. Ask up the street!\n\nYou washed them! Nobody's ever washed them before!\n\nYour red friend went that way, over the hooks."
  },
  {
   "id": "heap.talk.hob",
@@ -27,9 +25,7 @@
    "Very small.",
    "Dennis always liked the sea. He'll have gone down there."
   ],
-  "text": "We're looking for a friend. He's red, and he talks a lot.\n\nThen we'll swing across.\n\nThose ropes look old.\n\nWe're on top of it!\n\nVery small.\n\nDennis always liked the sea. He'll have gone down there.",
-  "say": "[warm, plain] We're looking for a friend. He's red, and he talks a lot.\n\n[warm, plain] Then we'll swing across.\n\n[warm, plain] Those ropes look old.\n\n[calling out, delighted] We're on top of it!\n\n[dry, amused] Very small.\n\n[warm, plain] Dennis always liked the sea. He'll have gone down there.",
-  "stability": 0.42
+  "text": "We're looking for a friend. He's red, and he talks a lot.\n\nThen we'll swing across.\n\nThose ropes look old.\n\nWe're on top of it!\n\nVery small.\n\nDennis always liked the sea. He'll have gone down there."
  },
  {
   "id": "heap.talk.racnettle",
@@ -40,9 +36,7 @@
    "White robots come every day now. They take anything with a scratch on it.",
    "You two can borrow my washing machine. Well, half of it."
   ],
-  "text": "White robots come every day now. They take anything with a scratch on it.\n\nYou two can borrow my washing machine. Well, half of it.",
-  "say": "[dry, warm, unhurried] White robots come every day now. They take anything with a scratch on it.\n\n[dry, warm, unhurried] You two can borrow my washing machine. Well, half of it.",
-  "stability": 0.42
+  "text": "White robots come every day now. They take anything with a scratch on it.\n\nYou two can borrow my washing machine. Well, half of it."
  },
  {
   "id": "heap.talk.dennis2",
@@ -61,9 +55,7 @@
    "It squeezed itself!",
    "It would make a nice stool."
   ],
-  "text": "How tidy! I don't have any scratches.\n\nI'm sorry, I can't glide. But I'm very good at pushing!\n\nLook, beds! They still have all their bounce.\n\nSoft walls! Jump from one to the other.\n\nThen we shouldn't stand still.\n\nYou can see everything from here. It's very untidy.\n\nIt's stuck! Swing on its hook, and I'll push you at that eye!\n\nThat was too soft. Take the hook!\n\nIt squeezed itself!\n\nIt would make a nice stool.",
-  "say": "[bright, eager, polite] How tidy! I don't have any scratches.\n\n[bright, eager, polite] I'm sorry, I can't glide. But I'm very good at pushing!\n\n[bright, eager, polite] Look, beds! They still have all their bounce.\n\n[bright, eager, polite] Soft walls! Jump from one to the other.\n\n[bright, eager, polite] Then we shouldn't stand still.\n\n[bright, eager, polite] You can see everything from here. It's very untidy.\n\n[urgent, loud] It's stuck! Swing on its hook, and I'll push you at that eye!\n\n[urgent, loud] That was too soft. Take the hook!\n\n[bright, eager, polite] It squeezed itself!\n\n[bright, eager, polite] It would make a nice stool.",
-  "stability": 0.42
+  "text": "How tidy! I don't have any scratches.\n\nI'm sorry, I can't glide. But I'm very good at pushing!\n\nLook, beds! They still have all their bounce.\n\nSoft walls! Jump from one to the other.\n\nThen we shouldn't stand still.\n\nYou can see everything from here. It's very untidy.\n\nIt's stuck! Swing on its hook, and I'll push you at that eye!\n\nThat was too soft. Take the hook!\n\nIt squeezed itself!\n\nIt would make a nice stool."
  },
  {
   "id": "heap.talk.dennis21",
@@ -74,9 +66,7 @@
    "Then that's where we'll look!",
    "That one is high. Jump while you're hanging, and I'll push you."
   ],
-  "text": "Then that's where we'll look!\n\nThat one is high. Jump while you're hanging, and I'll push you.",
-  "say": "[bright, eager, polite] Then that's where we'll look!\n\n[bright, eager, polite] That one is high. Jump while you're hanging, and I'll push you.",
-  "stability": 0.42
+  "text": "Then that's where we'll look!\n\nThat one is high. Jump while you're hanging, and I'll push you."
  },
  {
   "id": "heap.parcel.dennis",
@@ -87,9 +77,7 @@
    "A parcel, Hob! It's got your name on it!",
    "Oh. He really is very shiny."
   ],
-  "text": "A parcel, Hob! It's got your name on it!\n\nOh. He really is very shiny.",
-  "say": "[excited, happy] A parcel, Hob! It's got your name on it!\n\n[quiet, a little sad] Oh. He really is very shiny.",
-  "stability": 0.42
+  "text": "A parcel, Hob! It's got your name on it!\n\nOh. He really is very shiny."
  },
  {
   "id": "heap.parcel.hob",
@@ -101,9 +89,7 @@
    "Dennis? Where are you?",
    "Traded in? Where?"
   ],
-  "text": "I didn't order anything.\n\nDennis? Where are you?\n\nTraded in? Where?",
-  "say": "[warm, plain] I didn't order anything.\n\n[calling out, worried] Dennis? Where are you?\n\n[shocked, loud] Traded in? Where?",
-  "stability": 0.42
+  "text": "I didn't order anything.\n\nDennis? Where are you?\n\nTraded in? Where?"
  },
  {
   "id": "heap.parcel.dennis2",
@@ -115,9 +101,7 @@
    "He's traded himself in, so that you can have me. Wasn't that kind?",
    "On Sheen, the pink planet. Everything old goes there."
   ],
-  "text": "Hello! I'm Dennis 2! I'm faster, I'm shinier, and I'm all yours!\n\nHe's traded himself in, so that you can have me. Wasn't that kind?\n\nOn Sheen, the pink planet. Everything old goes there.",
-  "say": "[very excited, proud] Hello! I'm Dennis 2! I'm faster, I'm shinier, and I'm all yours!\n\n[bright, eager, polite] He's traded himself in, so that you can have me. Wasn't that kind?\n\n[bright, eager, polite] On Sheen, the pink planet. Everything old goes there.",
-  "stability": 0.42
+  "text": "Hello! I'm Dennis 2! I'm faster, I'm shinier, and I'm all yours!\n\nHe's traded himself in, so that you can have me. Wasn't that kind?\n\nOn Sheen, the pink planet. Everything old goes there."
  },
  {
   "id": "heap.arrive.valet",
@@ -129,9 +113,7 @@
    "And very old ones. New ones are free. Here's your receipt.",
    "That wrench is old, too."
   ],
-  "text": "Welcome to Sheen! Old things go in the box, please.\n\nAnd very old ones. New ones are free. Here's your receipt.\n\nThat wrench is old, too.",
-  "say": "[smooth, polite, sweet] Welcome to Sheen! Old things go in the box, please.\n\n[smooth, polite, sweet] And very old ones. New ones are free. Here's your receipt.\n\n[smooth, polite, sweet] That wrench is old, too.",
-  "stability": 0.55
+  "text": "Welcome to Sheen! Old things go in the box, please.\n\nAnd very old ones. New ones are free. Here's your receipt.\n\nThat wrench is old, too."
  },
  {
   "id": "heap.arrive.hob",
@@ -143,9 +125,7 @@
    "The wrench stays with me.",
    "Come on. Let's find Dennis."
   ],
-  "text": "Those are my tools!\n\nThe wrench stays with me.\n\nCome on. Let's find Dennis.",
-  "say": "[calling out, indignant] Those are my tools!\n\n[firm, calm] The wrench stays with me.\n\n[warm, plain] Come on. Let's find Dennis.",
-  "stability": 0.42
+  "text": "Those are my tools!\n\nThe wrench stays with me.\n\nCome on. Let's find Dennis."
  },
  {
   "id": "heap.arrive.dennis2",
@@ -155,8 +135,55 @@
   "lines": [
    "What nice robots! They said please."
   ],
-  "text": "What nice robots! They said please.",
-  "say": "[bright, eager, polite] What nice robots! They said please.",
-  "stability": 0.42
+  "text": "What nice robots! They said please."
+ },
+ {
+  "id": "rust.talk.hob",
+  "who": "hob",
+  "vid": "wo6udizrrtpIxWGp2qJk",
+  "place": "rust",
+  "lines": [
+   "Good morning. Have you seen a red alarm clock?",
+   "That's very kind, but we're just passing.",
+   "Then we'll have a word with them.",
+   "And then?",
+   "Was he all right?",
+   "That's a very long chain.",
+   "You first.",
+   "You can see the smoke from here.",
+   "I was hoping you'd missed that.",
+   "He's not getting up again."
+  ],
+  "text": "Good morning. Have you seen a red alarm clock?\n\nThat's very kind, but we're just passing.\n\nThen we'll have a word with them.\n\nAnd then?\n\nWas he all right?\n\nThat's a very long chain.\n\nYou first.\n\nYou can see the smoke from here.\n\nI was hoping you'd missed that.\n\nHe's not getting up again."
+ },
+ {
+  "id": "rust.talk.dennis2",
+  "who": "dennis2",
+  "vid": "qJXPML3QGhCJ3NLe2sEw",
+  "place": "rust",
+  "lines": [
+   "A mast! Take hold of the ring and we'll go round and round.",
+   "Then you let go when it lights up.",
+   "The next one is further. I'll push while we're going round!",
+   "And it goes down! Jump on!",
+   "Look at that. We're the only guests.",
+   "Those sails are tight as a drum.",
+   "I'm on your back!",
+   "The ring on that mast climbs while you go round. Stay on until we're at the top!",
+   "You can also see something big with legs."
+  ],
+  "text": "A mast! Take hold of the ring and we'll go round and round.\n\nThen you let go when it lights up.\n\nThe next one is further. I'll push while we're going round!\n\nAnd it goes down! Jump on!\n\nLook at that. We're the only guests.\n\nThose sails are tight as a drum.\n\nI'm on your back!\n\nThe ring on that mast climbs while you go round. Stay on until we're at the top!\n\nYou can also see something big with legs."
+ },
+ {
+  "id": "rust.talk.dennis21",
+  "who": "dennis2",
+  "vid": "qJXPML3QGhCJ3NLe2sEw",
+  "place": "rust",
+  "lines": [
+   "It's hooked our mast! Swing round it and wind him in!",
+   "He's down! Let go at his window!",
+   "He looks roomy."
+  ],
+  "text": "It's hooked our mast! Swing round it and wind him in!\n\nHe's down! Let go at his window!\n\nHe looks roomy."
  }
 ]

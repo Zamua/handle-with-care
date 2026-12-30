@@ -1,6 +1,6 @@
 // Where the van goes, and what a save looks like after he has gone from one place to another. Knows nothing of pictures, so it can be tried without a page (dev/trip.mjs)
 // q: a save, as G.save() gives it: { place, done, at: { place: { done, .. } }, open }
-const ORDER = ['quay', 'wood', 'hall', 'snow', 'cloud', 'city', 'works', 'home', 'ship', 'dawn', 'heap'];
+const ORDER = ['quay', 'wood', 'hall', 'snow', 'cloud', 'city', 'works', 'home', 'ship', 'dawn', 'heap', 'rust', 'twice'];
 // ---- the second story, on Sheen: its places in their order, and those that are there to be played. The others stand on the map with 'Coming soon'
 export const SHEEN = ['heap', 'rust', 'twice', 'mint', 'nest'], THERE = SHEEN.filter(id => ORDER.includes(id));
 // the places the van stands in. What he left there stays as it was, finished or not

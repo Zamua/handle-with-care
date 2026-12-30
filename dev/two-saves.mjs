@@ -8,7 +8,7 @@ const full = { place: 'dawn', check: 'quay', done: ['beat', 'end', 'z:bay'], sai
 let G = play(wr(full)); assert.deepEqual(lv(G.arms), old); const home = G;
 G = go(G, 'heap'); assert.deepEqual([lv(G.arms), lv(G.kept), G.cur, G.wrench.lvl, G.money], [{}, old, null, 4, 900], 'only the wrench on Sheen'); G = play(wr(G.save())); assert.deepEqual([lv(G.arms), lv(G.kept)], [{}, old], 'after a reload');
 G.give('spin'); G.arms.spin.lvl = 3; G = play(wr(G.save())); assert.deepEqual([lv(G.arms), lv(G.kept), G.cur], [{ spin: 3 }, old, 'spin']); const sheen = G;
-G = go(G, 'dawn'); assert.deepEqual([lv(G.arms), lv(G.kept)], [old, { spin: 3 }], 'home again'); assert.deepEqual([G.arms.tacker.up, G.arms.tacker.xp, G.arms.horn.up], [[1, 0, 1], 7, [1, 0, 0]]); assert(ARMS[G.cur] && !ARMS[G.cur].two); G = play(wr(G.save())); assert.deepEqual(lv(G.arms), old);
+G = go(G, 'dawn'); assert.deepEqual([lv(G.arms), lv(G.kept)], [old, { spin: 3 }], 'home again'); assert.deepEqual([G.arms.tacker.up, G.arms.tacker.xp, G.arms.horn.up], [[1, 0, 1], 7, [1, 0, 0]]); assert.equal(G.cur, 'paint', 'in his hand what he had before'); G = play(wr(G.save())); assert.deepEqual(lv(G.arms), old);
 { const q = wr(G.save()), b = boutSave(q, 'engine'); assert.deepEqual(lv(b.arms), old, 'a rematch has them all, and nothing of Sheen'); }
 G = go(G, 'heap'); assert.deepEqual([lv(G.arms), lv(G.kept)], [{ spin: 3 }, old], 'and to Sheen once more'); console.log('ok  there and back');
 // two devices. b plays on at home and learns, a is on Sheen

@@ -4,12 +4,12 @@ const any = () => { const f = function () { }; return new Proxy(f, { get: (o, k)
 await esbuild.build({ stdin: { contents: `export { TALK, WHO } from './src/story.js'; export { PLACES } from './src/places/index.js';`, resolveDir: '.' }, bundle: true, format: 'esm', platform: 'node', external: ['three'], outfile: OUT, logLevel: 'error' });
 const { TALK, WHO, PLACES } = await import('../' + OUT); fs.rmSync(OUT); let bad = 0, n = 0; const all = [];
 // two who may look the same, because their bodies in the game are the same one, or because it is him
-const SAME = [['tannoy', 'stowe'], ['mover2', 'mover'], ['penny', 'poppy'], ['news', 'poppy'], ['lola', 'plum'], ['hatter', 'cook']], alike = (a, b) => SAME.some(p => p.includes(a) && p.includes(b));
+const SAME = [['tannoy', 'stowe'], ['mover2', 'mover'], ['penny', 'poppy'], ['news', 'poppy'], ['lola', 'plum'], ['hatter', 'cook'], ['crablook', 'crabbrine']], alike = (a, b) => SAME.some(p => p.includes(a) && p.includes(b));
 // a file only one may borrow from the first sheet: these five are who is on it, and Stowe behind his loudspeaker
-const FIRST = { hob: 0, dennis: 1, nan: 2, stowe: 3, tannoy: 3, foreman: 4 };
+const FIRST = { hob: 0, dennis: 1, red: 1, nan: 2, stowe: 3, tannoy: 3, foreman: 4 };
 const no = (...a) => { bad++; console.log('NO ', ...a); };
 for (const p of Object.values(PLACES)) {
-  const W = { ...WHO, ...p.who }, own = p.talk || {}, by = {}, T = { ...(p.id === 'quay' ? TALK : {}), ...own };
+  const W = { ...WHO, ...(p.two ? { dennis: WHO.dennis2 } : {}), ...p.who }, own = p.talk || {}, by = {}, T = { ...(p.id === 'quay' ? TALK : {}), ...own };
   for (const [id, L] of Object.entries(T)) for (const [who] of L) (by[who] ??= []).push(id);
   for (const k in p.who || {}) if (WHO[k]) no(p.id, k, 'stands in src/story.js already; from here it would go along into the other places');
   const at = {}; for (const [who, ids] of Object.entries(by)) { n++; const e = W[who]; if (!e) { no(p.id, who, 'is in no table:', ids[0]); continue; }

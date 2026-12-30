@@ -48,6 +48,10 @@ export const GOALS = {
     ['Get the key for Dennis\'s clock', ['Get back to the harbour', did('chased'), check('bay')], last('Stop the engine', 'bay')]],
   heap: [['Find Dennis',
     ['Pick up the washing machine', G => !!G.arms.spin || past('gorge')(G), spot(0, 0, 43.5)], win('Clear the yard', 'yard'), to('Swing across the gap', 'top'), win('Clear the platform', 'top'), to('Bounce over the beds', 'walls'), to('Jump up between the walls', 'baskets'), to('Cross on the baskets', 'wheel'), to('Ride the big wheel up', 'last'), to('Get to the very top', 'squeeze'), last('Beat the Squeeze', 'squeeze')]],
+  rust: [['Follow the smoke', ['Take the Captain\'s ship', G => !!G.arms.bottle || past('pier')(G), spot(-2.2, 2.4, 43.4)], win('Clear the cove', 'cove'), to('Go out onto the pier', 'pier'), to('Swing round the mast', 'barge'), to('Swing over to the big ship', 'galleon'), to('Ride the chain down', 'liner'), win('Clear the sun deck', 'sundeck'), to('Bounce up on the sails', 'nest'), to('Ride up the tall mast', 'boom'),
+    to('Cross on the long arms', 'high'), to('Swing round all three masts', 'last'), to('Ride the chain to the fort', 'salvager'), last('Beat the Salvager', 'salvager', did('beat', 'end', 'z:salvager'))]],
+  twice: [['Find Dennis',
+    win('Clear the loading deck', 'dock'), to('Hang on the ropes', 'shutter'), to('Get through the shutter', 'pairs'), to('Pull one rope, take the other', 'cork'), to('Ride the tight rope up', 'shop'), win('Clear the stamping hall', 'shop'), to('Get past the stamps', 'ring'), to('Ride the chairlift', 'last'), to('Get up to the roof', 'control'), last('Beat Quality Control', 'control')]],
 };
 // the morning after the first story: a parcel stands beside the van, and then the van takes him on to the second one
 const after = G => G.place === 'dawn' && G.done.has('end') && !G.at?.heap && !G.dawn?.rise && G.stand ? G.said.has('parcel') ? ['Find Dennis', 'Take the van to Sheen', { x: G.stand[0], y: G.stand[1], z: G.stand[2] }] : ['A quiet morning', 'Look at the parcel by the van', { x: -75.2, y: 8, z: 36.4 }] : null;

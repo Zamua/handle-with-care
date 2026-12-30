@@ -4,7 +4,7 @@
 import json, re, struct, sys, os
 import numpy as np
 from PIL import Image
-N, REACH, BOX = 1024, 6., dict(quay=(-210, -175, 130, 130), home=(-210, -175, 130, 130), dawn=(-210, -175, 130, 130), wood=(-130, -190, 290, 170))
+N, REACH, BOX = 1024, 6., dict(quay=(-210, -175, 130, 130), home=(-210, -175, 130, 130), dawn=(-210, -175, 130, 130), wood=(-130, -190, 290, 170), rust=(-230, -140, 230, 840))
 
 def read(path):
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[:4])[0]; J = json.loads(b[4:4 + n]); o = 4 + n

@@ -3,7 +3,7 @@
 import fs from 'fs'; import esbuild from 'esbuild'; const OUT = `/tmp/bossbars${process.pid}.mjs`;
 await esbuild.build({ stdin: { contents: "export { PLACES } from './src/places/index.js'; export { KIND } from './src/sim/foes.js'; export { barOf } from './src/bossbar.js';", resolveDir: '.' }, bundle: true, format: 'esm', platform: 'node', outfile: OUT, logLevel: 'error', loader: { '.png': 'dataurl' }, alias: { hearthsync: './vendor/hearthsync/src/index.ts' } });
 const { PLACES, KIND, barOf } = await import(OUT); fs.unlinkSync(OUT);
-const INTRO = { squeeze: 'its own scene shows it, heap_sq.js', engine: 'decided so: no name banner in its opening scene' };
+const INTRO = { salvager: 'its own scene shows it, rust_sv.js', control: 'its own scene shows it, control_show.js', squeeze: 'its own scene shows it, heap_sq.js', engine: 'decided so: no name banner in its opening scene' };
 const files = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? files(d + '/' + f.name) : f.name.endsWith('.js') ? [d + '/' + f.name] : []);
 const signs = files('src/places').flatMap(f => { const s = fs.readFileSync(f, 'utf8'); return s.includes('introduce(K') ? [...s.matchAll(/name: (?:'((?:[^'\\]|\\.)+)'|"([^"]+)")[^\n]{0,60}col: '#/g)].map(m => (m[1] || m[2]).replace(/\\/g, '')) : []; });
 let bad = 0; const say = (ok, id, what) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'BAD  ') + id.padEnd(8) + what); }, short = s => s.replace(/^The (Two )?/, '');
