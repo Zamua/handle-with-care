@@ -11,7 +11,7 @@
 html,body{background:#0b1c26;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;position:fixed;inset:0;width:100%;font-family:G,system-ui,sans-serif;font-weight:700;color:var(--c)}
 @media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}body{position:relative;inset:auto}}
 #full{position:absolute;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
-canvas#c{position:fixed;left:0;top:0;display:block;width:100vw;height:100vh;height:100lvh;touch-action:none;outline:none}
+canvas#c{position:fixed;left:0;top:0;display:block;width:100vw;height:100vh;height:100lvh;height:var(--h,100lvh);touch-action:none;outline:none}
 /* ink: the dark of every outline and of words on paper. --ol: letters cut out of tin, with a dark edge */
 :root{--t:max(env(safe-area-inset-top),14px);--r:max(env(safe-area-inset-right),16px);--x:0px;--b0:max(env(safe-area-inset-bottom),14px);--b:var(--b0);--l:max(env(safe-area-inset-left),16px);--o:#e8741a;--y:#ffc93c;--n:#10242e;--c:#fff3da;--g:#1f9c86;--p:#1f5061;--rd:#cf3a24;--ol:0 2px 0 var(--n),0 -1.5px 0 var(--n),1.5px 0 0 var(--n),-1.5px 0 0 var(--n),1.2px 1.2px 0 var(--n),-1.2px 1.2px 0 var(--n),1.2px -1.2px 0 var(--n),-1.2px -1.2px 0 var(--n),0 3px 5px rgba(6,16,22,.6)}
 .ov{position:fixed;inset:0;bottom:auto;height:calc(100% + var(--x));--b:calc(var(--b0) + var(--x));pointer-events:none}
