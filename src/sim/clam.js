@@ -11,8 +11,10 @@ export function openClam(G, w, dmg) {
   for (let i = 0; i < n; i++) G.beats.push({ p: null, r: 0, R: R * (n > 1 ? .8 + .1 * i : 1), t: -BEAT.open - i * BEAT.every, i, n, hit: new Set(), dmg: dmg * (i ? .6 : 1), part: share(w, i), lvl: w.lvl });
   G.emit('clamopen', { n, lvl: w.lvl });
 }
+// it goes on while he looks at the weapon wheel, when all else stands still (main.js)
+export function restStep(G, dt) { const w = G.arms.clam; if (w?.wait > 0 && !(w.wait = max(0, w.wait - dt))) G.emit('clamready', {}); }
 export function beatStep(G, dt) {
-  const w = G.arms.clam; if (w?.wait > 0 && !(w.wait = max(0, w.wait - dt))) G.emit('clamready', {});
+  restStep(G, dt);
   const L = G.beats; if (!L.length) return; if (G.hero.dead) for (const b of L) if (b.t < 0) b.t = 99;
   for (const b of L) {
     b.t += dt; if (b.t < 0 || b.t > 50) continue;
