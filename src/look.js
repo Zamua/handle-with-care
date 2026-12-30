@@ -10,6 +10,8 @@ export function lookOf(G) {
   const L = LOOKS[G.place]; if (!L) return null; const c = AT[G.place]?.[G.check?.id]; if (c && L[c] && !G.said.has('l:' + c)) return c;
   const g = goalOf(G); if (!g || g.over || g.tip) return null; const s = g.steps.find(s => !s.ok); if (!s) return null; const q = GOALS[G.place].flatMap(([, ...S]) => S).flatMap(s => Array.isArray(s[0]) ? s : [s]).find(q => q[0] === s.t), o = q && sleeps(G, q[2](G)), k = o && L[s.t + ' (first)'] ? s.t + ' (first)' : s.t; return L[k]?.length ? k : null;
 }
+// where the light is that runs along a rail: at the share k of the line R
+export function along(R, k, o) { let l = 0; for (let i = 1; i < R.length; i++) l += a.set(...R[i]).distanceTo(b.set(...R[i - 1])); let s = max(0, min(1, k)) * l; for (let i = 1; i < R.length; i++) { a.set(...R[i - 1]); b.set(...R[i]); const n = a.distanceTo(b); if (s <= n || i === R.length - 1) return o.copy(a).lerp(b, min(1, s / n)); s -= n; } return o; }
 export class Look {
   constructor() { this.reset(); }
   // a new game or a loaded one: what he has to do at first is no news
@@ -18,7 +20,7 @@ export class Look {
   step(dt, G, free, seen) {
     if ((this.ask -= dt) <= 0) { this.ask = .3; const k = lookOf(G), was = this.key; if (k !== was) { this.key = k; this.wait = was !== undefined && k && !G.said.has('l:' + k) ? { k, t: 0 } : null; } }
     const w = this.wait; if (!w) return null; w.t += dt; if (w.t > LATE) { this.wait = null; return null; } const H = G.hero; if (w.t < SOON || !free || G.fight || danger(G) || H.dead || H.lost || H.lock || H.turn || H.rail || H.hook || H.pull || H.tilt || !(H.st === 'ground' || H.seat && H.seat.v < 4) || hypot(H.vel.x, H.vel.z) > 14) return null;
-    this.wait = null; const S = LOOKS[G.place][w.k], p = S.at(-1).p; a.set(...p); const l = a.distanceTo(H.pos); G.said.add('l:' + w.k); if (l < FAR && abs(p[1] - H.pos.y) < 12 || l < 60 && seen(a)) return null; return this.begin(w.k, S);
+    this.wait = null; const S = LOOKS[G.place][w.k], p = S.at(-1).end || S.at(-1).p; a.set(...p); const l = a.distanceTo(H.pos); G.said.add('l:' + w.k); if (l < FAR && abs(p[1] - H.pos.y) < 12 || l < 60 && seen(a)) return null; return this.begin(w.k, S);
   }
   begin(k, S) { return this.on = { k, S, i: 0, t: 0, lead: 0, dark: 0, cut: true, words: k.replace(/ \(first\)$/, '') }; }
   // what is said under it: the words of the step, also when a checkpoint has begun it

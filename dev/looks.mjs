@@ -7,16 +7,24 @@ const NONE = { dawn: ['Stop the engine'], snow: ['Stop the engine'] }, MORE = { 
 const AT = { dawn: { 'Help on the hill': [-99.5, 17, -5] }, home: { 'Knock at the house on the crane': [-99, 17, 50] } };
 // looked at on the Mac and thrown out, because nothing in them says where to go (an empty floor, the dark, leaves, smoke), or because it is the place he was shown just before. 'all', or the number of the shot. A "(first)" that is thrown out stays as an empty list: then nothing is shown until the fight is won
 const DROP = {
-  quay: { 'Open the shutter (first)': 'all', 'Raise the ring on the crane (first)': 'all', 'Clear the pier': 'all', 'Go over the roofs to the market': 'all', 'Swing to the next pier': 'all', 'Cross to the lighthouse': 'all', 'Beat the Foreman': 'all', 'Raise the ring on the crane': 'all' },
-  wood: { 'Climb the big tree': 'all', 'Clear the camp': 'all' },
+  quay: { 'Clear the second pier': 'all', 'Open the shutter (first)': 'all', 'Raise the ring on the crane (first)': 'all', 'Clear the pier': 'all', 'Go over the roofs to the market': 'all', 'Swing to the next pier': 'all', 'Cross to the lighthouse': 'all', 'Beat the Foreman': 'all', 'Raise the ring on the crane': 'all' },
+  wood: { 'Stop them at the top': 'all', 'Climb the big tree': 'all', 'Clear the camp': 'all' },
   hall: { 'Get down to the big door': 'all', 'Get through the big door': 'all', 'Bolt in the parcel works (first)': 'all', 'Bolt past the houses (first)': 'all', 'Bolt past the lighthouse (first)': 'all', 'Look along the shelves': 'all' },
-  snow: { 'Get onto the train': 'all', 'Ride down to the station': 'all', 'Turn the points (first)': 'all', 'Get to the village': 'all' },
-  cloud: { 'Start the big fan (first)': 'all', 'Clear the big deck': 'all', 'Clear the back of the stage': 'all', 'Take a house up to the theatre': 0 },
+  snow: { 'Stop the engine': 'all', 'Get onto the train': 'all', 'Ride down to the station': 'all', 'Turn the points (first)': 'all', 'Get to the village': 'all' },
+  cloud: { 'Beat the Auctioneer': 'all', 'Ride the wind up': 'all', 'Start the big fan (first)': 'all', 'Clear the big deck': 'all', 'Clear the back of the stage': 'all', 'Take a house up to the theatre': 0 },
   city: { 'Clock hand, on a tower': 'all', 'Wheel, at a café': 'all', 'Put the pendulum back': 'all', 'Save the clock tower': 'all', 'Pendulum, in the park': 'all', 'Ask down in the street': 'all' },
-  works: { 'Get past the painting line': 'all', 'Go on through the factory': 'all', 'Get to the workbench': 'all', 'Ride the wheel up': 'all', 'Open the round window (first)': 'all', 'Run through the wheel': 'all', 'Swing across the rings': 'all', 'Get past the teapots': 1, 'Climb the copper': 1 },
+  works: { 'Cross the first hall': 'all', 'Get past the painting line': 'all', 'Go on through the factory': 'all', 'Get to the workbench': 'all', 'Ride the wheel up': 'all', 'Open the round window (first)': 'all', 'Run through the wheel': 'all', 'Swing across the rings': 'all', 'Get past the teapots': 1, 'Climb the copper': 1 },
   home: { 'Knock at the house on the crane': 'all', 'Beat the two Foremen': 'all', 'Lamps at the harbour front': 0, 'Lamps on the hill': 'all' },
-  ship: { 'Move the next room': 'all', 'Get out of the shop (first)': 'all', 'Get through to Mr Stowe': 'all', 'Take the last room up (first)': 'all' },
+  ship: { 'Get through the ballroom': 'all', 'Move the next room': 'all', 'Get out of the shop (first)': 'all', 'Get through to Mr Stowe': 'all', 'Take the last room up (first)': 'all' },
   dawn: { 'Get back to the harbour': 0, 'Help on the hill': 1, 'Help at the lighthouse': 0, 'Help at the market': 0 },
+};
+// set by hand: words that name a rail, a bridge or a ride need that in the picture, with its beginning and the way it runs, not the floor where it ends. `end`: where the way leads, how far off that is decides whether the look is shown (its beginning is often close by)
+const HAND = {
+  quay: { 'Ride the rail to the harbour': [{ a: [-32.4, 24, -74], b: [-31.8, 23.2, -71.8], p: [-25.5, 15.2, -55], end: [55.5, 4.3, -56], ride: 'bay' }] },
+  wood: { 'Cross the rope bridge': [{ a: [1, 24, 1], b: [4, 22.8, -1], p: [15, 18.2, -8], end: [25, 18.8, -15] }], 'Slide down the parcel line': [{ a: [78, 27, -40], b: [76, 26, -38], p: [75.5, 20.8, -23], end: [151, 6.3, 1], ride: 'post' }],
+    'Swing across to the big tree': [{ a: [177, 13.5, -22], b: [176.5, 13, -25], p: [166.8, 13.6, -50], end: [164.5, 7.3, -81.1] }, { a: [176, 15, -48], b: [174, 14.6, -51], p: [164.5, 9.5, -81.1] }] },
+  cloud: { 'Get down to the nets': [{ a: [111, 84, -37], b: [109, 83, -41], p: [97, 74.6, -59.2], end: [69, 12.3, -127], ride: 'parcels' }],
+    'Take a house up to the theatre': [{ a: [-7, 26.5, -149], b: [-6.4, 25.5, -151.5], p: [0, 17.7, -171.2] }] },
 };
 const all = only.length ? only : Object.keys(PLACES), out = { ...LOOKS }; let bad = 0, n = 0;
 for (const id of all) {
@@ -51,6 +59,9 @@ for (const id of all) {
     if (z && hypot(z.p.x - T.x, z.p.y - T.y, z.p.z - T.z) > 12) { add(q[0] + ' (first)', z.p, W.at(-1) || last, true); add(q[0], T, z.p, false); } else add(q[0], T, W.at(-1) || last, true); last = T;
   }
   for (const [k, w] of Object.entries(DROP[id] || {})) { if (!L[k]) continue; if (w !== 'all') L[k].splice(w, 1); else if (k.endsWith('(first)')) L[k] = []; else delete L[k]; }
+  Object.assign(L, structuredClone(HAND[id] || {}));
+  // the first rail of a ride: a light runs along it in the picture, so its points go into the shot
+  for (const s of Object.values(L).flat()) if (s.ride) { const r = G.runs.find(r => r.id === s.ride).sides[0], n = Math.round(r.len / 4); s.run = Array.from({ length: n + 1 }, (_, i) => r.at(r.len * i / n).toArray().map(x => +x.toFixed(1))); delete s.ride; }
   console.log(id, Object.entries(L).length, 'steps,', Object.values(L).flat().length, 'shots');
 }
 if (write) fs.writeFileSync(process.env.LOUT || 'src/places/looks.js', `// The camera's short looks at the next goal (src/look.js). Written by dev/looks.mjs write, which also tests that nothing stands before the lens: run it again for a level whose goals or shapes have changed.\n// { place: { step: [shot, ...] } }, a shot: a slow push from a to b, looking at p. "(first)": while the bolt of that step still sleeps, at the fight that comes first\nexport const LOOKS = {\n${Object.entries(out).map(([id, L]) => `  ${id}: {\n${Object.entries(L).map(([k, S]) => `    ${JSON.stringify(k)}: ${JSON.stringify(S).replace(/"(\w+)":/g, '$1:')}`).join(',\n')}\n  }`).join(',\n')}\n};\n`);
