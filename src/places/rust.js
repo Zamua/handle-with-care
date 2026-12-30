@@ -13,14 +13,14 @@ export default {
     const hint = t => { if (t !== shown) X.ui.tip('', shown = t); }, say = (t, s) => { note = t; noteT = s; };
     for (const m of w.chunks) { const n = m.userData.own; if (!n) continue; m.updateMatrix(); (own.get(n) || own.set(n, []).get(n)).push({ m, base: m.matrix.clone(), box: m.userData.box.clone() }); }
     const move = (n, mat) => { for (const o of own.get(n) || []) { o.m.matrixAutoUpdate = false; o.m.matrix.multiplyMatrices(mat, o.base); o.m.matrixWorld.copy(o.m.matrix); o.m.userData.box.copy(o.box).applyMatrix4(mat); } }, set = (n, x, y, z, yaw = 0) => move(n, M.makeRotationY(yaw).setPosition(x, y, z).multiply(N.makeTranslation(0, -OWN.own[n], 0)));
-    const flame = (n, k) => { const H = X.G.hero; X.hob.jet(a); for (let i = 0; i < n; i++) { const r = random(); X.fx.p({ x: a.x + rnd(-.06, .06), y: a.y + rnd(-.06, .06), z: a.z + rnd(-.06, .06), vx: H.vel.x * .2 + rnd(-1.1, 1.1) * k, vy: H.vel.y * .2 - rnd(5, 13) * k, vz: H.vel.z * .2 + rnd(-1.1, 1.1) * k, drag: 2, life: rnd(.12, .3), s0: .30 * k, s1: .04, c: r < .3 ? [.8, 1, 1] : [.15, .7 + r * .2, 1], k: 4, kind: 0 }); } X.fx.lamp(b.copy(a), '#4fdcff', 8 * k, 1.4 * k, .08); };
+    const flame = (n, k) => { const H = X.G.hero, D = H.dodge?.jet ? H.dodge : null, s = D ? sin(D.d) : 0, c = D ? cos(D.d) : 0; /* along the ground it burns out behind him */ X.hob.jet(a); for (let i = 0; i < n; i++) { const r = random(); X.fx.p({ x: a.x + rnd(-.06, .06), y: a.y + rnd(-.06, .06), z: a.z + rnd(-.06, .06), vx: H.vel.x * .2 + (rnd(-1.1, 1.1) - s * rnd(6, 14)) * k, vy: H.vel.y * .2 - (D ? rnd(-.6, 1.4) : rnd(5, 13)) * k, vz: H.vel.z * .2 + (rnd(-1.1, 1.1) - c * rnd(6, 14)) * k, drag: 2, life: rnd(.12, .3), s0: .30 * k, s1: .04, c: r < .3 ? [.8, 1, 1] : [.15, .7 + r * .2, 1], k: 4, kind: 0 }); } X.fx.lamp(b.copy(a), '#4fdcff', 8 * k, 1.4 * k, .08); };
     const clear = () => { folk?.forEach(p => p.dispose()); folk = null; };
     const sv = looks(X, move); X.models.salvager ??= X.models.buzzer; /* a body nobody sees: rust_sv.js draws it */
     return {
       reset() { jet = 0; homeT = over = 0; sv.reset(); }, fell: () => sv.fell(), leave() { sv.reset(); clear(); },
       who: Object.fromEntries(Object.entries(ID).map(([k, id]) => [id, o => { const p = folk?.find(p => p.k === k); return p ? p.head(o) : o; }])),
       on: { ...sv.on, boss() { },
-        'h:jump'(d) { if (d.kind === 'jump') return; if (d.kind === 'high' || d.kind === 'long' || d.kind === 'double') knows.push = 1; jet = d.kind === 'long' ? .4 : .55; flame(26, 1.25); snd('whoosh', X.G.hero.pos, 1.2); X.cam.hit(.32); }, 'h:land'() { jet = 0; },
+        'h:jump'(d) { if (d.kind === 'jump') return; if (d.n > 2) knows.push = 1; jet = d.kind === 'long' ? .4 : .5; flame(d.n > 2 ? 30 : 20, d.n > 2 ? 1.15 : 1); if (d.n > 2) X.fx.star(a, .8, '#8fe9ff', .16); snd('whoosh', X.G.hero.pos, 1.2); X.cam.hit(d.n ? .2 : .3); }, 'h:dodge'(d) { if (!d.jet) return; flame(30, 1.2); snd('whoosh', X.G.hero.pos, .8); X.cam.hit(.22); }, 'h:land'() { jet = 0; },
         sailjump({ q }) { a.copy(q.p); snd('sailclap', a); snd('high', a, 1); X.fx.ringUp(a, 2.8, '#fff0d0', .18); X.fx.puff(a, 5, '#f3ead6', .5, 2.4, .5); X.cam.hit(.22); }, winch({ h }) { snd('winch', h.p, 1); },
         pinched({ f, n }) { snd('coin'); snd('leap', f.pos); a.copy(X.G.hero.pos).y += .8; X.fx.scrap(a, min(9, n), ['#f2c14a', '#d99a2a'], false, 4, .5); X.fx.star(a, .7, '#ffd66a', .2); X.ui.sub(`-${n}`); X.G.later.push([1.1, () => X.ui.sub()]); },
         finished() { over = 1; },
@@ -42,7 +42,7 @@ export default {
         if (hm && X.mode === 'play' && hk.h.aims?.length && !G.fight?.boss) { const t = hk.h.aims[0], to = atan2(t[0] - H.pos.x, t[2] - H.pos.z), d = atan2(sin(to - X.cam.yaw), cos(to - X.cam.yaw)); X.cam.yaw += d * min(1, dt * 1.6); }
         hint(X.talking ? '' : noteT > 0 ? note : hm && !knows.off ? hk.shot || knows.shoved ? 'Jump when it lights up' : 'Jump to go faster' : '');
         if (S.boom) set('boom', S.boom.p.x, S.boom.p.y, S.boom.p.z, S.boom.a);
-        if (jet > 0) { jet -= dt; if (H.st === 'air' && H.vel.y > 1) flame(max(1, dt * 150 | 0), .9 * min(1, jet * 4)); } if (hm?.shot && random() < dt * 40) flame(1, .7);
+        { const D = H.dodge; if (D?.jet && D.t < .26) { flame(max(1, dt * 220 | 0), 1); if (random() < dt * 40) X.fx.puff(b.copy(H.pos).setY(H.pos.y + .1), 1, '#cfc4b0', .35, 1.6, .5); } } if (jet > 0) { jet -= dt; if (H.st === 'air' && H.vel.y > 1) flame(max(1, dt * 150 | 0), .9 * min(1, jet * 4)); } if (hm?.shot && random() < dt * 40) flame(1, .7);
         // the smoke on the horizon
         if ((puffT -= dt) < 0) { puffT = .9; for (const p of OWN.smoke) if (X.fx.smoke) X.fx.smoke(p); else X.fx.p({ x: p[0], y: p[1], z: p[2], vx: rnd(4, 7), vy: rnd(7, 10), vz: 0, life: 12, s0: 11, s1: 46, c: [.70, .58, .58], k: .5, kind: 2 }, false); }
       },

@@ -42,6 +42,8 @@ export const HOP = [ // the same from standing
 export const TUCK = full({ hy: 0, rx: .30, sx: .55, cx: .40, nx: .5, level: .15, B: { fx: -.01, fy: .27, fz: .16, fp: .55, fk: .35, arm: [1.0, .25, 1.15, .25], cu: .85 }, R: { cu: 1 } });
 export const STAR = full({ hy: .02, rx: -.05, sx: -.12, cx: -.10, L: { fx: .10, fy: .10, fz: .10, fp: .5, arm: [.3, 1.9, .25], cu: 0, sp: 1 }, R: { fx: .09, fy: .06, fz: -.12, fp: 1.0, arm: [.1, 1.8, .35], cu: 1, wf: .2 } });
 export const LAYOUT = full({ hy: .02, rx: -.12, sx: -.16, cx: -.18, level: .3, L: { fy: .02, fz: -.10, fp: 1.35, arm: [2.75, .8, .12], cu: .2 }, R: { fy: .06, fz: -.03, fp: 1.3, arm: [2.55, .8, .25], cu: 1, wf: .2 } });
+// shot along the ground by the white Dennis: low, both feet just off it, one leg ahead, arms streaming back
+export const DASHED = full({ hy: -.13, hz: .02, rx: .62, sx: .10, cx: -.16, nx: -.40, level: .5, L: { fx: .02, fy: .07, fz: .24, fp: -.12, arm: [-.95, .55, .35], cu: .3, sp: .5 }, R: { fx: .02, fy: .13, fz: -.36, fp: 1.05, arm: [-.80, .60, .45], cu: 1, wx: .3, wf: .4 } });
 export const LONG = full({ hy: .02, rx: 1.02, sx: -.08, cx: -.12, level: .75, L: { fx: 0, fy: .10, fz: -.10, fp: 1.3, arm: [2.75, .25, .15], cu: .1, sp: .4 }, R: { fx: .01, fy: .16, fz: .06, fp: 1.0, arm: [-.35, .5, .5], cu: 1, wx: .6, wf: .4 } });
 export const GLIDE = full({ hy: .02, rx: .34, sx: -.05, cx: -.14, level: .8, L: { fx: .03, fy: .14, fz: -.16, fp: 1.0, fk: .3, arm: [.35, 1.72, .30, -1.1], cu: .1, sp: .9 }, R: { fx: .03, fy: .20, fz: -.06, fp: .8, fk: .3, arm: [.35, 1.66, .4, -1], cu: 1, wx: .3, wf: .4 } });
 // on a rail: sideways like on a board, one boot before the other on the line, knees soft, the arms are the balance

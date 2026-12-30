@@ -17,7 +17,7 @@ export function begin(G) {
 }
 const loose = (G, H, K) => { if (H.hook) { H.hook = null; H.emit('unhook', {}); } };
 // thrown back on to the fort, whatever he presses
-const fling = (G, to) => { const H = G.hero, K = G.sv; loose(G, H, K); K.fly = null; H.leave('double'); H.jumps = 2; H.shot = false; H.m = null; H.inv = max(H.inv, TIME.fling + .5); K.fling = { t: 0, to }; };
+const fling = (G, to) => { const H = G.hero, K = G.sv; loose(G, H, K); K.fly = null; H.leave('double'); H.jumps = 3; H.shot = false; H.m = null; H.inv = max(H.inv, TIME.fling + .5); K.fling = { t: 0, to }; };
 const steer = (H, q, T, k, dt, I) => { q.t += dt; const L = T - q.t; if (I) { I.x = I.z = 0; I.jump = I.melee = I.blow = I.grip = false; } if (L < .05) return true; H.vel.set((q.to.x - H.pos.x) / L, (q.to.y - H.pos.y) / L + k * L, (q.to.z - H.pos.z) / L); return false; };
 export function before(G, dt, I) {
   const K = G.sv ??= fresh(), H = G.hero, z = G.zones.salvager; if (!z) return; let f = boss(G); if (G.fight === z && !f && !z.fin) f = begin(G); const on = !!f && !f.dead, m = K.mast >= 0 ? G.hooks.find(h => h.id === 'a' + (K.mast + 1)) : null;
