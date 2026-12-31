@@ -221,7 +221,7 @@ low([(-51, -152), (-51, -168)]); low([(-14, -193), (0, -193)]); low([(19.4, -190
 # ================================================================ far off: lit houses on the slopes, where nobody comes. Woods on the new land
 def spots(n, z0, z1):
     """places thrown at random, all looked at together: x, z, how far from the way, height, slope, how thick the wood is there"""
-    x, z = q.uniform(-235, 130, n), q.uniform(z0, z1, n); g = lambda a, b: ground(x + a, z + b); return np.stack([x, z, off(x, z), g(0, 0), np.hypot(g(1, 0) - g(-1, 0), g(0, 1) - g(0, -1)) / 2, noise(np.stack([x, 0 * x, z], 1), .045)], 1).tolist()
+    x, z = q.uniform(-235, 130, n), q.uniform(z0, z1, n); g = lambda a, b: ground(x + a, z + b); return np.stack([x, z, was(off, x, z), was(g, 0, 0), np.hypot(was(g, 1, 0) - was(g, -1, 0), was(g, 0, 1) - was(g, 0, -1)) / 2, noise(np.stack([x, 0 * x, z], 1), .045)], 1).tolist()
 W.group = 'far'; q = np.random.RandomState(77); FARH = 0
 for k, (x, z, d, y, st, c) in enumerate(spots(1500, -215, 345)):
     if FARH >= 52 or d < 24 or y < 16 or math.hypot(x, z) < 98 or st > .62 or (x > 15 and z < -90): continue
@@ -232,8 +232,8 @@ for k, (x, z, d, y, st, c) in enumerate(spots(14000, -215, 300)):
     if z < 90 and z > -140 or len(TR) >= 720: continue
     if d < 2.4 or q.uniform() > (.75 if d < 20 else .55) * (.45 + 1.2 * c) or any((x - a) ** 2 + (z - b) ** 2 < 12 for a, b in PINES[-730:]) or any((x - a) ** 2 + (z - b) ** 2 < 58 for a, b in HOUSES): continue
     if y < 14 or st > 1.1 or (abs(x - FX) < 14 and z > 222 and z < 262): continue
-    PINES.append((x, z)); TR.append((x, z)); s = q.uniform(.9, 2.1); W.put(f'pine{k % 4}', x, y, z, k * 77 % 360, s, ('#ffffff', '#e8f4ea', '#f4ecdc')[k % 3])
-    if d < 26: tree(x, y, z, s)
+    PINES.append((x, z)); TR.append((x, z)); s = q.uniform(.9, 2.1); y = gy(x, z); W.put(f'pine{k % 4}', x, y, z, k * 77 % 360, s, ('#ffffff', '#e8f4ea', '#f4ecdc')[k % 3])
+    if d < 26 or steep(x, z) < .95: tree(x, y, z, s)
 for x, z, s in ((-34, 122, 1.3), (-98, 160, 1.6), (-96, 145.6, 1.4), (-41, 157, 1.4), (52, 114, 1.5), (95, 104, 1.6), (77, 121, 1.2), (-143, 170, 1.5), (-159, 176.6, 1.8), (-133, 122.8, 1.3), (-50, 180.4, 1.3), (-101, 178.6, 1.5), (-36, -156, 1.4), (18, -172, 1.3), (-50, -190, 1.5)): y = gy(x, z); W.put('pine%d' % (int(abs(x)) % 4), x, y, z, x * 31 % 360, s); tree(x, y, z, s)
 print('new pines', len(TR), 'far houses', FARH, flush=True)
 E_('slide', 0, 0, 0, id='s3', pts=np.round(S3.P[::4], 2).tolist(), w=S3.w, jumps=[])

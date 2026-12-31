@@ -1,5 +1,5 @@
 // What only happens on Whistle Mountain: slides, icicles, wind, a train that never stands still, a floor that turns. G.snow holds all of it, snow.js draws it
-import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { push } from '../sim/ride.js'; import { rails } from './snow_rails.js'; import { walkIn } from './snow_engine.js'; import { walls } from './snow_walls.js'; import * as Catch from './snow_catch.js'; import { Mover } from '../sim/phys.js';
+import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { push } from '../sim/ride.js'; import { rails } from './snow_rails.js'; import { walkIn } from './snow_engine.js'; import { walls } from './snow_walls.js'; import * as Catch from './snow_catch.js'; import { Mover } from '../sim/phys.js'; import races, { sign } from './snow_slopes.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI } = Math, a = new V3(), b = new V3(), c = new V3(), DOWN = new V3(0, -1, 0), wrap = d => atan2(sin(d), cos(d)), clamp = (x, l, h) => min(h, max(l, x));
 // the train runs above this height. The long run is higher still, but far in the west
 export const aboard = p => p.y > TRAIN && p.x > -300;
@@ -40,7 +40,9 @@ export function ride(G, S, dt, I) {
   S.on = B; if (S.wipe) return; const L = B.L, n = B.n; if (L.len - B.s < 4.5) { H.board = S.on = null; H.st = 'air'; H.kind = 'fall'; H.vel.y = 3.2; H.tAir = 0; H.jumps = 1; H.gnd = null; G.emit('slideend', { L }); return; }
   for (const g of L.gates) if (B.s > g && g > S.gate && !B.up) S.gate = g;
   // too deep: a cloud of snow, and he is back above the last flag
-  if (n.up < -11 || H.pos.y < -4) { S.wipe = .01; G.stats.falls++; H.lock = true; G.emit('wipe', { p: H.pos.clone() }); }
+  // far off beside a run there is no way back on: after a moment that counts as a fall
+  S.lost = L.wide && abs(n.side) > L.wideAt(B.s) + 24 ? (S.lost || 0) + dt : 0;
+  if (n.up < -11 || H.pos.y < -4 || S.lost > 1.2) { S.lost = 0; S.wipe = .01; G.stats.falls++; H.lock = true; G.emit('wipe', { p: H.pos.clone() }); }
   // the same buttons as on the hoverboard: fire is Dennis' motor, duck the edge
   B.boost = push(B, dt, !!I.fire) && !H.lock; B.duck = !!(I.low || I.crouch); if (B.boost !== !!B.blew) { B.blew = B.boost; G.emit('runboost', { on: B.boost }); }
   I.crouch = I.low = I.fire = I.melee = I.throw = I.dodge = I.blow = false;
@@ -109,6 +111,7 @@ function goods(G, S, dt) {
 export const OFF = [2.6, 150.75, 32.4];
 export function arrive(G) { const S = state(G), H = G.hero, k = G.checks.find(c => c.id === 'top'); H.lock = false; H.put(...OFF, PI); H.vel.set(0, 0, 0); S.lift = false; S.tun = null; for (const f of G.foes) if (f.pos.y > TRAIN) { f.gone = true; G.emit('gone', { f }); } G.foes = G.foes.filter(f => !f.gone); if (k && G.check !== k) { G.check = k; G.emit('check', { id: k.id }); } G.emit('top', {}); }
 export default {
+  races,   // against the clock (snow_slopes.js)
   ent(G, e) {
     const S = state(G); if (e.k === 'slide') { const L = new Slide(e); S.slides.push(L); // washers: [from, to, how far left at the start, at the end, how high, how far they sway]
       for (const [s0, s1, a0, a1, h = 0, wave = 0] of e.coins || [[12, L.len - 14, 0, 0, 0, L.w * .42]]) for (let s = s0; s <= s1; s += 3) { const air = L.jumps.some(([j, g]) => s > j - 1 && s < j + g + 1), p = L.at(s, new V3()), d = L.dir(s, a), l = hypot(d.x, d.z), k = a0 + (a1 - a0) * (s - s0) / (s1 - s0) + sin((s - s0) * (wave > 4 ? .042 : .085)) * wave; p.x += d.z / l * k; p.z -= d.x / l * k; L.wash.push({ s, p, h, air, c: null, got: false }); } }
@@ -117,7 +120,7 @@ export default {
     else if (e.k === 'loop') S.loop = new Loop(e); else if (e.k === 'arm') S.arm = { p: new V3(...e.p), h: e.h, k: 0 }; else if (e.k === 'van5') S.van = e; else if (e.k === 'up') S.up = e; else if (e.k === 'hire') S.hire = { p: new V3(...e.p), yaw: (e.a || 0) * PI / 180 }; else if (e.k === 'climb') S.climb = new Slide(e); else if (e.k === 'window') S.window = e; else return false; return true;
   },
   before(G, dt, I) {
-    const S = state(G), H = G.hero, p = H.pos; S.t += dt; Catch.before(G, S, dt, I); ride(G, S, dt, I); train(G, S, dt, I); boarders(G, S, dt); goods(G, S, dt);
+    const S = state(G), H = G.hero, p = H.pos; S.t += dt; sign(G); Catch.before(G, S, dt, I); ride(G, S, dt, I); train(G, S, dt, I); boarders(G, S, dt); goods(G, S, dt);
     // how deep is too deep, here
     let y = .25; if (!G.wet) { G.skin = aboard(p) && p.x > -110 && !H.board && !H.seat ? SNOW : null; if (H.board || H.seat) y = -20; else if (S.hop) y = 200; else if (p.x < -110) y = DEEP; else if (p.y > TRAIN) y = S.rear > .5 && S.rear < 98 && p.z > GAP + .2 || S.rear > 98 && p.z > GAP + .2 ? 900 : SNOW + .1; else if (hypot(p.x, p.z) < 46) y = 138.5; else if (!H.rail && p.x > 100 && p.z > -50 && p.z < 62) y = 62; else if (!H.rail && p.x > 138 && p.z <= -50) y = 31; else if (p.x > (p.z < -140 ? 88 : 87) && p.z <= -50) y = 6; else if (!H.rail && p.x > 36 && p.z < -131 && p.x < (p.z < -140 ? 88 : 80)) y = 27; else if (p.x > 14 && p.x < 104 && p.z < -110) y = 17; }   // off the mountain: caught before he touches the slopes far below, never while he stands on them
     G.floorY = y;

@@ -4,14 +4,14 @@ def steep(x, z): return math.hypot(gy(x + 1, z) - gy(x - 1, z), gy(x, z + 1) - g
 for k in range(5200):
     x, z = q.uniform(-185, 150), q.uniform(-185, 150); R = math.hypot(x, z)
     if R > 190 or R < 47 or abs(R - RING) < 5.5 or abs(z + 124) < 9 and x > -45 or (x > 8 and z < -96): continue
-    d = float(off(np.array([x]), np.array([z]))[0]); c = noise(V(x, 0, z)[None], .045)[0]
+    d = float(was(off, np.array([x]), np.array([z]))[0]); c = noise(V(x, 0, z)[None], .045)[0]
     if d < 2.6 or q.uniform() > (.62 if d < 16 else .16) * (.45 + 1.2 * c) or any((x - a) ** 2 + (z - b) ** 2 < 9.6 for a, b in PINES[-900:]): continue
     if climb_near(np.array([x]), np.array([z]))[0][0] < 7.5: continue
-    if gy(x, z) < 14 or steep(x, z) > 1.15 or len(PINES) >= 330: continue
+    if was(gy, x, z) < 14 or was(steep, x, z) > 1.15 or len(PINES) >= 330: continue
     PINES.append((x, z)); s = q.uniform(.8, 1.9)
     if any(math.hypot(x - a, z - b) < 1.5 for a, b in ((-108.9, 86.7), (28.3, 135.3))): continue        # a chalet stands there now (vast_whistle.py)
     y = gy(x, z); W.put(f'pine{k % 4}', x, y, z, k * 77 % 360, s, ('#ffffff', '#e8f4ea', '#f4ecdc')[k % 3])
-    if d < 45: tree(x, y, z, s)
+    if d < 45 or steep(x, z) < .95: tree(x, y, z, s)
 print('pines', len(PINES), flush=True)
 def man(x, y, z, a, s=1.): E_('snowman', x, y, z, a, sc=s)
 man(16, 106, 107.4, 200); man(33, 106, 108, 215, 1.2); man(-70, 96, 91.6, 170); man(-83, 96, 82, 110, 1.15); man(-56.5, 96, 92.4, 190, .8); man(12.4, 30, -111, 240); man(-32, 30, -131, 60, 1.1); man(-9, 150.7, 36, 150, .9)

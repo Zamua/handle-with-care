@@ -21,7 +21,7 @@ export class Park {
   // where things stand, from what has been done
   look() { const D = this.G.done; this.mode = D.has('part:pendulum') ? 'done' : D.has('z:park1') ? 'swap' : D.has('park:swan') ? 'fight' : 'swing'; }
   get zone() { return this.G.zones.park1; }
-  say(id) { const G = this.G; if (G.said.has(id)) return false; G.said.add(id); G.emit('say', { id }); return true; }
+  say(id) { const G = this.G; if (G.race || G.said.has(id)) return false; G.said.add(id); G.emit('say', { id }); return true; }
   // ---- the swing: a is its angle, + is towards the pond
   hang(dt, a_) { const s = this.seat, L = K.L, x = this.pin.x + L * sin(a_), y = this.pin.y - L * cos(a_) - K.DROP, z = this.pin.z; if (dt > 0) { s.vel.set((x - s.pos.x) / dt, (y - s.pos.y) / dt, 0); if (s.vel.lengthSq() > 900) s.vel.set(0, 0, 0); } this.w = dt > 0 ? wrap(a_ - this.a) / dt : 0; this.a = a_; s.pos.set(x, y, z); }
   swing(dt, I) {
@@ -85,11 +85,11 @@ export class Park {
   step(dt, I) {
     const G = this.G, H = G.hero, z = this.zone, far = hypot(H.pos.x - this.p.x, H.pos.z - this.p.z); this.t += dt; this.far = far; if (z && this.mode !== 'fight' && !z.fin) z.on = true; this.seat.on = this.mode !== 'done'; this.swan.on = true;
     if (far > 190 && this.mode !== 'ride') return; const met = G.done.has('park:met');
-    if (this.mode === 'swing') { this.swing(dt, I); this.circle(dt); if ((met || due(G, 'pendulum')) && !G.fight && !H.dead && !H.lock) { if (!met && far < 34) this.say('p_see'); if (!met && !H.seat && H.st === 'ground' && hypot(H.pos.x - this.goal.x, H.pos.z - this.goal.z) < 5.5 && abs(H.pos.y - this.goal.y) < 2.5) { G.done.add('park:met'); G.emit('say', { id: 'p_meet' }); } } if (met && far < 26 && (this.help += dt) > 20) this.say('p_high'); }
+    if (this.mode === 'swing') { this.swing(dt, I); this.circle(dt); if ((met || due(G, 'pendulum')) && !G.race && !G.fight && !H.dead && !H.lock) { if (!met && far < 34) this.say('p_see'); if (!met && !H.seat && H.st === 'ground' && hypot(H.pos.x - this.goal.x, H.pos.z - this.goal.z) < 5.5 && abs(H.pos.y - this.goal.y) < 2.5) { G.done.add('park:met'); G.emit('say', { id: 'p_meet' }); } } if (met && far < 26 && (this.help += dt) > 20) this.say('p_high'); }
     else if (this.mode === 'ride') { this.swing(dt); this.flight(dt); }
     else if (this.mode === 'fight') { this.put(dt, this.rest(), -PI / 2); if (z.fin) { this.mode = 'swap'; this.ev = null; this.wait = 2.6; G.later.push([.8, () => this.say('p_gone')]); } else if (G.fight === z) { this.wild(dt); this.away = far > 34 ? (this.away || 0) + dt : 0; if (this.away > 5) { this.away = 0; this.ev = null; G.clearFight(); } } else { this.ev = null; this.A += (.08 - this.A) * min(1, dt); this.ph += 2 * PI / K.T * dt; this.hang(dt, this.A * sin(this.ph)); } }
     else if (this.mode === 'swap') { this.put(dt, this.rest(), -PI / 2); this.A += (.06 - this.A) * min(1, dt); this.ph += 2 * PI / K.T * dt; this.hang(dt, this.A * sin(this.ph)); this.wait = (this.wait ?? 1) - dt; if (this.wait < 0 && far < 24 && H.st === 'ground' && !H.seat && !H.dead && !H.lock && !G.fight && !this.asked) { this.asked = true; G.emit('say', { id: 'p_swap' }); } }
-    else { this.hung(dt); if (far < 13 && !G.fight && G.done.has('met:dot') && !this.greet) { this.greet = true; if (!this.say('p_hi')) G.emit('say', { id: 'p_hi2' }); } else if (far > 60) this.greet = false; }
+    else { this.hung(dt); if (far < 13 && !G.fight && !G.race && G.done.has('met:dot') && !this.greet) { this.greet = true; if (!this.say('p_hi')) G.emit('say', { id: 'p_hi2' }); } else if (far > 60) this.greet = false; }
     this.play(dt); if (H.dead) this.on = 0;
   }
   // he can't walk off the plank by mistake, only jump. What stands on the swan turns with it, and whoever jumps off the swing keeps its speed

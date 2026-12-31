@@ -36,8 +36,8 @@ class Run:
         return D, l, y
 RING, RINGY = 62., 128.       # the railway goes round the mountain here
 S1 = Run('s1', [(8, 106, 101), (-4, 103, 101), (-18, 98.8, 97), (-30, 96.4, 91), (-38, 96, 87)], 5.)
-part('snow_run.py')      # S2
-part('vast_snow.py'); RUNS = [S1, S2, S3]
+part('snow_run.py'); part('snow_slopes.py')      # S2, and the slopes for the races
+part('vast_snow.py'); RUNS = [S1, S2, S3, *SLOPES]
 PADS = [(24, 101, 17, 10, 106.), (-58, 75, 23, 17, 96.), (-10, -121, 26, 18.5, 30.), (0, 4, 33, 40, 150.), (99, -124, 9, 8, 30.), (-82, 64, 7, 7, 96.), (PEAK[0], PEAK[2], 9, 8, PEAK[1])]       # x, z, half size, height: flat ground
 part('snow_climb.py')
 RR = [0, 44, 70, 100, 130, 172, 240, 330]; HH = [152, 150, 118, 84, 50, 6, -26, -40]
@@ -59,6 +59,11 @@ def ground(x, z):
 def off(x, z):
     """how far from ground that is made to be walked on"""
     return np.minimum.reduce([np.maximum(q, 0) for q in land(x, z)[0]] + [np.hypot(np.maximum(np.abs(x - a) - c, 0), np.maximum(np.abs(z - b) - e, 0)) for a, b, c, e, _ in PADS] + [(lambda n: np.maximum(n[0] - r_.wide(n[1]) * 1.3, 0))(r_.near(x, z)) for r_ in RUNS])
+def was(f, *a):
+    """what f says of the mountain without the slopes for the races: whatever is thrown at random asks this, so that it falls where it always has"""
+    r_, w_ = RUNS[:], WEST[:]; RUNS[:], WEST[:] = r_[:3], w_[:1]
+    try: return f(*a)
+    finally: RUNS[:], WEST[:] = r_, w_
 def icy(P):
     k = lakeice(P)
     for r_ in RUNS: D, l, a, y = r_.near(P[:, 0], P[:, 2]); k = np.maximum(k, np.clip((r_.wide(l) * .74 - np.abs(a)) / 1.2, 0, 1) * np.clip(l / 5, 0, 1) * np.clip((r_.len - l) / 6, 0, 1) * r_.ice(l, P))
@@ -143,7 +148,7 @@ def hire(x, y, z):
         W.box((-4.15, .22, -.18), (2.9, 1.86, .10), M('planks', '#c79a6a', 1.4), bevel=.02); W.box((-4.15, 2.08, -.14), (3.1, .12, .42), SNOWP, bevel=.05, solid=False); [W.box((k, -.3, -.28), (.16, 2.4, .12), TIMB, bevel=.02) for k in (-2.95, -5.35)]
 hire(18.2, Y, 101)
 E_('slide', 0, 0, 0, id='s1', pts=np.round(S1.P[::4], 2).tolist(), w=S1.w, jumps=[])
-run_ents()
+run_ents(); slope_ents()
 # ================================================================ B the village
 Y = 96.; VX, VZ = -58, 75
 E_('check', -42, Y, 85, 270, id='village', r=5); E_('npc', -47, Y, 72, 120, id='master1'); E_('say', -45, Y, 82, id='s_village', r=6)
@@ -237,9 +242,9 @@ for i in (16, 30, 44, 58):
 # ================================================================ F the train. It stands still, at 300, and runs to -z
 T0 = 300.; part('snow_train.py')
 # ================================================================ G the top
-part('snow_top.py'); part('snow_dress.py'); dress_run(); part('vast_whistle.py')
+part('snow_top.py'); part('snow_dress.py'); dress_run(); dress_slopes(); part('vast_whistle.py')
 
-ROUTE = [np.array([(24, 101), (8, 101)], float), S1.P[::8, [0, 2]], np.array([(-38, 87), (-58, 76), (-79, 66)], float), S2.P[::24, [0, 2]], np.array([(-34, -118), (-10, -121), (15, -124), (103, -124)], float), P_[:, [0, 2]]]
+ROUTE = [np.array([(24, 101), (8, 101)], float), S1.P[::8, [0, 2]], np.array([(-38, 87), (-58, 76), (-79, 66)], float), S2.P[::24, [0, 2]], *[r_.P[::24, [0, 2]] for r_ in SLOPES], np.array([(-34, -118), (-10, -121), (15, -124), (103, -124)], float), P_[:, [0, 2]]]
 def near(c):
     d = np.full(len(c), 1e9)
     for r_ in ROUTE:
@@ -249,6 +254,8 @@ def near(c):
     return np.where((c[:, 1] > 250) & (c[:, 0] > -300), np.maximum(np.abs(np.where(c[:, 1] > 390, (c[:, 0] + 50) % 100 - 50, c[:, 0])) - 6, 0) * 1.2, np.where(c[:, 0] > 400, 5., np.maximum(d - 7, 0) + np.maximum(0, 6 - c[:, 1]) * 4))
 if __name__ == '__main__':
     quick = 'quick' in sys.argv; E_('walls', w=[[round(float(v), 2) for v in x] for x in WALLS]); LIGHT = dict(az=290, el=30, sun=[1., .86, .66], sunI=4.4, sky=[1.0, 1.16, 1.42], ground=(.60, .65, .72))
+    if 'dry' in sys.argv:       # only what is solid, without light, for dev/snow-slopes.mjs before anything is baked
+        S_ = [p for p in W.P if p['solid']]; np.concatenate([p['v'][p['t']].reshape(-1, 9) for p in S_]).astype('<f4').tofile('/tmp/snow_solid.f32'); np.concatenate([np.full(len(p['t']), p['tag'] if p.get('tag') is not None else p['layer']) for p in S_]).astype(np.uint8).tofile('/tmp/snow_solid.u8'); json.dump(W.ents, open('/tmp/snow_ents.json', 'w'), default=lambda q: q.tolist() if hasattr(q, 'tolist') else float(q)); print('triangles', sum(len(p['t']) for p in W.P if p['show']), 'solid', sum(len(p['t']) for p in S_)); sys.exit()
     from PIL import Image
     Image.fromarray(np.zeros((8, 8), np.uint8)).save('public/snow_sea.png')
     W.extra = dict(snow=1)

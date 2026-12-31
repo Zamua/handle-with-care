@@ -17,47 +17,52 @@ class Piste(Run):
         for at, gap, deep in s.jumps: e = noise(np.stack([a, 0 * a, a * 0 + at], -1), .3) * 1.1; y = y + 2.5 * np.clip((l - at + 11) / 11, 0, 1) ** 2 * (l < at + e) - deep * ((l >= at + e) & (l < at + gap + e))
         return D, l, y
 S2 = Piste(); PEAK = S2.P[0] - V(6, 0, 0); print('run', round(S2.len), 'm, from', round(S2.P[0][1]), flush=True)
+WEST = [S2]       # every run that lies on it; snow_slopes.py adds the ones for the races
 def backridge(x, z):
     """the mountain that carries the run: high beside it here, falling away there, down into the cloud further out"""
     if not len(x): return np.zeros(0)
-    Q = S2.Q; D = np.hypot(x[:, None] - Q[None, :, 0], z[:, None] - Q[None, :, 2]); m = D.min(1); w = np.exp(-(D - m[:, None]) / 14); y = (w * Q[None, :, 1]).sum(1) / w.sum(1); p = np.stack([x, 0 * x, z], -1); wall = 62 * np.clip(noise(p + V(40, 0, 11), .0095) * 2.1 + .16, -.55, 1.3); t = np.clip((m - 26) / 75, 0, 1); t = t * t * (3 - 2 * t)
+    Q = np.concatenate([r_.Q for r_ in WEST]); D = np.hypot(x[:, None] - Q[None, :, 0], z[:, None] - Q[None, :, 2]); m = D.min(1); w = np.exp(-(D - m[:, None]) / 14); y = (w * Q[None, :, 1]).sum(1) / w.sum(1); p = np.stack([x, 0 * x, z], -1); wall = 62 * np.clip(noise(p + V(40, 0, 11), .0095) * 2.1 + .16, -.55, 1.3); t = np.clip((m - 26) / 75, 0, 1); t = t * t * (3 - 2 * t)
     return y + 1.5 + wall * t + noise(p, .035) * 9 * t + noise(p, .11) * 2.2 * t - .72 * np.maximum(m - 105 + 25 * noise(p, .02), 0)
 def westside(patch):
-    for x0 in range(-1560, -240, 40):
-        for z0 in range(-480, 480, 40):
-            g = np.linspace(0, 40, 9); X, Z = np.meshgrid(x0 + g, z0 + g); d = float(S2.near(X, Z)[0].min())
+    for x0 in range(-1720, -240, 40):
+        for z0 in range(-560, 680, 40):
+            g = np.linspace(0, 40, 9); X, Z = np.meshgrid(x0 + g, z0 + g); d = min(float(r_.near(X, Z)[0].min()) for r_ in WEST)
             if d > 420 or float(ground(X, Z).max()) < -12: continue
             W.group = 'main' if d < 70 else 'far'
             if d < 30: [patch(x0 + i, z0 + j, 16 if float(off(X[:5, :5] + i, Z[:5, :5] + j).min()) < 5 else 8, 20.) for i in (0, 20) for j in (0, 20)]
             else: patch(x0, z0, 8 if d < 130 else 4, 40.)
     W.group = 'main'
-def along(l, a=0.):
-    """a point of the run: l metres down it, a metres to the left, and which way it goes there"""
-    i = min(len(S2.P) - 1, int(l / S2.s[1])); d = S2.d[i]; x, z = S2.P[i][0] + d[2] * a, S2.P[i][2] - d[0] * a; return x, gy(x, z), z, math.degrees(math.atan2(d[0], d[2]))
+def along(l, a=0., S=S2):
+    """a point of a run: l metres down it, a metres to the left, and which way it goes there"""
+    i = min(len(S.P) - 1, int(l / S.s[1])); d = S.d[i]; x, z = S.P[i][0] + d[2] * a, S.P[i][2] - d[0] * a; return x, gy(x, z), z, math.degrees(math.atan2(d[0], d[2]))
 # ---- the lift: it leaves the village into a cloud and comes out of it below the peak
 LIFTA = [(-82, 99.4, 63.5), (-112, 110, 70), (-150, 130, 79), (-188, 151, 89)]; LIFTB = [(-1458, PEAK[1] - 20, 16), (-1431, PEAK[1] + 12, 23), (-1396, PEAK[1] + 12, 33), (PEAK[0] - 6, PEAK[1] + 3.4, PEAK[2] + 3)]
 def run_ents():
     k = np.arange(0, len(S2.P), 8); w = lambda l: round(float(S2.wide(l)), 1)
     E_('slide', 0, 0, 0, id='s2', pts=np.round(S2.P[k], 2).tolist(), w=S2.w, wide=[w(S2.s[i]) for i in k], jumps=[[a, b] for a, b, _ in GAPS], coins=[[30, 90, 0, 0], [118, 146, -7, -7], [158, 172, -7, -7, 2.4], [240, 318, 0, 0], [330, 352, 5, 5], [366, 384, 5, 5, 3.2], [425, 640, 0, 0, 0, 9], [706, 712, 0, 0, 2.], [790, 860, 5.5, 5.5], [880, 950, -5.5, -5.5], [1000, 1090, 0, 0, 0, 4], [1160, 1188, -8, -8], [1202, 1218, -8, -8, 2.8], [1266, 1279, 0, 0, 2.2], [1350, 1378, 7, 7], [1392, 1408, 7, 7, 2.8], [1430, 1458, -5, -5], [1474, 1494, -5, -5, 3.4], [1520, 1600, 0, 0, 0, 3]], checks=[8, 330, 640, 975, 1205])
     E_('seat', -80.4, 96, 65.5, 270, up=LIFTA, top=LIFTB)
-def dress_run():
-    ORG, BLU, WHT = M('plain', '#f0702a'), M('plain', '#2f62c9'), M('plain', '#f6efe2')
-    # poles along both sides, so that one sees where it goes and how fast it is
-    for i, l in enumerate(np.arange(30, S2.len - 60, 24)):
-        if any(a - 3 < l < a + g + 3 for a, g, _ in GAPS) or CAVE[0] - 4 < l < CAVE[1] + 4: continue
-        for sg in (-1, 1): x, y, z, _ = along(l, sg * float(S2.wide(l)) * 1.02); W.cyl((x, y - .4, z), .055, 2.3, ORG if sg > 0 else BLU, 7, solid=False); W.cyl((x, y + 1.35, z), .062, .22, WHT, 7, solid=False)
-    # ramps of planks with a red lip
+ORG, BLU, WHT = M('plain', '#f0702a'), M('plain', '#2f62c9'), M('plain', '#f6efe2')
+def poles(S, clear=()):
+    """along both sides, so that one sees where it goes and how fast it is"""
+    for i, l in enumerate(np.arange(30, S.len - 60, 24)):
+        if any(a - 3 < l < a + g + 3 for a, g, _ in S.jumps) or any(a - 4 < l < b + 4 for a, b in clear): continue
+        for sg in (-1, 1): x, y, z, _ = along(l, sg * float(S.wide(l)) * 1.02, S); W.cyl((x, y - .4, z), .055, 2.3, ORG if sg > 0 else BLU, 7, solid=False); W.cyl((x, y + 1.35, z), .062, .22, WHT, 7, solid=False)
+def ramps(S, KICKS):
+    """ramps of planks with a red lip"""
     for l, a, w, h in KICKS:
-        L, n = 9., 9; x, _, z, yw = along(l - L, a); g = np.linspace(0, 1, n + 1); d = V(math.sin(math.radians(yw)), 0, math.cos(math.radians(yw))); e = V(d[2], 0, -d[0]); y1 = along(l, a)[1]; base = [gy(*(V(x, 0, z) + d * L * t)[[0, 2]]) for t in g]; C = [V(x, 0, z) + d * L * t + V(0, b_ - .12 + (h + .12) * t ** 1.8, 0) for t, b_ in zip(g, base)]
+        L, n = 9., 9; x, _, z, yw = along(l - L, a, S); g = np.linspace(0, 1, n + 1); d = V(math.sin(math.radians(yw)), 0, math.cos(math.radians(yw))); e = V(d[2], 0, -d[0]); y1 = along(l, a, S)[1]; base = [gy(*(V(x, 0, z) + d * L * t)[[0, 2]]) for t in g]; C = [V(x, 0, z) + d * L * t + V(0, b_ - .12 + (h + .12) * t ** 1.8, 0) for t, b_ in zip(g, base)]
         for i in range(n):
             p, q = C[i], C[i + 1]; m = REDR.but(layer='plain') if i == n - 1 else TIMB; W.quad(p - e * w / 2, q - e * w / 2, q + e * w / 2, p + e * w / 2, m) if np.cross(q - p, e)[1] > 0 else W.quad(p + e * w / 2, q + e * w / 2, q - e * w / 2, p - e * w / 2, m)
             for sg in (-1, 1): s_ = e * sg * w / 2; f_ = [p + s_, q + s_, q + s_ - V(0, h + 1.5, 0), p + s_ - V(0, h + 1.5, 0)]; W.quad(*f_, TIMBD, solid=False); W.quad(*f_[::-1], TIMBD, solid=False)
         b_ = C[-1]; f_ = [b_ + e * w / 2, b_ - e * w / 2, b_ - e * w / 2 - V(0, h + 1.5, 0), b_ + e * w / 2 - V(0, h + 1.5, 0)]; W.quad(*f_, TIMBD, solid=False); W.quad(*f_[::-1], TIMBD, solid=False)
         for sg in (-1, 1): r_ = b_ + e * sg * (w / 2 + .3); W.cyl((r_[0], r_[1] - h - 1, r_[2]), .07, h + 3.4, WHT, 8, solid=False); pennant(r_ + V(0, 1.4, 0), d, ORG)
-    # flags at the edges of the great gaps
-    for at, gap, _ in GAPS:
+def gapflags(S):
+    """flags at the edges of the great gaps"""
+    for at, gap, _ in S.jumps:
         for sg in (-1, 1):
-            for k in (.55, .9): x, y, z, yw = along(at - 3, sg * k * float(S2.wide(at))); W.cyl((x, y - .3, z), .07, 3.6, WHT, 8, solid=False); pennant(V(x, y + 2.3, z), V(math.sin(math.radians(yw)), 0, math.cos(math.radians(yw))), REDR.but(layer='plain'))
+            for k in (.55, .9): x, y, z, yw = along(at - 3, sg * k * float(S.wide(at)), S); W.cyl((x, y - .3, z), .07, 3.6, WHT, 8, solid=False); pennant(V(x, y + 2.3, z), V(math.sin(math.radians(yw)), 0, math.cos(math.radians(yw))), REDR.but(layer='plain'))
+def dress_run():
+    poles(S2, [CAVE]); ramps(S2, KICKS); gapflags(S2)
     # the cave of ice
     n, m = 58, 26; ls = np.linspace(*CAVE, n); t = np.linspace(-.16 * pi, 1.16 * pi, m); rr = 13.5
     def shell(R, up, seed, rough):
@@ -80,13 +85,15 @@ def dress_run():
     def plant(l, a, s, k):
         x, y, z, _ = along(l, a)
         if any((x - b) ** 2 + (z - c) ** 2 < 10 for b, c in K[-260:]): return
-        K.append((x, z)); W.put(f'pine{k % 4}', x, y, z, k * 77 % 360, s, ('#ffffff', '#e8f4ea', '#f4ecdc')[k % 3]); D = S2.near(np.array([x]), np.array([z]))
-        if D[0][0] < float(S2.wide(D[1][0])) * 1.5 + 6: tree(x, y, z, s * .8)
+        K.append((x, z))
+        if any(float((n_ := r_.near(np.array([x]), np.array([z])))[0][0]) < float(r_.wide(n_[1][0])) * 1.2 + 1 for r_ in WEST[1:]): return
+        W.put(f'pine{k % 4}', x, y, z, k * 77 % 360, s, ('#ffffff', '#e8f4ea', '#f4ecdc')[k % 3]); D = S2.near(np.array([x]), np.array([z]))
+        if D[0][0] < float(S2.wide(D[1][0])) * 1.5 + 6 or steep(x, z) < .95: tree(x, y, z, s * .8)
     for k in range(3400):
         l, sg = q.uniform(45, S2.len - 150), q.choice((-1, 1)); a = float(S2.wide(l)) * 1.22 + 1.5 + q.uniform(0, 1) ** 1.7 * 75
         if CAVE[0] - 8 < l < CAVE[1] + 8 and a < 21 or any(at - 5 < l < at + g + 5 and a < 30 for at, g, _ in GAPS): continue
         x, y, z, _ = along(l, sg * a); D = S2.near(np.array([x]), np.array([z]))
-        if D[0][0] < float(S2.wide(D[1][0])) * 1.2 + 1 or steep(x, z) > 1.1 or q.uniform() > .22 + 1.1 * noise(V(x, 0, z)[None], .03)[0] + .35 * (WOODS[0] - 30 < l < WOODS[1] + 20) or len(K) > 900: continue
+        if D[0][0] < float(S2.wide(D[1][0])) * 1.2 + 1 or was(steep, x, z) > 1.1 or q.uniform() > .22 + 1.1 * noise(V(x, 0, z)[None], .03)[0] + .35 * (WOODS[0] - 30 < l < WOODS[1] + 20) or len(K) > 900: continue
         plant(l, sg * a, q.uniform(.9, 2.1), k)
     print('pines on the run', len(K), flush=True); K.clear()
     for l in np.arange(WOODS[0] + 12, WOODS[1] - 14, 8.5):

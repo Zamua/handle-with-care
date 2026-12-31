@@ -12,3 +12,5 @@ export { covers } from '../src/places/stacker_moves.js';
 export { SIZE, Round, FLY } from '../src/places/city_life.js';
 export * as bouts from '../src/sim/bouts.js';
 export { rails } from '../src/places/snow_rails.js';
+export { Race, coursesOf, spotOf, racesFrom, racesMerge } from '../src/sim/races.js';
+export * as sky from '../src/places/city/sky.js'; export * as skyTracks from '../src/places/city/sky_tracks.js';

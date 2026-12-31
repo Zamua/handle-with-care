@@ -1,7 +1,7 @@
 // Rails along the long run in level 4: he comes down on one and slides, forward, backward or with the board across (rules: sim/grind.js, sim/board.js). All of it is made here from the snow as it lies, so it needs no bake
 import * as THREE from 'three'; import { Lines, GR } from '../sim/grind.js'; const V3 = THREE.Vector3, { min, max, hypot, abs } = Math, DOWN = new V3(0, -1, 0), a = new V3(), d = new V3();
 // [from, to: metres down the run, how far left of its middle at the start and at the end, how far it swings out in between]
-export const RAILS = { s2: [[108, 138, 3, 3], [238, 312, 6, 5, 1.5], [688, 722, -5, -5], [858, 902, 0, 0], [1112, 1146, -4, -4], [1248, 1294, 7, 7], [1406, 1450, -3, 3], [1492, 1524, 4, 4], [1518, 1552, -1, -1]] };
+export const RAILS = { s2: [[108, 138, 3, 3], [238, 312, 6, 5, 1.5], [688, 722, -5, -5], [858, 902, 0, 0], [1112, 1146, -4, -4], [1248, 1294, 7, 7], [1406, 1450, -3, 3], [1492, 1524, 4, 4], [1518, 1552, -1, -1]], s4: [[420, 454, 6, 6]], s6: [[606, 636, 5, 5], [728, 762, -6, -6]] };
 const HIGH = .55, STEP = 2;
 // how high the snow is there; null: a hole
 const snow = (ph, p) => { const h = ph.ray(a.set(p.x, p.y + 5, p.z), DOWN, 9, true); return h && h.n.y > .5 ? h.p.y : null; };

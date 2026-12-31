@@ -113,6 +113,12 @@ Magenta, a diamond (the swing ring is blue and round, magnet steel is blue with 
 - When it is lit, the throw goes to it. The words come only while he sees it, and never again after three.
 - How to add one: the head of `src/sim/knock.js`. Tests: `dev/knock.mjs`, `dev/knock-page.mjs`.
 
+## Races against the clock (2026-12-31)
+- Shared by all places: `src/sim/races.js` (count, clock, gates, record, solder), `src/races.js` (list, clock on the picture, page after it). What a place brings stands at the head of the first one. Example: `src/places/snow_slopes.js`.
+- Solder once per course, for beating its time. After that it is free play for a better time.
+- The list shows a course's way, how hard it is, the time to beat and the solder it pays, a tick once it is won. No words beyond that.
+- Whistle Mountain: Hurdles, Slalom, The long run, Snowballs, chosen at the map board beside the ski lift. Times are set so that somebody who only steers and jumps now and then misses them, and somebody who boosts and ducks makes them with a mistake or two. Test: `dev/snow-slopes.mjs`.
+
 ## Dialogue rules
 Since 2026-12-26: not too clever, not too many jokes at once. A child of eight has to follow every line on the first hearing.
 Do:

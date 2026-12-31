@@ -1,7 +1,7 @@
 // The map on the pause page: a small one of what is round him, and behind it a large one of the whole place, which can be pulled about and brought nearer.
 // Seen from above and drawn from what is solid: high is light, low is dark, and every edge has a line
 import { goalOf, favorsOf } from './places/goals.js';
-const { sin, cos, min, max, abs, hypot, ceil, floor, PI } = Math, clamp = (x, l, h) => min(h, max(l, x)), NAN = '#e8559a', GOAL = '#ffc21e', VAN = '#4f9fe0', FAVOR = '#62d08a', INK = '#2b1a10', SEA = [122, 168, 178], NEAR = 7;
+const { sin, cos, min, max, abs, hypot, ceil, floor, PI } = Math, clamp = (x, l, h) => min(h, max(l, x)), NAN = '#e8559a', GOAL = '#ffc21e', VAN = '#4f9fe0', RACE = '#4db35a', FAVOR = '#62d08a', INK = '#2b1a10', SEA = [122, 168, 178], NEAR = 7;
 // box: what the large map shows of a place, x and z in metres. land: where its ground ends in a straight cut; beyond it the last of it goes on, or the picture would show the cut.
 // sea: what lies below is water. lid: nothing above it counts (over the wood hang the rooms of a film). turn: a long narrow place lies on its side
 const TOWN = { box: [-190, -165, 118, 146], land: [-203, -170, 108, 138], sea: -.3 }, MAPS = {
@@ -69,7 +69,7 @@ function signs(ctx, G, V, z, big, shut) {
   if (big) for (const r of G.rails) { ctx.beginPath(); for (const p of r.pt) ctx.lineTo(X(p.x, p.z), Z(p.x, p.z)); line(2, 'rgba(43,26,16,.6)'); }
   const H = G.hero.pos; put(H, { hob: true, body() { return [[this.x, this.y, 13 * z]]; } });
   for (const [p, col] of [...goals(G).map(p => [p, GOAL]), ...favors(G).map(p => [p, FAVOR])]) put(p, { pin: col, name: p.who, body() { return [[this.x, this.y - 18 * z, 11.5 * z], [this.x, this.y - 3 * z, 4 * z]]; } });
-  const S = []; for (const o of G.vendors || []) if (!S.some(q => hypot(q.x - o.p.x, q.z - o.p.z) * V.s < 30 * z)) { S.push(o.p); put(o.p, { r: R, col: NAN, name: 'Nan\'s' }); } if (G.van && G.van.pos.y > -20) put(G.van.pos, { r: R, col: VAN, name: 'Van' });
+  const S = []; for (const o of G.vendors || []) if (!S.some(q => hypot(q.x - o.p.x, q.z - o.p.z) * V.s < 30 * z)) { S.push(o.p); put(o.p, { r: R, col: NAN, name: 'Nan\'s' }); } if (G.van && G.van.pos.y > -20) put(G.van.pos, { r: R, col: VAN, name: 'Van' }); const q = G.rules?.races?.at, o = typeof q === 'function' ? q(G) : q; if (o) put({ x: o.p[0], z: o.p[2] }, { r: R, col: RACE, name: 'Races' });
   room(L); if (big) names(ctx, L, W, T, z, shut);
   for (const o of L) if (o.r && hypot(o.x - o.x0, o.y - o.y0) > o.r) { ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x0, o.y0); line(2.5, INK); disc(o.x0, o.y0, 3 * z, INK); }
   for (const o of L) if (o.r) { disc(o.x, o.y, 8 * z, o.col); line(2.5, INK); }

@@ -19,7 +19,7 @@ export class Rails {
     pipe.end(); leg.end(); this.L = [pipe, leg];
   }
   tick(dt, B, rails, far) {
-    const { X, a } = this, { fx } = X; if (!this.L && rails) this.build(rails); if (this.L && this.far !== far) { this.far = far; for (const m of this.L) { m.dirty = true; for (const l of m.L) l.m.visible = !far; } } const q = B?.on; this.hum = max(0, min(1, this.hum + (q ? 9 : -9) * dt)); if (!q) { this.gap = 0; return false; }
+    const { X, a } = this, { fx } = X; if (!this.L && rails.length) this.build(rails); if (this.L && this.far !== far) { this.far = far; for (const m of this.L) { m.dirty = true; for (const l of m.L) l.m.visible = !far; } } const q = B?.on; this.hum = max(0, min(1, this.hum + (q ? 9 : -9) * dt)); if (!q) { this.gap = 0; return false; }
     const T = X.T, c = q.c || 0; X.audio.grind?.set(.16 * this.hum * (1 + abs(c) * .7), 2300 * (.62 + .022 * B.v) + sin(T * 13) * 160); if ((this.gap = (this.gap || 0) + B.v * dt) > 9) { this.gap = 0; X.snd('clack', X.G.hero.pos, .2); }
     const s = sin(B.yaw), o = cos(B.yaw), P = X.G.hero.pos, back = abs(sin(B.tail)) > .7 ? .1 : .5; a.set(P.x - s * back, P.y + .02, P.z - o * back); for (let i = 3 * dt * 60 * min(1, B.v / 16) + random() | 0; i > 0; i--) fx.p({ x: a.x, y: a.y, z: a.z, vx: s * B.v * .3 + X.rnd(-1.8, 1.8), vy: X.rnd(.6, 3.6), vz: o * B.v * .3 + X.rnd(-1.8, 1.8), g: 13, drag: .8, life: X.rnd(.10, .30), s0: .015, s1: .004, c: [1, .66, .26], k: 13, kind: 1, long: 15, pow: .7 }); if (random() < dt * 24) fx.lamp(a, '#ffa648', 4.5, 1.2, .08); return true;
   }

@@ -1,5 +1,5 @@
 // The rules that hold only in the city: the board, and everybody who is on the move
-import * as THREE from 'three'; import { Hover } from '../sim/hover.js'; import { ride, told } from '../sim/ride.js'; import { Life } from './city_life.js'; import { Fauna } from './city_fauna.js'; import { Mover } from '../sim/phys.js'; import { overhear } from './city/overhear.js'; import { PARTS } from './city/parts.js';
+import * as THREE from 'three'; import { Hover } from '../sim/hover.js'; import { ride, told } from '../sim/ride.js'; import { Life } from './city_life.js'; import { Fauna } from './city_fauna.js'; import { Mover } from '../sim/phys.js'; import { overhear } from './city/overhear.js'; import { PARTS } from './city/parts.js'; import { races } from './city/sky.js';
 const V3 = THREE.Vector3, { hypot, abs, min, max, sin, cos, PI } = Math, NONE = () => false; export const state = G => G.city ??= { board: null, life: null, streets: null, spots: null, seen: NONE, lifts: [], hear: null, wake: () => wake(G, G.city) };
 // the people and animals. A scene may ask for them before the first step of play
 const wake = (G, S) => { if (!S.streets || S.life) return; S.life = new Life(G.ph, S.streets, S.spots, S.lifts); S.life.around(G.nudge?.people); S.life.keep = S.keep ??= []; S.fauna = new Fauna(S.life, S.streets.blocks); };
@@ -28,12 +28,12 @@ export const SEA = { b: 340, r: 150 };
 export function people(G) { const S = state(G); S.wake(); return S.life; }
 export default {
   // everybody here lives here: empty hands, until somebody starts a fight
-  calm: true, taps: G => PARTS.flatMap(p => p.taps?.(G) || []),
+  races, calm: true, taps: G => PARTS.flatMap(p => p.taps?.(G) || []),
   held(G, z) { return PARTS.some(p => p.held?.(G, z)); },
   ent(G, e) { const S = state(G); for (const p of PARTS) if (p.ent?.(G, e)) return true; if (e.k === 'elevator') { S.lifts.push(new Elevator(G, e)); return true; } if (e.k === 'way') (S.ways ??= []).push(e); else if (e.k === 'streets') S.streets = e; else if (e.k === 'spots') S.spots = { ...S.spots, ...e }; else if (e.k === 'folks') S.spots = { ...S.spots, folks: e.L }; else if (e.k === 'goal') (S.goals ??= {})[e.id] = new V3(...e.p); else if (e.k === 'board') S.board = new Hover(G.ph, new V3(...e.p), (e.a || 0) * PI / 180, SEA); else return false; return true; },
   before(G, dt, I) {
     const S = state(G), H = G.hero, B = S.board; G.noboard = G.canRide = G.owns = false; for (const p of PARTS) p.before?.(G, dt, I); people(G); for (const l of S.lifts) l.step(G, dt); overhear(G, S, dt); S.life?.step(dt, H, B); S.fauna?.step(dt, H.pos, B); for (const f of S.fauna?.birds || []) if (f.gone) { f.gone = false; G.emit('flutter', { p: new V3(f.x, S.life.Y + 1, f.z) }); } if (S.life?.honk) { G.emit('honk', { p: new V3(S.life.honk.x, G.hero.pos.y + 1, S.life.honk.z) }); S.life.honk = null; }
-    if (!B || !G.done.has('met:dot')) return; ride(G, B, dt, I, { shut: B.shut || G.noboard, keep: G.near?.k === 'part' });
+    if (!B || !G.done.has('met:dot')) return; ride(G, B, dt, I, { shut: B.shut || G.noboard, keep: G.near?.k === 'part' || !!G.race });
   },
   after(G, dt, I) { for (const p of PARTS) p.after?.(G, dt, I); const B = G.city?.board; if (!B) return; if (B.turned) { B.turned = false; G.emit('home', { p: B.pos.clone() }); if (!G.said.has('c6_sea')) { G.said.add('c6_sea'); G.emit('talk6', { id: 'c6_sea' }); } } told(G, B); },
 };

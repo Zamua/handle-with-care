@@ -2,7 +2,7 @@
 import { ARMS, ORDER, PERK, known, at, cap, title, fit, refill } from './sim/arms.js'; import { rest } from './sim/clam.js'; import { WRENCH } from './sim/kit.js'; import { WHO } from './story.js'; import { goalOf, favorsOf } from './places/goals.js'; import { ICON } from './use.js'; import { barOf } from './bossbar.js';
 export const PIC = { soup: 9, solder: 10, lost: 14 }; // the slots of icons.webp that are no weapon. A thing found has one picture everywhere, and nobody else borrows it
 const spare = i => i < 8 ? i : i < 10 ? i + 4 : i + 5; export const slotOf = id => spare(ORDER.indexOf(id)); // where its picture is
-const $ = i => document.getElementById(i), { sin, cos, PI, min, max, round, abs, hypot, atan2, exp } = Math, icon = i => `background-position:${(i % 4) * 33.3333}% ${(i / 4 | 0) * 25}%`, pic = id => icon(slotOf(id)), el = (t, h = '', c = '') => { const e = document.createElement(t); e.innerHTML = h; if (c) e.className = c; return e; };
+const $ = i => document.getElementById(i), { sin, cos, PI, min, max, round, abs, hypot, atan2, exp } = Math; export const icon = i => `background-position:${(i % 4) * 33.3333}% ${(i / 4 | 0) * 25}%`; const pic = id => icon(slotOf(id)), el = (t, h = '', c = '') => { const e = document.createElement(t); e.innerHTML = h; if (c) e.className = c; return e; };
 // the shorter way round
 const turn = (from, to) => from + atan2(sin(to - from), cos(to - from)); // the same direction as `to`, the short way round
 export class UI {
