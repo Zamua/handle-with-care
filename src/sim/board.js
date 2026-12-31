@@ -14,6 +14,8 @@ export class Board {
     const cy = cos(I.face ?? this.yaw), sy = sin(I.face ?? this.yaw), x0 = -I.x * cy + I.z * sy, f0 = I.x * sy + I.z * cy, e = H.stun > 0 ? 0 : clamp(x0 * 1.42, -1, 1); this.steer = e; H.stun = max(0, H.stun - dt); this.e = ease(this.e, e, abs(e) > abs(this.e) ? B.bite : 7.5, dt); this.f = ease(this.f, abs(f0) > .3 ? f0 : 0, 5, dt);
     const n = this.n = L.near(p, this.s), D = L.dir(this.s = n.s), way = atan2(D.x, D.z), w = L.wideAt(n.s); let rel = wrap(this.yaw - way);
     const sn = sin(this.yaw), cs = cos(this.yaw), k = clamp((this.v - 8) / 16, 0, 1), left = max(0, L.len - n.s);
+    // a narrow slide (none that says how wide it is) leads him: the less he steers, the more it keeps him to its middle and round its bends, in the air too
+    if (!L.wide && !this.on) rel += clamp((clamp(-n.side * .13, -.5, .5) - rel) * 4, -2.4, 2.4) * (1 - abs(e)) * dt;
     if (this.on) this.rail(dt, I); else if (!this.up) {
       // ---- the snow under him: behind, below, and to both sides
       const y0 = this.floor(p.x, p.z), yb = this.floor(p.x - sn * .8, p.z - cs * .8), yf = this.floor(p.x + sn * .8, p.z + cs * .8), yl = this.floor(p.x + cs * .5, p.z - sn * .5), yr = this.floor(p.x - cs * .5, p.z + sn * .5);

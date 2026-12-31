@@ -11,7 +11,7 @@ export const U = {
   uPre: { value: null }, uPrev: { value: null }, uPrevOn: { value: 0 }, uVP: { value: new THREE.Matrix4() }, uWas: { value: new THREE.Matrix4() }, uNearFar: { value: new THREE.Vector2(.1, 4000) }, uLampN: { value: LAMPS },
   uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },
   uDusk: { value: Object.assign(new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat), { needsUpdate: true }) }, uDuskBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uNight: v3(0, 0, 0), uFaint: { value: new THREE.Vector4(0, 0, 0, 1) } /* within 22 m of xyz the baked arrows shine only w as strong (the Sergeant's drum); 1: nothing changes */,   // how much of the lamps is on (dusk.js); everywhere else all of it
-  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGive: { value: 0 }, uVast: { value: 0 }, uFoe: { value: new THREE.Vector4(0, 0, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uAirM: { value: new THREE.Matrix4() }, uAirBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
+  uProbe: { value: null }, uProbeLo: v3(), uProbeSz: v3(1, 1, 1), uHero: { value: new THREE.Vector4(0, -99, 0, 0) }, uGive: { value: 0 }, uRide: { value: 0 }, uVast: { value: 0 }, uFoe: { value: new THREE.Vector4(0, 0, 0, 0) }, uSink: { value: 0 }, uLean: { value: new THREE.Matrix4() }, uStay: v3(0, 0, -1), uAirM: { value: new THREE.Matrix4() }, uAirBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: v3(1, 1, 1), uAmb: v3(1, 1, 1),
   // lamps that go on over a whole city: the middle (x, z), how far they are on, how bright the others still are (1: nothing of the kind)
   uWave: { value: new THREE.Vector4(0, 0, 0, 1) },
   // a storm (places/dawn/tilly_sky.js). uStorm: how bad, the flash right now, the rain, the gusts. uWind: metres a second. uDrift: how far the clouds have gone by now. uCeil: how high the clouds hang, how thick. uBolt: where in the sky it flashes, how bright. uBeamP, uBeamD: a lighthouse's light, from where and how wide, which way and how bright
@@ -24,7 +24,7 @@ float softZ(float fade){float w=1./gl_FragCoord.w,z=texture(uDepth,gl_FragCoord.
 `;
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;
-uniform float uTime, uCloud, uStars, uGive, uVast; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWave, uFoe; uniform sampler2D uNoise; uniform sampler2D uDusk; uniform vec4 uDuskBox;
+uniform float uTime, uCloud, uStars, uGive, uRide, uVast; uniform vec3 uAmb, uGi, uCam, uSun, uSunCol, uZen, uHor, uHaze, uHazeSun, uGnd; uniform vec4 uFog, uHero, uWave, uFoe; uniform sampler2D uNoise; uniform sampler2D uDusk; uniform vec4 uDuskBox;
 // against a boss (uFoe: his middle, w how far that counts) what stands between the lens and him makes way too, but only close to the lens, so that he himself never does
 float foeWay(vec3 p){if(uFoe.w<.01)return 0.;vec3 b=uFoe.xyz-uCam,q=p-uCam;float L=length(b),t=dot(q,b)/L,e=min(L-7.,11.);if(t<.2||t>e)return 0.;float r=mix(.9,2.8,t/L);return uFoe.w*smoothstep(e,e-1.5,t)*smoothstep(r,r*.55,length(q-b*(t/L)));}
 // what comes from the night itself in a place whose lamps are out, so that shade is never black
@@ -96,11 +96,14 @@ void main(){
 #ifdef FADE
  // uGive: against a boss the lens stands further back and turns more, so more makes way for it
 #ifdef INST
+ // uRide: on the snowboard he goes past trees so close that they filled the picture. What grows makes way sooner there, and wider
 #define FLAT 2.
+#define PASS uRide
 #else
 #define FLAT .75
+#define PASS 0.
 #endif
- if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,g=vN.y<FLAT?uGive:0.,k=smoothstep(mix(1.2,2.,g),mix(.4,.8,g),dist),r=mix(.75,mix(2.,.95,clamp(t/max(L,.1),0.,1.)),g);if(t<L-.7&&L<mix(11.,14.,g)&&vN.y<FLAT)k=max(k,smoothstep(r,r*mix(.4,.55,g),length(q-b*(t/L))));if(vN.y<FLAT)k=max(k,foeWay(vP));if(k>.01&&k>.02+.98*dither())discard;}
+ if(uHero.w>-.5){vec3 b=uHero.xyz-uCam,q=vP-uCam;float L=length(b),t=dot(q,b)/L,g=vN.y<FLAT?max(uGive,PASS):0.,k=max(smoothstep(mix(1.2,2.,g),mix(.4,.8,g),dist),PASS*smoothstep(8.5,4.5,dist)),r=mix(.75,mix(2.,.95,clamp(t/max(L,.1),0.,1.)),g);if(t<L-.7&&L<mix(11.,14.,g)&&vN.y<FLAT)k=max(k,smoothstep(r,r*mix(.4,.55,g),length(q-b*(t/L))));if(vN.y<FLAT)k=max(k,foeWay(vP));if(k>.01&&k>.02+.98*dither())discard;}
 #endif
 #ifdef VAST
  // uVast: he has been hidden behind the shaft for a moment (tilly_make.js). Then all of its thickness opens, or the cut through it looks torn
