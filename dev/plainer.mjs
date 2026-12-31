@@ -1,0 +1,17 @@
+// The plainer shapes of a place (farther, bulk in src/gfx/world.js), worked out at the build instead of behind every loading picture. plainer(id) gives the bytes of <id>.plain: a list { key: [from, how many] } and the corners' numbers, each as the difference to the one before, low bytes first, then the higher ones. src/gfx/plain.js reads them
+// node dev/plainer.mjs [ids] : how large and how long; and that what is read back is the same
+import fs from 'fs'; import esbuild from 'esbuild'; import { createHash } from 'crypto'; const OUT = `dev/.plainer${process.pid}.mjs`, B = await esbuild.build({ stdin: { contents: "export { PLACES } from './src/places/index.js'; export { readWorld, WorldGfx, take, farReady } from './src/gfx/world.js'; export { plainOf } from './src/gfx/plain.js';", resolveDir: '.' }, bundle: true, minify: true, format: 'esm', platform: 'node', write: false, logLevel: 'error', alias: { hearthsync: './vendor/hearthsync/src/index.ts' } });
+fs.writeFileSync(OUT, B.outputFiles[0].text); let X; try { X = await import(new URL('../' + OUT, import.meta.url)); } finally { fs.unlinkSync(OUT); } const { PLACES, readWorld, WorldGfx, take, farReady, plainOf } = X;
+class Stop extends Error { }
+export async function plainer(id, plain) {
+  await farReady; const b = fs.readFileSync(`public/${id}.bin`), P = PLACES[id], W = readWorld(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), got = new Map(); Object.assign(W, { sway: P.sway, live: P.live, lift: P.lift, plain });
+  // only what stands in the constructor up to the far shapes is wanted: there it is stopped
+  const R = { qn: 'high', r: { setOpaqueSort() { } }, scene: { add() { } }, addCaster() { }, set far(v) { }, get scale() { return 1; } }; Object.defineProperty(W, 'far', { get() { throw new Stop(); } });
+  if (!plain) take((k, X) => got.set(k, X.slice())); try { new WorldGfx(R, W); } catch (e) { if (!(e instanceof Stop)) throw e; } finally { take(null); }
+  const J = {}; let n = 0; for (const [k, X] of got) { J[k] = [n, X.length]; n += X.length; } const o = new Uint8Array(n * 3); let i = 0; for (const X of got.values()) { let was = 0; for (const x of X) { const d = x - was, z = (d << 1 ^ d >> 31) >>> 0; if (z >= 1 << 24) throw Error('too far apart'); o[i] = z & 255; o[i + n] = z >> 8 & 255; o[i + 2 * n] = z >> 16; was = x; i++; } }
+  const h = Buffer.from(JSON.stringify({ n, J })), l = Buffer.alloc(4); l.writeUInt32LE(h.length); return Buffer.concat([l, h, o]);
+}
+if (process.argv[2] === '--to') { const [f, id] = process.argv.slice(3), b = await plainer(id); fs.writeFileSync(f + '.new', b); fs.renameSync(f + '.new', f); }
+else if (process.argv[1]?.endsWith('plainer.mjs')) { const zlib = await import('zlib'); for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(PLACES).filter(k => fs.existsSync(`public/${k}.bin`))) {
+  const t = performance.now(), b = await plainer(id), t1 = performance.now(), M = plainOf(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), t2 = performance.now(), all = new Set(M.keys()); let miss = 0, bad = 0; const get = M.get.bind(M), seen = new Map(); M.get = k => { const X = get(k); if (X) all.delete(k); else miss++; return X; }; await plainer(id, M); const t3 = performance.now();
+  console.log(id, (b.length / 1e6).toFixed(1) + ' MB,', (zlib.gzipSync(b, { level: 9 }).length / 1e6).toFixed(2), 'packed,', (t1 - t | 0) + ' ms to make,', (t2 - t1 | 0) + ' to read,', (t3 - t2 | 0) + ' with it, missing', miss, 'not asked for', all.size); } }
