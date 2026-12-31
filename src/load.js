@@ -26,7 +26,7 @@ export const drop = id => { for (const i of O[id] || []) delete got[i]; };
 export async function fetchAhead(id) { if (!O[id] || navigator.connection?.saveData || !navigator.serviceWorker?.controller) return; for (const f of O[id].flatMap(i => P[i][0])) try { if (!await caches.match('a/' + f)) await (await fetch('a/' + f, { priority: 'low' })).arrayBuffer(); } catch { return; } }
 // the bodies of a place that its bake doesn't have (src/sim/bodies.js). Outside of a build they are in the source
 // the plainer shapes of a place, worked out by the build (dev/plainer.mjs); without them world.js does it itself
-export const plainly = id => F?.[id + '.plain'] ? id + '.plain' : ''; export const plain = async (id, on) => plainly(id) && plainOf(await file(id + '.plain', on));
+export const plainly = id => F?.[id + '.plain'] ? id + '.plain' : ''; export const plain = async (id, on) => { try { return plainly(id) && plainOf(await file(id + '.plain', on)); } catch { return null; } };
 export const solids = async id => { if (!F?.[id + '.solid'] || BODIES[id] || ROOFS[id]) return; const [b, r] = JSON.parse(new TextDecoder().decode(await file(id + '.solid'))); if (b) BODIES[id] = b; if (r) ROOFS[id] = r; };
 export const blob = (n, on) => file(n, on).then(b => { const z = new Blob([b]); gone(b); return z; });
 export const total = names => { if (!F) return 24e6; let t = 0; const s = new Set(); for (const n of names) { const q = F[n]; if (typeof q === 'string') t += __SIZES[n]; else if (!s.has(q[0])) { s.add(q[0]); t += P[q[0]][1]; } } return t; };
