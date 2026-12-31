@@ -1,5 +1,5 @@
 // What only happens on Whistle Mountain: slides, icicles, wind, a train that never stands still, a floor that turns. G.snow holds all of it, snow.js draws it
-import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { walkIn } from './snow_engine.js'; import { walls } from './snow_walls.js'; import * as Catch from './snow_catch.js'; import { Mover } from '../sim/phys.js';
+import * as THREE from 'three'; import { K } from '../sim/hero.js'; import { Board, Lift } from '../sim/board.js'; import { push } from '../sim/ride.js'; import { rails } from './snow_rails.js'; import { walkIn } from './snow_engine.js'; import { walls } from './snow_walls.js'; import * as Catch from './snow_catch.js'; import { Mover } from '../sim/phys.js';
 const V3 = THREE.Vector3, { sin, cos, min, max, abs, hypot, atan2, PI } = Math, a = new V3(), b = new V3(), c = new V3(), DOWN = new V3(0, -1, 0), wrap = d => atan2(sin(d), cos(d)), clamp = (x, l, h) => min(h, max(l, x));
 // the train runs above this height. The long run is higher still, but far in the west
 export const aboard = p => p.y > TRAIN && p.x > -300;
@@ -20,7 +20,7 @@ export class Slide {
 const tell = (G, id) => { if (!G.said.has(id)) { G.said.add(id); G.emit('say', { id }); } };
 const state = G => G.snow ??= { slides: [], ice: [], winds: [], men: [], disc: { a: 0, w: 0 }, t: 0 };
 // ---------------------------------------------------------------- down the mountain on an ironing board
-const TRICK = 10;
+const TRICK = 5; // for half a turn, from a whole one on
 // The board stands at the snowboard hire, where all the real ones are gone, in the middle of the only way to the ice. near, wide: how close he comes along the way and across it. show: how long he holds it up. Whoever has come further than the first check in an old save has it already
 const HIRE = { near: 1.5, wide: 2.6, show: .95 };
 const have = (G, S) => S.iron ??= G.done.has('iron') || !!G.check && G.check.id !== 'drift';
@@ -31,7 +31,7 @@ function hire(G, S, dt) {
   take(G, S); S.show = 0; H.lock = true; H.yaw = atan2(o.p.x - H.pos.x, o.p.z - H.pos.z); G.emit('iron', { p: o.p }); tell(G, 's_drift');
 }
 export function ride(G, S, dt, I) {
-  const H = G.hero; if (H.seat) { S.on = null; if (H.seat.done) { const L = S.slides.find(l => l.id === 's2'), v = H.seat.v, y = H.seat.yaw; H.seat = null; for (const w of L.wash) w.got = false; H.board = new Board(H, L, L.near(H.pos).s, 8); H.board.up = true; H.board.vy = 3; H.board.yaw = y; S.on = H.board; S.gate = 0; H.emit('pop', { k: 0 }); G.emit('slide', { L }); } return; }
+  const H = G.hero; for (const L of S.slides) if (!L.lines) rails(G, L); if (H.seat) { S.on = null; I.crouch = I.low = I.fire = I.melee = I.throw = I.dodge = I.blow = false; if (H.seat.done) { const L = S.slides.find(l => l.id === 's2'), v = H.seat.v, y = H.seat.yaw; H.seat = null; for (const w of L.wash) w.got = false; H.board = new Board(H, L, L.near(H.pos).s, 8); H.board.up = true; H.board.vy = 3; H.board.yaw = y; S.on = H.board; S.gate = 0; H.emit('pop', { k: 0 }); G.emit('slide', { L }); } return; }
   hire(G, S, dt); const busy = H.rail || H.hook || H.turn || H.cling || H.dead || H.lock || S.wipe; let B = H.board;
   if (!B) {
     S.on = null; if (busy) return; if (S.chair && H.st === 'ground' && hypot(H.pos.x - S.chair.p.x, H.pos.z - S.chair.p.z) < 1.7 && abs(H.pos.y - S.chair.p.y) < 1.5) { take(G, S); H.seat = new Lift(H, S.chair); G.emit('chair', {}); return; }
@@ -41,7 +41,9 @@ export function ride(G, S, dt, I) {
   for (const g of L.gates) if (B.s > g && g > S.gate && !B.up) S.gate = g;
   // too deep: a cloud of snow, and he is back above the last flag
   if (n.up < -11 || H.pos.y < -4) { S.wipe = .01; G.stats.falls++; H.lock = true; G.emit('wipe', { p: H.pos.clone() }); }
-  I.crouch = I.fire = I.melee = I.throw = I.dodge = I.blow = false;
+  // the same buttons as on the hoverboard: fire is Dennis' motor, duck the edge
+  B.boost = push(B, dt, !!I.fire) && !H.lock; B.duck = !!(I.low || I.crouch); if (B.boost !== !!B.blew) { B.blew = B.boost; G.emit('runboost', { on: B.boost }); }
+  I.crouch = I.low = I.fire = I.melee = I.throw = I.dodge = I.blow = false;
 }
 export function rideAfter(G, S, dt) {
   const H = G.hero, B = H.board; if (H.seat) { H.safe.copy(S.chair.p); H.safeYaw = S.chair.yaw; return; }
@@ -51,7 +53,7 @@ export function rideAfter(G, S, dt) {
   for (const w of L.wash) { const o = w.s - B.s; if (w.c && !G.coins.includes(w.c)) { w.c = null; w.got = true; } if (!w.c && !w.got && o > -5 && o < 150) { const h = G.ph.ray(c.set(w.p.x, w.p.y + 5, w.p.z), DOWN, 12, true); G.coins.push(w.c = { k: 'money', v: 2, look: 'washer', p: w.p.clone().setY((w.air ? w.p.y : h ? h.p.y : w.p.y) + .6 + w.h), vel: new V3(), t: 1, spin: w.s * .4, on: 0, fy: null, rest: true, near: 2.1 }); } else if (w.c && !w.c.on && (o < -22 || o > 170)) { G.coins.splice(G.coins.indexOf(w.c), 1); w.c = null; } }
 }
 // a clean landing pays for what he did up there
-const trick = (G, d) => { const n = d.ok ? d.spins + d.flips * 2 : 0; if (!n) return; for (let i = 0; i < n; i++) G.later.push([.05 + i * .09, () => { G.money += TRICK; G.emit('coin', { v: TRICK, p: G.hero.pos }); }]); G.emit('trick', { n }); };
+const trick = (G, d) => { if (!d.ok) return; const m = (d.halves > 1 ? d.halves : 0) + d.flips * 4, n = Math.ceil(m / 2); if (!n) return; for (let i = 0; i < m; i++) G.later.push([.05 + i * .07, () => { G.money += TRICK; G.emit('coin', { v: TRICK, p: G.hero.pos }); }]); G.emit('trick', { n }); };
 // ---------------------------------------------------------------- the train
 function train(G, S, dt, I) {
   const H = G.hero, on = aboard(H.pos); if (!on) { if (S.train) { S.train = false; S.tun = null; } return; } if (!S.train) { S.train = true; for (const f of G.foes) if (f.pos.y < TRAIN) { f.gone = true; G.emit('gone', { f }); } G.foes = G.foes.filter(f => !f.gone); }

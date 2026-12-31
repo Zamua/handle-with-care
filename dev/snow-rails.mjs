@@ -1,0 +1,7 @@
+// node dev/snow-rails.mjs: is there room round the rails of the long run in level 4? How high they stand over the snow, what is in the way of him on them, what stands close beside them
+import * as THREE from 'three'; import { load } from './check/load.mjs'; const V3 = THREE.Vector3; const L0 = load('snow'), G = L0.game, L = G.snow.slides.find(l => l.id === 's2'), { rails } = L0.lib; rails(G, L); let bad = 0; const p = new V3();
+for (const r of L.rails) {
+  const hit = [], high = r.P.map((q, i) => r.foot[i] === null ? null : +(q.y - r.foot[i]).toFixed(2)), near = []; let steep = 0; r.P.forEach((q, i) => { for (const h of [.7, 1.2, 1.7]) { p.set(q.x, q.y + h, q.z); if (G.ph.push(p, .4)) hit.push(q.s | 0); } if (i) steep = Math.max(steep, Math.abs(q.y - r.P[i - 1].y) / Math.hypot(q.x - r.P[i - 1].x, q.z - r.P[i - 1].z)); const n = L.near(q); if (Math.abs(n.side) > L.wideAt(n.s) - 1) near.push(q.s | 0); });
+  const men = G.snow.men.filter(m => r.P.some(q => Math.hypot(q.x - m.p.x, q.z - m.p.z) < 1.4)).length, ok = !hit.length && !near.length && !men; if (!ok) bad++; const H = high.filter(h => h !== null); console.log(ok ? 'ok ' : 'BAD', r.s0, r.s1, 'over the snow', Math.min(...H), 'to', Math.max(...H), 'over a hole', high.filter(h => h === null).length * 2 + ' m', 'steepest', steep.toFixed(2), hit.length ? 'IN THE WAY ' + [...new Set(hit)] : '', near.length ? 'AT THE EDGE ' + near : '', men ? 'SNOWMAN' : '');
+}
+console.log('kicks etc:', JSON.stringify(L.jumps)); console.log(bad ? bad + ' BAD' : 'ROOM FOR ALL'); process.exit(bad ? 1 : 0);

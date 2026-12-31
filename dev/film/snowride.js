@@ -1,0 +1,11 @@
+// what the board on the long run can do. TRICK=switch: half a turn and on backward, with a bend and the boost; sloppy: down across, and round to the front; carve: bends on the edge and without; rail: on to the long rail, the board across, and off with a turn; hop: from rail to rail near the end
+const E = window.ENV || {}, H = window.game.G.hero, L = () => window.game.G.snow.slides.find(s => s.id === 's2'), wr = x => Math.atan2(Math.sin(x), Math.cos(x)), cl = (x, m) => Math.max(-m, Math.min(m, x)), T = E.TRICK, S = { switch: [425, 0, 6], sloppy: [425, 0, 4], carve: [555, 5, 5], rail: [205, 6, 7.5], hop: [1470, 4, 5.5] }[T]; let up = 0, flew = 0, t0 = null;
+const aim = side => { const B = H.board, l = L(), d = l.dir(Math.min(l.len, B.s + 10)), rel = wr(B.yaw - Math.atan2(d.x, d.z)); return cl((rel - cl((side - (B.n?.side || 0)) * .08, .4)) * 2.2, 1); }, rail = i => { const l = L(), r = l.rails[i], P = r.P, s = H.board.s; let b = P[0]; for (const p of P) if (p.s < s + 4) b = p; return l.near(b, b.s).side; };
+return { t: +(E.LEN || S[2]), pre() { game.begin?.(); for (const x of ['s_slide', 's_drift']) game.G.said.add(x); H.hp = H.hpMax = 9999; const l = L(), p = l.at(S[0]), d = l.dir(S[0]), m = Math.hypot(d.x, d.z); put(p.x + d.z / m * S[1], p.y + 1.2, p.z - d.x / m * S[1], Math.atan2(d.x, d.z)); step(.5); if (H.board) H.board.v = 19; },
+  keys(t) {
+    const B = H.board; if (!B) return {}; if (!B.up) t0 = null; else t0 ??= t - 1 / 60; flew = B.up ? t - t0 : 0; const o = { x: 0, y: -.2 };
+    if (T === 'switch' || T === 'sloppy') { o.held = t > .3 && t < .8; o.jump = t > .3 && t < .32; if (B.up && B.power) o.x = flew < (T === 'switch' ? .30 : .19) ? 1 : 0; else if (!B.up) o.x = t > 2 ? cl(aim(Math.sin(t * 2) * 5), 1) : 0; o.fire = T === 'switch' && t > 3.6; }
+    if (T === 'carve') { o.x = t % 2.4 < 1.2 ? 1 : -1; o.low = t > 2.2; }
+    if (T === 'rail') { if (B.on) { o.x = B.on.t > .7 && B.on.t < 1.0 || B.on.t > 1.9 && B.on.t < 2.2 ? 1 : 0; o.low = !!o.x; } else if (B.up) o.x = flew < .3 ? -1 : 0; else o.x = aim(rail(1)); if (B.on && B.on.t > 2.9) o.jump = true; }
+    if (T === 'hop') { const i = B.s < 1512 ? 7 : 8; if (!B.up && !B.on) o.x = aim(rail(i)); if (B.on && B.on.l === B.L.lines.L[7] && B.s > 1512) { o.jump = true; o.x = B.L.near(H.pos, B.s).side > 0 ? .5 : -.5; } }
+    return o; } };

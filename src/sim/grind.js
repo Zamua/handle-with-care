@@ -24,9 +24,9 @@ export class Lines {
   // how much it bends there, seen by somebody who rides it (1 / radius, right is plus)
   bend(l, s, dir) { this.at(l, s - 2, U, F); const a = atan2(F.x, F.z); this.at(l, s + 2, U, F); return -wrap(atan2(F.x, F.z) - a) / 4 * dir; }
   // the line under him, if he comes down on one and goes along it
-  near(p, v, not, reach = GR.reach, up = GR.up, along = GR.along) {
+  near(p, v, not, reach = GR.reach, up = GR.up, along = GR.along, down = GR.down) {
     const sp = hypot(v.x, v.z); let best = null, bd = 9; if (sp < GR.slow) return null; for (const [l, i] of this.C.get(floor(p.x / CELL) * 4096 + floor(p.z / CELL)) || []) {
-      if (l === not || l.off) continue; const A = l.P[i - 1], B = l.P[i], dx = B.x - A.x, dz = B.z - A.z, n2 = dx * dx + dz * dz; if (n2 < 1e-4) continue; const t = ((p.x - A.x) * dx + (p.z - A.z) * dz) / n2, n = Math.sqrt(n2); if (t < -.3 / n || t > 1 + .3 / n) continue; const k = clamp(t, 0, 1), y = A.y + (B.y - A.y) * k - GR.sink, h = p.y - y; if (h > up || h < -GR.down) continue;
+      if (l === not || l.off) continue; const A = l.P[i - 1], B = l.P[i], dx = B.x - A.x, dz = B.z - A.z, n2 = dx * dx + dz * dz; if (n2 < 1e-4) continue; const t = ((p.x - A.x) * dx + (p.z - A.z) * dz) / n2, n = Math.sqrt(n2); if (t < -.3 / n || t > 1 + .3 / n) continue; const k = clamp(t, 0, 1), y = A.y + (B.y - A.y) * k - GR.sink, h = p.y - y; if (h > up || h < -down) continue;
       const e = hypot(p.x - A.x - dx * k, p.z - A.z - dz * k), c = (v.x * dx + v.z * dz) / n / sp; if (e > reach || abs(c) < along) continue; if (e < bd) { bd = e; best = { l, s: l.S[i - 1] + (l.S[i] - l.S[i - 1]) * k, dir: sign(c) }; } } return best;
   }
 }
@@ -51,7 +51,7 @@ function drawn(B, not) {
 } const DT = 1 / 60;
 // in the air: is there something to slide along?
 export function caught(B) {
-  const v = B.vel; if (!B.lines || !B.rider || B.back || B.up && B.air < .1) return false; const not = B.t < (B.freeT || 0) ? B.last : null; if (B.up && v.y > 1.5) return drawn(B, not); const o = B.up ? B.lines.near(B.pos, v, not) : B.inc ? null : B.lines.near(B.pos, v, not, .55, .25, .93); if (!o) return B.up && drawn(B, not);
+  const v = B.vel; if (!B.lines || !B.rider || B.back || B.up && B.air < .1) return false; const not = B.t < (B.freeT || 0) ? B.last : null; if (B.up && v.y > 1.5) return drawn(B, not); const o = B.up ? B.lines.near(B.pos, v, not) : B.inc ? null : B.easy ? B.lines.near(B.pos, v, not, B.easy.reach, B.easy.up, B.easy.along, B.easy.down) : B.lines.near(B.pos, v, not, .55, .25, .93); /* easy: a board without a motor under it, which can't hop up by itself */ if (!o) return B.up && drawn(B, not);
   B.lines.at(o.l, o.s, P, D); const w = o.dir > 0 ? atan2(D.x, D.z) : atan2(-D.x, -D.z), nose = wrap(B.yaw + B.tail + B.spin - w), across = abs(nose) > .5 || abs(B.steer) > .6;
   B.on = { ...o, v: max(GR.least, abs(v.x * D.x + v.z * D.z) * 1.02), t: 0, off: B.pos.clone().sub(P), tail: across ? (nose || -B.steer) > 0 ? 1.42 : -1.42 : 0, k: o.l.k, e: 0, c: 0, b: clamp((v.x * D.z - v.z * D.x) * -.03 * o.dir, -.4, .4), bv: 0, slip: 0, seed: B.t * 7 % 6, way: B.yaw, fall: clamp(-v.y / 14, 0, 1) }; B.on.off.y += GR.sink; B.up = false; B.air = 0; B.airT = 0; B.hop = false; v.y = 0; B.wobV += (across ? 3.4 : 2) * (B.n = -(B.n || 1)); B.bobV -= .5 + B.on.fall * 1.4; if (B.rider) { B.rider.landT = 0; B.rider.landV = .25 + B.on.fall * .4; } B.on.side = B.on.tail; B.slid = B.on; return true;
 }
