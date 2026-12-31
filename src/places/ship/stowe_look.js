@@ -157,10 +157,10 @@ export class Great {
   things(dt, G, W) {
     const X = this.X, T = this.T, { fx } = X, f = W.f;
     if (W.belts.length && f) {
-      const k = W.belts.k ?? 0, e = sm(0, 1, k); for (const q of W.belts) {
+      const k = W.belts.k ?? 0, e = sm(.18, 1, k), open = sm(0, .2, k); /* the doors first, then the belts come out of them */ for (const q of W.belts) {
         const n = 13, len = BELT.L / n, run = q.run || 0, L = BELT.L * e; qb.setFromAxisAngle(Y1, q.yaw); for (let i = 0; i < n; i++) { const s = ((i + run / len) % n) * len; if (BELT.L - s > L) continue; const at = BELT.L / 2 - (BELT.L - s); this.put('stslat', M.compose(a.set(q.p.x + q.dx * at, q.p.y, q.p.z + q.dz * at), qb, c.set(BELT.w - .1, 1, len))); } const st = BELT.L / 2 - L; for (const s of [-1, 1]) this.put('stside', M.compose(a.set(q.p.x + q.dx * st + q.dz * s * BELT.w / 2, q.p.y, q.p.z + q.dz * st - q.dx * s * BELT.w / 2), qb, c.set(1, 1, max(.01, L)))); for (const o of q.boxes) if (o.m.on) this.put('stbox', M.compose(a.copy(o.m.pos).add(b.set(0, -o.m.size[1] / 2, 0)), qb, c.set(o.m.size[0] * 2, o.m.size[1], o.m.size[2] * 2)));
         // two halves of a door that snap where the belt goes in
-        if (q === W.belts[0]) continue; /* this one ends in his own mouth */ const g = abs(sin(T * 4.2 + q.w0 * 2)) ** .6 * 1.25 * e, at = BELT.L / 2 + .15; for (const s of [-1, 1]) { qa.copy(qb).multiply(new Q4().setFromAxisAngle(Y1, s > 0 ? 0 : PI)); this.put('stjaw', M.compose(a.set(q.p.x + q.dx * at + q.dz * -s * g, FLOOR, q.p.z + q.dz * at + q.dx * s * g), qa, c.set(e, e, 1))); } if (g < .16 && !(q.snap > 0) && k >= 1) { q.snap = .4; X.snd('clack', b.set(q.p.x + q.dx * at, FLOOR, q.p.z + q.dz * at), .7); } q.snap = (q.snap || 0) - dt;
+        if (q === W.belts[0]) continue; /* this one ends in his own mouth */ const g = abs(sin(T * 4.2 + q.w0 * 2)) ** .6 * 1.25 * open, at = BELT.L / 2 + .15; for (const s of [-1, 1]) { qa.copy(qb).multiply(new Q4().setFromAxisAngle(Y1, s > 0 ? 0 : PI)); this.put('stjaw', M.compose(a.set(q.p.x + q.dx * at + q.dz * -s * g, FLOOR, q.p.z + q.dz * at + q.dx * s * g), qa, c.set(open, open, 1))); } if (g < .16 && !(q.snap > 0) && k >= 1) { q.snap = .4; X.snd('clack', b.set(q.p.x + q.dx * at, FLOOR, q.p.z + q.dz * at), .7); } q.snap = (q.snap || 0) - dt;
       }
     }
     if (W.whirl && f) {
