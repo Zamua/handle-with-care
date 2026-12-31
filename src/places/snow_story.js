@@ -17,10 +17,10 @@ export const TALK = {
   s_tunnel: [['dennis', 'When you hear the bell, a tunnel is coming. Please duck!']],
   s_wind: [['dennis', 'The wind is very strong here. It won\'t push you so much if you keep low.']],
   s_dining: [['stowe', 'Derek, those two have got out! Please close the curtain and bring me my pudding.'], ['hob', 'We\'ll deal with him after we\'ve stopped the train.']],
-  s_soup: [['dennis', 'Somebody\'s left us some soup! The note says, "Keep warm. D."'], ['hob', 'Did you write that?'], ['dennis', 'No. Who else do we know that starts with D?']],
+  s_soup: [['dennis', 'Somebody\'s left us some soup! The note says, "Keep warm. D."'], ['hob', 'Who\'s D?'], ['dennis', 'Well, it isn\'t me.']],
   s_couple: [['dennis', 'That wagon behind us is full of robots! Undo the bolt, and we\'ll leave it behind.']],
-  uncoupled: [['dennis', 'Goodbye, robots!']],
-  master2: [['master', 'You caught it! I have never seen anybody do that before.'], ['master', 'The engine is over there on the turntable. Stowe told it not to stop for anyone.'], ['hob', 'We only want our houses back. I\'ll talk to it.']],
+  s_beside: [['dennis', 'Oh no, the robots have got another train!']],
+  master2: [['master', 'You caught the train! I have never seen anybody do that before.'], ['master', 'The engine is over there on the turntable. Stowe told it not to stop for anyone.'], ['hob', 'We only want our houses back. I\'ll talk to it.']],
   phase1: [['plough', 'Mind the doors! This train does not stop here!']],
   phase2: [['plough', 'Attention, please! This train is about to flatten you!']],
   hot: [['dennis', 'It\'s stuck in the snow! Hit it now!']],
@@ -32,5 +32,5 @@ export const NEAR = { master1: 5, master2: 5 };
 export const LINES = {
   arrive: [['dennis', 'I\'m sorry. I didn\'t know that snow was so slippery.'], ['hob', 'The van is stuck, so we\'ll have to walk from here.'], ['dennis', 'Look, there\'s the train! It has all our houses on it!'], ['hob', 'We have to catch that train before it leaves the mountain.']],
   boss: [['plough', 'Mind the doors! Nobody is allowed to stop this train.'], ['hob', 'Those houses belong to our town, and we\'re taking them home.'], ['plough', 'Mr Stowe says I must never stop for anyone.'], ['dennis', 'You look very tired. Wouldn\'t you like a rest?'], ['plough', 'I will rest when you are off my rails!']],
-  ending: [['plough', 'I have no steam left. May I stop now?'], ['master', 'Of course you may. You\'ve worked very hard, so go to sleep.'], ['baker', 'You caught us, Hob! I\'ll bake you both a cake when we get home.'], ['ambrose', 'Good morning, dears. Are these houses for Low Tilly? I\'ll deliver them for you.'], ['hob', 'Thank you, but this is only half of them. Where are the others?'], ['dennis', 'There\'s a poster on this wagon. It says there is a big sale today, in the clouds.'], ['hob', 'He\'s going to sell our houses!'], ['stowe', 'Faster, Derek! The sale is about to start!'], ['dennis', 'We need to go up there too. Hob, look, there\'s one balloon left.'], ['hob', 'Then let\'s go before somebody else takes it.']],
+  ending: [['plough', 'I have no steam left. May I stop now?'], ['master', 'Of course you may. You\'ve worked very hard, so go to sleep.'], ['baker', 'You stopped the train, Hob! I\'ll bake you both a cake when we get home.'], ['ambrose', 'Good morning, dears. Are these houses for Low Tilly? I\'ll deliver them for you.'], ['hob', 'Thank you, but this is only half of them. Where are the others?'], ['dennis', 'There\'s a poster on this wagon. It says there is a big sale today, in the clouds.'], ['hob', 'He\'s going to sell our houses!'], ['stowe', 'Faster, Derek! The sale is about to start!'], ['dennis', 'We need to go up there too. Hob, look, there\'s one balloon left.'], ['hob', 'Then let\'s go before somebody else takes it.']],
 };
