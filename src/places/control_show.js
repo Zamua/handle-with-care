@@ -1,5 +1,5 @@
 // How Quality Control looks and sounds: a drum on a column that comes up through the roof, a lens as big as a door under a green eyeshade, a stamp in one hand and tweezers in the other, and the light of its look, which lies on the roof like the light of a lighthouse. Its entrance and its end are one moving picture each. Rules: control.js
-import OWN from './twice_own.json'; import { RY, RR, Q, TIME, BLOW, boss, state } from './control.js'; import { scratch } from '../gfx/dye.js';
+import { FLOORMARKS } from '../floormarks.js'; import OWN from './twice_own.json'; import { RY, RR, Q, TIME, BLOW, boss, state } from './control.js'; import { scratch } from '../gfx/dye.js';
 const { sin, cos, min, max, abs, hypot, sign, exp, atan2, PI, random } = Math, sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, wrap = x => atan2(sin(x), cos(x));
 const CYAN = '#7af0ff', PINK = '#ff7aa8', RED = '#ff5a4a', BASE = 2.7, TANK = OWN.tank * PI / 180;
 export function looks(X, D, tower) {
@@ -14,8 +14,8 @@ export function looks(X, D, tower) {
   const light = (f, k, hot) => {
     const P = U.uBeamP.value, L = U.uBeamD.value; if (k < .02) { L.w = 0; return; } const e = at(H4, 0, 0, 1.2), w = f.look, far = pol(w, RR - 3, 0, b), n = d.subVectors(far, e).normalize(); P.set(e.x, e.y, e.z, .20); L.set(n.x, n.y, n.z, k * (hot ? 1.5 : 1.1)); const C = X.R.cam.position, col = hot ? [2.4, .55, .45] : [.55, 1.7, 1.9], dim = X.mode === 'play' || X.cam.shot ? 1 : 0;
     fx.rib.strip([e, e.clone().lerp(far, .5), far.clone()], x => .5 + 4.6 * x, col, x => .11 * k * dim * (1 - .55 * x), C);
-    for (const s of [-1, 1]) { const L2 = []; for (let i = 0; i <= 8; i++) L2.push(pol(w + s * (Q.wide + .5 / (3.6 + i * 2.4)), 3.6 + i * 2.4, .08)); fx.rib.strip(L2, .22, col, x => k * (.35 + .5 * x), C); } { const L2 = []; for (let i = 0; i <= 10; i++) L2.push(pol(w + (i / 10 * 2 - 1) * Q.wide, RR - 1.2, .08)); fx.rib.strip(L2, .22, col, k * .85, C); }
-    for (let i = 1; i < 4; i++) fx.marks.now.push({ p: pol(w, 4 + i * 4.6, .03), n: up, r: 1.4 + i * 1.3, c: hot ? [1, .32, .26] : [.6, 1, 1], kind: 0, prog: 0, a: .22 * k, rot: 0, seed: 0 });
+    if (FLOORMARKS.on) for (const s of [-1, 1]) { const L2 = []; for (let i = 0; i <= 8; i++) L2.push(pol(w + s * (Q.wide + .5 / (3.6 + i * 2.4)), 3.6 + i * 2.4, .08)); fx.rib.strip(L2, .22, col, x => k * (.35 + .5 * x), C); } if (FLOORMARKS.on) { const L2 = []; for (let i = 0; i <= 10; i++) L2.push(pol(w + (i / 10 * 2 - 1) * Q.wide, RR - 1.2, .08)); fx.rib.strip(L2, .22, col, k * .85, C); }
+    if (FLOORMARKS.on) for (let i = 1; i < 4; i++) fx.marks.now.push({ p: pol(w, 4 + i * 4.6, .03), n: up, r: 1.4 + i * 1.3, c: hot ? [1, .32, .26] : [.6, 1, 1], kind: 0, prog: 0, a: .22 * k, rot: 0, seed: 0 });
   };
   // its look drawn together to one line, low over the floor, going round. What it leaves behind it on the floor shows which way it goes
   const line = (f, dt) => { const C = X.R.cam.position, e = at(H4, 0, 0, 1.2); for (const q of f.lines) { const k = q.k, go = k >= 1, hot = go ? [3.2, .5, .38] : [2.2, .9, .8], p = (r, y, w = q.a) => pol(w, r, y); fx.rib.strip([p(3.2, .45), p(9, .45), p(16, .45), p(RR - .3, .45)], go ? .34 : .06 + .16 * k, hot, (go ? 1 : .25 + .5 * k * k), C); fx.rib.strip([p(3.2, .45), p(9, .45), p(16, .45), p(RR - .3, .45)], go ? 1.3 : .5 * k, hot, go ? .28 : .12 * k, C);

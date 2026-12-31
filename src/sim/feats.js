@@ -13,7 +13,7 @@ export function shake(f, dt, face, next, ph) {
   if (u > end + E.look) next();
 }
 // a trunk falls out of the sky and stands
-function trunk(f, d, u, E, r) { const G = f.G, T = f.trunk ??= { f, p: spot(f, d), y: 20, tilt: 0, yaw: f.yaw, st: 'fall', cut: 0, len: G.lead && f.st === 'timber' ? MOW.len : 15 }; if (T.st === 'fall') { G.warn(T.p, r, min(1, u / E.land)); T.y = max(0, 26 * (1 - ((max(0, u - .25)) / (E.land - .25)) ** 2)); if (u >= E.land) { T.y = 0; T.st = 'up'; thump(G, T.p.clone(), .9); if (hypot(G.hero.pos.x - T.p.x, G.hero.pos.z - T.p.z) < r && G.hero.pos.y < T.p.y + 3) G.hurt(9, T.p.clone(), 1.6); } } return T; }
+function trunk(f, d, u, E, r) { const G = f.G, T = f.trunk ??= { f, p: spot(f, d), y: 20, tilt: 0, yaw: f.yaw, st: 'fall', cut: 0, len: G.lead && f.st === 'timber' ? MOW.len : 15 }; if (T.st === 'fall') { G.warn(T.p, r, min(1, u / E.land), 1); T.y = max(0, 26 * (1 - ((max(0, u - .25)) / (E.land - .25)) ** 2)); if (u >= E.land) { T.y = 0; T.st = 'up'; thump(G, T.p.clone(), .9); if (hypot(G.hero.pos.x - T.p.x, G.hero.pos.z - T.p.z) < r && G.hero.pos.y < T.p.y + 3) G.hurt(9, T.p.clone(), 1.6); } } return T; }
 export function perch(f, dt, face, next, ph) {
   const G = f.G, H = G.hero, E = PERCH, z = f.home, u = f.s; f.moveV = 0;
   if (!f.trunk && !f.did) { const w = atan2(f.pos.x - H.pos.x, f.pos.z - H.pos.z); f.trunk = { f, p: keep(f, spot(f, 4.6, w + .5), 11.5), y: 20, tilt: 0, yaw: w, st: 'fall', cut: 0 }; } const T = f.trunk && trunk(f, 4, u, E, 2.0);
@@ -21,10 +21,10 @@ export function perch(f, dt, face, next, ph) {
   // where he hangs: on Hob's side of it, and he turns with him
   if (u < E.off) { f.up = true; const w = f.hw = f.did ? f.hw + max(-1.6 * dt, min(1.6 * dt, wrap(atan2(H.pos.x - T.p.x, H.pos.z - T.p.z) - f.hw))) : atan2(H.pos.x - T.p.x, H.pos.z - T.p.z), to = a.set(T.p.x + sin(w) * 1.5, z.y + E.high, T.p.z + cos(w) * 1.5); if (!f.did) { f.did = 1; f.from = f.pos.clone(); G.emit('bound', { f }); }
     const k = min(1, (u - E.jump) / (E.on - E.jump)); f.pos.lerpVectors(f.from, to, k); f.pos.y += 5 * k * (1 - k); const e = f.yaw; f.yaw = wrap(f.yaw + wrap(w - f.yaw) * min(1, dt * (k < 1 ? 9 : 5))); f.yv = 0; if (k >= 1 && f.did === 1) { f.did = 2; G.emit('clung', { f, T }); } T.lean = f.did > 1 ? sin((u - E.on) * 5) * .05 * max(0, 1 - (u - E.on) * .7) + .05 : 0; T.yaw = w;
-    if (u > E.off - .55) { const m = f.mark ??= new V3(); keep(f, ahead(G, E.off + E.air - u, m).setY(z.y), G.lead ? 12.3 : 10.5); G.warn(m, E.r, (u - E.off + .55) / (.55 + E.air)); } return; }
+    if (u > E.off - .55) { const m = f.mark ??= new V3(); keep(f, ahead(G, E.off + E.air - u, m).setY(z.y), G.lead ? 12.3 : 10.5); G.warn(m, E.r, (u - E.off + .55) / (.55 + E.air), 1); } return; }
   if (f.did < 3) { f.did = 3; f.from = f.pos.clone(); T.st = 'over'; T.t = 0; T.yaw = f.hw + PI; G.emit('bound', { f }); }
   if (T && T.st === 'over') { T.t += dt; T.tilt = min(PI * .62, .05 + 1.6 * T.t * T.t); if (T.t > .95) { T.y -= dt * 22 * (T.t - .8); if (T.t > 1.6) { T.st = 'gone'; f.trunk = null; } } }
-  const t = u - E.off; if (t < E.air) { if (t < (G.lead ? .13 : .22)) keep(f, ahead(G, E.air - t, f.mark).setY(z.y), G.lead ? 12.3 : 10.5); G.warn(f.mark, E.r, (t + .55) / (.55 + E.air)); f.pos.lerpVectors(f.from, f.mark, t / E.air); f.pos.y += 9 * (t / E.air) * (1 - t / E.air); f.up = true; return; }
+  const t = u - E.off; if (t < E.air) { if (t < (G.lead ? .13 : .22)) keep(f, ahead(G, E.air - t, f.mark).setY(z.y), G.lead ? 12.3 : 10.5); G.warn(f.mark, E.r, (t + .55) / (.55 + E.air), 1); f.pos.lerpVectors(f.from, f.mark, t / E.air); f.pos.y += 9 * (t / E.air) * (1 - t / E.air); f.up = true; return; }
   if (f.did === 3) { f.did = 4; f.up = false; f.pos.copy(f.mark); G.emit('pound', { p: f.mark.clone(), k: 1.6 }); sweep(G, f.mark, 4, f.yaw); G.smash(f.mark, 3.4, { hot: true, boss: 1 }); if (hypot(H.pos.x - f.mark.x, H.pos.z - f.mark.z) < E.r && H.pos.y - z.y < 2.2) G.hurt(f.k.dmg * 1.3, f.mark.clone(), 2.6); G.ring(f.mark.clone(), 17, 10 + ph); }
   if (t > E.air + E.rest) { f.from = null; next(); }
 }

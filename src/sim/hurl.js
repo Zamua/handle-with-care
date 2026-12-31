@@ -35,7 +35,7 @@ const arc = (f, a, b, k, up) => { f.pos.lerpVectors(a, b, k); f.pos.y += 4 * up 
 function land(f, H, ph) { const G = f.G, m = f.mark; f.pos.set(m.x, f.home.y, m.z); G.emit('pound', { p: m.clone(), k: 1.5 }); sweep(G, m, 4, f.yaw); G.smash(m, 3.4, { hot: true, boss: 1 }); if (hypot(H.pos.x - m.x, H.pos.z - m.z) < POUNCE.r && H.pos.y - f.home.y < 2.2) G.hurt(f.k.dmg * 1.3, m.clone(), 2.6); G.ring(m.clone(), 17, 10 + ph); }
 export function pounce(f, dt, face, next, ph, times = 1 + (ph > 1 ? 1 : 0)) {
   /* high: his brother throws him */ const G = f.G, H = G.hero, S = f.n ? POUNCE.again : POUNCE.squat, u = f.s, P = f.high ? HIGH : POUNCE; f.moveV = 0; if (u < S + P.lock) { const m = follow(f, H, 0, 9.6, 1, S + P.air - u); if (u < S) face(4.5); if (u >= S && !f.from) f.from = f.pos.clone(); f.mark = m; } else if (!f.from) f.from = f.pos.clone();
-  if (u > S * .4 && u < S + P.air) G.warn(f.mark, P.r, (u - S * .4) / (P.air + S * .6)); if (u >= S && f.did === 0) { f.did = 1; f.sq = S; G.emit('bound', { f }); }
+  if (u > S * .4 && u < S + P.air) G.warn(f.mark, P.r, (u - S * .4) / (P.air + S * .6), 1); if (u >= S && f.did === 0) { f.did = 1; f.sq = S; G.emit('bound', { f }); }
   if (u >= S && u < S + P.air) arc(f, f.from, f.mark, (u - S) / P.air, P.up); else if (u >= S + P.air && f.did === 1) { f.did = 2; land(f, H, ph); } f.up = u >= S && u < S + P.air; f.pc = u < S ? u / S * P.squat : P.squat + (u < S + P.air ? (u - S) * POUNCE.air / P.air : POUNCE.air + u - S - P.air);
   if (u > S + P.air + P.rest) { f.from = null; f.up = false; f.high = 0; if (++f.n < times) { f.s = 0; f.did = 0; } else next(); }
 }
@@ -45,8 +45,8 @@ export function dive(f, dt, face, next, ph) {
   f.up = u < t3; if (u < t1) { arc(f, f.from, f.to3, (u - D.squat) / D.air, 7); f.pc = P.squat + (u - D.squat) / D.air * P.air * .8; return; }
   /* he hurries round, hanging from the edge outside, hand over hand: his face looks over it all the way, then he drops out of sight and comes */
   if (u < t2) { if (f.did === 1) { f.did = 2; f.w0 = atan2(f.pos.x - z.x, f.pos.z - z.z); const w = wrap(atan2(H.pos.x - z.x, H.pos.z - z.z) + PI + f.side * .5 - f.w0), s = abs(w) < .9 ? (w < 0 ? -1 : 1) * 1.3 : w; f.side = -f.side; f.dw = max(-2, min(2, s)); f.knock = 0; } const k = (u - t1) / D.away, e = k * k * (3 - 2 * k), w = f.w1 = f.w0 + f.dw * e, i = min(1, k / .22), o = max(0, (k - .84) / .16), up = i * (2 - i) * (1 - o * o), R = D.out + (D.rim - D.out) * i;
-    f.pos.set(z.x + sin(w) * R, z.y + D.deep + (D.peek - D.deep) * up + abs(sin(k * PI * 5)) * .7 * up, z.z + cos(w) * R); if (k * 5 > f.knock) { f.knock++; G.emit('below', { f, p: new V3(z.x + sin(w) * 15.6, z.y, z.z + cos(w) * 15.6) }); } f.yaw = w + PI; f.yv = 0; if (k > .55) { G.warn(follow(f, H, 0, 9.6, 1, t3 - u), P.r, 0); } return; }
+    f.pos.set(z.x + sin(w) * R, z.y + D.deep + (D.peek - D.deep) * up + abs(sin(k * PI * 5)) * .7 * up, z.z + cos(w) * R); if (k * 5 > f.knock) { f.knock++; G.emit('below', { f, p: new V3(z.x + sin(w) * 15.6, z.y, z.z + cos(w) * 15.6) }); } f.yaw = w + PI; f.yv = 0; if (k > .55) { G.warn(follow(f, H, 0, 9.6, 1, t3 - u), P.r, 0, 1); } return; }
   if (f.did === 2) { f.did = 3; f.from = f.pos.clone(); G.emit('bound', { f }); } if (u < t2 + (G.lead ? .5 : P.lock)) follow(f, H, 0, 9.6, 1, t3 - u);
-  if (u < t3) { const k = (u - t2) / P.back; arc(f, f.from, f.mark, k, 13.5); G.warn(f.mark, P.r, k); face(2); f.pc = P.squat + k * P.air; return; }
+  if (u < t3) { const k = (u - t2) / P.back; arc(f, f.from, f.mark, k, 13.5); G.warn(f.mark, P.r, k, 1); face(2); f.pc = P.squat + k * P.air; return; }
   if (f.did === 3) { f.did = 4; f.up = false; land(f, H, ph); } f.pc = P.squat + P.air + (u - t3); if (u > t3 + P.rest) { f.from = null; next(); }
 }

@@ -31,7 +31,7 @@ export class Walker {
   stride(dt, goal) {
     const f = this.feet[this.pair], T = WALK.T; if (this.t - dt <= 0) { const d = goal - this.x; this.x0 = this.x; this.go = sign(d) * min(WALK.step, abs(d)); f.from = f.x; f.goal = this.x + this.go + (abs(d) > WALK.step ? this.go / 2 : 0); }
     const k = min(1, this.t / T), on = this.t < T; this.x = this.x0 + this.go * ease(k); f.x = f.from + (f.goal - f.from) * ease(min(1, k / .8)); f.y = on ? WALK.lift * (k < .8 ? sin(k / .8 * PI / 2) ** .7 : 1 - ((k - .8) / .2) ** 2) : 0;
-    if (on) for (const p of this.spots(f, f.goal)) this.G.warn(p, WALK.r, k); else if (this.t - dt < T) this.stamp(f); this.y = on ? 0 : -.12 * sin(min(1, (this.t - T) / WALK.plant) * PI);
+    if (on) for (const p of this.spots(f, f.goal)) this.G.warn(p, WALK.r, k, 1); else if (this.t - dt < T) this.stamp(f); this.y = on ? 0 : -.12 * sin(min(1, (this.t - T) / WALK.plant) * PI);
     if (this.t >= T + WALK.plant) { this.t = 0; this.pair = 1 - this.pair; return abs(goal - this.x) < .01 && this.feet.every(f => abs(f.x - this.x) < .01); } return false;
   }
   step(dt) {

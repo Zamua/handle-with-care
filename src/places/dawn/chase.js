@@ -14,7 +14,7 @@ export default {
       S.next = 1.15 - .05 * C.i + random() * .5; const l = FALL * B.v + 5 + random() * 9, q = C.L[C.i].p, w = atan2(q.x - B.pos.x, q.z - B.pos.z), side = (random() < .35 ? 0 : (random() < .5 ? -1 : 1) * (4 + random() * 7)); drop(G, S, B.pos.x + sin(w) * l + cos(w) * side, B.pos.z + cos(w) * l - sin(w) * side);
     }
     for (const b of [...S.bits]) {
-      b.t += dt; if (b.t < FALL) { const k = b.t / FALL; b.p.y = HIGH * (1 - k * k); G.warn(b.at, 3, k); continue; }
+      b.t += dt; if (b.t < FALL) { const k = b.t / FALL; b.p.y = HIGH * (1 - k * k); G.warn(b.at, 3, k, 1); continue; }
       if (!b.down) { b.down = true; b.p.y = 0; G.emit('splashed', { p: b.at.clone() }); const x = H.pos.x - b.at.x, z = H.pos.z - b.at.z, d = hypot(x, z); if (B?.rider && d < 3 && H.pos.y < 3.5) { const l = d || 1; B.vel.multiplyScalar(.35); B.vel.x += x / l * 7; B.vel.z += z / l * 7; B.hit = 9; b.miss = true; } }
       const f = b.t - FALL; b.p.y = -max(0, f - FLOAT) * .9 - .9 * Math.exp(-f * 2.2) * cos(f * 5); b.m.on = f > .35 && f < FLOAT && !(hypot(H.pos.x - b.at.x, H.pos.z - b.at.z) < 2.6 && !b.m.on); if (f > FLOAT + 2.4 || G.done.has('chased') && f > 3) gone(G, S, b);
     }

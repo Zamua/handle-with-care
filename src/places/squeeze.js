@@ -63,7 +63,7 @@ function step(dt, d, to, H) {
     }
     const late = mv === 'late', T = R.aim * (mv === 'cross' ? .8 : 1) + first + (late ? BLOW.held : 0), low = late ? 5 : 3;
     if (q.st === 'aim') { if (s < T - BLOW.still || !this.mark) aim(T + TIME.fall - s, Q.gap + low, Q.end - 2, mv === 'cross' ? -8 : 3 - Q.deep); this.spotP ??= new V3(); out(this.mark.x, .02, this.mark.z, this.spotP); const back = late && s > T - BLOW.held - .35; q.tr = back ? 1 : 0;
-      go(q, this.mark.x, Q.up + (back ? 5 : 0) + (s > T - BLOW.still ? 1.6 : 0), this.mark.z, 9); G.warn(this.spotP, late ? BLOW.big : BLOW.r, min(1, s / T)); if (s > T) { q.st = 'fall'; q.t = 0; q.tr = 0; q.y0 = q.p.y; q.p.x = this.mark.x; q.p.z = this.mark.z; } }
+      go(q, this.mark.x, Q.up + (back ? 5 : 0) + (s > T - BLOW.still ? 1.6 : 0), this.mark.z, 9); G.warn(this.spotP, late ? BLOW.big : BLOW.r, min(1, s / T), 1); if (s > T) { q.st = 'fall'; q.t = 0; q.tr = 0; q.y0 = q.p.y; q.p.x = this.mark.x; q.p.z = this.mark.z; } }
     // it comes from above, so a jump is no way out
     else if (q.st === 'fall') { const k = min(1, q.t / TIME.fall); q.p.y = q.y0 * (1 - k * k); if (k >= 1) { q.p.y = 0; q.t = 0; const p = out(q.p.x, 0, q.p.z), dx = abs(L.x - q.p.x), dz = abs(L.z - q.p.z); if ((late ? hypot(dx, dz) < BLOW.big : max(dx, dz) < Q.fist + .55) && L.y < 9 && L.y > -1) { G.hurt(this.k.dmg, p, 2.2); } G.smash(p, 3.2, { hot: true }); q.st = late ? 'stuck' : 'lie'; G.emit('squeezebang', { f: this, p, stuck: late }); if (R.ring || late) G.ring(p, 13, 9.5); if (late) { this.sd = 0; this.to('hot'); K.shake = 0; G.emit('squeezestuck', { f: this, p }); } } }
     else if (q.t > BLOW.lie) next(); return;

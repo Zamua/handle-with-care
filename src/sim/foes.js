@@ -4,7 +4,7 @@ import { share } from './two.js'; import { hit } from './phys.js'; import * as T
 const PLAN = [['heave', '+charge'], ['shake', 'charge', '+heave'], ['sweep', 'heave', '+charge', 'shake']];
 export const KIND = {
   packer: { hp: 20, r: .36, h: .72, mid: .40, speed: 6.6, wash: 20, xp: 8, dmg: 5 }, mover: { hp: 78, r: .46, h: 1.85, mid: 1.05, speed: 4.4, wash: 55, xp: 22, dmg: 6 },
-  drone: { hp: 40, r: .48, h: .6, mid: 0, speed: 5.4, wash: 41, xp: 16, dmg: 5, fly: 1 }, lifter: { hp: 330, r: 1.05, h: 2.5, mid: 1.2, speed: 3.1, wash: 252, xp: 110, dmg: 14, heavy: 1, solder: 1 },
+  drone: { hp: 40, r: .48, h: .6, mid: 0, speed: 5.4, wash: 41, xp: 16, dmg: 5, fly: 1 }, lifter: { hp: 230, r: 1.05, h: 2.5, mid: 1.2, speed: 3.1, wash: 252, xp: 110, dmg: 14, heavy: 1, solder: 1 },
   foreman: { long: 190, hp: 5200, r: 2.5, h: 7, mid: 4.4, speed: 3.4, wash: 700, xp: 700, dmg: 13, heavy: 2, solder: 3, boss: 1 },
 };
 // the foreman's throw: seconds until the mark stays, until the grab lands on it, and how wide it is

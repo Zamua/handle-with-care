@@ -26,6 +26,7 @@ const MARK_F = COMMON + SHADOW + LIGHT + `in vec2 u; in vec4 c; flat in vec4 k; 
   float cr=abs(texture(uNoise,w*1.1+k.z*2.).r-.5)*2.+abs(texture(uNoise,w*3.1).g-.5)*.8;float g=smoothstep(.34,.0,cr+k.y*.16)*core+smoothstep(.62,.95,texture(uNoise,w*6.+k.z).b)*out1*.8;q+=vec3(1.,.24,.03)*g*26.*exp(-k.y*1.15)+vec3(1.,.5,.15)*core*30.*exp(-k.y*7.);}
  else if(t==4){float n=texture(uNoise,u*.6+k.z).r;float e=d+(n-.5)*.7;float hole=smoothstep(.30,.20,e),chip=smoothstep(.62,.5,e);a=max(hole*.95,chip*.55)*1.;a=max(a,smoothstep(1.,.3,e)*.28);q=mix(vec3(.03),vec3(.55,.52,.47)*l,chip*(1.-hole)*.8);q+=vec3(1.,.36,.06)*(hole*18.+chip*3.)*exp(-k.y*4.5);}
  else if(t==2){float r=smoothstep(.055,.03,abs(d-.93));float f=smoothstep(.02,.0,d-k.y*.9)*.35;float w=.5+.5*sin((atan(u.y,u.x)*8.)+uTime*4.);a=r*(.55+.45*w)+f+smoothstep(.05,.0,abs(d-k.y*.9))*.5;q*=2.2;}
+ else if(t==5){a=smoothstep(1.,.3,d);q=vec3(.010,.011,.015);} // the soft shadow of what comes down
  else{float e=abs(d-.90);a=smoothstep(.10,.0,e)*(.6+.4*texture(uNoise,u*2.+uTime*.2).r)+smoothstep(.4,.0,.9-d)*step(d,.9)*.25;q*=2.2;}
  a*=c.a;if(a<.004)discard;o=vec4(air(q,vW),a);}`;
 class Marks {
