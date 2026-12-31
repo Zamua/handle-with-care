@@ -1,5 +1,5 @@
 // The parts hidden in finished places: one for each gun, and each does something only that gun would do. Rules only, no drawing (gfx/parts.js). G.parts: the guns whose part he has, for good (saved)
-import { Vector3 as V3 } from 'three'; import { ARMS, at, power } from './arms.js'; import { Foe } from './foes.js';
+import { Vector3 as V3 } from 'three'; import { ARMS, at, onHold, power } from './arms.js'; import { Foe } from './foes.js';
 const { min, max, hypot, abs, sin, cos, random } = Math, a = new V3(), rnd = (x, y) => x + random() * (y - x);
 // model: how it is called in parts.bin
 export const PARTS = {
@@ -17,7 +17,7 @@ const small = f => !f.k.boss && !f.k.heavy;
 // a robot has been hit: called at the end of Foe.hit, with what it took
 export function felt(G, f, k, o) {
   if (!k || f.tilt || f.k.boss || o.line) return; const P = G.parts;
-  if (P.has('phone') && G.held(f)) for (const q of [...G.foes]) if (q !== f && !q.dead && !q.gone && !q.tilt && G.held(q) && q.pos.distanceTo(f.pos) < 20) { /* held ones take double anyway, so half of that */ const n = q.hit(k * PART.line / 2, null, { line: 1, splash: 1, arm: 'phone' }); G.credit('phone', n); G.emit('partyline', { a: f.mid.clone(), b: q.mid.clone() }); }
+  if (P.has('phone') && G.held(f)) for (const q of [...G.foes]) if (q !== f && !q.dead && !q.gone && !q.tilt && G.held(q) && q.pos.distanceTo(f.pos) < 20) { /* held ones take more anyway, so that is taken off first */ const n = q.hit(k * PART.line / onHold(G), null, { line: 1, splash: 1, arm: 'phone' }); G.credit('phone', n); G.emit('partyline', { a: f.mid.clone(), b: q.mid.clone() }); }
   if (o.arm === 'tacker' && P.has('tacker') && !f.dead) tie(G, f);
   if (o.arm === 'cables' && P.has('cables') && f.dead && small(f) && !f.pal && !o.sea && ['packer', 'mover', 'drone'].includes(f.t) && G.time > G.palT && G.pals.length < (G.arms.cables?.lvl > 4 ? 2 : 1)) { G.palT = G.time + PART.pal.again; const t = f.t, p = f.pos.clone(), yaw = f.yaw; if (!f.k.fly) G.later.push([PART.pal.up, () => rise(G, t, p, yaw)]); else { const g = G.ph.floor(p.x, p.y + .5, p.z, 14); if (g) p.y = g.p.y; G.later.push([PART.pal.up, () => rise(G, t, p, yaw)]); } }
 }
