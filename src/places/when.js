@@ -32,7 +32,7 @@ export const WHEN = {
   snow: {
     s_drift: { over: past('village') }, s_village: { over: past('slide'), ok: band('green') }, master1: { over: past('yard') }, s_blower: { war: 1, over: any(past('yard'), G => !G.foes.some(f => f.t === 'blower' && f.zone?.id === 'alone' && !f.dead)) }, s_slide: { over: past('yard') },
     plough1: now({ ok: G => G.fight?.id === 'yard' }), s_points: { ok: won('yard'), over: bolt('points') }, s_gap: { over: any(bolt('signal'), past('wagon')) }, s_cable: { over: past('wagon') }, s_catch: now({ wait: 3, far: 90, over: past('wagon') }), s_again: now({ far: 90, over: past('wagon') }), s_train: { over: past('front') }, s_tunnel: { war: 1, wait: 2, over: past('front') }, s_wind: { over: past('front') },
-    s_dining: { over: past('front') }, s_soup: { war: 1, over: past('front'), wait: 20, far: 40 }, s_couple: { war: 1, over: any(bolt('couple'), past('front')) }, uncoupled: now({ wait: 3 }), master2: { over: beat }, hot: fight(), idle3: { over: beat },
+    s_dining: { over: past('front') }, s_soup: { war: 1, over: past('front'), wait: 20, far: 40 }, s_couple: { war: 1, over: any(bolt('couple'), past('front')) }, s_beside: now({ wait: 3, over: won('flat') }), master2: { over: beat }, hot: fight(), idle3: { over: beat },
   },
   cloud: {
     c_market: { over: past('vane'), see: [3.2, 23.2, 28.6] }, c_nan: { over: past('vane') }, c_wind: { over: past('vane') }, c_shafts: { over: past('vane') }, c_deck: { war: 1, over: any(won('deck'), past('vane')) }, c_fans: { over: any(bolt('fan1'), past('vane')) }, c_float: { war: 1, ok: G => G.foes.some(f => f.t === 'floater' && !f.dead && f.st !== 'sleep' && f.pos.distanceTo(G.hero.pos) < 18), over: past('net') },

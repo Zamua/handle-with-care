@@ -78,7 +78,7 @@ function beside(G, S) {
 }
 // the second train draws level, and over they come
 function boarders(G, S, dt) {
-  const z = G.zones.flat; if (!z) return; z.rides = true; const live = z.on && !z.fin; S.side = clamp((S.side || 0) + (live ? dt / 1.6 : -dt / 2.5), 0, 1); beside(G, S); if (!live && !S.side) return; if (z.wave !== S.sideW) { S.sideW = z.wave; let i = 0; for (const f of G.foes) if (f.zone === z && !f.k.fly && !f.dead) { f.over = { t: (z.wave ? .5 : 1.5) + i++ * .28, to: f.home.clone() }; f.pos.set(11.6, DECK, f.home.z); f.vel.set(0, 0, 0); f.to('alert'); f.gnd = true; } }
+  const z = G.zones.flat; if (!z) return; z.rides = true; const live = z.on && !z.fin; if (live) tell(G, 's_beside'); S.side = clamp((S.side || 0) + (live ? dt / 1.6 : -dt / 2.5), 0, 1); beside(G, S); if (!live && !S.side) return; if (z.wave !== S.sideW) { S.sideW = z.wave; let i = 0; for (const f of G.foes) if (f.zone === z && !f.k.fly && !f.dead) { f.over = { t: (z.wave ? .5 : 1.5) + i++ * .28, to: f.home.clone() }; f.pos.set(11.6, DECK, f.home.z); f.vel.set(0, 0, 0); f.to('alert'); f.gnd = true; } }
   for (const f of G.foes) if (f.over && !f.dead) { f.over.t -= dt; if (f.over.t > 0) { f.pos.set(11.6, DECK, f.over.to.z); f.vel.set(0, 0, 0); f.s = 0; f.stag = 0; } else { const T = .95; f.vel.set((f.over.to.x - f.pos.x) / T, 12.5 * T, 0); f.gnd = false; f.leap = true; f.over = null; G.emit('leap', { f }); } }
 }
 // ---------------------------------------------------------------- the goods train in the yard
