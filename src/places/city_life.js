@@ -52,7 +52,7 @@ export class Life {
   round(o) { Q[0] = o.x; Q[1] = this.Y; Q[2] = o.z; dodge(this.past, Q); o.x = Q[0]; o.z = Q[2]; return o; }
   around(L) { this.past = L; if (L) for (const o of this.talk) this.round(o); }
   // what is near him is solid: he can stand on a roof and be driven about
-  solid(ph) { for (const [k, n] of [['car', 7], ['van', 3], ['bus', 2], ['train', 6]]) { const [w, h, l] = SIZE[k]; this.pool[k] = Array.from({ length: n }, (_, i) => { const m = new Mover('t:' + k + i, w, h, l, 11); m.on = false; ph.movers.push(m); return m; }); } }
+  solid(ph) { for (const [k, n] of [['car', 7], ['van', 3], ['bus', 2], ['train', 6]]) { const [w, h, l] = SIZE[k]; this.pool[k] = Array.from({ length: n }, (_, i) => { const m = new Mover('t:' + k + i, w, h, l, 11); m.on = false; m.full = true; ph.movers.push(m); return m; }); } }
   keep = [];      // where nobody walks: { x, z, r }
   step(dt, H, board) {
     this.t += dt; const p = H.pos, near = {}; const put = (k, o, y, v, d) => { (near[k] ??= []).push({ o, y, v, d }); };

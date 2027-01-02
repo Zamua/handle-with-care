@@ -25,6 +25,8 @@ export class Elevator {
 // how far the board goes out over the sea: a square with round corners, marked by buoys. b: half its side without the corners, r: how round they are
 export const SEA = { b: 340, r: 150 };
 // everybody who lives here. A scene that opens the level may need them before the first step
+// a vehicle that has him between itself and a wall: there is no side left to come out on, so he ends up on its roof
+const mid = new V3(), wedged = (G, dt) => { const H = G.hero, S = G.city; if (!S || H.lock || H.dead) return; const m = G.ph.within(mid.copy(H.pos).setY(H.pos.y + .62)); S.wedge = m ? (S.wedge || 0) + dt : 0; if (S.wedge < .2) return; S.wedge = 0; let y = m.pos.y; for (const o of G.ph.movers) if (o.full && o.has(mid.setY(y + .3))) y = o.pos.y; H.pos.y = y + .05; H.vel.y = 0; const B = H.seat; if (B) { B.pos.y = y + .05; B.vel.y = 0; } };
 export function people(G) { const S = state(G); S.wake(); return S.life; }
 export default {
   // everybody here lives here: empty hands, until somebody starts a fight
@@ -35,5 +37,5 @@ export default {
     const S = state(G), H = G.hero, B = S.board; G.noboard = G.canRide = G.owns = false; for (const p of PARTS) p.before?.(G, dt, I); people(G); for (const l of S.lifts) l.step(G, dt); overhear(G, S, dt); S.life?.step(dt, H, B); S.fauna?.step(dt, H.pos, B); for (const f of S.fauna?.birds || []) if (f.gone) { f.gone = false; G.emit('flutter', { p: new V3(f.x, S.life.Y + 1, f.z) }); } if (S.life?.honk) { G.emit('honk', { p: new V3(S.life.honk.x, G.hero.pos.y + 1, S.life.honk.z) }); S.life.honk = null; }
     if (!B || !G.done.has('met:dot')) return; ride(G, B, dt, I, { shut: B.shut || G.noboard, keep: G.near?.k === 'part' || !!G.race });
   },
-  after(G, dt, I) { for (const p of PARTS) p.after?.(G, dt, I); const B = G.city?.board; if (!B) return; if (B.turned) { B.turned = false; G.emit('home', { p: B.pos.clone() }); if (!G.said.has('c6_sea')) { G.said.add('c6_sea'); G.emit('talk6', { id: 'c6_sea' }); } } told(G, B); },
+  after(G, dt, I) { for (const p of PARTS) p.after?.(G, dt, I); wedged(G, dt); const B = G.city?.board; if (!B) return; if (B.turned) { B.turned = false; G.emit('home', { p: B.pos.clone() }); if (!G.said.has('c6_sea')) { G.said.add('c6_sea'); G.emit('talk6', { id: 'c6_sea' }); } } told(G, B); },
 };

@@ -62,10 +62,14 @@ export class Phys {
   clear(a, b, statics = true) { const d = t2.copy(b).sub(a), l = d.length(); return l < .01 || !this.ray(a.clone(), d.clone().divideScalar(l), l - .05, statics); }
   // into true: only what stands still counts
   floor(x, y, z, down = 3, into) { return into === true ? this.ray(t3.set(x, y, z), DOWN, down, true) : this.ray(t3.set(x, y, z), DOWN, down, undefined, into); }
+  // what drives (full) is solid all through: met fast enough he is past its skin within one step, and from inside that would hold him in. So whoever is in there comes out on the nearest side first
+  out_(m, c, r) { const [w, h, l] = m.size; if (c.y > 0 || c.y < -h || Math.abs(c.x) >= w || Math.abs(c.z) >= l) return false; if (w - Math.abs(c.x) < l - Math.abs(c.z)) c.x = (c.x < 0 ? -1 : 1) * (w + r); else c.z = (c.z < 0 ? -1 : 1) * (l + r); return true; }
+  // the vehicle this point is in
+  within(p) { for (const m of this.movers) if (m.full && m.has(p)) return m; return null; }
   // moves c out of everything nearer than r
   push(c, r) {
     let hit = false; for (const o of this.out) { const x0 = o[0], y0 = o[1], z0 = o[2], x1 = o[3], y1 = o[4], z1 = o[5]; if (c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1 && c.z > z0 && c.z < z1) { c.z = c.z - z0 < z1 - c.z ? z0 - r : z1 + r; hit = true; } }
     if (shove(this.st, c, r)) hit = true;
-    for (const m of this.movers) if (m.on && t1.copy(m.pos).sub(c).lengthSq() < (r + m.r) ** 2) { c.sub(m.pos); if (m.q) c.applyQuaternion(qi.copy(m.q).invert()); else if (m.yaw) c.applyAxisAngle(t2.set(0, 1, 0), -m.yaw); if (shove(m.b, c, r)) hit = true; if (m.q) c.applyQuaternion(m.q); else if (m.yaw) c.applyAxisAngle(t2.set(0, 1, 0), m.yaw); c.add(m.pos); } return hit;
+    for (const m of this.movers) if (m.on && t1.copy(m.pos).sub(c).lengthSq() < (r + m.r) ** 2) { c.sub(m.pos); if (m.q) c.applyQuaternion(qi.copy(m.q).invert()); else if (m.yaw) c.applyAxisAngle(t2.set(0, 1, 0), -m.yaw); if (m.full && this.out_(m, c, r)) hit = true; if (shove(m.b, c, r)) hit = true; if (m.q) c.applyQuaternion(m.q); else if (m.yaw) c.applyAxisAngle(t2.set(0, 1, 0), m.yaw); c.add(m.pos); } return hit;
   }
 }

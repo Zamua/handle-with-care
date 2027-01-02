@@ -23,13 +23,15 @@ export default {
 function begin(G, T) {
   T.on = true; const { cradle: c, toaster: t } = T; c.m = new Mover('g:cradle', 3.5, .3, 2.5, 3); c.m.yaw = c.a; c.m.pos.copy(c.p); c.t = 0; c.k = 0; t.m = new Mover('g:pop', 2.7, .2, 1.8, 3); t.m.yaw = t.a; t.m.pos.set(t.p.x, t.p.y + 1.44, t.p.z); t.t = 0; t.y = 0; G.ph.movers.push(c.m, t.m);
   const b = G.city.streets.blocks, B = [3, 4, 9, 10].map(i => b[i]), x0 = min(...B.map(q => q[0] - q[2] / 2)), x1 = max(...B.map(q => q[0] + q[2] / 2)), z0 = min(...B.map(q => q[1] - q[3] / 2)), z1 = max(...B.map(q => q[1] + q[3] / 2)), Y = G.city.streets.p[1];
-  const L = T.L = { way: new Round((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + S.lane, (z1 - z0) / 2 + S.lane, 8), s: 0, v: S.cruise, y: Y + .1, o: { x: 0, z: 0, yaw: 0 }, m: new Mover('g:lorry', 2.5, 1.62, 8.6, 11), gap: 999, pull: 0, drops: [], dropT: 1, st: 'go' }; L.m.r = 6; G.ph.movers.push(L.m);
+  const L = T.L = { way: new Round((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + S.lane, (z1 - z0) / 2 + S.lane, 8), s: 0, v: S.cruise, y: Y + .1, o: { x: 0, z: 0, yaw: 0 }, m: new Mover('g:lorry', 2.5, 1.62, 8.6, 11), gap: 999, pull: 0, drops: [], dropT: 1, st: 'go' }; L.m.r = 6; L.m.full = true; G.ph.movers.push(L.m);
+  // its cab stands higher than the load, and on that lies a slab of butter: [width, height, length, top, how far ahead]
+  L.cab = [[2.3, 1.3, 1.45, 2.85, 2.85], [1.9, .7, .95, 3.52, 2.75]].map(([w, h, l, top, z], i) => { const m = new Mover('g:cab' + i, w, h, l, 11); m.full = true; m.vel = L.m.vel; m.at0 = [top, z]; G.ph.movers.push(m); return m; });
   L.under = (z1 + S.lane - 8) - T.hand.p.z; L.s = L.under - 260; place(L);
   T.hand.st = G.done.has('part:hand') ? 'gone' : G.done.has('g:loose') ? 'in' : 'up'; T.hand.t = 0; const o = T.o = G.valves.find(o => o.id === 'hand'); if (T.hand.st !== 'up' && o) { o.k = 1; o.st = 'done'; o.up = 0; } if (T.hand.st === 'gone') { L.st = 'home'; park(G, T); }
 }
 // one pillar of the train stands in the lorry's lane: it steers round it
 const PILLAR = [248, -200], lane = (L, s, o) => { L.way.at(s, 0, o); const u = clamp((26 - hypot(o.x - PILLAR[0], o.z - PILLAR[1])) / 16, 0, 1), out = -1.6 * u * u * (3 - 2 * u); return out ? L.way.at(s, out, o) : o; }, AHEAD = {};
-const place = L => { const o = lane(L, L.s, L.o), n = lane(L, L.s + .5, AHEAD), m = L.m; o.yaw = Math.atan2(n.x - o.x, n.z - o.z); m.pos.set(o.x, L.y + 1.62, o.z); m.yaw = o.yaw; };
+const place = L => { const o = lane(L, L.s, L.o), n = lane(L, L.s + .5, AHEAD), m = L.m; o.yaw = Math.atan2(n.x - o.x, n.z - o.z); m.pos.set(o.x, L.y + 1.62, o.z); m.yaw = o.yaw; for (const c of L.cab) { const [y, z] = c.at0; c.pos.set(o.x + sin(o.yaw) * z, L.y + y, o.z + cos(o.yaw) * z); c.yaw = o.yaw; } };
 const park = (G, T) => { T.L.s = T.L.under - (T.hand.p.z - T.shop.p.z) + 9; place(T.L); T.L.v = 0; T.L.m.vel.set(0, 0, 0); };
 // up and down, and it waits below until he is on it, so nobody has to run after it
 function cradle(G, T, dt) {
