@@ -1,0 +1,5 @@
+// from the bell in the clock down to the Tow Truck (src/places/city/tower_leap.js): the end of that scene, the jump, and how the next one begins
+{ const s = document.createElement('style'); s.textContent = '#sk{display:none!important}'; document.head.append(s); }
+const g = window.game, F = window.FIGHT; g.newGame({ ...g.place.guest, place: 'city', check: 'clock', done: F.done.filter(x => x !== 'towed'), arms: { ...(g.place.guest?.arms || {}), tacker: { lvl: 4 } }, cur: 'tacker' }); g.begin(); g.G.time = 9; g.play('strike'); let log = '', t1 = null;
+{ const s = g.scene().film; while (s.i < s.F.shots.length - 3) { s.hard = true; s.next(); } s.hard = false; }
+return { n: 1e6, at: i => { const T = i / 30, H = g.G.hero, sc = g.scene(), f = g.act.boss, st = (sc?.id || '-') + ' ' + (sc?.film?.i ?? ''); if (st !== log) { log = st; console.log(T.toFixed(2), st, 'hob', H.pos.toArray().map(x => x.toFixed(1)).join(' '), 'tow', f ? f.pos.toArray().map(x => x.toFixed(1)).join(' ') : '-'); } if (sc?.id === 'boss' && t1 === null) t1 = T; if (t1 !== null && T > t1 + 7 || T > 25) return 'end'; return {}; } };

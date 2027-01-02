@@ -1,5 +1,5 @@
 // The scenes at the clock tower as films. What the words mean: src/film.js. The words themselves: tower_story.js
-import { duo } from '../../film.js'; import { introduce } from '../../intro.js'; import { tow } from './tow_banner.js'; import { env } from '../city_make.js'; import { LINES } from './tower_story.js'; import { onlookers } from './onlookers.js'; import { own } from './tower_boss.js'; import { DUSK } from './dusk.js'; import { CHANGE, LOCKS } from './tow_robot.js';
+import { duo } from '../../film.js'; import { introduce } from '../../intro.js'; import { tow } from './tow_banner.js'; import { env } from '../city_make.js'; import { LINES } from './tower_story.js'; import { onlookers } from './onlookers.js'; import { own } from './tower_boss.js'; import { DUSK } from './dusk.js'; import { CHANGE, LOCKS } from './tow_robot.js'; import { Leap } from './tower_leap.js';
 export default K => {
   const { act, snd, v, sm, R } = K, { sin, cos, PI, min, max } = Math, H = () => K.G.hero, hob = K.hob, go = () => K.own.go, O = () => K.G.tower.o, w = (x, y, z) => { const o = O(); return [o.x + x, o.y + y, o.z + z]; }, at = (x, y, z) => () => w(x, y, z);
   const put = (x, y, z, yaw) => { const h = H(); h.put(...w(x, y, z), yaw); h.vel.set(0, 0, 0); h.st = 'ground'; h.gliding = false; h.lock = true; h.landT = 9; }, stay = () => { act.walk = null; H().vel.set(0, 0, 0); }, turn = (yaw, sec = .6) => { act.turn = { from: H().yaw, to: yaw, t: 0, d: sec }; };
@@ -7,6 +7,7 @@ export default K => {
   const hobs = (say, o = {}) => ({ say, pre: .4, post: .5, mood: 'ok', cam: { at: before(-.34, 1.75, -.02), look: ['hob', 0, -.10, 0], to: { at: before(-.30, 1.55, -.02) }, ease: 'lin', mm: 48, hand: .22, f: 3 }, light: [lamp(-.8)], ...o }), den = (say, o = {}) => ({ say, pre: .35, post: .45, ...duo(H, .5, 1.75, { col: '#ffe0b4' }), ...o });
   // ---- the hands go on, the bell, and a whole city that stands still and looks up
   let seers = null; const none = () => ({ at: w(9, 100, 41), look: w(0, 106, 12), up: w(0, 107, 12), to: w(10, 100.5, 43), light: w(4, 104, 30) }), one = i => seers.close[i] || none(), all = () => seers.wide || none(); const face = (i, o) => ({ ...o, light: [{ at: () => one(i).light, col: '#ffe0b4', r: 5, k: 1 }], cam: { at: () => one(i).at, look: () => one(i).look, to: { at: () => one(i).to }, ease: 'lin', mm: 40, hand: .25, f: 4 } });
+  let leap = null; const fall = (t, dt) => { const h = H(); leap.pose(t, dt); if (h.brake?.on) { const a = v(); hob.jet(a); for (let i = 0; i < dt * 120; i++) K.fx.p({ x: a.x, y: a.y, z: a.z, vx: K.rnd(-.7, .7), vy: h.vel.y - K.rnd(4, 11), vz: K.rnd(-.7, .7), life: K.rnd(.08, .22), s0: .17, s1: .03, c: [1, K.rnd(.45, .85), .2], k: 3, kind: 0 }); K.fx.lamp(a, '#ff9a3a', 5, .55, .06); } };
   const strike = {
     lines: LINES.strike, light: [lamp()],
     start() { stay(); seers = onlookers(K.G, O()); go().twlook(0); K.G.quiet = true; K.music('calm'); put(1.6, 100, 8.2, 0); hob.watch(v(...w(1, 106, 11))); },
@@ -22,17 +23,20 @@ export default K => {
       // something pulls
       { t: 2.2, light: [lamp(.6, 2.2)], go() { snd('horn', H().pos); snd('trainhorn', H().pos, .6); }, cam: { at: before(.5, 3.4, .5), look: ['hob', 0, -.3, 0], mm: 30, hand: .5, f: 5 }, do: [[.7, () => { K.shake(1); snd('beam', H().pos); snd('slam', H().pos, .7); hob.clock.set('panic', 1.5); hob.watch(null); hob.play('ouch', .8); }]] },
       den(3, { mood: 'wide' }), hobs(4, { post: .7, mood: 'cross', do: [[.2, () => hob.watch(v(...w(12, 60, 50)))]] }),
+      // out through the clock and down to him, all in one picture: so one sees that the street is right below (tower_leap.js)
+      { t: Leap.LEN, light: [{ at: () => leap.cam().at.toArray(), col: '#ffe0b4', r: 9, k: .8 }], go() { hob.watch(null); const f = go().twboss(); leap = new Leap(K.G, f); leap.pose(0, 0); hob.clock.set('panic', 1.2); }, each: (t, dt) => fall(t, dt), cam: { at: () => leap.cam().at.toArray(), look: () => leap.cam().look.toArray(), mm: t => leap.mm(t), hand: .35, f: 14, focus: 'hob' },
+        do: [[Leap.UP, () => snd('whoosh', H().pos)], [Leap.UP + 1.5, () => { snd('horn', f_().pos); snd('motor', f_().pos); }], [Leap.PULL, () => { snd('whoosh', H().pos, 1.2); hob.clock.set('happy', 1.5); }], [Leap.DOWN, () => { const p = H().pos; snd('slam', p, .5); K.fx.puff(p, 12, '#cfc4b0', .6, 3.4, .7); K.shake(.3); hob.watch(v(f_().pos.x, f_().pos.y + 3, f_().pos.z)); }], [Leap.TAUT, () => { snd('taut', f_().pos, 1.2); snd('beam', O()); K.shake(.6); K.fx.puff(f_().pos, 16, '#cfc4b0', 1, 4, .9); }], [Leap.TAUT + .35, () => snd('horn', f_().pos)]] },
     ],
-    end() { go().twlook(0); hob.watch(null); K.G.quiet = false; },
+    end() { leap?.end(); leap = null; go().twlook(0); hob.watch(null); K.G.quiet = false; },
   };
   // ---- the biggest tow truck there is has found something to tow
   const f_ = () => act.boss, big = (k = 1.3, x = -4, y = 2.6, z = 3) => [{ at: ['tow', x, y, z], col: '#ffe0b4', r: 9, k }];
   const boss = {
     lines: LINES.boss, light: [lamp()],
-    start() { go().twboss(); const f = f_(); f.look = H().pos; put(4, 0, 33, PI / 4); hob.watch(v(f.pos.x, f.pos.y + 3, f.pos.z)); },
+    start() { go().twboss(); const f = f_(); f.look = H().pos; put(4, -.84, 33, PI / 4); hob.watch(v(f.pos.x, f.pos.y + 3, f.pos.z)); },
     shots: [
       { say: 0, pre: 1.6, post: .5, off: 1, light: big(1.4), go() { snd('horn', f_().pos); snd('motor', f_().pos); }, cam: { at: ['tow', -9.0, -1.9, 9.5], look: ['tow', .5, 1.6, -5], to: { at: ['tow', -7.6, -2.1, 8.0], look: ['tow', 1.0, 1.2, -4] }, ease: 'io', mm: 21, hand: .3, f: 9, focus: 'tow' }, do: [[.5, () => { K.shake(.7); snd('beam', O()); }]] },
-      hobs(1, { mood: 'cross', go() { put(4, 0, 33, Math.atan2(f_().pos.x - O().x - 4, f_().pos.z - O().z - 33)); hob.watch(v(f_().pos.x, f_().pos.y + 3, f_().pos.z)); }, do: [[.7, () => hob.gesture('both')]] }),
+      hobs(1, { mood: 'cross', go() { put(4, -.84, 33, Math.atan2(f_().pos.x - O().x - 4, f_().pos.z - O().z - 33)); hob.watch(v(f_().pos.x, f_().pos.y + 3, f_().pos.z)); }, do: [[.7, () => hob.gesture('both')]] }),
       { say: 2, cut: .42, pre: .4, light: big(), cam: { at: ['tow', -5.6, -1.0, 1.6], look: ['tow', .6, -.4, 0], to: { at: ['tow', -5.0, -.9, 1.4] }, ease: 'lin', mm: 30, hand: .3, f: 5, focus: 'tow' } },
       { on: 1, light: [], cam: { at: at(-19, 2.0, 46), look: at(-1, 13, 8), to: { at: at(-18, 2.2, 44), look: at(0, 34, 4) }, ease: 'io', mm: 22, hand: .25, f: 12 }, post: .5 },
       den(3, { mood: 'wide' }),
